@@ -119,3 +119,29 @@ footer a:first-child {margin-right:auto}
   .zone strong {font-size:1.08rem}
   #example figure {order:1}
 }
+#previous {font-size:.91rem;margin-top:.85rem}
+#status a,#previous a {overflow-wrap:anywhere;max-width:100%;white-space:normal}
+#previous a {display:inline-block}
+#status a {display:inline-block}
+.guide {max-width:850px;margin:auto;padding-block:clamp(1.8rem,4vw,3.6rem);overflow-wrap:anywhere}
+.guide h1 {font-size:clamp(2rem,4.5vw,3.45rem);margin:.37em 0}
+.guide h2 {font-size:clamp(1.45rem,3vw,1.85rem);margin-top:1.65em}
+.guide p,.guide li {max-width:75ch}
+.guide .answer {font-size:1.15rem}
+.guide li {color:var(--body);margin:.65rem 0}
+.guide ol {padding-left:1.5rem}
+.guide li::marker {color:var(--green);font-weight:700}
+.guide .small {max-width:85ch}
+.guide table {width:100%;border-collapse:collapse;margin:1.2rem 0}
+.guide td,.guide th {padding:.75rem .6rem;vertical-align:top;border-bottom:1px solid var(--line);text-align:left}
+.guide th {background:#eef7f9}
+.guide td:first-child {width:30%;font-weight:650}
+.guide td+td {color:var(--body)}
+.guide figure {max-width:630px;margin:1.3rem auto}
+.guide .links {margin-bottom:1.2rem}
+.guide-cover {background:#eef7f9;border-block:1px solid var(--line)}
+.guide-body {padding-top:0}
+@media (max-width:550px) {
+  .guide td,.guide th {padding:.55rem .36rem;font-size:.9rem}
+  .guide .answer {font-size:1.03rem}
+}

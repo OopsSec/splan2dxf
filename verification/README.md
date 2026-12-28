@@ -16,6 +16,16 @@ The script generates 21 synthetic projects in a temporary directory, runs a batc
 
 These tests check the generated records and values. They do not establish visual equivalence in every CAD application or support for every sPlan feature.
 
+### Optional SVG comparison
+
+[compare_svg.py](compare_svg.py) reads [demo.dxf](../examples/demo.dxf) and runs two Inkscape 1.4 extensions on [demo.svg](../examples/demo.svg) with default settings. **The SVG is a preview generated from the DXF with an added grid. It was not exported by sPlan.** With ezdxf installed, run this command from the repository root.
+
+```sh
+python verification/compare_svg.py --python /usr/bin/python3 --extensions /usr/share/inkscape/extensions
+```
+
+Adjust the paths for your installation. The extension interpreter needs Inkscape's Python dependencies. Use `--pythonpath` to specify their directory for those two processes only. Before audit, ezdxf counted **8 model-space TEXT entities and 3 GROUP objects** in the direct DXF. Both SVG exports, R12 (`dxf12_outlines.py`) and R14 (`dxf_outlines.py`), had **0 of each**. Results apply only to this sample and these settings.
+
 ## Русский
 
 Запустите модульные тесты из корня репозитория командой `go test ./...`. Они проверяют чтение схемы, запись DXF, работу с файлами и командную строку. Для дополнительной проверки готовой программы нужен Python 3.10 или новее и библиотека ezdxf.
@@ -31,3 +41,13 @@ python verification/verify.py .\splan2dxf.exe
 Скрипт создаёт во временной папке 21 тестовый проект, запускает пакетную конвертацию и открывает все 24 листа DXF. Проверка охватывает структуру DXF, единицы измерения, формат листа, масштаб видового экрана, контрольные координаты и цвета, группы, текст, видимость, ссылки на BMP и адреса исходных записей. Ещё 24 файла с ошибками программа должна отклонить по отдельности с кодом 1. Исходники должны остаться без изменений, а частичные результаты не должны появиться. Отдельный двухлистовой проект архивируется дважды. Скрипт проверяет оба ZIP, повторно открывает все четыре листа после переноса и сверяет общий BMP. Повреждённые проекты проверяются в обоих режимах. После проверки временная папка удаляется.
 
 Тесты проверяют записи и их значения. Внешний вид схемы в конкретной САПР и поддержку других возможностей sPlan нужно проверять отдельно.
+
+### Дополнительное сравнение с SVG
+
+Скрипт [compare_svg.py](compare_svg.py) читает [demo.dxf](../examples/demo.dxf) и запускает два расширения Inkscape 1.4 для [demo.svg](../examples/demo.svg) с настройками по умолчанию. **Этот SVG создан из DXF для предварительного просмотра. В него добавлена сетка. Экспорт из sPlan здесь не проверяется.** Установив ezdxf, выполните команду из корня репозитория.
+
+```sh
+python verification/compare_svg.py --python /usr/bin/python3 --extensions /usr/share/inkscape/extensions
+```
+
+Укажите свои пути к Python с зависимостями Inkscape и к каталогу расширений. Параметр `--pythonpath` задаёт каталог модулей только для двух дочерних процессов. До аудита ezdxf насчитал в исходном DXF **8 объектов TEXT в модели и 3 группы GROUP**. После обработки SVG расширениями R12 (`dxf12_outlines.py`) и R14 (`dxf_outlines.py`) оба значения в каждом файле равны **нулю**. Результат относится только к этому примеру и этим настройкам.

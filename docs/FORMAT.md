@@ -61,3 +61,15 @@ Create a small synthetic record in [reader_test.go](../reader_test.go). Follow i
 ### Как добавить поддержку объекта
 
 Создайте короткий искусственный пример в [reader_test.go](../reader_test.go). Поместите после новой записи известный отрезок, чтобы обнаружить ошибку в её длине. Проверьте обрыв файла и неверные счётчики. В [dxf_test.go](../dxf_test.go) проверьте координаты, слой, тип объекта и предупреждения. Исключите из тестов пользовательские данные. Запустите `go test ./...` и `go vet ./...`. Если есть эталонная распечатка, сравните её с полученным чертежом.
+
+## Line ends · Окончания линий
+
+The two end codes are bytes 5 and 6 of the path tail (zero-based). The mapping of codes 6, 7 and 12 is inferred from [OpenLoch's documented order](https://github.com/denizkoekden/OpenLoch/blob/302b4239e5268c97eb66c2a51151b0284ec4b8af/docs/modules/schematic.md#L96). Synthetic examples check the resulting geometry and draw order. Actual marker sizes need comparison to a reference print.
+
+Коды концов линии лежат в байтах со смещениями 5 и 6 от начала хвоста записи. Для кодов 6, 7 и 12 использован порядок, описанный в документации OpenLoch. Синтетические примеры проверяют геометрию и последовательность отрисовки. Для уточнения размеров нужен эталон из sPlan.
+
+| Code | Shape / Вид | DXF |
+| --- | --- | --- |
+| 6 | Hollow diamond / Полый ромб | WIPEOUT + LWPOLYLINE |
+| 7 | Filled diamond / Закрашенный ромб | SOLID |
+| 12 | Reverse hollow triangle / Обратный полый треугольник | WIPEOUT + LWPOLYLINE |

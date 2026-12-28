@@ -45,17 +45,17 @@ func (d *drawing) marker(o *Item, code byte, side int, tip, u Point, width float
 		d.end(o, role, side)
 	}
 	switch code {
-	case 1, 2, 11:
+	case 1, 2, 11, 12:
 		base := tip.add(u.mul(length))
 		role := "arrow"
-		if code == 11 {
+		if code == 11 || code == 12 {
 			tip, base = base, tip
 			role = "reverse_arrow"
 		}
 		half := v.mul(length * .265)
 		b, c := base.add(half), base.sub(half)
-		if code == 1 {
-			return outline([]Point{tip, b, c}, "open_arrow")
+		if code == 1 || code == 12 {
+			return outline([]Point{tip, b, c}, "open_"+role)
 		}
 		solid(tip, b, c, c, role)
 	case 4:
@@ -72,14 +72,21 @@ func (d *drawing) marker(o *Item, code byte, side int, tip, u Point, width float
 		t.xyz(10, center)
 		t.put(40, r)
 		d.end(o, "open_circle", side)
-	case 8, 9:
+	case 6, 7, 8, 9:
 		a, b := u.mul(r), v.mul(r)
-		quad := []Point{center.sub(a).sub(b), center.add(a).sub(b), center.add(a).add(b), center.sub(a).add(b)}
-		if code == 8 {
-			return outline(quad, "open_square")
+		// The diamond joins the midpoints of the square's edges.
+		shape := "diamond"
+		quad := []Point{center.sub(a), center.sub(b), center.add(a), center.add(b)}
+		if code == 8 || code == 9 {
+			shape = "square"
+			quad = []Point{center.sub(a).sub(b), center.add(a).sub(b),
+				center.add(a).add(b), center.sub(a).add(b)}
+		}
+		if code == 6 || code == 8 {
+			return outline(quad, "open_"+shape)
 		}
 		// The DXF SOLID vertex order swaps the last two corners.
-		solid(quad[0], quad[1], quad[3], quad[2], "filled_square")
+		solid(quad[0], quad[1], quad[3], quad[2], "filled_"+shape)
 	case 10:
 		mid := tip.sub(u.mul(width / 2))
 		d.start("LINE", "SP_MARK", o, false)

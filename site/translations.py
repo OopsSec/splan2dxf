@@ -1,6 +1,9 @@
 """Human-readable copy for three independently linkable pages."""
 
 EN = dict(
+    export_question="Can sPlan 8 export DXF directly?",
+    export_summary="ABACOM lists JPG, PNG, BMP, EMF and SVG in File → Export. To get DXF, convert the .spl8 drawing here or use a separate tool after exporting SVG.",
+    guide_label="Compare DXF export methods",
     title="sPlan 8 to DXF converter for AutoCAD | Open .spl8 files",
     description="Convert .spl8 schematics to editable DXF for AutoCAD. Keep text, layers and groups. Run locally in your browser or download the free Windows converter.",
     language="Language", sample="Example", help="Support", skip="Skip to converter",
@@ -29,6 +32,10 @@ EN = dict(
     contribute="Contribute", source="Source code", checks="Compatibility", support="Troubleshooting",
     star="If it helped, star the project on GitHub", disclaimer="Independent open-source project. Not affiliated with ABACOM or Autodesk.",
     status=dict(
+        legacy="Old .spl and .spl7 files need to be opened in sPlan 8 and saved as .spl8. Renaming the file will not convert it.",
+        empty="This file is empty. Choose a saved sPlan 8 drawing.",
+        signature="Missing SPLAN80 header. Choose an uncompressed .spl8 drawing from sPlan 8, or check the original file.",
+        previous="Previous result",
         busy="Converting on your device…", invalid="Choose one .spl8 file saved in sPlan 8.",
         size="This file exceeds 16 MiB. Use the desktop converter.", failed="Conversion failed. Check your browser and connection or use the desktop version.",
         timeout="Conversion timed out. Please use the desktop version.", download="Download", sheets="Sheets", texts="Labels", objects="Entities",
@@ -37,6 +44,9 @@ EN = dict(
 )
 
 RU = dict(
+    export_question="Можно ли сохранить DXF прямо из sPlan 8?",
+    export_summary="В меню «Файл → Экспорт» ABACOM перечисляет JPG, PNG, BMP, EMF и SVG. Чтобы получить DXF, выберите здесь исходный .spl8 или экспортируйте SVG и преобразуйте его в другой программе.",
+    guide_label="Сравнить способы перевода в DXF",
     title="Конвертер sPlan 8 в DXF для AutoCAD | Как открыть .spl8",
     description="Переведите схему sPlan 8 (.spl8) в DXF для Автокада с редактируемыми надписями, слоями и группами. Бесплатно в браузере или на Windows без установки.",
     language="Язык", sample="Пример", help="Помощь", skip="К конвертеру",
@@ -65,6 +75,10 @@ RU = dict(
     contribute="Участвовать", source="Исходный код", checks="Совместимость", support="Решение проблем",
     star="Если конвертер помог, поставьте звезду на GitHub", disclaimer="Независимый проект с открытым кодом. Не связан с ABACOM и Autodesk.",
     status=dict(
+        legacy="Откройте старый файл .spl или .spl7 в sPlan 8 и сохраните копию в формате .spl8. Простое переименование не поможет.",
+        empty="Файл пуст. Выберите сохранённый чертёж sPlan 8.",
+        signature="Нет заголовка SPLAN80. Проверьте исходник и выберите несжатый файл .spl8 из sPlan 8.",
+        previous="Предыдущий результат",
         busy="Конвертируем на вашем устройстве…", invalid="Выберите один файл .spl8, сохранённый в sPlan 8.",
         size="Размер больше 16 МиБ. Используйте настольную версию.", failed="Не удалось выполнить конвертацию. Проверьте браузер и подключение к сети или используйте настольную версию.",
         timeout="Время ожидания истекло. Используйте настольную версию.", download="Скачать", sheets="Листов", texts="Надписей", objects="Объектов",
@@ -73,6 +87,9 @@ RU = dict(
 )
 
 DE = dict(
+    export_question="Kann sPlan 8 direkt als DXF speichern?",
+    export_summary="ABACOM nennt unter „Datei → Exportieren“ die Formate JPG, PNG, BMP, EMF und SVG. Für DXF können Sie hier die .spl8-Datei umwandeln oder eine exportierte SVG-Datei in einem anderen Programm konvertieren.",
+    guide_label="Wege zum DXF-Export vergleichen",
     title="sPlan 8 in DXF umwandeln | .spl8 in AutoCAD öffnen",
     description="Schaltpläne aus sPlan 8 (.spl8) als DXF mit bearbeitbarem Text, Gruppen und Layern exportieren. Kostenlos im Browser oder offline unter Windows.",
     language="Sprache", sample="Beispiel", help="Hilfe", skip="Zum Konverter",
@@ -101,6 +118,10 @@ DE = dict(
     contribute="Mitmachen", source="Quellcode", checks="Kompatibilität", support="Fehlerbehebung",
     star="Hilfreich? Geben Sie dem Projekt einen Stern auf GitHub", disclaimer="Unabhängiges Open-Source-Projekt ohne Verbindung zu ABACOM oder Autodesk.",
     status=dict(
+        legacy="Öffnen Sie ältere .spl- oder .spl7-Dateien in sPlan 8 und speichern Sie eine Kopie als .spl8. Umbenennen genügt nicht.",
+        empty="Die Datei ist leer. Wählen Sie eine gespeicherte sPlan-8-Zeichnung.",
+        signature="SPLAN80-Kennung fehlt. Prüfen Sie das Original und wählen Sie eine unkomprimierte .spl8-Datei aus sPlan 8.",
+        previous="Vorheriges Ergebnis",
         busy="Wird auf Ihrem Gerät umgewandelt…", invalid="Wählen Sie eine einzelne .spl8-Datei aus sPlan 8 aus.",
         size="Datei größer als 16 MiB. Nutzen Sie die Desktopversion.", failed="Umwandlung fehlgeschlagen. Prüfen Sie Browser und Internetverbindung oder nutzen Sie die Desktopversion.",
         timeout="Zeitlimit erreicht. Nutzen Sie die Desktopversion.", download="Herunterladen", sheets="Blätter", texts="Texte", objects="Objekte",

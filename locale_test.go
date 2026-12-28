@@ -139,3 +139,23 @@ func TestLocaleIndependentDrawing(t *testing.T) {
 		previous = content
 	}
 }
+
+func TestInputGuidance(t *testing.T) {
+	for _, l := range []language{english, russian} {
+		for _, filename := range []string{"old.SPL", "old.sPl7"} {
+			_, err := l.convert(filename, "")
+			if err == nil || err.Error() != l.tr(msgLegacyFile) {
+				t.Fatalf("wrong extension diagnostic for %s: %v", filename, err)
+			}
+		}
+		for data, key := range map[string]messageKey{
+			"": msgEmptyInput, "\x07SPLAN70": msgLegacyFile, "\x07SPLAN60": msgLegacyFile,
+			"\x07SPLAN7": msgSignature, "\x07SPLAN90": msgSignature, "\x07SPLAN7x": msgSignature,
+		} {
+			_, err := l.parseSPL([]byte(data))
+			if err == nil || !strings.Contains(err.Error(), l.tr(key)) {
+				t.Fatalf("wrong diagnostic for %q: %v", data, err)
+			}
+		}
+	}
+}

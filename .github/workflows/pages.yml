@@ -40,7 +40,9 @@ jobs:
       - name: Build the static site
         run: python3 site/build.py
       - name: Test the browser converter
-        run: node site/smoke.mjs
+        run: |
+          node site/smoke.mjs
+          node site/ui-test.mjs
       - name: Compare public pages and prepare the IndexNow key
         id: indexnow
         if: env.PUBLISH == 'true'

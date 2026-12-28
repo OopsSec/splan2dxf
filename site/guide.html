@@ -1,0 +1,58 @@
+{head}</head>
+<body>
+<a class="skip" href="#steps">{how}</a>
+<header><div class="wrap row">
+  <a class="brand" href="{home}"><img src="{path}icon.svg" alt="" width="39" height="39">splan2dxf</a>
+  <nav aria-label="{language}">{choices}</nav>
+  <a class="github" href="{repo}">GitHub ↗</a>
+</div></header>
+<main><article>
+  <div class="guide-cover"><div class="wrap guide">
+    <div class="tag"><i></i>{guide_label}</div>
+    <h1>{title}</h1>
+    <p class="answer">{answer}</p>
+    <div class="links">
+      <a href="{manual}">{manual_label} ↗</a>
+      <a href="https://forum.abacom-online.de/phpBB3/viewtopic.php?t=5773">{forum} ↗</a>
+      <a href="https://www.electronic-software-shop.com/support/service-updates-fuer-aktuelle-programme/service-update-fuer-splan-80.html">{updates} ↗</a>
+    </div>
+    <a class="primary" href="{home}#convert">{convert} →</a>
+  </div></div>
+  <div class="wrap guide guide-body">
+    <h2 id="steps">{how}</h2>
+    <ol><li>{one}</li><li>{two}</li><li>{three}</li></ol>
+    <p>{limits}</p>
+    <div class="links"><a href="{zip}">{desktop} ↓</a><a href="{repo}/blob/main/docs/COMPATIBILITY.md#{anchor}">{checks} ↗</a></div>
+
+    <h2 id="compare">{compare}</h2>
+    <table>
+      <thead><tr><th scope="col">{method}</th><th scope="col">{when}</th></tr></thead>
+      <tbody>
+        <tr><td><a href="{home}">splan2dxf</a></td><td>{direct}</td></tr>
+        <tr><td>SVG → DXF</td><td>{svg}</td></tr>
+        <tr><td><a href="https://github.com/qelectrotech/qelectrotech-source-mirror/blob/master/tools/splan_import/README.md">QElectroTech</a></td>
+          <td>{qet} <a href="https://github.com/qelectrotech/qelectrotech-source-mirror/blob/master/sources/cli_export.cpp">{export} ↗</a></td></tr>
+        <tr><td><a href="https://github.com/denizkoekden/OpenLoch/blob/main/docs/modules/schematic.md">OpenLoch</a></td><td>{openloch}</td></tr>
+        <tr><td><a href="https://github.com/jfk-solutions/native-cad-viewer">Native CAD Viewer</a></td><td>{viewer}</td></tr>
+      </tbody>
+    </table>
+    <p class="small">{scope}</p>
+
+    <h2 id="check">{test}</h2>
+    <p>{exercise}</p>
+    <figure><img src="{path}demo.svg" alt="{alt}" width="1200" height="600"><figcaption>160 × 80 mm <span>DXF 2010 · 1:1</span></figcaption></figure>
+    <div class="links"><a download href="{path}demo.spl8">demo.spl8 ↓</a><a download href="{path}demo.dxf">demo.dxf ↓</a><a download href="{path}demo.svg">demo.svg ↓</a></div>
+    <p>{experiment}</p>
+    <p class="small">{caveat}</p>
+    <div class="links">
+      <a href="{repo}/blob/main/verification/compare_svg.py">{reproduce} ↗</a>
+      <a href="{repo}/issues/new?template=compatibility.yml">{report} ↗</a>
+    </div>
+    <h2 id="legacy">{older}</h2><p>{legacy_answer}</p>
+    <a class="win" href="{home}#convert">{convert} →</a>
+  </div>
+</article></main>
+<footer class="wrap">
+  <div class="row"><a href="{repo}">{source} ↗</a><a href="{repo}/discussions/categories/q-a">{question} ↗</a><a href="{repo}/discussions/categories/ideas">{idea} ↗</a></div>
+  <p class="small">{disclaimer}</p>
+</footer></body></html>

@@ -534,7 +534,7 @@ func (d *drawing) ends(o *Item, pts []Point) error {
 		case 5:
 			r := 2 * width
 			d.disk(o, tip.add(u.mul(min(r*.9, dist))), r, "SP_MARK", "dot_end", side)
-		case 1, 2, 4, 8, 9, 10, 11:
+		case 1, 2, 4, 6, 7, 8, 9, 10, 11, 12:
 			if err := d.marker(o, code, side, tip, u, width); err != nil {
 				return err
 			}

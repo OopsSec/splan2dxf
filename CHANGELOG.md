@@ -1,5 +1,21 @@
 # Changelog · История изменений
 
+## 1.2.1
+
+### English
+
+- Export hollow and filled diamond line ends and reverse hollow triangles. Sizes are estimated. The tests cover both orientations, duplicate vertices, fill order and background masks.
+- Give instructions for older drawings even if someone renamed a file with a legacy signature. Distinguish zero-byte input from a valid blank sheet.
+- Share the same parser between desktop and browser with separate limits. Sort BMP entries in browser archives and keep the previous download available after an error.
+- Add export guides in English, Russian and German and a reproducible SVG comparison.
+
+### Русский
+
+- Добавлены полые и закрашенные ромбы и обратные полые треугольники на концах линий. Размеры оценочные. Тесты проверяют оба направления, повторы вершин, порядок точек заливки и маски.
+- Для старых файлов, включая переименованные, появилась подсказка о пересохранении. Файл нулевого размера теперь отличается в диагностике от допустимого пустого листа.
+- Браузерная и настольная версии используют общий разбор схемы с разными лимитами. В браузере упорядочены BMP внутри архива и сохранена ссылка на предыдущий результат при ошибке.
+- Добавлены инструкции по экспорту на трёх языках и воспроизводимый пример сравнения с конвертацией SVG.
+
 ## 1.2.0
 
 ### English

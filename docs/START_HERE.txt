@@ -20,6 +20,10 @@ readable. Output uses editable text with Arial substitution and millimetres
 at 1:1. Check lettering, curves, special line styles and masks before use.
 The app does not verify circuit connections. The executable is unsigned.
 
+For older files, open the original in sPlan 8 and save a copy as .spl8.
+Help and ideas: https://github.com/aleksandrgapeev824/splan2dxf/discussions
+Export guide: https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/
+
 РУССКИЙ
 
 1. Распакуйте архив в папку.
@@ -43,3 +47,7 @@ SPlan8ToDXF.exe --zip "Плата.spl8". Перед открытием DXF ра�
 линий и маски. Программа не проверяет электрические связи. EXE не подписан.
 
 https://github.com/aleksandrgapeev824/splan2dxf
+
+Старые файлы откройте в sPlan 8 и сохраните копию в формате .spl8.
+Вопросы и идеи: https://github.com/aleksandrgapeev824/splan2dxf/discussions
+Об экспорте: https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/

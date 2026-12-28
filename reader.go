@@ -56,6 +56,7 @@ type splReader struct {
 	lang                 language
 	data                 []byte
 	pos, objects, budget int
+	budgetLimit          int
 	err                  error
 }
 
@@ -86,7 +87,11 @@ func (r *splReader) reserve(n int) bool {
 		return false
 	}
 	if n < 0 || n > r.budget {
-		r.fail(r.pos, r.lang.tr(msgDecodedSize), splMaxDecoded>>20)
+		limit := r.budgetLimit
+		if limit == 0 {
+			limit = splMaxDecoded
+		}
+		r.fail(r.pos, r.lang.tr(msgDecodedSize), limit>>20)
 		return false
 	}
 	r.budget -= n
@@ -620,10 +625,22 @@ func parseSPL(data []byte) ([]Sheet, error) {
 	return systemLanguage().parseSPL(data)
 }
 func (l language) parseSPL(data []byte) ([]Sheet, error) {
-	if len(data) > splMaxInput {
-		return nil, fmt.Errorf(l.tr(msgFileSize), splMaxInput>>20)
+	return l.parseWithLimits(data, splMaxInput, splMaxSheets, splMaxDecoded)
+}
+
+// Apply platform limits before allocating sheet arrays or decompressing bitmaps.
+// Both front ends share the same record reader and byte-offset diagnostics.
+func (l language) parseWithLimits(data []byte, maxInput, maxSheets, maxDecoded int) ([]Sheet, error) {
+	if len(data) == 0 {
+		return nil, fmt.Errorf("%s", l.tr(msgEmptyInput))
 	}
-	r := splReader{lang: l, data: data, budget: splMaxDecoded}
+	if len(data) > maxInput {
+		return nil, fmt.Errorf(l.tr(msgFileSize), maxInput>>20)
+	}
+	r := splReader{lang: l, data: data, budget: maxDecoded, budgetLimit: maxDecoded}
+	if len(data) >= 8 && string(data[:6]) == "\x07SPLAN" && data[6] >= '0' && data[6] <= '7' && data[7] >= '0' && data[7] <= '9' {
+		return nil, fmt.Errorf("0x0: %s", l.tr(msgLegacyFile))
+	}
 	if string(r.take(8)) != "\x07SPLAN80" {
 		return nil, fmt.Errorf("%s", l.tr(msgSignature))
 	}
@@ -631,7 +648,7 @@ func (l language) parseSPL(data []byte) ([]Sheet, error) {
 	r.text()
 	r.text()
 	r.take(4)
-	pages := r.count(l.tr(msgSheets), 1, splMaxSheets)
+	pages := r.count(l.tr(msgSheets), 1, maxSheets)
 	if pages == 0 {
 		r.fail(r.pos-4, l.tr(msgNoSheets))
 	}

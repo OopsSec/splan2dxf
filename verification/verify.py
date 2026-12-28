@@ -103,7 +103,9 @@ def verify(path, source):
         by_role = {}
         for e in items:
             by_role.setdefault(e.get_xdata("SPLAN8")[2].value, []).append(e)
-        check(len(by_role["marker_mask"]) == 2, "Missing hollow marker masks")
+        check(len(by_role["marker_mask"]) == 5, "Missing hollow marker masks")
+        check(all(e.dxf.layer == "SP_MARK" for role, group in by_role.items()
+                  if role != "path" for e in group), "Marker layer")
         circle, = by_role["open_circle"]
         near(circle.dxf.center, (10.5, 190, 0))
         near([circle.dxf.radius], [.6])
@@ -118,6 +120,28 @@ def verify(path, source):
         a, b = by_role["reverse_arrow"]
         near(a.dxf.vtx0, (12, 170, 0))
         near(b.dxf.vtx0, (28, 170, 0))
+        diamond, = by_role["open_diamond"]
+        solid, = by_role["filled_diamond"]
+        check(solid.dxftype() == "SOLID" and len(solid.vertices()) == 4, "Filled diamond")
+        # ezdxf returns the actual perimeter, accounting for DXF SOLID vertex order.
+        for point, target in zip(solid.vertices(), [(30.1, 140), (29.5, 140.6),
+                                                     (28.9, 140), (29.5, 139.4)]):
+            near(point, (*target, 0))
+        first, last = by_role["open_reverse_arrow"]
+        for outline, vertices in [
+            (diamond, [(9.9, 140), (10.5, 139.4), (11.1, 140), (10.5, 140.6)]),
+            (first, [(40, 178), (40.53, 180), (39.47, 180)]),
+            (last, [(40, 162), (39.47, 160), (40.53, 160)]),
+        ]:
+            check(outline.closed and len(outline) == len(vertices), "Open marker outline")
+            mask = items[items.index(outline)-1]
+            check(mask.dxftype() == "WIPEOUT", "Missing mask before marker")
+            boundary = mask.boundary_path_wcs()
+            check(len(boundary) == len(vertices)+1, "Marker mask closure")
+            for point, masked, target in zip(outline.vertices(), boundary, vertices):
+                near(point, target)
+                near(masked, (*target, 0))
+            near(boundary[-1], boundary[0])
         wire = items[-1]
         check(wire.dxf.linetype == "SP_DASH_2" and wire.dxf.flags & 128,
               "Dashed line continuity")

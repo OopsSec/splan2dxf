@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { crc32, inflateRawSync } from "node:zlib";
+import { crc32, deflateSync, inflateRawSync } from "node:zlib";
 
 const root = new URL("../build/pages/", import.meta.url);
 const read = name => readFileSync(new URL(name, root));
@@ -10,11 +10,33 @@ const base = "https://aleksandrgapeev824.github.io/splan2dxf/";
 const routes = { en: "", ru: "ru/", de: "de/" };
 const sitemap = read("sitemap.xml").toString();
 const entries = sitemap.match(/<url>[\s\S]*?<\/url>/g) ?? [];
-assert.equal(entries.length, 3);
+assert.equal(entries.length, 6);
+const guides = {en: "splan-to-dxf/", ru: "ru/splan-v-dxf/", de: "de/splan-in-dxf/"};
+const engine = createHash("sha256").update(read("worker.js")).update(read("wasm_exec.js"))
+  .update(read("converter.wasm")).digest("hex").slice(0, 12);
 
 for (const [lang, path] of Object.entries(routes)) {
   const page = read(path + "index.html").toString();
   const url = base + path;
+  assert.ok(page.includes('data-engine="' + engine + '"'));
+  assert.ok(page.includes('id="previous" hidden'));
+  const guide = read(guides[lang] + "index.html").toString();
+  const guideURL = base + guides[lang];
+  const guideEntry = entries.find(item => item.includes('<loc>' + guideURL + '</loc>'));
+  assert.ok(guideEntry);
+  assert.ok(guide.includes('rel="canonical" href="' + guideURL + '"'));
+  assert.ok(page.includes('href="' + guides[lang].slice(path.length) + '"'));
+  assert.match(guide, /SPLAN80/);
+  assert.match(guide, /QElectroTech/);
+  assert.match(guide, /abacom-online\.de\/PDF\/sPlan80_/);
+  const article = JSON.parse(guide.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  assert.equal(article["@type"], "TechArticle");
+  assert.equal(article.url, guideURL);
+  assert.equal(article.inLanguage, lang);
+  for (const [key, target] of Object.entries({...guides, "x-default": guides.en})) {
+    const alt = 'hreflang="' + key + '" href="' + base + target + '"';
+    assert.ok(guide.includes(alt) && guideEntry.includes(alt));
+  }
   const entry = entries.find(item => item.includes(`<loc>${url}</loc>`));
   assert.ok(entry, `Missing sitemap entry for ${url}`);
   for (const tag of [
@@ -90,33 +112,98 @@ pair.writeInt32LE(1, offset);
 const multi = convert(pair, "ru");
 checkResult(multi, "zip", 2);
 
-// Only the small, deflated, comment-free ZIP produced by the demo is expected.
 // Go streams entries, so read lengths and CRCs from the central directory.
-const zip = Buffer.from(multi.data);
-const end = zip.length - 22;
-assert.equal(zip.readUInt32LE(end), 0x06054b50);
-assert.equal(zip.readUInt16LE(end + 10), 2);
-let at = zip.readUInt32LE(end + 16);
-for (const name of ["Sheet_001.dxf", "Sheet_002.dxf"]) {
-  assert.equal(zip.readUInt32LE(at), 0x02014b50);
-  assert.equal(zip.readUInt16LE(at + 10), 8);
-  const nameEnd = at + 46 + zip.readUInt16LE(at + 28);
-  assert.equal(zip.toString("utf8", at + 46, nameEnd), name);
-  const local = zip.readUInt32LE(at + 42);
-  assert.equal(zip.readUInt32LE(local), 0x04034b50);
-  const start = local + 30 + zip.readUInt16LE(local + 26) + zip.readUInt16LE(local + 28);
-  const data = inflateRawSync(zip.subarray(start, start + zip.readUInt32LE(at + 20)));
-  assert.equal(data.length, zip.readUInt32LE(at + 24));
-  assert.equal(crc32(data), zip.readUInt32LE(at + 16));
+// Only small, deflated ZIPs without comments are expected in these tests.
+function readZip(bytes) {
+  const zip = Buffer.from(bytes);
+  const end = zip.length - 22;
+  assert.equal(zip.readUInt32LE(end), 0x06054b50);
+  const entries = new Map();
+  let at = zip.readUInt32LE(end + 16);
+  for (let i = 0; i < zip.readUInt16LE(end + 10); i++) {
+    assert.equal(zip.readUInt32LE(at), 0x02014b50);
+    assert.equal(zip.readUInt16LE(at + 10), 8);
+    const nameEnd = at + 46 + zip.readUInt16LE(at + 28);
+    const name = zip.toString("utf8", at + 46, nameEnd);
+    assert.ok(!entries.has(name), `Duplicate ZIP entry ${name}`);
+    const local = zip.readUInt32LE(at + 42);
+    assert.equal(zip.readUInt32LE(local), 0x04034b50);
+    const localNameEnd = local + 30 + zip.readUInt16LE(local + 26);
+    assert.equal(zip.toString("utf8", local + 30, localNameEnd), name);
+    const start = localNameEnd + zip.readUInt16LE(local + 28);
+    const data = inflateRawSync(zip.subarray(start, start + zip.readUInt32LE(at + 20)));
+    assert.equal(data.length, zip.readUInt32LE(at + 24));
+    assert.equal(crc32(data), zip.readUInt32LE(at + 16));
+    entries.set(name, data);
+    at = nameEnd + zip.readUInt16LE(at + 30) + zip.readUInt16LE(at + 32);
+  }
+  assert.equal(at, end);
+  return entries;
+}
+
+const drawings = readZip(multi.data);
+assert.deepEqual([...drawings.keys()], ["Sheet_001.dxf", "Sheet_002.dxf"]);
+for (const [name, data] of drawings) {
   // Metadata 1071 records the original byte position of each object.
   const shift = name === "Sheet_002.dxf" ? sheet.length : 0;
   const reference = expected.replace(/(1001\nSPLAN8\n1071\n)(\d+)/g,
     (_, prefix, pos) => prefix + (Number(pos) + shift));
   assert.ok(entities(data) === reference, `Unexpected DXF entities in ${name}`);
-  at = nameEnd + zip.readUInt16LE(at + 30) + zip.readUInt16LE(at + 32);
 }
-assert.equal(at, end);
 console.log("PASS  Two-sheet ZIP contains two valid DXF copies");
+
+// Replace the demo geometry with synthetic 1x1 RGB images. Even a single
+// sheet needs a ZIP, with one asset per distinct BMP, sorted as on desktop.
+function pixel(blue) {
+  const bmp = Buffer.alloc(58);
+  bmp.write("BM");
+  bmp.writeUInt32LE(bmp.length, 2);
+  bmp.writeUInt32LE(54, 10);
+  bmp.writeUInt32LE(40, 14);
+  bmp.writeInt32LE(1, 18);
+  bmp.writeInt32LE(1, 22);
+  bmp.writeUInt16LE(1, 26);
+  bmp.writeUInt16LE(24, 28);
+  bmp[54] = blue;
+  return bmp;
+}
+
+function image(bmp, size = bmp.length) {
+  const header = Buffer.alloc(56);
+  header[0] = 9;
+  [0, 0, 100, 0, 100, 100, 0, 100].forEach((v, i) => header.writeFloatLE(v, 24 + 4 * i));
+  const length = Buffer.alloc(4);
+  length.writeUInt32LE(size);
+  return Buffer.concat([header, deflateSync(Buffer.concat([length, bmp])), Buffer.alloc(4)]);
+}
+
+function withImages(records) {
+  const header = Buffer.from(sheet.subarray(0, 4 + 2 * sheet.readInt32LE(0) + 28));
+  header.writeInt32LE(records.length - 1, header.length - 4);
+  return Buffer.concat([input.subarray(0, offset + 4), header, ...records, sheet.subarray(-102)]);
+}
+
+const assets = new Map();
+for (const blue of [0, 1, 2, 3, 4]) {
+  const bmp = pixel(blue);
+  const hash = createHash("sha256").update(bmp).digest("hex").slice(0, 20);
+  assets.set(`SP_${hash}.bmp`, bmp);
+}
+const records = [...assets.values()].map(bmp => image(bmp));
+const raster = convert(withImages([...records, records[0]]), "en");
+assert.ifError(raster.error);
+assert.equal(raster.ext, "zip");
+assert.equal(raster.sheets, 1);
+assert.equal(raster.objects, records.length + 1);
+const files = readZip(raster.data);
+const names = [...assets.keys()].sort();
+assert.deepEqual([...files.keys()], ["Sheet_001.dxf", ...names]);
+for (const name of names) assert.deepEqual(files.get(name), assets.get(name));
+const rasterDXF = files.get("Sheet_001.dxf").toString().replaceAll("\r\n", "\n");
+const refs = rasterDXF.matchAll(/\n  1\n(SP_[a-f0-9]{20}\.bmp)\n/g);
+assert.deepEqual(Array.from(refs, match => match[1]).sort(), names);
+assert.equal(entities(rasterDXF).split("\nIMAGE\n").length - 1, raster.objects);
+console.log("PASS  Single raster sheet with sorted, deduplicated BMP assets");
 
 function rejected(data, lang, pattern) {
   const result = convert(data, lang);
@@ -125,6 +212,7 @@ function rejected(data, lang, pattern) {
 }
 rejected(Buffer.from("not a drawing"), "ru", /[а-я].*SPLAN80/i);
 rejected(pair.subarray(0, -1), "en", /Sheet 2/i);
+rejected(withImages([image(pixel(0), 33 << 20)]), "en", /32 MiB/);
 rejected(new Uint8Array((16 << 20) + 1), "en", /16 MiB/);
 pair.writeInt32LE(100, offset);
 rejected(pair, "en", /101.*100/);

@@ -98,6 +98,8 @@ const (
 	msgInputSize
 	msgNoName
 	msgBadExtension
+	msgLegacyFile
+	msgEmptyInput
 	msgNoWrite
 	msgSheetError
 	msgImageName
@@ -195,6 +197,8 @@ var messages = [messageCount][2]string{
 	msgRegular:        {"Choose a regular sPlan 8 file", "нужен обычный файл sPlan 8"},
 	msgInputSize:      {"File size exceeds 256 MiB", "файл превышает 256 МиБ"},
 	msgNoName:         {"Could not find an unused filename for the DXF", "не найдено свободное имя для DXF"},
+	msgLegacyFile:     {"Open the original .spl or .spl7 in sPlan 8 and save a copy as .spl8. Renaming the file does not convert it.", "откройте исходный .spl или .spl7 в sPlan 8 и сохраните копию в формате .spl8. Простое переименование не поможет."},
+	msgEmptyInput:     {"0x0: empty file. Choose a saved sPlan 8 drawing.", "0x0: пустой файл. Выберите сохранённый чертёж sPlan 8."},
 	msgBadExtension:   {"Select a .spl8 file created in sPlan 8", "выберите файл .spl8, созданный в sPlan 8"},
 	msgNoWrite:        {"Cannot write to the selected folder. Copy the drawing to Documents and try again (%w)", "нет доступа для записи в выбранную папку. Скопируйте схему в Документы и повторите попытку (%w)"},
 	msgSheetError:     {"Sheet %d: %w", "лист %d: %w"},

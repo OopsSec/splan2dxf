@@ -16,7 +16,7 @@ import (
 )
 
 const title = "sPlan 8 → DXF"
-const version = "1.2.0"
+const version = "1.2.1"
 
 type result struct {
 	files        []string
@@ -173,7 +173,11 @@ func (l language) convert(path, dir string) (result, error) {
 	return l.export(path, dir, false)
 }
 func (l language) export(path, dir string, archive bool) (res result, err error) {
-	if !strings.EqualFold(filepath.Ext(path), ".spl8") {
+	ext := filepath.Ext(path)
+	if strings.EqualFold(ext, ".spl") || strings.EqualFold(ext, ".spl7") {
+		return res, errors.New(l.tr(msgLegacyFile))
+	}
+	if !strings.EqualFold(ext, ".spl8") {
 		return res, errors.New(l.tr(msgBadExtension))
 	}
 	data, err := l.load(path)

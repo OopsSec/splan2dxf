@@ -11,7 +11,6 @@ import (
 	"fmt"
 	"io"
 	"sort"
-	"strings"
 	"syscall/js"
 )
 
@@ -29,44 +28,6 @@ func webLimit(l language) error {
 		return errors.New("Схема слишком сложна для браузера. Используйте настольную версию.")
 	}
 	return errors.New("This drawing is too complex for the browser. Use the desktop version.")
-}
-
-// Use the native record reader with smaller limits *before* allocating sheet
-// arrays and inflating bitmaps. The initial budget also caps the record count
-// since every item reserves at least 320 bytes.
-func webRead(l language, data []byte) ([]Sheet, error) {
-	r := splReader{lang: l, data: data, budget: webDecoded}
-	if string(r.take(8)) != "\x07SPLAN80" {
-		return nil, errors.New(l.tr(msgSignature))
-	}
-	r.take(9)
-	r.text()
-	r.text()
-	r.take(4)
-	count := r.count(l.tr(msgSheets), 1, webSheets)
-	if count == 0 {
-		r.fail(r.pos-4, "%s", l.tr(msgNoSheets))
-	}
-	// The reader's shared diagnostic quotes the desktop memory budget.
-	diagnostic := func(err error) error {
-		limit := l.tr(msgDecodedSize)
-		return errors.New(strings.Replace(err.Error(), fmt.Sprintf(limit, splMaxDecoded>>20),
-			fmt.Sprintf(limit, webDecoded>>20), 1))
-	}
-	if r.err != nil {
-		return nil, diagnostic(r.err)
-	}
-	sheets := make([]Sheet, count)
-	for i := range sheets {
-		s, n := r.sheetFields(r.text())
-		s.Items = r.items(n, 0)
-		s.Footer = r.footer(i == count-1)
-		if r.err != nil {
-			return nil, fmt.Errorf(l.tr(msgReadError), i+1, diagnostic(r.err))
-		}
-		sheets[i] = s
-	}
-	return sheets, nil
 }
 
 // The writer assembles one sheet's DXF sections before calling Write. Guard
@@ -112,7 +73,7 @@ func (w *webWriter) WriteString(s string) (int, error) {
 }
 
 func webConvert(l language, data []byte) (map[string]any, error) {
-	sheets, err := webRead(l, data)
+	sheets, err := l.parseWithLimits(data, webInput, webSheets, webDecoded)
 	if err != nil {
 		return nil, err
 	}
@@ -150,12 +111,18 @@ func webConvert(l language, data []byte) (map[string]any, error) {
 		texts += d.ntext
 	}
 	if archive != nil {
-		for name, bmp := range images {
+		// Match desktop ZIP order even when multiple sheets share assets.
+		names := make([]string, 0, len(images))
+		for name := range images {
+			names = append(names, name)
+		}
+		sort.Strings(names)
+		for _, name := range names {
 			w.dst, err = archive.Create(name)
 			if err != nil {
 				return nil, err
 			}
-			if _, err := w.Write(bmp); err != nil {
+			if _, err := w.Write(images[name]); err != nil {
 				return nil, err
 			}
 		}

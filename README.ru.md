@@ -11,6 +11,8 @@
 | В браузере | Один чертёж без установки программы | 16 МиБ, 100 листов |
 | Windows x64 | Работа без интернета, обработка папок и нескольких чертежей | 256 МиБ, 10 000 листов |
 
+**Есть ли в sPlan встроенный экспорт DXF?** В [руководстве ABACOM для sPlan 8.0 (стр. 94)](https://www.abacom-online.de/PDF/sPlan80_UK.pdf#page=94) перечислены JPG, PNG, BMP, EMF и SVG. [Сравнение способов перевода из sPlan в DXF](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/) поможет выбрать между исходным .spl8, SVG и QElectroTech и проверить результат в Автокаде.
+
 **Попробуйте на примере.** Преобразуйте [demo.spl8](https://raw.githubusercontent.com/aleksandrgapeev824/splan2dxf/main/examples/demo.spl8) или сразу откройте [demo.dxf](https://raw.githubusercontent.com/aleksandrgapeev824/splan2dxf/main/examples/demo.dxf) в САПР. Выберите надпись **330 Ω** и измените номинал резистора. На [тестовой схеме](examples/README.md#русский) можно редактировать все восемь надписей.
 
 <p align="center">

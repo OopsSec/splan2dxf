@@ -6,8 +6,10 @@ Only supported `.spl8` layouts are accepted. Check fonts and curves before print
 
 Поддерживаются известные варианты `.spl8`. Перед печатью проверьте шрифты и кривые.
 
-### v1.2.0
+### v1.2.1
 
-Run `SPlan8ToDXF.exe --zip "Board.spl8"` for a single archive with all sheets and images. This release improves endpoint symbols, dashed lines, long text and handling of damaged BMPs. It also fixes ambiguous labels and cleanup after Windows file collisions. [Compatibility](https://github.com/aleksandrgapeev824/splan2dxf/blob/v1.2.0/docs/COMPATIBILITY.md#english)
+DXF now includes hollow and filled diamond endpoints and hollow reverse triangles. Check their sizes against the original. The app now explains how to reopen older .spl and .spl7 drawings and identifies empty files. [Convert in your browser](https://aleksandrgapeev824.github.io/splan2dxf/) · [Compare conversion methods](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/)
 
-Команда `SPlan8ToDXF.exe --zip "Плата.spl8"` собирает листы и картинки в один архив. Улучшены окончания линий, штрихи и длинные подписи. Исправлены разбор неоднозначных надписей, обработка повреждённых BMP и откат при конфликте имён в Windows. [Совместимость](https://github.com/aleksandrgapeev824/splan2dxf/blob/v1.2.0/docs/COMPATIBILITY.md#русский)
+В DXF добавлены полые и закрашенные ромбы и обратные полые треугольники на концах линий. Сверьте их размеры с оригиналом. Программа распознаёт пустые файлы и подсказывает, как пересохранить старые .spl и .spl7. [Конвертер в браузере](https://aleksandrgapeev824.github.io/splan2dxf/ru/) · [Сравнение способов экспорта](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/)
+
+[Report a CAD test / Поделиться результатом проверки](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=compatibility.yml) · [Ideas / Предложения](https://github.com/aleksandrgapeev824/splan2dxf/discussions/categories/ideas)
