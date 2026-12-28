@@ -2,6 +2,8 @@
 
 ## English
 
+[SPLAN70 fixtures, comparison method and results](../docs/SPLAN7.md#english) · The browser check also opens the standalone HTML offline and verifies code page changes in searches, DXF and PDF.
+
 Run the Go unit tests from the repository root with `go test ./...`. They exercise the reader, DXF writer, file handling and command line. The optional end-to-end test below runs the compiled converter and reads the results with ezdxf. Python 3.10 or later is needed only for this check.
 
 ```sh
@@ -27,6 +29,8 @@ python verification/compare_svg.py --python /usr/bin/python3 --extensions /usr/s
 Adjust the paths for your installation. The extension interpreter needs Inkscape's Python dependencies. Use `--pythonpath` to specify their directory for those two processes only. Before audit, ezdxf counted **8 model-space TEXT entities and 3 GROUP objects** in the direct DXF. Both SVG exports, R12 (`dxf12_outlines.py`) and R14 (`dxf_outlines.py`), had **0 of each**. Results apply only to this sample and these settings.
 
 ## Русский
+
+[Проверка SPLAN70 и результаты](../docs/SPLAN7.md#русский) · Браузерный тест также открывает автономный HTML без сети и проверяет смену кодировки в поиске, DXF и PDF.
 
 Запустите модульные тесты из корня репозитория командой `go test ./...`. Они проверяют чтение схемы, запись DXF, работу с файлами и командную строку. Для дополнительной проверки готовой программы нужен Python 3.10 или новее и библиотека ezdxf.
 

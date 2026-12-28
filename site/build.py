@@ -1,13 +1,16 @@
 """Build only the public assets. Run from the repository root."""
+import argparse
 import base64
 import hashlib
 import json
 import os
 import shutil
 import subprocess
+import tempfile
 from html import escape
 from pathlib import Path
 
+from offline import make_viewer
 from guides import GUIDES
 from routes import GUIDE, HOME, VIEW
 from view import VIEW_TEXT
@@ -50,7 +53,7 @@ def render(lang, routes, template, schema_type, alternates, assets):
     }
     if is_app:
         meta.update({
-            "name": "splan2dxf" if routes is HOME else "splan2dxf · SPL8 Viewer", "applicationCategory": "DesignApplication",
+            "name": "splan2dxf" if routes is HOME else "splan2dxf · SPL7 / SPL8 Viewer", "applicationCategory": "DesignApplication",
             "operatingSystem": "Web, Windows x64" if routes is HOME else "Web",
             "license": REPO + "/blob/main/LICENSE",
             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
@@ -89,6 +92,17 @@ def render(lang, routes, template, schema_type, alternates, assets):
     return template.format(head=HEAD.format(**params), **params)
 
 
+def compile_engine(folder):
+    goroot = Path(subprocess.check_output(["go", "env", "GOROOT"], text=True).strip())
+    shutil.copyfile(goroot / "lib/wasm/wasm_exec.js", folder / "wasm_exec.js")
+    subprocess.run([
+        "go", "build", "-trimpath", "-buildvcs=false", "-ldflags=-s -w",
+        "-o", str(folder / "converter.wasm"), "reader.go", "legacy7.go", "bitmap.go", "dxf.go",
+        "markers.go", "preview.go", "locale.go", "web_wasm.go",
+    ], env={**os.environ, "GOOS": "js", "GOARCH": "wasm", "CGO_ENABLED": "0", "GOFLAGS": ""}, check=True)
+    make_viewer(folder, REPO)
+
+
 def build():
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -98,13 +112,7 @@ def build():
                 "site/social.png", "site/viewer-card.png", "examples/demo.spl8", "examples/variants.spl8", "examples/demo.dxf",
                 "examples/demo.svg", "docs/splan2dxf-ru.png", "docs/splan2dxf-ru.svg", "NOTICES.txt", "LICENSE"):
         shutil.copyfile(src, OUT / Path(src).name)
-    goroot = Path(subprocess.check_output(["go", "env", "GOROOT"], text=True).strip())
-    shutil.copyfile(goroot / "lib/wasm/wasm_exec.js", OUT / "wasm_exec.js")
-    subprocess.run([
-        "go", "build", "-trimpath", "-buildvcs=false", "-ldflags=-s -w",
-        "-o", str(OUT / "converter.wasm"), "reader.go", "bitmap.go", "dxf.go",
-        "markers.go", "preview.go", "locale.go", "web_wasm.go",
-    ], env={**os.environ, "GOOS": "js", "GOARCH": "wasm", "CGO_ENABLED": "0"}, check=True)
+    compile_engine(OUT)
     assets = dict(print_js=revision("print.js"), ruler_js=revision("ruler.js"),
                   preview=revision("preview.js"), css=revision("site.css"), app=revision("app.js"),
                   engine=revision("worker.js", "wasm_exec.js", "converter.wasm"))
@@ -133,4 +141,13 @@ def build():
 
 
 if __name__ == "__main__":
-    build()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--offline", type=Path, help="Build just the standalone viewer at this path.")
+    args = parser.parse_args()
+    if args.offline:
+        with tempfile.TemporaryDirectory() as tmp:
+            compile_engine(Path(tmp))
+            args.offline.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(Path(tmp) / "SPlanViewer.html", args.offline)
+    else:
+        build()

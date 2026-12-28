@@ -7,7 +7,7 @@
           <circle cx="17" cy="30" r="2.5" fill="currentColor"/><circle cx="38" cy="23" r="2.5" fill="currentColor"/>
         </svg>
         <strong>{drop}</strong><span class="small">{limit}</span>
-        <input id="file" type="file" hidden>
+        <input id="file" type="file" accept=".spl7,.spl8" hidden>
         <button class="primary" id="choose" disabled>{choose}</button>
         <button class="demo" id="demo" disabled>{trydemo}</button>
       </div>
@@ -50,6 +50,12 @@
           <button type="button" id="measure" aria-pressed="false" hidden>{measure}</button>
         </div>
       </div>
+      <label id="legacy-options" hidden>{encoding_label}
+        <select id="encoding">
+          <option value="1251">{east}</option>
+          <option value="1252">{west}</option>
+        </select>
+      </label>
       <div id="scope-note" class="small" data-note="{unsearched}" hidden></div>
       <div id="ruler-tools" hidden>
         <label><input id="snap" type="checkbox" checked> {snap}</label>

@@ -1,5 +1,6 @@
 "use strict";
 (() => {
+  const local = window.splanOffline;
   const base = document.currentScript.src;
   const area = document.getElementById("convert");
   const file = document.getElementById("file");
@@ -15,15 +16,15 @@
   const share = document.getElementById("share");
   const shareStatus = document.getElementById("share-status");
   const previous = document.getElementById("previous");
-  const engine = new URL("worker.js", base);
-  engine.searchParams.set("v", area.dataset.engine);
+  const engine = local ? local.worker : new URL("worker.js", base);
+  if (!local) engine.searchParams.set("v", area.dataset.engine);
   const maxBytes = 16 * 1024 * 1024;
   let download, notes;
   status.tabIndex = -1;
 
   // Never include a file name, blob URL, query string or fragment in a shared link.
-  share.hidden = false;
-  share.onclick = async () => {
+  if (share) share.hidden = false;
+  if (share) share.onclick = async () => {
     const link = document.querySelector('link[rel="canonical"]').href;
     try {
       await navigator.clipboard.writeText(link);
@@ -41,14 +42,14 @@
     if (error) status.focus();
   }
 
-  async function preview(output) {
+  async function preview(output, reopen) {
     // The download must remain usable even if the optional preview fails.
     try {
-      if (typeof window !== "undefined") await window.splanPreview?.(output, download.download, download.href);
+      if (typeof window !== "undefined") await window.splanPreview?.(output, download.download, download.href, reopen);
     } catch {}
   }
 
-  function showResult(output, inputName) {
+  function showResult(output, inputName, source, reopen) {
     if (output.failed || output.error || !output.data?.byteLength ||
         !["dxf", "zip"].includes(output.ext)) {
       message(output.error || copy.failed, true);
@@ -73,23 +74,37 @@
     previous.replaceChildren();
     previous.hidden = true;
     download = link;
+    output.sourceName = inputName;
+    const encoding = document.getElementById("encoding");
+    if (encoding) {
+      encoding.parentElement.hidden = !output.encoding;
+      encoding.value = output.encoding || "";
+      // Keep a File only for the current legacy drawing, never persist the bytes.
+      encoding.onchange = output.encoding && source ? () => {
+        const selected = encoding.value;
+        encoding.value = output.encoding;
+        document.getElementById("drawing").close();
+        void convert([source], "", selected);
+      } : null;
+    }
     notes = details;
     message([copy.done, copy.sheets + " " + sheets, copy.objects + " " + objects,
       copy.texts + " " + texts].join(" · "));
     status.append(document.createElement("br"), link, notes);
     feedback.hidden = false;
     link.focus();
-    void preview(output);
+    void preview(output, reopen);
   }
 
   async function readDemo(signal, name) {
+    if (local) return local.read(name);
     const response = await fetch(new URL(name, base), {signal});
     if (!response.ok) throw new Error();
     return response.arrayBuffer();
   }
 
   // Use a fresh worker per drawing to release the Go heap and all file data.
-  async function convert(files, sample = "") {
+  async function convert(files, sample = "", encoding = "auto") {
     if (choose.disabled) return;
     if (download && previous.hidden) {
       download.textContent = copy.previous + " " + download.download + " ↓";
@@ -102,8 +117,8 @@
     if (!sample) {
       if (files.length !== 1) return message(copy.invalid, true);
       const {name, size} = source;
-      if (/\.spl7?$/i.test(name)) return message(copy.legacy, true);
-      if (!/\.spl8$/i.test(name)) return message(copy.invalid, true);
+      if (/\.spl$/i.test(name)) return message(copy.legacy, true);
+      if (!/\.spl[78]$/i.test(name)) return message(copy.invalid, true);
       if (!size) return message(copy.empty, true);
       if (size > maxBytes) return message(copy.size, true);
     }
@@ -135,8 +150,9 @@
       if (!buffer.byteLength) return message(copy.empty, true);
       if (buffer.byteLength > maxBytes) return message(copy.size, true);
       const header = String.fromCharCode(...new Uint8Array(buffer, 0, Math.min(8, buffer.byteLength)));
-      if (/^\x07SPLAN[0-7]\d$/.test(header)) return message(copy.legacy, true);
-      if (header !== "\x07SPLAN80") return message(copy.signature, true);
+      if (header !== "\x07SPLAN70" && header !== "\x07SPLAN80") {
+        return message(/^\x07SPLAN[0-7]\d$/.test(header) ? copy.legacy : copy.signature, true);
+      }
       phase.textContent = copy.loading;
       worker = new Worker(engine);
       const result = new Promise((resolve, reject) => {
@@ -145,9 +161,10 @@
           else resolve(data);
         };
         worker.onerror = worker.onmessageerror = reject;
-        worker.postMessage({buffer, lang, libreCAD}, [buffer]);
+        const wasm = local?.read("wasm");
+        worker.postMessage({buffer, lang, libreCAD, encoding, wasm}, wasm ? [buffer, wasm] : [buffer]);
       });
-      showResult(await Promise.race([result, stopped]), sample || source.name);
+      showResult(await Promise.race([result, stopped]), sample || source.name, source, encoding !== "auto");
     } catch {
       if (timedOut) message(copy.timeout, true);
       else if (controller.signal.aborted) message(copy.cancelled);

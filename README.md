@@ -1,17 +1,19 @@
 <div align="center">
   <img src="res/icon.svg" alt="splan2dxf" width="64">
-  <h1>sPlan 8 viewer and DXF converter for AutoCAD</h1>
-  <p>splan2dxf converts <code>.spl8</code> schematics to editable DXF drawings at 1:1 scale. Your files stay on your device.</p>
-  <p><b><a href="https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/">View an .spl8 file</a></b> · <b><a href="https://aleksandrgapeev824.github.io/splan2dxf/">Convert in your browser</a></b> · <b><a href="https://github.com/aleksandrgapeev824/splan2dxf/releases/latest">Download for Windows x64</a></b> · <a href="SUPPORT.md#english">Get help</a></p>
+  <h1>sPlan 7 and 8 viewer and DXF converter for AutoCAD</h1>
+  <p>splan2dxf converts <code>.spl8</code> and <code>.spl7</code> (beta) schematics to editable DXF drawings at 1:1 scale. Your files stay on your device.</p>
+  <p><b><a href="https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/">View .spl7 or .spl8</a></b> · <b><a href="https://aleksandrgapeev824.github.io/splan2dxf/">Convert in your browser</a></b> · <b><a href="https://github.com/aleksandrgapeev824/splan2dxf/releases/latest">Download for Windows x64</a></b> · <a href="SUPPORT.md#english">Get help</a></p>
   <p><b>English</b> · <a href="README.ru.md">Русский</a> · <a href="https://aleksandrgapeev824.github.io/splan2dxf/de/">Deutsch (Web)</a> · <a href="docs/QUICKSTART.de.md">Windows-Anleitung</a></p>
 </div>
 
 | Version | Best for | Maximum per project |
 | --- | --- | --- |
-| Browser | One drawing, no installation | 16 MiB, 100 sheets |
+| Browser or offline HTML | One drawing, no installation | 16 MiB, 100 sheets |
 | Windows x64 | Offline work, folders and batch conversion | 256 MiB, 10,000 sheets |
 
-**[Open the SPL8 viewer](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/)** or [launch the example](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#demo). Search the sheet for `330`, zoom with the mouse wheel and drag to pan. Use the sheet selector to change pages. You can save a vector sheet as SVG. The preview uses the generated DXF geometry, with approximate text and stroke rendering. Large bitmaps use thumbnails. Missing images are marked with dashed boxes. Keep the full DXF bundle for CAD. [Viewer limits](docs/LIMITS.md#viewer)
+**To work offline**, extract [SPlan8ToDXF_Win64.zip](https://github.com/aleksandrgapeev824/splan2dxf/releases/latest/download/SPlan8ToDXF_Win64.zip). Open `SPlanViewer.html` in a modern browser and drop your drawing onto the page. The HTML file works on its own. For folders, use the Windows EXE.
+
+**[Open the browser viewer](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/)** or [launch the example](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#demo). Search the sheet for `330`, zoom with the mouse wheel and drag to pan. Use the sheet selector to change pages. You can save a vector sheet as SVG. The preview uses the generated DXF geometry, with approximate text and stroke rendering. Large bitmaps use thumbnails. Missing images are marked with dashed boxes. Keep the full DXF bundle for CAD. [Viewer limits](docs/LIMITS.md#viewer)
 
 [Try three sheets](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#sheets) · [Compare ABACOM, OpenLoch, QElectroTech and other tools](docs/COMPARISON.md#english)
 
@@ -29,7 +31,7 @@ Use Ctrl+F and search for `470` to jump to the second sheet. Click Fit, then Mea
 
 ### In your browser
 
-Open the [browser converter](https://aleksandrgapeev824.github.io/splan2dxf/) and select a `.spl8` file. Conversion runs locally without uploading the drawing. A single sheet without images downloads as a DXF. For multiple sheets or embedded images, extract the entire ZIP before opening the DXFs. If the drawing exceeds the browser's memory or output limits, use the Windows version.
+Open the [browser converter](https://aleksandrgapeev824.github.io/splan2dxf/) and select a `.spl8` or `.spl7` file. Conversion runs locally without uploading the drawing. A single sheet without images downloads as a DXF. For multiple sheets or embedded images, extract the entire ZIP before opening the DXFs. If the drawing exceeds the browser's memory or output limits, use the Windows version.
 
 ### On Windows
 
@@ -56,7 +58,7 @@ Existing files are preserved. A damaged second sheet stops that drawing before a
 | Hidden labels and masks | Disabled SP_HIDDEN layer and WIPEOUT objects |
 | Embedded raster images | IMAGE references with separate BMPs |
 
-**Supported files.** The reader supports known uncompressed SPLAN80 layouts. Save older `.spl` and `.spl7` drawings in sPlan 8 first. Unknown layouts can fail with a location in the file. The output format is DXF. To create a DWG, open the DXF in a CAD editor that can save DWG.
+**Supported files.** The reader supports known uncompressed SPLAN80 and [SPLAN70 (beta)](docs/SPLAN7.md#english) layouts. Check accents, line ends and junctions. Save old `.spl` or unsupported files as separate copies in sPlan 8. Unknown layouts can fail with a location in the file. The output format is DXF. To create a DWG, open the DXF in a CAD editor that can save DWG.
 
 Review fonts, special line endings, masks, arcs and ellipses before plotting. Some curves use their stored vertices. Electrical connectivity and component logic are outside the export. [Desktop file and resource limits](docs/LIMITS.md#english).
 
@@ -77,6 +79,7 @@ start "" /wait SPlan8ToDXF.exe --quiet --lang en -o "DXF" "My drawings"
 echo %ERRORLEVEL%
 ```
 
+- `--encoding auto` detects the code page for each sPlan 7 project. For Cyrillic try `SPlan8ToDXF.exe --encoding 1251 "Board.spl7"`. Use `1252` for Western European text. The viewer has the same options above the drawing. sPlan 8 always uses Unicode.
 - `--lang en` and `--lang ru` override language detection for this run. The default is Russian on Russian-language systems and English otherwise. Windows supplies the native button labels.
 - `--librecad` selects the LibreCAD `lc_opengost-ar` text style and standard line pattern names. In the browser, tick the LibreCAD option before choosing a file. [Test results](docs/COMPATIBILITY.md#english)
 - `--zip` creates one archive per project. Existing archives are kept.

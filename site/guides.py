@@ -23,7 +23,7 @@ GUIDES = {
         experiment="В прямом DXF из demo.spl8 мы насчитали 8 объектов TEXT и 3 группы GROUP. Экспорт demo.svg через модули DXF R12 и R14 из Inkscape 1.4 с настройками по умолчанию дал по 0 TEXT и 0 GROUP.",
         caveat="Для сравнения взято SVG-превью, построенное из демонстрационного DXF и дополненное сеткой. Штатный SVG из sPlan в этом тесте не использовался. Результат относится к указанным файлам и настройкам.",
         reproduce="Повторить проверку", older="Что делать со старыми .spl и .spl7?",
-        legacy_answer="Откройте оригинал в совместимой версии sPlan 8 и сохраните отдельную копию в формате .spl8. Смена расширения не изменит данные внутри. Сверьте с оригиналом все листы и подписи.",
+        legacy_answer="Попробуйте открыть .spl7 напрямую. Поддержка пока в бета-версии. Если буквы искажены, смените кодировку над схемой. Для .spl или неподдерживаемых объектов сохраните отдельную копию в sPlan 8 как .spl8.",
     ),
     "en": dict(
         title="How to convert sPlan 8 schematics to DXF for AutoCAD",
@@ -47,7 +47,7 @@ GUIDES = {
         experiment="The direct DXF from demo.spl8 contained 8 TEXT entities and 3 GROUP objects. Converting demo.svg with the Inkscape 1.4 DXF R12 and R14 extensions at their defaults produced 0 TEXT and 0 GROUP objects in each output.",
         caveat="The input SVG is a preview generated from the sample DXF with a grid added. The test did not use a native sPlan SVG export. These results apply only to the files and settings described here.",
         reproduce="Reproduce the check", older="What about .spl and .spl7 files?",
-        legacy_answer="Open the original in a compatible copy of sPlan 8 and save a separate .spl8 file. Renaming the extension does not convert the contents. Compare all sheets and labels with the original.",
+        legacy_answer="Try .spl7 directly (beta). If accents or Cyrillic look wrong, change the encoding above the drawing. For .spl or unsupported objects, save a separate .spl8 copy from sPlan 8.",
     ),
     "de": dict(
         title="sPlan 8 in DXF umwandeln und in AutoCAD öffnen",
@@ -71,6 +71,6 @@ GUIDES = {
         experiment="Die direkt aus demo.spl8 erzeugte DXF-Datei enthielt 8 TEXT-Objekte und 3 GROUP-Objekte. Beim Export von demo.svg mit den DXF-Erweiterungen R12 und R14 von Inkscape 1.4 ergaben sich mit den Standardeinstellungen jeweils 0 TEXT- und 0 GROUP-Objekte.",
         caveat="Als SVG diente eine aus der Beispiel-DXF erzeugte Vorschau mit zusätzlichem Punktraster. Ein SVG-Export direkt aus sPlan wurde nicht getestet. Die Ergebnisse gelten nur für die genannten Dateien und Einstellungen.",
         reproduce="Prüfung wiederholen", older="Wie lassen sich ältere .spl- und .spl7-Dateien umwandeln?",
-        legacy_answer="Öffnen Sie das Original in einer kompatiblen Version von sPlan 8 und speichern Sie eine Kopie als .spl8. Umbenennen allein ändert den Dateiinhalt nicht. Vergleichen Sie alle Blätter und Beschriftungen mit dem Original.",
+        legacy_answer="Öffnen Sie .spl7 direkt (Beta). Bei falsch angezeigten Buchstaben wechseln Sie den Zeichensatz über dem Schaltplan. Für .spl oder nicht unterstützte Objekte speichern Sie eine separate Kopie als .spl8 in sPlan 8.",
     ),
 }

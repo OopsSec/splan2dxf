@@ -4,6 +4,7 @@ import hashlib
 import os
 import re
 import subprocess
+import sys
 import tempfile
 import zipfile
 
@@ -43,7 +44,12 @@ def main():
         data = binary.read_bytes()
         if data[:2] != b"MZ" or version.encode("utf-16-le") not in data:
             raise SystemExit("Missing or stale Win64 resources. Rebuild app_windows_amd64.syso")
+        viewer = Path(folder) / "SPlanViewer.html"
+        subprocess.run([sys.executable, "site/build.py", "--offline", str(viewer)], cwd=ROOT, check=True)
+        if not viewer.read_bytes().startswith(b"<!doctype html>"):
+            raise SystemExit("Invalid offline viewer")
         files = {
+            viewer.name: viewer.read_bytes(),
             EXE: data,
             "START_HERE.txt": b"\xef\xbb\xbf" + windows_text("docs/START_HERE.txt"),
             "LICENSE.txt": windows_text("LICENSE"),
@@ -63,6 +69,7 @@ def main():
         digest = f"{sha256(archive.read_bytes())}  {PACKAGE}\n"
         archive.replace(OUT / PACKAGE)
         binary.replace(OUT / EXE)
+        viewer.replace(OUT / viewer.name)
         (OUT / "SHA256SUMS.txt").write_bytes(digest.encode("ascii"))
         print(f"v{version}\n{digest}{sha256(data)}  {EXE}")
 

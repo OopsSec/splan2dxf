@@ -24,7 +24,7 @@ func TestMessageCatalog(t *testing.T) {
 	}
 	for _, l := range []language{english, russian} {
 		parts := strings.Split(l.tr(msgFilter), "\x00")
-		if len(parts) != 6 || parts[1] != "*.spl8" || parts[3] != "*.*" || parts[4] != "" || parts[5] != "" {
+		if len(parts) != 6 || parts[1] != "*.spl8;*.spl7" || parts[3] != "*.*" || parts[4] != "" || parts[5] != "" {
 			t.Fatalf("invalid Win32 file filter: %q", parts)
 		}
 		if strings.ContainsRune(l.tr(msgPicker), 0) {
@@ -91,7 +91,7 @@ func TestLocalizedCLI(t *testing.T) {
 		{[]string{"--lang", "en", good}, 0, []string{"Drawing saved", "Scale 1:1"}},
 		{[]string{"--lang", "ru", good}, 0, []string{"Чертёж сохранён", "Масштаб 1:1"}},
 		{[]string{"--lang=ru"}, 2, []string{"Не указан файл"}},
-		{[]string{"--lang=en"}, 2, []string{"No .spl8 file specified"}},
+		{[]string{"--lang=en"}, 2, []string{"No .spl8 or .spl7 file specified"}},
 		{[]string{"--lang=xx", good}, 2, []string{"--lang en", "--lang ru"}},
 	} {
 		var out, errOut bytes.Buffer
@@ -142,14 +142,14 @@ func TestLocaleIndependentDrawing(t *testing.T) {
 
 func TestInputGuidance(t *testing.T) {
 	for _, l := range []language{english, russian} {
-		for _, filename := range []string{"old.SPL", "old.sPl7"} {
+		for _, filename := range []string{"old.SPL", "old.sPl"} {
 			_, err := l.convert(filename, "")
 			if err == nil || err.Error() != l.tr(msgLegacyFile) {
 				t.Fatalf("wrong extension diagnostic for %s: %v", filename, err)
 			}
 		}
 		for data, key := range map[string]messageKey{
-			"": msgEmptyInput, "\x07SPLAN70": msgLegacyFile, "\x07SPLAN60": msgLegacyFile,
+			"": msgEmptyInput, "\x07SPLAN71": msgLegacyFile, "\x07SPLAN60": msgLegacyFile,
 			"\x07SPLAN7": msgSignature, "\x07SPLAN90": msgSignature, "\x07SPLAN7x": msgSignature,
 		} {
 			_, err := l.parseSPL([]byte(data))

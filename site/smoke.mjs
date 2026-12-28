@@ -92,6 +92,33 @@ for (const [lang, path] of Object.entries(routes)) {
 }
 console.log("PASS  English, Russian and German pages, metadata and sitemap");
 
+const offline = read("SPlanViewer.html").toString();
+assert.ok(offline.includes("connect-src 'none'"));
+assert.ok(!/<script\b[^>]*\ssrc=|<link\b[^>]*\bstylesheet/i.test(offline));
+for (const source of [
+  offline.match(/<script>([\s\S]*?)<\/script>/)?.[1],
+  offline.match(/<style id="viewer-style">([\s\S]*?)<\/style>/)?.[1],
+]) {
+  assert.ok(source);
+  const hash = createHash("sha256").update(source).digest("base64");
+  assert.ok(offline.includes("'sha256-" + hash + "'"), "Inline asset blocked by CSP");
+}
+for (const name of ["converter.wasm", "demo.spl8", "variants.spl8"]) {
+  const id = name === "converter.wasm" ? "wasm" : name;
+  const data = offline.split('id="data-' + id + '">')[1].split("</script>")[0];
+  assert.ok(Buffer.from(data, "base64").equals(read(name)), "Stale offline asset " + name);
+}
+for (const lang of Object.keys(routes)) {
+  assert.ok(offline.includes('id="ui-' + lang + '"'));
+  for (const path of [routes[lang], views[lang]]) {
+    const html = read(path + "index.html").toString();
+    const link = "../".repeat(path.split("/").length - 1) + "SPlanViewer.html";
+    assert.ok(html.includes('download="SPlanViewer.html" href="' + link + '"'));
+    assert.ok(html.includes('accept=".spl7,.spl8"') && html.includes('id="encoding"'));
+  }
+}
+console.log("PASS  Offline runtime, examples, integrity and localized download links");
+
 await import(new URL("wasm_exec.js", root));
 const go = new globalThis.Go();
 const { instance } = await WebAssembly.instantiate(read("converter.wasm"), go.importObject);

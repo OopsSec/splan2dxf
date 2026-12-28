@@ -6,6 +6,8 @@
 
 ## English
 
+`python3 site/build.py --offline dist/SPlanViewer.html` builds just the portable viewer. The normal site build and the Windows package also include it. It embeds the same WebAssembly, worker and demo files. No HTTP server is required to open this file. Check it via `file://` with networking disabled. The Node smoke test verifies the embedded binaries and script/style hashes.
+
 From the project root, use Go 1.25.5, Python 3.12 and Node 24. No package installation is needed.
 
 ~~~sh
@@ -24,6 +26,8 @@ Use view.py for viewer labels and guides. The viewer opens a local SVG built fro
 Use translations.py for the converter and guides.py for the export guides. Detailed diagnostics use the Go messages in locale.go. German uses English diagnostics. The build copies an explicit allowlist to build/pages. On the main repository, the deployment workflow compares the three converter pages, three viewer pages and three export guides with their previous public versions. After a successful deployment it can notify [IndexNow](https://www.indexnow.org/documentation) about changed URLs only. The verification key is public and scoped to the project path. Preview builds do not submit URLs.
 
 ## Русский
+
+`python3 site/build.py --offline dist/SPlanViewer.html` собирает автономный просмотрщик. Этот же файл входит в обычную сборку сайта и в архив Windows. Внутри находятся WebAssembly, обработчик и примеры. Откройте файл через `file://` без сети и веб-сервера. Тест Node сверяет встроенные данные и контрольные суммы сценария и стилей.
 
 Запустите команды выше из корня проекта с Go 1.25.5, Python 3.12 и Node 24. На [локальном сайте](http://127.0.0.1:8000/ru/) проверьте пример, скачивание DXF, ошибочный файл, повторную конвертацию и переключение языка. Автотест сверяет метаданные страниц, объекты DXF, архив двух листов и обработку ошибок.
 

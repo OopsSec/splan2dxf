@@ -1,10 +1,14 @@
-splan2dxf  |  sPlan 8 → DXF  |  Windows x64
+splan2dxf  |  sPlan 7 / 8 → DXF  |  Windows x64
 English  •  Русский ниже
 
 1. Extract the ZIP into a folder.
-2. Drop a .spl8 file onto SPlan8ToDXF.exe, or double-click the program
+2. To view a schematic, open SPlanViewer.html in a modern browser.
+   Drop a .spl8 or .spl7 drawing onto the page. Works offline.
+   Search across sheets, measure in mm, print to PDF or save a DXF.
+   The viewer accepts one project at a time, up to 16 MiB and 100 sheets.
+3. To convert directly, drop a file onto SPlan8ToDXF.exe, or double-click the program
    and select one or more drawings. You can also drop a folder.
-3. Open the DXF next to your input. Existing files are kept.
+4. Open the DXF next to your input. Existing files are kept.
    Repeated runs add (2), (3) and so on. Each sheet gets its own DXF.
 
 Keep any SP_*.bmp files beside the DXF. No installation or network is
@@ -15,12 +19,15 @@ the language for one run.
 To share all sheets and images, run SPlan8ToDXF.exe --zip "Board.spl8"
 in Command Prompt. Extract the entire Board.zip before opening the DXF.
 
-Only supported sPlan 8 files work. Older .spl and .spl7 files are not
-readable. Output uses editable text with Arial substitution and millimetres
+sPlan 7 import is in beta. If the letters look wrong, switch between
+1251 (Cyrillic) and 1252 (Western) in the viewer, or run
+SPlan8ToDXF.exe --encoding 1251 "Board.spl7" in Command Prompt.
+For .spl or unsupported layouts, save a copy in sPlan 8 first.
+
+Output uses editable text with Arial substitution and millimetres
 at 1:1. Check lettering, curves, special line styles and masks before use.
 The app does not verify circuit connections. The executable is unsigned.
 
-For older files, open the original in sPlan 8 and save a copy as .spl8.
 Help and ideas: https://github.com/aleksandrgapeev824/splan2dxf/discussions
 Browser viewer: https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/
 For LibreCAD, try SPlan8ToDXF.exe --librecad "Board.spl8".
@@ -29,9 +36,13 @@ Export guide: https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/
 РУССКИЙ
 
 1. Распакуйте архив в папку.
-2. Перетащите файл .spl8 на значок SPlan8ToDXF.exe или запустите программу
+2. Для просмотра откройте SPlanViewer.html в современном браузере.
+   Перетащите .spl8 или .spl7 в окно. Интернет не нужен. Доступны
+   поиск по листам, линейка, печать в PDF и сохранение DXF.
+   За один раз можно открыть один проект до 16 МиБ и 100 листов.
+3. Для конвертации перетащите файл на SPlan8ToDXF.exe или запустите его
    двойным щелчком и выберите чертежи. Можно перетащить целую папку.
-3. Откройте DXF рядом с исходником. При повторном запуске к имени добавится
+4. Откройте DXF рядом с исходником. При повторном запуске к имени добавится
    (2), (3) и так далее. Каждый лист сохраняется в отдельный DXF.
 
 Если рядом появились файлы SP_*.bmp, храните их вместе с DXF. Программа
@@ -43,14 +54,18 @@ SPlan8ToDXF.exe --lang ru в cmd включит русский язык на о�
 SPlan8ToDXF.exe --zip "Плата.spl8". Перед открытием DXF распакуйте
 полученный архив Плата.zip целиком в отдельную папку.
 
-Поддерживаются известные варианты sPlan 8. Старые .spl и .spl7 не читаются.
+Поддержка sPlan 7 пока в бета-версии. Если буквы искажены, выберите
+1251 для кириллицы или 1252 для западноевропейского текста в окне
+просмотра. Для командной строки подойдёт, например, такая команда
+SPlan8ToDXF.exe --encoding 1251 "Плата.spl7"
+Для .spl и неподдерживаемых вариантов сохраните копию в sPlan 8.
+
 Масштаб модели 1:1, единицы — миллиметры. Надписи можно редактировать.
 Для них используется Arial. До печати проверьте текст, кривые, особые типы
 линий и маски. Программа не проверяет электрические связи. EXE не подписан.
 
 https://github.com/aleksandrgapeev824/splan2dxf
 
-Старые файлы откройте в sPlan 8 и сохраните копию в формате .spl8.
 Вопросы и идеи: https://github.com/aleksandrgapeev824/splan2dxf/discussions
 Просмотр схем в браузере: https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/
 Для LibreCAD попробуйте SPlan8ToDXF.exe --librecad "Плата.spl8".

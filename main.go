@@ -16,8 +16,8 @@ import (
 	"strings"
 )
 
-const title = "sPlan 8 → DXF"
-const version = "1.4.0"
+const title = "sPlan 7 / 8 → DXF"
+const version = "1.5.0"
 
 type result struct {
 	files        []string
@@ -175,18 +175,26 @@ func (l language) convert(path, dir string) (result, error) {
 	return l.export(path, dir, false, false)
 }
 func (l language) export(path, dir string, archive, libreCAD bool) (res result, err error) {
+	return l.exportEncoded(path, dir, archive, libreCAD, "auto")
+}
+
+func isDrawing(ext string) bool {
+	return strings.EqualFold(ext, ".spl8") || strings.EqualFold(ext, ".spl7")
+}
+
+func (l language) exportEncoded(path, dir string, archive, libreCAD bool, encoding string) (res result, err error) {
 	ext := filepath.Ext(path)
-	if strings.EqualFold(ext, ".spl") || strings.EqualFold(ext, ".spl7") {
+	if strings.EqualFold(ext, ".spl") {
 		return res, errors.New(l.tr(msgLegacyFile))
 	}
-	if !strings.EqualFold(ext, ".spl8") {
+	if !isDrawing(ext) {
 		return res, errors.New(l.tr(msgBadExtension))
 	}
 	data, err := l.load(path)
 	if err != nil {
 		return res, err
 	}
-	pages, err := l.parseSPL(data)
+	pages, err := l.parseWithEncoding(data, splMaxInput, splMaxSheets, splMaxDecoded, encoding)
 	if err != nil {
 		return res, err
 	}
@@ -299,7 +307,7 @@ func (l language) expand(paths []string) ([]string, []string) {
 		}
 		hits := 0
 		for _, e := range entries {
-			if e.Type().IsRegular() && strings.EqualFold(filepath.Ext(e.Name()), ".spl8") {
+			if e.Type().IsRegular() && isDrawing(filepath.Ext(e.Name())) {
 				hits++
 				add(filepath.Join(name, e.Name()))
 			}
@@ -331,7 +339,7 @@ func optionArgs(args []string) []string {
 			break
 		}
 		switch arg {
-		case "-o", "--o", "-lang", "--lang":
+		case "-o", "--o", "-lang", "--lang", "-encoding", "--encoding":
 			i++
 			if len(args[i]) > 1 && args[i][0] == '-' {
 				return args[:i]
@@ -363,6 +371,7 @@ func runWithStreams(args []string, stdout, stderr io.Writer) int {
 		dest = value
 		return nil
 	})
+	encoding := opts.String("encoding", "auto", l.tr(msgEncoding))
 	libreCAD := opts.Bool("librecad", false, l.tr(msgLibreCAD))
 	archive := opts.Bool("zip", false, l.tr(msgZipFlag))
 	ver := opts.Bool("version", false, l.tr(msgVersionFlag))
@@ -399,6 +408,10 @@ func runWithStreams(args []string, stdout, stderr io.Writer) int {
 		}
 		message(usage, false)
 		return 0
+	}
+	if *encoding != "auto" && *encoding != "1251" && *encoding != "1252" {
+		message(l.tr(msgBadEncoding), true)
+		return 2
 	}
 	if *ver {
 		message(title+"   "+version+l.tr(msgAbout), false)
@@ -452,7 +465,7 @@ func runWithStreams(args []string, stdout, stderr io.Writer) int {
 	warn := map[string]int{}
 	nimg, nfiles, total, labels := 0, 0, 0, 0
 	for _, file := range files {
-		r, e := l.export(file, dest, *archive, *libreCAD)
+		r, e := l.exportEncoded(file, dest, *archive, *libreCAD, *encoding)
 		if e != nil {
 			label := filepath.Base(file)
 			if *quiet {

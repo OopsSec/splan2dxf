@@ -110,8 +110,8 @@ func TestInstructionsAndReject(t *testing.T) {
 	if run([]string{"--quiet", filepath.Join(dir, "file.spl7")}) != 1 {
 		t.Fatal("missing file accepted")
 	}
-	if _, err := convert(filepath.Join(dir, "file.spl7"), ""); err == nil || errors.Is(err, os.ErrNotExist) {
-		t.Fatal("bad format")
+	if _, err := convert(filepath.Join(dir, "file.spl7"), ""); !errors.Is(err, os.ErrNotExist) {
+		t.Fatal("missing sPlan 7 file should report a path error")
 	}
 }
 func TestDuplicateImages(t *testing.T) {
@@ -161,5 +161,49 @@ func TestCaseOnlyPaths(t *testing.T) {
 	files, problems := english.expand([]string{a, b, dir, a})
 	if len(problems) != 0 || len(files) != want {
 		t.Fatalf("files %v problems %v, want %d", files, problems, want)
+	}
+}
+
+func TestMixedVersionsInOneFolder(t *testing.T) {
+	in, out := t.TempDir(), t.TempDir()
+	example := exampleSource(t, in)
+	stem := strings.TrimSuffix(filepath.Base(example), ".SPL8")
+	legacy := project7(page7("\xcb\xe8\xf1\xf2", label7(3, "\xca\xeb\xfe\xf7")))
+	write := func(name string, data []byte) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(in, name), data, 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write(stem+".sPl7", legacy)
+	write("bad.spl7", project7(page7("ok", label7(3, "valid")), page7("bad", []byte{14, 0, 0, 0, 0})))
+	write("short.spl7", legacy[:8])
+	for enc, want := range map[string]string{"auto": "Ключ", "1251": "Ключ", "1252": "Êëþ÷", "utf8": ""} {
+		dir := filepath.Join(out, enc)
+		var log bytes.Buffer
+		rc := runWithStreams([]string{"--quiet", "--encoding", enc, "-o", dir, in}, &log, &log)
+		if want == "" {
+			if rc != 2 {
+				t.Fatalf("invalid option, got %d: %s", rc, log.String())
+			}
+			continue
+		}
+		// Both valid projects must survive the two errors. The damaged
+		// second sheet must not leave even the valid first sheet behind.
+		entries, err := os.ReadDir(dir)
+		if rc != 1 || err != nil || len(entries) != 2 {
+			t.Fatalf("batch %s: %d, %v, %v\n%s", enc, rc, entries, err, log.String())
+		}
+		var data []byte
+		for _, suffix := range []string{".dxf", " (2).dxf"} {
+			raw, err := os.ReadFile(filepath.Join(dir, stem+suffix))
+			if err != nil {
+				t.Fatal(err)
+			}
+			data = append(data, raw...)
+		}
+		if !bytes.Contains(data, []byte(want)) || !bytes.Contains(data, []byte("Ячейка ①")) {
+			t.Fatalf("unexpected text for %s", enc)
+		}
 	}
 }

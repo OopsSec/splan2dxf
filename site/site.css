@@ -211,6 +211,9 @@ body:has(#drawing[open]) {overflow:hidden}
 #scope,#ruler-tools label {cursor:pointer;min-height:40px}
 #scope input,#ruler-tools input {width:18px;height:18px;accent-color:var(--green);margin:0}
 #scope-note,#review {color:#86450c}
+#legacy-options {display:flex;gap:.55rem;flex-wrap:wrap;align-items:center;font-size:.86rem;margin-top:.5rem}
+#encoding {max-width:100%;font:inherit}
+.portable {display:inline-block;font-size:.93rem;margin-top:.7rem}
 #review {font-size:.86rem;padding:.6rem 0}
 #review summary {justify-content:flex-start}
 #review ul {padding-left:1.2rem}

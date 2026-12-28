@@ -766,6 +766,9 @@ func paper(w, h int) string {
 	return fmt.Sprintf("%s_(%d.00_x_%d.00_MM)", label, w, h)
 }
 func (d *drawing) emit(out io.Writer) error {
+	if d.sheet.LegacyEncoding != "" {
+		d.warn(fmt.Sprintf(d.lang.tr(msgCheckEncoding), d.sheet.LegacyEncoding))
+	}
 	for _, item := range d.sheet.Items {
 		if err := d.draw(item, false); err != nil {
 			return err

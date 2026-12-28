@@ -1,10 +1,12 @@
-# SPLAN80 → DXF
+# SPLAN70 / SPLAN80 → DXF
 
 [English](#english) · [Русский](#русский)
 
 ## English
 
 These notes describe how the converter interprets the files it supports. Some fields are inferred from examples. See [reader.go](../reader.go) for byte boundaries and [dxf.go](../dxf.go) for rendering decisions.
+
+The [v7 reader](../legacy7.go) handles the eight-byte header `07 53 50 4C 41 4E 37 30`. It has separate rules for short strings, parts, line tails, junction diameter and sheet settings. See [SPLAN70 notes and tests](SPLAN7.md#english). The rest of this section describes SPLAN80.
 
 ### Reading a sheet
 
@@ -37,6 +39,8 @@ Create a small synthetic record in [reader_test.go](../reader_test.go). Follow i
 ## Русский
 
 Здесь описано, как конвертер читает поддерживаемые файлы. Назначение части полей установлено по примерам. Границы записей заданы в [reader.go](../reader.go), правила построения чертежа — в [dxf.go](../dxf.go).
+
+[Модуль версии 7](../legacy7.go) распознаёт заголовок `07 53 50 4C 41 4E 37 30`. В нём отдельно обрабатываются короткие строки, компоненты, поля линий, диаметры узлов и параметры листа. См. [особенности и проверки SPLAN70](SPLAN7.md#русский). Ниже описан SPLAN80.
 
 ### Чтение листа
 

@@ -61,7 +61,7 @@ function drop(...files) {
 let readLarge = false;
 for (const [label, ...inputs] of [
   ["invalid"], ["invalid", file("a.spl8"), file("b.spl8")], ["invalid", file("a.txt")],
-  ["legacy", file("A.SPL")], ["legacy", file("b.sPl7")], ["legacy", file("old.spl8", "\x07SPLAN70")],
+  ["legacy", file("A.SPL")], ["signature", file("b.sPl7", "not sPlan")], ["legacy", file("old.spl8", "\x07SPLAN60")],
   ["empty", file("blank.spl8", "")], ["signature", file("short.spl8", "s")],
   ["signature", file("renamed.spl8", "Not sPlan")],
   ["size", {name: "large.spl8", size: (16 << 20) + 1, arrayBuffer() { readLarge = true; }}],

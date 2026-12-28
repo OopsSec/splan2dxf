@@ -31,7 +31,7 @@ Run `python scripts/package.py` on Windows or Linux. The script sets `GOOS=windo
 go build -buildvcs=false -trimpath "-ldflags=-H=windowsgui -s -w" -o SPlan8ToDXF.exe .
 ```
 
-The script checks the version and embedded resources, verifies the ZIP contents, and writes `SPlan8ToDXF.exe`, `SPlan8ToDXF_Win64.zip` and `SHA256SUMS.txt` to `dist/`. The external checksum covers the archive. The enclosed `SHA256.txt` covers the executable. Test the extracted GUI build on Windows from PowerShell, using a fresh destination directory.
+The script checks the version and embedded resources, verifies the ZIP contents, and writes `SPlan8ToDXF.exe`, `SPlanViewer.html`, `SPlan8ToDXF_Win64.zip` and `SHA256SUMS.txt` to `dist/`. The external checksum covers the archive. The enclosed `SHA256.txt` covers the executable. Test the extracted GUI build on Windows from PowerShell, using a fresh destination directory.
 
 ```powershell
 Expand-Archive -LiteralPath dist/SPlan8ToDXF_Win64.zip -DestinationPath build
@@ -89,7 +89,7 @@ python verification/verify.py ./splan2dxf
 go build -buildvcs=false -trimpath "-ldflags=-H=windowsgui -s -w" -o SPlan8ToDXF.exe .
 ```
 
-Скрипт проверяет версию, встроенные ресурсы и содержимое архива. В папке `dist/` появятся `SPlan8ToDXF.exe`, `SPlan8ToDXF_Win64.zip` и `SHA256SUMS.txt`. Внешняя контрольная сумма относится к ZIP, а `SHA256.txt` внутри архива — к EXE. Для проверки в Windows откройте PowerShell и распакуйте архив в новую папку.
+Скрипт проверяет версию, встроенные ресурсы и содержимое архива. В папке `dist/` появятся `SPlan8ToDXF.exe`, `SPlanViewer.html`, `SPlan8ToDXF_Win64.zip` и `SHA256SUMS.txt`. Внешняя контрольная сумма относится к ZIP, а `SHA256.txt` внутри архива — к EXE. Для проверки в Windows откройте PowerShell и распакуйте архив в новую папку.
 
 ```powershell
 Expand-Archive -LiteralPath dist/SPlan8ToDXF_Win64.zip -DestinationPath build

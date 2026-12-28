@@ -3,12 +3,13 @@ import functools
 import http.server
 import os
 from pathlib import Path
+import tempfile
 import threading
 
 import pymupdf
 from playwright.sync_api import expect, sync_playwright
 
-from fixtures import label, line, page, project, text
+from fixtures import label, legacy7, line, page, project, text
 
 
 class Local(http.server.SimpleHTTPRequestHandler):
@@ -16,10 +17,10 @@ class Local(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-def open_file(tab, data):
+def open_file(tab, data, name="check.spl8"):
     if tab.locator("#drawing").is_visible():
         tab.click("#close")
-    tab.set_input_files("#file", {"name": "check.spl8", "mimeType": "application/octet-stream", "buffer": data})
+    tab.set_input_files("#file", {"name": name, "mimeType": "application/octet-stream", "buffer": data})
     tab.wait_for_selector("#drawing[open]")
 
 
@@ -119,6 +120,64 @@ def check_project(tab):
     expect(tab.locator("#print-output")).to_have_count(0)
 
 
+def check_label(tab, caption):
+    # Read DXF group 1 from the downloaded TEXT, independently of the preview.
+    with tab.expect_download() as received:
+        tab.click("#save-cad")
+    assert received.value.suggested_filename == "check.dxf"
+    lines = received.value.path().read_text(encoding="utf-8").splitlines()
+    fields = [(code.strip(), value) for code, value in zip(lines[::2], lines[1::2])]
+    start = fields.index(("2", "ENTITIES"))
+    stop = fields.index(("0", "ENDSEC"), start)
+    captions = []
+    entity = None
+    for code, value in fields[start:stop]:
+        if code == "0":
+            entity = value
+        elif code == "1" and entity == "TEXT":
+            captions.append(value)
+    assert captions == [caption], captions
+    with pdf(tab) as doc:
+        assert len(doc) == 1 and doc[0].get_text().strip() == caption
+
+
+def check_offline(browser, root):
+    # Copy just the standalone HTML to catch dependencies on sibling assets.
+    with tempfile.TemporaryDirectory() as tmp:
+        viewer = Path(tmp).resolve() / "SPlanViewer.html"
+        viewer.write_bytes((root / viewer.name).read_bytes())
+        url = viewer.as_uri()
+        tab = browser.new_page(offline=True)
+        tab.set_default_timeout(10000)
+        errors = []
+        tab.on("pageerror", lambda err: errors.append(str(err)))
+        tab.context.on("request", lambda req: errors.append(req.url[:120]) if
+                       req.url.split("#")[0] != url and not req.url.startswith(("blob:", "data:")) else None)
+        tab.goto(url + "#ru")
+        open_file(tab, legacy7("Лист", "Ключ"), "check.SPL7")
+        for index, encoding in enumerate(("1251", "1252", "1251")):
+            if index:
+                tab.select_option("#encoding", encoding)
+            expect(tab.locator("#drawing[open] #encoding")).to_have_value(encoding)
+            expect(tab.locator("#drawing-file")).to_have_text("check.SPL7")
+            title, caption = (s.encode("cp1251").decode("cp" + encoding) for s in ("Лист", "Ключ"))
+            expect(tab.locator("#sheet option")).to_have_text("1 / 1 · " + title)
+            tab.fill("#find-label", caption)
+            expect(tab.locator("#match")).to_have_text("1 / 1")
+            check_label(tab, caption)
+        tab.click("#close")
+        tab.click("#demo")
+        check_demo(tab, touch=False)
+        expect(tab.locator("#encoding")).to_be_hidden()
+        open_file(tab, project(page(label("Схема"))))
+        expect(tab.locator("#drawing-file")).to_have_text("check.spl8")
+        expect(tab.locator("#encoding")).to_be_hidden()
+        check_label(tab, "Схема")
+        tab.close()
+        assert not errors, errors
+        print("PASS  Offline SPL7 encoding switch, SPL8 demo and file, DXF and PDF")
+
+
 def main():
     root = Path(__file__).resolve().parents[1] / "build/pages"
     handler = functools.partial(Local, directory=root)
@@ -127,6 +186,7 @@ def main():
         base = f"http://127.0.0.1:{server.server_port}/"
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"), args=["--disable-webgl"])
         try:
+            check_offline(browser, root)
             for route, width in [("ru/otkryt-spl8/", 1280), ("de/spl8-oeffnen/", 375), ("spl8-viewer/", 320)]:
                 touch = width < 600
                 tab = browser.new_page(viewport={"width": width, "height": 820}, has_touch=touch)

@@ -1,6 +1,8 @@
-# sPlan 8 → DXF · Limits / Лимиты
+# sPlan 7 / 8 → DXF · Limits / Лимиты
 
 ## English
+
+The standalone HTML has the same limits as the online viewer, including 16 MiB and 100 sheets per project.
 
 These are the desktop limits. The [browser converter](../site/README.md#english) has lower limits. A project must meet all of them at once. The number of records includes nested groups, hidden objects and implicit component labels. The 384 MiB estimate covers selected decoded data. Actual memory use can be higher, especially with large bitmaps.
 
@@ -11,7 +13,8 @@ These are the desktop limits. The [browser converter](../site/README.md#english)
 | Each side of a sheet | 1–100,000 mm |
 | Total records | 1,000,000 |
 | Nesting depth below the top level | 64 |
-| Single string | 8,000,000 UTF-16 code units |
+| SPLAN70 short text / sheet name | 255 / 30 bytes |
+| SPLAN80 string | 8,000,000 UTF-16 code units |
 | Compressed image stream | 64 MiB |
 | Extracted BMP | 64 MiB minus 4 bytes |
 | Each side of a BMP | 1–100,000 pixels |
@@ -26,6 +29,8 @@ These are the desktop limits. The [browser converter](../site/README.md#english)
 
 ## Русский
 
+Для автономного HTML действуют те же ограничения, что и для сайта, включая 16 МиБ и 100 листов на проект.
+
 Это ограничения настольного конвертера. У [браузерной версии](../site/README.md#русский) они ниже. Все они действуют одновременно. В общее число записей входят вложенные группы, скрытые объекты и служебные подписи компонентов. Бюджет 384 МиБ учитывает часть распакованных данных. Фактическое потребление памяти может быть выше, особенно при обработке больших изображений.
 
 | Параметр одного проекта | Лимит |
@@ -35,7 +40,8 @@ These are the desktop limits. The [browser converter](../site/README.md#english)
 | Каждая сторона листа | 1–100 000 мм |
 | Общее число записей | 1 000 000 |
 | Глубина вложенности от верхнего уровня | 64 |
-| Одна строка | 8 000 000 кодовых единиц UTF-16 |
+| Короткая строка / имя листа SPLAN70 | 255 / 30 байт |
+| Строка SPLAN80 | 8 000 000 кодовых единиц UTF-16 |
 | Сжатый поток одного изображения | 64 МиБ |
 | Один извлечённый BMP | 64 МиБ минус 4 байта |
 | Каждая сторона BMP | 1–100 000 пикселей |

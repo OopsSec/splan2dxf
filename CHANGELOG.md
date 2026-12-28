@@ -1,5 +1,19 @@
 # Changelog · История изменений
 
+## 1.5.0
+
+### English
+
+- Open supported sPlan 7 projects (beta) in the browser and desktop converter. Mix `.spl7` and `.spl8` files in one folder. Override text encoding with Windows-1251 or Windows-1252.
+- Use `SPlanViewer.html` offline. The standalone file includes the viewer, DXF converter and examples in three languages. Download it from the viewer page or extract it from the Windows ZIP.
+- Verify [reading and rendering](docs/SPLAN7.md#english) with legacy fixtures and an offline browser test covering text, DXF, search and PDF.
+
+### Русский
+
+- Добавлен [импорт sPlan 7](docs/SPLAN7.md#русский) в браузере и настольной программе в режиме бета-тестирования. В одной папке можно обрабатывать `.spl7` и `.spl8`. Кодировку можно выбрать вручную.
+- Для просмотра без сети нужен один файл `SPlanViewer.html`. Он включает конвертер и примеры, доступен на трёх языках. Его можно скачать со страницы просмотра или извлечь из архива Windows.
+- Добавлены проверки чтения, смены кодировки, поиска, экспорта DXF и печати PDF без сети.
+
 ## 1.4.0
 
 ### English

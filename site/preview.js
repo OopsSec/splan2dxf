@@ -194,7 +194,7 @@
   byId("close").onclick = () => dialog.close();
   dialog.onclose = () => { if (!dialog.open) { clearSearch(); clearImage(); index = []; } };
   open.onclick = () => { dialog.showModal(); show(); };
-  window.splanPreview = ({previews, warnings = []}, name, href) => {
+  window.splanPreview = ({previews, warnings = [], sourceName}, name, href, reopen) => {
     if (dialog.open) dialog.close();
     open.hidden = true;
     clearSearch();
@@ -207,7 +207,7 @@
     cad.download = name;
     cad.textContent = JSON.parse(byId("convert").dataset.messages).download + " " + name.slice(-3).toUpperCase() + " ↓";
     filename = name.slice(0, -4);
-    byId("drawing-file").textContent = filename + ".spl8";
+    byId("drawing-file").textContent = sourceName || filename + ".spl8";
     select.replaceChildren();
     all.checked = true;
     byId("scope").hidden = pages.length < 2;
@@ -224,6 +224,6 @@
       return row;
     }));
     open.hidden = false;
-    if (document.body.dataset.viewer === "auto") open.click();
+    if (reopen || document.body.dataset.viewer === "auto") open.click();
   };
 })();

@@ -80,6 +80,7 @@ func (l language) help(exe string) string {
 		"--lang en|ru   "+l.tr(msgLangFlag),
 		"--quiet        "+l.tr(msgQuiet),
 		"--zip          "+l.tr(msgZipFlag),
+		"--encoding    "+l.tr(msgEncoding),
 		"--librecad     "+l.tr(msgLibreCAD),
 		fmt.Sprintf("-o %-12s%s", l.tr(msgFolderArg), l.tr(msgOutputFolder)),
 		"--version      "+l.tr(msgVersionFlag),
@@ -110,6 +111,9 @@ const (
 	msgQuiet
 	msgZipFlag
 	msgLibreCAD
+	msgEncoding
+	msgBadEncoding
+	msgCheckEncoding
 	msgZipName
 	msgZipSaved
 	msgOutputFolder
@@ -153,6 +157,8 @@ const (
 	msgUnits
 	msgSurrogate
 	msgSurrogatePair
+	msgLegacyBytes
+	msgLegacyLength
 	msgFontBytes
 	msgFontLength
 	msgCoordinate
@@ -196,18 +202,21 @@ const (
 )
 
 var messages = [messageCount][2]string{
-	msgRegular:        {"Choose a regular sPlan 8 file", "нужен обычный файл sPlan 8"},
+	msgRegular:        {"Choose a regular sPlan 7 or 8 file", "нужен обычный файл sPlan 7 или 8"},
 	msgInputSize:      {"File size exceeds 256 MiB", "файл превышает 256 МиБ"},
 	msgNoName:         {"Could not find an unused filename for the DXF", "не найдено свободное имя для DXF"},
-	msgLegacyFile:     {"Open the original .spl or .spl7 in sPlan 8 and save a copy as .spl8. Renaming the file does not convert it.", "откройте исходный .spl или .spl7 в sPlan 8 и сохраните копию в формате .spl8. Простое переименование не поможет."},
-	msgEmptyInput:     {"0x0: empty file. Choose a saved sPlan 8 drawing.", "0x0: пустой файл. Выберите сохранённый чертёж sPlan 8."},
-	msgBadExtension:   {"Select a .spl8 file created in sPlan 8", "выберите файл .spl8, созданный в sPlan 8"},
+	msgLegacyFile:     {"Open the original .spl in sPlan 8 and save a copy as .spl8. Renaming the file does not convert it.", "откройте исходный .spl в sPlan 8 и сохраните копию в формате .spl8. Простое переименование не поможет."},
+	msgEmptyInput:     {"0x0: empty file. Choose a saved sPlan 7 or 8 drawing.", "0x0: пустой файл. Выберите сохранённый чертёж sPlan 7 или 8."},
+	msgBadExtension:   {"Select a .spl8 or .spl7 drawing", "выберите чертёж .spl8 или .spl7"},
 	msgNoWrite:        {"Cannot write to the selected folder. Copy the drawing to Documents and try again (%w)", "нет доступа для записи в выбранную папку. Скопируйте схему в Документы и повторите попытку (%w)"},
 	msgSheetError:     {"Sheet %d: %w", "лист %d: %w"},
 	msgImageName:      {"Image filename already in use: %s", "имя файла изображения уже занято: %s"},
 	msgSaveError:      {"Could not save %s (%w)", "не удалось сохранить %s (%w)"},
-	msgEmptyFolder:    {"No .spl8 files in “%s”", "В папке «%s» нет файлов .spl8"},
+	msgEmptyFolder:    {"No .spl8 or .spl7 files in “%s”", "В папке «%s» нет файлов .spl8 или .spl7"},
 	msgMore:           {"\r\n… and %d more", "\r\n… и ещё %d"},
+	msgEncoding:       {"sPlan 7 text encoding (auto, 1251, 1252)", "Кодировка текста sPlan 7 (auto, 1251, 1252)"},
+	msgBadEncoding:    {"Use --encoding auto, 1251 or 1252.", "Укажите --encoding auto, 1251 или 1252."},
+	msgCheckEncoding:  {"sPlan 7 (beta) · Windows-%s. Check labels and line ends.", "sPlan 7 (бета) · Windows-%s. Проверьте надписи и окончания линий."},
 	msgLibreCAD:       {"Use LibreCAD text and line styles", "Текст и линии для LibreCAD"},
 	msgZipFlag:        {"One ZIP per source with all DXF sheets and images", "Один ZIP на проект со всеми листами DXF и изображениями"},
 	msgZipName:        {"Could not find an unused ZIP filename", "Не найдено свободное имя для ZIP"},
@@ -216,17 +225,17 @@ var messages = [messageCount][2]string{
 	msgOutputFolder:   {"Output folder", "Папка для сохранения DXF"},
 	msgVersionFlag:    {"Show version", "Показать версию"},
 	msgAbout:          {"\r\nDXF 2010  ·  millimetres  ·  1:1", "\r\nDXF 2010  ·  миллиметры  ·  1:1"},
-	msgMissingFile:    {"No .spl8 file specified", "Не указан файл .spl8"},
+	msgMissingFile:    {"No .spl8 or .spl7 file specified", "Не указан файл .spl8 или .spl7"},
 	msgSaved:          {"Drawing saved\r\n", "Чертёж сохранён\r\n"},
 	msgBatchSummary:   {"Source files processed: %d. DXF files created: %d.\r\n", "Обработано файлов %d. Создано DXF %d.\r\n"},
 	msgCounts:         {"Objects: %d   ·   Text labels: %d   ·   Scale 1:1", "Объектов %d   ·   Надписей %d   ·   Масштаб 1:1"},
 	msgKeepImages:     {"Keep the BMP files in the same folder as the drawings.", "Храните файлы BMP в одной папке с чертежами."},
 	msgReview:         {"Check the following details\r\n", "Проверьте оформление\r\n"},
 	msgProblems:       {"Could not process\r\n", "Не удалось обработать\r\n"},
-	msgChoosePath:     {"Specify a path to a .spl8 file", "укажите путь к файлу .spl8"},
+	msgChoosePath:     {"Specify a path to a .spl8 or .spl7 file", "укажите путь к файлу .spl8 или .spl7"},
 	msgSystemFolder:   {"Could not locate the Windows system folder (%v)", "не удалось определить системную папку Windows (%v)"},
-	msgFilter:         {"sPlan 8 drawings (*.spl8)\x00*.spl8\x00All files (*.*)\x00*.*\x00\x00", "Чертежи sPlan 8 (*.spl8)\x00*.spl8\x00Все файлы (*.*)\x00*.*\x00\x00"},
-	msgPicker:         {"Select sPlan 8 drawings", "Выберите чертежи sPlan 8"},
+	msgFilter:         {"sPlan 7 / 8 drawings (*.spl8, *.spl7)\x00*.spl8;*.spl7\x00All files (*.*)\x00*.*\x00\x00", "Чертежи sPlan 7 / 8 (*.spl8, *.spl7)\x00*.spl8;*.spl7\x00Все файлы (*.*)\x00*.*\x00\x00"},
+	msgPicker:         {"Select sPlan 7 / 8 drawings", "Выберите чертежи sPlan 7 / 8"},
 	msgRestoreFolder:  {"Could not restore the working folder (%w)", "не удалось восстановить рабочую папку (%w)"},
 	msgManyFiles:      {"Too many files selected. Try smaller batches.", "слишком много файлов, выберите их несколькими группами"},
 	msgDialogError:    {"Windows file selection failed (code 0x%04X)", "ошибка выбора файлов в Windows (код 0x%04X)"},
@@ -254,6 +263,8 @@ var messages = [messageCount][2]string{
 	msgUnits:          {"UTF-16 code units", "элементов UTF-16"},
 	msgSurrogate:      {"unpaired UTF-16 surrogate", "непарный суррогат UTF-16"},
 	msgSurrogatePair:  {"invalid UTF-16 surrogate pair", "ошибочная пара UTF-16"},
+	msgLegacyBytes:    {"bytes in a single-byte string", "байтов однобайтовой строки"},
+	msgLegacyLength:   {"inconsistent string lengths", "не совпадают длины строки"},
 	msgFontBytes:      {"bytes in font name", "байт в имени шрифта"},
 	msgFontLength:     {"inconsistent font name lengths", "не совпадают длины имени шрифта"},
 	msgCoordinate:     {"invalid coordinate or angle", "недопустимая координата или угол"},
@@ -279,7 +290,7 @@ var messages = [messageCount][2]string{
 	msgFooterLength:   {"unexpected sheet footer length (%d bytes)", "неизвестная длина окончания листа (%d байт)"},
 	msgNextSheet:      {"cannot find the next sheet header", "не удалось найти заголовок следующего листа"},
 	msgFileSize:       {"0x0: file size exceeds %d MiB", "0x0: размер файла больше %d МиБ"},
-	msgSignature:      {"0x0: expected an sPlan 8 file with the SPLAN80 signature", "0x0: ожидался файл sPlan 8 с сигнатурой SPLAN80"},
+	msgSignature:      {"0x0: expected a file with the SPLAN80 or SPLAN70 signature", "0x0: ожидался файл с сигнатурой SPLAN80 или SPLAN70"},
 	msgSheets:         {"sheets", "листов"},
 	msgNoSheets:       {"the file contains no sheets", "в файле нет листов"},
 	msgReadError:      {"Sheet %d, %w", "лист %d, %w"},
@@ -287,8 +298,8 @@ var messages = [messageCount][2]string{
 	msgBadLanguage:    {"Invalid language. Use --lang en or --lang ru.", "Укажите язык с помощью --lang en или --lang ru."},
 	msgOptions:        {"Invalid command-line options.", "Неверные параметры командной строки."},
 	msgHelpFlag:       {"Show this help", "Показать справку"},
-	msgWinUsage:       {"Drop .spl8 files onto the application icon or double-click it to choose drawings.", "Перетащите файлы .spl8 на значок программы или запустите её двойным щелчком."},
-	msgUsage:          {"%s [options] <file.spl8 | folder> …", "%s [параметры] <файл.spl8 | папка> …"},
+	msgWinUsage:       {"Drop .spl8 or .spl7 files onto the application icon or double-click it to choose drawings.", "Перетащите файлы .spl8 или .spl7 на значок программы или запустите её двойным щелчком."},
+	msgUsage:          {"%s [options] <file.spl8 | file.spl7 | folder> …", "%s [параметры] <файл.spl8 | файл.spl7 | папка> …"},
 	msgUsageHint:      {"Put options before paths. By default, each DXF is saved beside its source file.", "Указывайте параметры перед путями. По умолчанию DXF сохраняется рядом с исходным файлом."},
 	msgFolderArg:      {"folder", "папка"},
 	msgNoPath:         {"File or folder not found: %s", "Файл или папка не найдены: %s"},

@@ -92,8 +92,8 @@ func webSheetName(name string) string {
 	return strings.TrimSpace(label.String())
 }
 
-func webConvert(l language, data []byte, libreCAD bool) (map[string]any, error) {
-	sheets, err := l.parseWithLimits(data, webInput, webSheets, webDecoded)
+func webConvert(l language, data []byte, libreCAD bool, encoding string) (map[string]any, error) {
+	sheets, err := l.parseWithEncoding(data, webInput, webSheets, webDecoded, encoding)
 	if err != nil {
 		return nil, err
 	}
@@ -171,7 +171,7 @@ func webConvert(l language, data []byte, libreCAD bool) (map[string]any, error) 
 	result := js.Global().Get("Uint8Array").New(out.Len())
 	js.CopyBytesToJS(result, out.Bytes())
 	return map[string]any{"previews": previews, "data": result, "ext": ext, "sheets": len(sheets),
-		"texts": texts, "objects": objects, "warnings": list}, nil
+		"texts": texts, "objects": objects, "warnings": list, "encoding": sheets[0].LegacyEncoding}, nil
 }
 
 func webCall(_ js.Value, args []js.Value) (result any) {
@@ -198,7 +198,11 @@ func webCall(_ js.Value, args []js.Value) (result any) {
 	data := make([]byte, n)
 	js.CopyBytesToGo(data, args[0])
 	libreCAD := len(args) > 2 && args[2].Type() == js.TypeBoolean && args[2].Bool()
-	res, err := webConvert(l, data, libreCAD)
+	encoding := "auto"
+	if len(args) > 3 && args[3].Type() == js.TypeString {
+		encoding = args[3].String()
+	}
+	res, err := webConvert(l, data, libreCAD, encoding)
 	if err != nil {
 		return map[string]any{"error": err.Error()}
 	}

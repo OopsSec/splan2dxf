@@ -1,4 +1,4 @@
-"""Small synthetic SPLAN80 records. No input files or converter imports."""
+"""Small synthetic sPlan records. No input files or converter imports."""
 import struct
 import zlib
 
@@ -43,6 +43,22 @@ FONT = integer(5) + b"\x05Arial"
 def label(s, box=BOX, *, kind=3, face=0, color=0, link="QA_LINK_FIELD"):
     return (head(kind) + points(*box) + text(s) + FONT + bytes([face]) + integer(color)
             + integer(50) + bytes(5) + text(link) + bytes(38))
+
+
+def legacy7(name, caption):
+    """One SPLAN70 sheet with an ANSI title and one visible label."""
+    def string7(value):
+        data = value.encode("cp1251")
+        return integer(len(data)) + bytes([len(data)]) + data
+
+    title = name.encode("cp1251")
+    assert len(title) <= 30
+    header = b"\x07SPLAN70" + bytes(7) + b"\x00\x01" + integer(0) + integer(0)
+    sheet = (bytes([len(title)]) + title.ljust(30, b"\xec") + integer(210) + integer(297)
+             + b"\x05\x00" + integer(10) + bytes(12) + integer(0))
+    item = (head(3) + points(*BOX) + string7(caption) + FONT + bytes(5) + integer(50)
+            + bytes(5) + string7("") + string7(""))
+    return header + sheet + item + b"\xff" * 8 + bytes(24)
 
 
 def part(visible=True):

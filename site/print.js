@@ -7,7 +7,8 @@
   const range = document.getElementById("print-range");
   const error = document.getElementById("print-error");
   const note = document.getElementById("print-note");
-  const css = document.querySelector('link[rel="stylesheet"]')?.sheet;
+  // The portable viewer embeds the same CSS into its single HTML file.
+  const css = document.getElementById("viewer-style")?.sheet ?? document.querySelector('link[rel="stylesheet"]')?.sheet;
   if (!button || !group || !range || !error || !css || !window.print) return;
 
   const output = document.createElement("div");
@@ -108,7 +109,7 @@
       image.src = url;
       output.append(image);
     }
-    // Use the site's own stylesheet. No inline styles, new windows or frames.
+    // Use the app's stylesheet. No new stylesheets, windows or frames.
     rule = css.insertRule("@media print {" + rules + "}", css.cssRules.length);
   }
 

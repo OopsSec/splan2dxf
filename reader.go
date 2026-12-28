@@ -18,10 +18,11 @@ import (
 type Point struct{ X, Y float64 }
 
 type Sheet struct {
-	Name   string
-	W, H   int
-	Items  []*Item
-	Footer int
+	LegacyEncoding string // Empty on Unicode SPLAN80 pages.
+	Name           string
+	W, H           int
+	Items          []*Item
+	Footer         int
 }
 
 type Item struct {
@@ -705,11 +706,23 @@ func (l language) parseSPL(data []byte) ([]Sheet, error) {
 // Apply platform limits before allocating sheet arrays or decompressing bitmaps.
 // Both front ends share the same record reader and byte-offset diagnostics.
 func (l language) parseWithLimits(data []byte, maxInput, maxSheets, maxDecoded int) ([]Sheet, error) {
+	return l.parseWithEncoding(data, maxInput, maxSheets, maxDecoded, "auto")
+}
+
+// Only the header selects the reader. A failed parse must not fall back
+// to a different layout. The encoding option applies to SPLAN70 only.
+func (l language) parseWithEncoding(data []byte, maxInput, maxSheets, maxDecoded int, encoding string) ([]Sheet, error) {
+	if encoding != "auto" && encoding != "1251" && encoding != "1252" {
+		return nil, fmt.Errorf("%s", l.tr(msgBadEncoding))
+	}
 	if len(data) == 0 {
 		return nil, fmt.Errorf("%s", l.tr(msgEmptyInput))
 	}
 	if len(data) > maxInput {
 		return nil, fmt.Errorf(l.tr(msgFileSize), maxInput>>20)
+	}
+	if len(data) >= 8 && string(data[:8]) == signature7 {
+		return l.parseLegacy7WithEncoding(data, maxInput, maxSheets, maxDecoded, encoding)
 	}
 	r := splReader{lang: l, data: data, budget: maxDecoded, budgetLimit: maxDecoded}
 	if len(data) >= 8 && string(data[:6]) == "\x07SPLAN" && data[6] >= '0' && data[6] <= '7' && data[7] >= '0' && data[7] <= '9' {
