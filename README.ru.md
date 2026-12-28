@@ -95,6 +95,6 @@ go build -trimpath -o splan2dxf .
 
 Можно писать на русском или английском. Обращения и обсуждения видны всем. Не публикуйте конфиденциальные чертежи и персональные данные.
 
-[Участие в разработке](CONTRIBUTING.md#русский) · [Устройство формата](docs/FORMAT.md#русский) · [История изменений](CHANGELOG.md) · [Безопасность](SECURITY.md) · [Правила общения](CODE_OF_CONDUCT.md)
+[Задачи для начала](https://github.com/aleksandrgapeev824/splan2dxf/contribute) · [Поделиться конвертером](docs/SHARE.md#русский) · [Карточка для занятия с QR-кодом](https://aleksandrgapeev824.github.io/splan2dxf/splan2dxf-ru.png) · [Участие в разработке](CONTRIBUTING.md#русский) · [Устройство формата](docs/FORMAT.md#русский) · [История изменений](CHANGELOG.md) · [Безопасность](SECURITY.md) · [Правила общения](CODE_OF_CONDUCT.md)
 
 [Лицензия MIT](LICENSE) · [Сторонние компоненты](NOTICES.txt). Независимый проект без связи с разработчиками sPlan и AutoCAD.

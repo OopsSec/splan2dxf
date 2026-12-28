@@ -22,6 +22,13 @@ for (const [lang, path] of Object.entries(routes)) {
     `property="og:url" content="${url}"`, `property="og:image" content="${base}social.png"`,
   ]) assert.ok(page.includes(tag), `Missing ${tag} in ${lang}`);
 
+  for (const label of ["feedback", "failure", "share", "share-status"]) {
+    assert.equal(page.split('id="' + label + '"').length, 2);
+  }
+  for (const path of ["issues/new?template=compatibility.yml", "discussions/categories/ideas",
+    "issues/new?template=bug.yml", "discussions/categories/q-a"]) {
+    assert.ok(page.includes('href="https://github.com/aleksandrgapeev824/splan2dxf/' + path + '"'));
+  }
   assert.match(page, /<title>[^<]*DXF[^<]*<\/title>/i);
   assert.match(page, /<meta name="description" content="[^"]+">/);
   for (const [key, target] of Object.entries({ ...routes, "x-default": "" })) {

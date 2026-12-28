@@ -46,6 +46,9 @@ def render(lang, text):
     return TEMPLATE.format(
         **{k: escape(v) for k, v in text.items() if isinstance(v, str)},
         lang=lang, base=BASE, canonical=URLS[lang], repo=REPO, zip=ZIP, path=prefix,
+        css=hashlib.sha256((OUT / "site.css").read_bytes()).hexdigest()[:12],
+        app=hashlib.sha256((OUT / "app.js").read_bytes()).hexdigest()[:12],
+        handout=('<a href="../splan2dxf-ru.png" download>Практикум с QR-кодом ↓</a>' if lang == "ru" else ""),
         choices="".join(choices), alternates=alternates, schema=schema, digest=digest,
         faq_items=faq_items, messages=escape(json.dumps(text["status"], ensure_ascii=False)),
         anchor="русский" if lang == "ru" else "english",
@@ -59,7 +62,7 @@ def build():
     OUT.mkdir(parents=True)
     for src in ("res/icon.svg", "site/site.css", "site/app.js", "site/worker.js",
                 "site/social.png", "examples/demo.spl8", "examples/demo.dxf",
-                "examples/demo.svg", "NOTICES.txt", "LICENSE"):
+                "examples/demo.svg", "docs/splan2dxf-ru.png", "docs/splan2dxf-ru.svg", "NOTICES.txt", "LICENSE"):
         shutil.copyfile(src, OUT / Path(src).name)
     goroot = Path(subprocess.check_output(["go", "env", "GOROOT"], text=True).strip())
     shutil.copyfile(goroot / "lib/wasm/wasm_exec.js", OUT / "wasm_exec.js")

@@ -7,9 +7,27 @@
   const demo = document.getElementById("demo");
   const status = document.getElementById("status");
   const copy = JSON.parse(area.dataset.messages);
+  const feedback = document.getElementById("feedback");
+  const failure = document.getElementById("failure");
+  const share = document.getElementById("share");
+  const shareStatus = document.getElementById("share-status");
   let downloadURL;
 
+  // Never include a file name, blob URL, query string or fragment in a shared link.
+  share.hidden = false;
+  share.onclick = async () => {
+    const link = document.querySelector('link[rel="canonical"]').href;
+    try {
+      await navigator.clipboard.writeText(link);
+      shareStatus.textContent = share.dataset.copied;
+    } catch {
+      shareStatus.textContent = link;
+    }
+  };
+
   function message(text, error = false) {
+    feedback.hidden = true;
+    failure.hidden = !error;
     status.classList.toggle("error", error);
     status.textContent = text;
   }
@@ -36,6 +54,7 @@
       p.textContent = text;
       status.append(p);
     }
+    feedback.hidden = false;
     link.focus();
   }
 

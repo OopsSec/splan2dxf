@@ -12,7 +12,7 @@
 {alternates}
 <link rel="sitemap" type="application/xml" href="{base}sitemap.xml">
 <link rel="icon" type="image/svg+xml" href="{path}icon.svg">
-<link rel="stylesheet" href="{path}site.css">
+<link rel="stylesheet" href="{path}site.css?v={css}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="splan2dxf">
 <meta property="og:title" content="{title}">
@@ -25,7 +25,7 @@
 <meta property="og:image:alt" content="{alt}">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{schema}</script>
-<script defer src="{path}app.js"></script>
+<script defer src="{path}app.js?v={app}"></script>
 </head>
 <body>
 <a class="skip" href="#convert">{skip}</a>
@@ -59,13 +59,22 @@
       </div>
       <noscript>{noscript}</noscript>
       <div id="status" role="status" aria-live="polite" aria-atomic="true"></div>
+      <div id="feedback" hidden>
+        <strong>{reaction}</strong>
+        <a href="{repo}/issues/new?template=compatibility.yml">{report} ↗</a>
+        <a href="{repo}/discussions/categories/ideas">{idea} ↗</a>
+      </div>
+      <div id="failure" hidden>
+        <a href="{repo}/blob/main/SUPPORT.md#{anchor}">{support} ↗</a>
+        <a href="{repo}/issues/new?template=bug.yml">{bug} ↗</a>
+      </div>
       <p class="notice"><svg width="16" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="7" width="12" height="9" rx="2"/><path d="M5 7V4a3 3 0 0 1 6 0v3"/></svg>{private}</p>
     </section>
   </div></div>
   <section id="example" class="wrap pair">
     <figure><img src="{path}demo.svg" alt="{alt}" width="1200" height="600"><figcaption>160 × 80 mm <span>DXF 2010 · 1:1</span></figcaption></figure>
     <div><div class="tag"><i></i>{sample}</div><h2>{example_title}</h2>
-      <p>{example_text}</p><div class="links"><a download href="{path}demo.spl8">demo.spl8 ↓</a><a download href="{path}demo.dxf">demo.dxf ↓</a></div>
+      <p>{example_text}</p><p>{measure}</p><div class="links"><a download href="{path}demo.spl8">demo.spl8 ↓</a><a download href="{path}demo.dxf">demo.dxf ↓</a></div>
       <p class="small">{demo_note}</p>
     </div>
   </section>
@@ -85,5 +94,11 @@
 <footer class="wrap"><div class="row">
   <a href="{repo}">☆ {star}</a><a href="{repo}/tree/main/site">{source}</a>
   <a href="{repo}/blob/main/LICENSE">MIT</a><a href="{path}NOTICES.txt">Notices</a>
-</div><p class="small">{disclaimer}</p></footer>
+</div>
+<div class="links sharing">
+  <button id="share" data-copied="{copied}" hidden>{share}</button>
+  <a href="{path}social.png" download="splan2dxf.png">{poster} ↓</a>
+  {handout}<span id="share-status" role="status"></span>
+</div>
+<p class="small">{disclaimer}</p></footer>
 </body></html>

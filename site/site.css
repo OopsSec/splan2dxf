@@ -52,6 +52,11 @@ nav [aria-current] {background:var(--ink);color:white}
 .zone .small {margin:.4rem 0 1.1rem}
 .zone .primary {min-width:11.8rem}
 .demo {font-size:.91rem;min-height:2.75rem;padding-top:.35rem}
+#feedback,#failure {font-size:.86rem;margin-top:.9rem}
+#feedback strong {display:block;margin-bottom:.25rem}
+#feedback a,#failure a {display:inline-block;margin:.2rem .45rem}
+.sharing {font-size:.87rem;margin-top:.85rem}
+#share-status {overflow-wrap:anywhere;user-select:all}
 .notice {gap:.5rem;margin:1.05rem 0 0;justify-content:center}
 .notice svg {flex:none}
 #status:not(:empty) {margin-top:1rem;padding:.9rem .6rem;background:#edf8f8;border-radius:8px;overflow-wrap:anywhere;font-size:.9rem}

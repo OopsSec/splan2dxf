@@ -95,6 +95,6 @@ The [optional DXF check](verification/README.md) generates 46 example projects l
 
 English and Russian are welcome. Reports and discussions are public. Keep private drawings and personal information out of them.
 
-[Contribution guide](CONTRIBUTING.md) · [Format notes](docs/FORMAT.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md)
+[First contributions](https://github.com/aleksandrgapeev824/splan2dxf/contribute) · [Share the converter](docs/SHARE.md#english) · [Contribution guide](CONTRIBUTING.md) · [Format notes](docs/FORMAT.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md)
 
 [MIT license](LICENSE) · [Third-party notices](NOTICES.txt). Independent project, unaffiliated with the makers of sPlan or AutoCAD.
