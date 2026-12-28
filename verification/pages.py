@@ -1,0 +1,169 @@
+"""Check the generated Pages tree and its internal links without network access."""
+import argparse
+from collections import defaultdict
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import unquote, urljoin, urlsplit
+import xml.etree.ElementTree as ET
+
+BASE = "https://aleksandrgapeev824.github.io/splan2dxf/"
+NS = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9", "x": "http://www.w3.org/1999/xhtml"}
+
+
+def check(ok, reason):
+    if not ok:
+        raise ValueError(reason)
+
+
+def alternates(tags):
+    links = {}
+    for tag in tags:
+        lang = tag.get("hreflang")
+        check(lang not in links, f"duplicate hreflang {lang}")
+        links[lang] = tag.get("href")
+    check(set(links) == {"en", "de", "ru", "x-default"}, "incomplete hreflang set")
+    check(links["x-default"] == links["en"], "x-default must point to English")
+    return links
+
+
+class Page(HTMLParser):
+    def __init__(self, path):
+        super().__init__()
+        self.ids = set()
+        self.refs = []
+        self.alts = []
+        self.fields = defaultdict(list)
+        self.templates = 0
+        self.capture = None
+        self.feed(path.read_text(encoding="utf-8"))
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        # Inert template children may repeat IDs used by other languages.
+        if not self.templates:
+            if "id" in a:
+                ident = a["id"]
+                check(ident and ident not in self.ids, f"empty or duplicate ID {ident!r}")
+                self.ids.add(ident)
+            if tag == "html":
+                self.fields["lang"].append(a.get("lang"))
+            elif tag in ("title", "h1"):
+                self.capture = tag
+                self.fields[tag].append("")
+            elif tag == "link":
+                if a.get("rel") == "alternate":
+                    self.alts.append(a)
+                elif a.get("rel") in ("canonical", "sitemap"):
+                    self.fields[a["rel"]].append(a.get("href"))
+            elif tag == "meta":
+                key = (a.get("name") or a.get("property") or "").lower()
+                value = a.get("content", "")
+                self.fields[key].append(value)
+                if key in ("robots", "googlebot"):
+                    directives = set(value.lower().replace(",", " ").split())
+                    check(not directives & {"noindex", "none", "nofollow"}, f"{key} blocks indexing or links")
+                if key == "og:image":
+                    self.refs.append((tag, value))
+            for attr in ("href", "src", "poster", "data-worker", "data-demo"):
+                if attr in a:
+                    self.refs.append((tag, a[attr]))
+        if tag == "template":
+            self.templates += 1
+
+    def handle_data(self, data):
+        if self.capture:
+            self.fields[self.capture][-1] += data
+
+    def handle_endtag(self, tag):
+        if tag == self.capture:
+            self.capture = None
+        if tag == "template":
+            self.templates -= 1
+
+    def one(self, name):
+        values = self.fields[name]
+        check(len(values) == 1 and (values[0] or "").strip(), f"expected exactly one non-empty {name}")
+        return values[0]
+
+
+def internal_target(root, url, ref):
+    check(ref and ref.strip(), "empty static URL")
+    target = urlsplit(urljoin(url, ref))
+    if target.hostname != urlsplit(BASE).hostname:
+        return None, ""
+    path = target._replace(query="", fragment="").geturl()
+    check(path.startswith(BASE), f"URL outside project {ref!r}")
+    local = root / unquote(path[len(BASE):])
+    if local.is_dir():
+        local /= "index.html"
+    check(local.resolve().is_relative_to(root) and local.is_file(), f"missing local target {ref!r}")
+    return local, unquote(target.fragment)
+
+
+def audit(root):
+    root = root.resolve()
+    sitemap = {}
+    for entry in ET.parse(root / "sitemap.xml").findall("sm:url", NS):
+        url = entry.findtext("sm:loc", namespaces=NS)
+        check(url and url not in sitemap, f"empty or duplicate sitemap URL {url}")
+        sitemap[url] = alternates(t.attrib for t in entry.findall("x:link[@rel='alternate']", NS))
+    pages = {}
+    for path in sorted(root.rglob("index.html")):
+        try:
+            pages[path] = Page(path)
+        except ValueError as exc:
+            raise ValueError(f"{path.relative_to(root)}: {exc}") from exc
+    urls = {path: BASE + path.relative_to(root).as_posix().removesuffix("index.html") for path in pages}
+    expected = set(urls.values())
+    check(BASE in expected and set(sitemap) == expected, f"sitemap mismatch {set(sitemap) ^ expected}")
+
+    edges = defaultdict(set)
+    seen = defaultdict(set)
+    for path, page in pages.items():
+        url = urls[path]
+        try:
+            page.one("h1")
+            for name in ("title", "description"):
+                value = page.one(name)
+                check(value not in seen[name], f"duplicate {name}")
+                seen[name].add(value)
+            for key in ("canonical", "og:url"):
+                check(page.one(key) == url, f"incorrect {key}")
+            page.one("og:image")
+            check(page.one("sitemap") == BASE + "sitemap.xml", "wrong sitemap URL")
+            links = alternates(page.alts)
+            check(links == sitemap[url], "HTML and sitemap alternates differ")
+            check(links.get(page.one("lang")) == url, "missing self-referencing hreflang")
+            check(all(sitemap.get(v) == links for v in links.values()), "non-reciprocal alternate")
+            for tag, ref in page.refs:
+                target, fragment = internal_target(root, url, ref)
+                if target in pages:
+                    if tag == "a":
+                        edges[path].add(target)
+                    dest = pages[target]
+                    # These fragments start the bundled examples via app.js.
+                    command = "drawing" in dest.ids and fragment in {"demo", "sheets", "compare"}
+                    check(not fragment or fragment in dest.ids or command, f"missing anchor {ref!r}")
+        except ValueError as exc:
+            raise ValueError(f"{url}: {exc}") from exc
+
+    # Sitemap and head links should not mask a page that visitors cannot reach.
+    reached = set()
+    todo = [root / "index.html"]
+    while todo:
+        path = todo.pop()
+        reached.add(path)
+        todo.extend(edges[path] - reached)
+    missing = sorted(urls[path] for path in pages.keys() - reached)
+    check(not missing, f"unreachable from homepage {missing}")
+    print(f"PASS  {len(pages)} pages, sitemap, languages, metadata, IDs and static links")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory", nargs="?", type=Path, default=Path("build/pages"))
+    try:
+        audit(parser.parse_args().directory)
+    except (OSError, ET.ParseError, ValueError) as error:
+        raise SystemExit(f"FAIL  {error}") from error

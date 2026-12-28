@@ -4,6 +4,7 @@ import base64
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -11,6 +12,7 @@ from html import escape
 from pathlib import Path
 
 from offline import make_viewer
+from check import CHECK
 from guides import GUIDES
 from routes import GUIDE, HOME, VIEW
 from view import VIEW_TEXT
@@ -23,6 +25,18 @@ OUT = Path("build/pages")
 HEAD = Path("site/head.html").read_text(encoding="utf-8")
 
 
+def verification_tag(lang, routes):
+    # A Google URL-prefix property covers the project subtree only.
+    if routes is not HOME or lang != "en":
+        return ""
+    token = os.getenv("GOOGLE_SITE_VERIFICATION", "").strip()
+    if not token:
+        return ""
+    if not re.fullmatch(r"[A-Za-z0-9_-]{10,128}={0,2}", token):
+        raise ValueError("Expected just the public Google verification content value")
+    return f'<meta name="google-site-verification" content="{token}">\n'
+
+
 def revision(*files):
     digest = hashlib.sha256()
     for name in files:
@@ -32,7 +46,7 @@ def revision(*files):
 
 def render(lang, routes, template, schema_type, alternates, assets):
     is_app = routes is not GUIDE
-    text = {**VIEW_TEXT[lang], **PAGES[lang]}
+    text = {**VIEW_TEXT[lang], **PAGES[lang], **CHECK[lang]}
     if routes is VIEW:
         text.update(VIEW_TEXT[lang])
     text["status"] = {**text["status"], **{k: text[k] for k in ("reading","loading","cancel","cancelled")}}
@@ -56,12 +70,17 @@ def render(lang, routes, template, schema_type, alternates, assets):
             "name": "splan2dxf" if routes is HOME else "splan2dxf · SPL7 / SPL8 Viewer", "applicationCategory": "DesignApplication",
             "operatingSystem": "Web, Windows x64" if routes is HOME else "Web",
             "license": REPO + "/blob/main/LICENSE",
+            "isAccessibleForFree": True,
+            "softwareHelp": BASE + GUIDE[lang],
+            "sameAs": REPO if routes is HOME else REPO + "/blob/main/docs/VIEWER.md",
             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
         })
         if routes is HOME:
             meta.update({"downloadUrl": ZIP, "softwareVersion": Path("VERSION").read_text().strip()})
     else:
         meta.update({"headline": text["title"], "mainEntityOfPage": canonical,
+                     "about": {"@type": "SoftwareApplication", "name": "splan2dxf",
+                               "url": BASE + HOME[lang], "sameAs": REPO},
                      "author": {"@type": "Organization", "name": "splan2dxf", "url": REPO}})
     schema = json.dumps(meta, ensure_ascii=False).replace("<", r"\u003c")
     digest = base64.b64encode(hashlib.sha256(schema.encode()).digest()).decode()
@@ -76,6 +95,9 @@ def render(lang, routes, template, schema_type, alternates, assets):
         choices="".join(choices), alternates=alternates, schema=schema, digest=digest,
         anchor="русский" if lang == "ru" else "english",
         locale={"en": "en_US", "ru": "ru_RU", "de": "de_DE"}[lang],
+        units_label={"ru": "до 32 МиБ", "en": "up to 32 MiB", "de": "bis 32 MiB"}[lang],
+        verification=verification_tag(lang, routes),
+        check_labels=escape(json.dumps(text["errors"], ensure_ascii=False)),
         og_type="website" if is_app else "article",
         manual="https://www.abacom-online.de/PDF/sPlan80_" + ("DE.pdf#page=97" if lang == "de" else "UK.pdf#page=94"),
     )
@@ -89,7 +111,10 @@ def render(lang, routes, template, schema_type, alternates, assets):
             ),
         )
         params["picker"] = Path("site/picker.html").read_text(encoding="utf-8").format(**params)
-    return template.format(head=HEAD.format(**params), **params)
+    # Keep the external-link mark visible on systems without diagonal arrows.
+    arrow = ('<svg width="0.8em" height="0.8em" viewBox="0 0 16 16" aria-hidden="true">'
+             '<path d="M3 13 13 3M4 3h9v9" fill="none" stroke="currentColor" stroke-width="2"/></svg>')
+    return template.format(head=HEAD.format(**params), **params).replace("↗", arrow)
 
 
 def compile_engine(folder):
@@ -109,13 +134,15 @@ def build():
     OUT.mkdir(parents=True)
     for src in ("res/icon.svg", "site/diff.js", "site/compare.js", "site/folder.js", "site/app.js", "site/worker.js", "site/preview.js",
                 "site/print.js", "site/ruler.js",
+                "site/check.css", "site/check.js", "site/inspect.mjs",
                 "site/social.png", "site/viewer-card.png", "examples/demo.spl8", "examples/variants.spl8", "examples/demo.dxf",
                 "examples/demo.svg", "docs/splan2dxf-ru.png", "docs/splan2dxf-ru.svg", "NOTICES.txt", "LICENSE"):
         shutil.copyfile(src, OUT / Path(src).name)
     css = "\n".join(Path("site/" + name + ".css").read_text(encoding="utf-8") for name in ("site", "folder", "compare"))
     (OUT / "site.css").write_text(css, encoding="utf-8", newline="\n")
     compile_engine(OUT)
-    assets = dict(diff_js=revision("diff.js"), compare_js=revision("compare.js"), folder_js=revision("folder.js"),
+    assets = dict(inspector=revision("inspect.mjs"), check_js=revision("check.js"), check_css=revision("check.css"),
+                  diff_js=revision("diff.js"), compare_js=revision("compare.js"), folder_js=revision("folder.js"),
                   print_js=revision("print.js"), ruler_js=revision("ruler.js"),
                   preview=revision("preview.js"), css=revision("site.css"), app=revision("app.js"),
                   engine=revision("worker.js", "wasm_exec.js", "converter.wasm"))

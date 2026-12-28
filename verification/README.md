@@ -78,3 +78,21 @@ The viewer check serves the generated pages on loopback. It exercises touch and 
 Тесты сравнения и папок открывают копию одного HTML-файла без сети. Они проверяют возврат к A при ошибке в B, совпадающие объекты, число листов, порядок отрисовки, кодировки, PDF и переходы между страницами списка после фильтрации. Тест Node отдельно проверяет сравнение на данных WebAssembly.
 
 Тест просмотрщика запускает локальный сервер на петлевом интерфейсе. Он проверяет касания и мышь, размер на примере, отсутствие разметки в SVG и PDF, поиск на трёх языках, пропуски предпросмотра и ошибочные диапазоны печати.
+
+## Interop
+
+Run these optional checks from the repository root with Node 24, Go 1.25.5 and the Python requirements. The three JavaScript libraries are test dependencies only. Neither the converter nor the web inspector needs npm.
+
+~~~sh
+go build -trimpath -o build/splan2dxf .
+python -m pip install -r verification/requirements.txt
+npm install --prefix build/interop --ignore-scripts --no-audit --no-fund autocad-dxf@1.5.0 dxf-parser@1.1.2 dxf@5.3.1
+node verification/interop.mjs
+python verification/interop.py ./build/splan2dxf
+~~~
+
+The Node check uses the published demo by default. The Python check creates fresh DXFs for the demo and all 24 synthetic sheets in a temporary directory, runs ezdxf audit and passes the reference records to Node. Compare [the expected omissions for these versions](../docs/DXF-TOOLS.md#checks) before changing an assertion. The JSCAD and floor plan prototype experiments are separate manual checks.
+
+After `python site/build.py`, run `python verification/pages.py` for static site checks and `python verification/dxf_ui.py` for the browser inspector. The latter uses the same Playwright and Chromium setup as the viewer. Test inputs remain local.
+
+Для проверки совместимости на примере достаточно команды Node после установки тестовых модулей. Скрипт Python заново создаёт DXF для примера и 24 листов, выполняет аудит ezdxf и сверяет записи в трёх модулях JavaScript. В рабочие версии утилиты и сайта эти зависимости не входят.

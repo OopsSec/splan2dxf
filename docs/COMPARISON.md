@@ -1,6 +1,6 @@
 # Choosing an sPlan workflow · Как выбрать инструмент для sPlan
 
-[English](#english) · [Русский](#русский) · [Tests / Тесты](#checks) · [Inputs / Исходные данные](#inputs)
+[English](#english) · [Русский](#русский) · [Tests / Тесты](#checks) · [Inputs / Исходные данные](#inputs) · [DXF readers / Проверка DXF](DXF-TOOLS.md#checks)
 
 ## English
 

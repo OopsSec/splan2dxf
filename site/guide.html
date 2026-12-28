@@ -1,4 +1,6 @@
-{head}</head>
+{head}<link rel="stylesheet" href="{path}check.css?v={check_css}">
+<script defer src="{path}check.js?v={check_js}"></script>
+</head>
 <body>
 <a class="skip" href="#steps">{how}</a>
 <header><div class="wrap row">
@@ -13,16 +15,62 @@
     <p class="answer">{answer}</p>
     <div class="links">
       <a href="{manual}">{manual_label} ↗</a>
-      <a href="https://forum.abacom-online.de/phpBB3/viewtopic.php?t=5773">{forum} ↗</a>
+      <a href="https://forum.abacom-online.de/phpBB3/viewtopic.php?t=5773">{support8} ↗</a>
+      <a href="https://forum.abacom-online.de/phpBB3/viewtopic.php?t=954">{support7} ↗</a>
       <a href="https://www.electronic-software-shop.com/support/service-updates-fuer-aktuelle-programme/service-update-fuer-splan-80.html">{updates} ↗</a>
     </div>
-    <a class="primary" href="{home}#convert">{convert} →</a>
+    <div class="links"><a class="primary" href="{home}#convert">{convert} →</a>
+      <a href="#inspect">{inspect_link} ↓</a>
+    </div>
   </div></div>
   <div class="wrap guide guide-body">
     <h2 id="steps">{how}</h2>
     <ol><li>{one}</li><li>{two}</li><li>{three}</li></ol>
     <p>{limits}</p>
     <div class="links"><a href="{zip}">{desktop} ↓</a><a href="{repo}/blob/main/docs/COMPATIBILITY.md#{anchor}">{checks} ↗</a></div>
+
+    <section id="inspect" aria-labelledby="inspect-title" data-demo="{path}demo.dxf"
+             data-worker="{path}inspect.mjs?v={inspector}" data-labels="{check_labels}">
+      <div class="tag"><i></i>DXF · {units_label}</div>
+      <h2 id="inspect-title">{challenge}</h2>
+      <p>{inspect_help}</p>
+      <div id="dxf-actions" class="links" hidden>
+        <input type="file" accept=".dxf" id="dxf-input" hidden>
+        <button class="primary" id="choose-dxf">{local_file}</button>
+        <button id="try-dxf">{run_demo}</button>
+      </div>
+      <noscript>{noscript}</noscript>
+      <div aria-live="polite" aria-atomic="true">
+        <p id="dxf-status"></p>
+        <div id="dxf-results" hidden>
+          <dl>
+            <div><dt>{model}</dt><dd data-field="model"></dd></div>
+            <div><dt>{text_count}</dt><dd data-field="text"></dd></div>
+            <div><dt>{hatch}</dt><dd data-field="hatches"></dd></div>
+            <div><dt>{groups}</dt><dd data-field="groups"></dd></div>
+            <div><dt>{images}</dt><dd data-field="images"></dd></div>
+            <div><dt>{mask}</dt><dd data-field="masks"></dd></div>
+            <div><dt>{solid}</dt><dd data-field="solids"></dd></div>
+            <div><dt>{inserts}</dt><dd data-field="inserts"></dd></div>
+            <div><dt>{units}</dt><dd data-field="units"></dd></div>
+          </dl>
+          <p id="no-labels">{no_labels}</p>
+          <p id="has-blocks">{blocks}</p>
+          <p id="has-images">{rasters}</p>
+          <p id="check-unit">{unit_warning}</p>
+          <div class="links">
+            <button id="copy-dxf" data-copied="{copied_stats}">{copy_stats}</button>
+            <a href="{repo}/issues/new?template=compatibility.yml">{report} ↗</a>
+          </div>
+          <output id="copy-note"></output>
+        </div>
+      </div>
+      <p class="small">{scope_note}</p>
+    </section>
+    <h2>{insights}</h2>
+    <p>{proof} <a href="{repo}/blob/main/docs/DXF-TOOLS.md#checks">{readers} ↗</a></p>
+    <p>{units_tip}</p>
+    <p>{cutting}</p>
 
     <h2 id="compare">{compare}</h2>
     <table>

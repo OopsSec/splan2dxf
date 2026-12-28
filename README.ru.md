@@ -1,7 +1,7 @@
 <div align="center">
   <img src="res/icon.svg" alt="splan2dxf" width="64">
-  <h1>Просмотр схем sPlan 7 и 8 и конвертация в DXF для AutoCAD</h1>
-  <p>splan2dxf преобразует схемы <code>.spl8</code> и <code>.spl7</code> (бета) в редактируемые чертежи DXF в масштабе 1:1. Файлы остаются на вашем устройстве.</p>
+  <h1>splan2dxf · Конвертер sPlan в DXF для AutoCAD</h1>
+  <p>Открывает схемы ABACOM sPlan 8 <code>.spl8</code> и sPlan 7 <code>.spl7</code> (бета) и сохраняет редактируемый DXF в миллиметрах, 1:1. Работает без промежуточного SVG, регистрации и отправки схемы на сервер.</p>
   <p><b><a href="https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/">Посмотреть .spl7 или .spl8</a></b> · <b><a href="https://aleksandrgapeev824.github.io/splan2dxf/ru/">Открыть конвертер в браузере</a></b> · <b><a href="https://github.com/aleksandrgapeev824/splan2dxf/releases/latest">Скачать для Windows x64</a></b> · <a href="SUPPORT.md#русский">Помощь</a></p>
   <p><a href="README.md">English</a> · <b>Русский</b></p>
 </div>
@@ -10,6 +10,8 @@
 | --- | --- | --- |
 | В браузере или автономном HTML | Просмотр папок и сравнение схем без установки | 16 МиБ, 100 листов |
 | Windows x64 | Работа без интернета, обработка папок и нескольких чертежей | 256 МиБ, 10 000 листов |
+
+**[Проверить готовый DXF в браузере](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/#inspect)** · Посчитайте объекты модели, надписи, заливки, группы и ссылки на картинки. В `demo.dxf` есть 26 объектов, хотя один из просмотрщиков показывает только 14. [Почему так бывает и чем перепроверить](docs/DXF-TOOLS.md#русский)
 
 **[Сравнить две версии схемы](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/#compare)** · В примере номинал изменился с 330 до 470 Ом. Для своей проверки откройте схему A, нажмите **Сравнить** и перетащите схему B в окно. Стрелки показывают изменения по одному. Можно открыть исходные виды A и B и распечатать отчёт. Разметка не попадает в DXF. [Как устроено сравнение](docs/VIEWER.md#русский)
 
@@ -21,7 +23,7 @@
 
 Найдите `470` через Ctrl+F. Просмотрщик откроет второй лист. Нажмите «Вписать» и «Линейка», укажите центры клемм +5 В и GND. Расстояние на листе составит **34 мм**. Для печати текущего листа оставьте поле «Листы» пустым, для всех введите `*`, для первого и третьего — `1,3`. Нажмите «Печать / PDF» и выберите принтер или сохранение в PDF. Проверьте масштаб. Разные форматы лучше печатать отдельно.
 
-**Есть ли в sPlan встроенный экспорт DXF?** В [руководстве ABACOM для sPlan 8.0 (стр. 94)](https://www.abacom-online.de/PDF/sPlan80_UK.pdf#page=94) перечислены JPG, PNG, BMP, EMF и SVG. [Сравнение способов перевода из sPlan в DXF](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/) поможет выбрать между исходным .spl8, SVG и QElectroTech и проверить результат в Автокаде.
+**Есть ли в sPlan встроенный экспорт DXF?** Для sPlan 7.0 [поддержка ABACOM подтвердила отсутствие экспорта в DXF и DWG](https://forum.abacom-online.de/phpBB3/viewtopic.php?t=954). В [руководстве ABACOM для sPlan 8.0 (стр. 94)](https://www.abacom-online.de/PDF/sPlan80_UK.pdf#page=94) перечислены JPG, PNG, BMP, EMF и SVG. [Сравнение способов перевода из sPlan в DXF](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/) поможет выбрать между исходным .spl8, SVG и QElectroTech и проверить результат в Автокаде.
 
 **Попробуйте на примере.** Преобразуйте [demo.spl8](https://raw.githubusercontent.com/aleksandrgapeev824/splan2dxf/main/examples/demo.spl8) или сразу откройте [demo.dxf](https://raw.githubusercontent.com/aleksandrgapeev824/splan2dxf/main/examples/demo.dxf) в САПР. Выберите надпись **330 Ω** и измените номинал резистора. На [тестовой схеме](examples/README.md#русский) можно редактировать все восемь надписей.
 

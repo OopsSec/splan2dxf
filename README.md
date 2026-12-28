@@ -1,15 +1,18 @@
 <div align="center">
   <img src="res/icon.svg" alt="splan2dxf" width="64">
-  <h1>sPlan 7 and 8 viewer and DXF converter for AutoCAD</h1>
-  <p>splan2dxf converts <code>.spl8</code> and <code>.spl7</code> (beta) schematics to editable DXF drawings at 1:1 scale. Your files stay on your device.</p>
+  <h1>splan2dxf · sPlan to DXF converter and viewer</h1>
+  <p>Convert ABACOM sPlan 8 <code>.spl8</code> and sPlan 7 <code>.spl7</code> (beta) schematics directly to editable AutoCAD DXF. Scale 1:1 in millimetres. No SVG step, account or upload.</p>
   <p><b><a href="https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/">View .spl7 or .spl8</a></b> · <b><a href="https://aleksandrgapeev824.github.io/splan2dxf/">Convert in your browser</a></b> · <b><a href="https://github.com/aleksandrgapeev824/splan2dxf/releases/latest">Download for Windows x64</a></b> · <a href="SUPPORT.md#english">Get help</a></p>
-  <p><b>English</b> · <a href="README.ru.md">Русский</a> · <a href="https://aleksandrgapeev824.github.io/splan2dxf/de/">Deutsch (Web)</a> · <a href="docs/QUICKSTART.de.md">Windows-Anleitung</a></p>
+  <p><a href="https://aleksandrgapeev824.github.io/splan2dxf/ru/"><b>sPlan в DXF</b></a> · Откройте электрическую схему без установки sPlan и сохраните чертёж для Автокада. <a href="README.ru.md">Инструкция на русском</a></p>
+  <p><a href="https://aleksandrgapeev824.github.io/splan2dxf/de/"><b>sPlan in DXF umwandeln</b></a> · Schaltpläne direkt im Browser öffnen und prüfen. <a href="docs/QUICKSTART.de.md">Windows-Anleitung</a></p>
 </div>
 
 | Version | Best for | Maximum per project |
 | --- | --- | --- |
 | Browser or offline HTML | View, browse and compare without installation | 16 MiB, 100 sheets |
 | Windows x64 | Offline work, folders and batch conversion | 256 MiB, 10,000 sheets |
+
+**[Check a DXF in your browser](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#inspect)** · Count model entities, text, fills, groups and image references. Try `demo.dxf` to see why one viewer shows only 14 of its 26 objects. [Reader tests and source links](docs/DXF-TOOLS.md#english)
 
 **[Compare two schematic revisions](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#compare)** · Try the 330 Ω → 470 Ω example. For your own drawings, open A, click **Compare** and drop B into the window. Use the arrows to inspect each change, switch between A and B, or print a comparison report. The original DXF stays separate. [How the comparison works](docs/VIEWER.md#english)
 
@@ -21,7 +24,7 @@
 
 Use Ctrl+F and search for `470` to jump to the second sheet. Click Fit, then Measure and select the centres of the +5 В and GND terminals. The paper distance is **34 mm**. Leave Sheets empty for the current sheet, enter `*` for all or `1,3` to select the first and third. Choose Print / PDF and save a PDF or select a printer. Verify the scale and print each paper format separately.
 
-**Does sPlan export DXF directly?** ABACOM lists JPG, PNG, BMP, EMF and SVG in the [sPlan 8.0 manual (p. 94)](https://www.abacom-online.de/PDF/sPlan80_UK.pdf#page=94). [Compare .spl8 → DXF, the SVG route and QElectroTech](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/) and see how to check text and scale in AutoCAD.
+**Does sPlan export DXF directly?** [ABACOM support ruled it out for 7.0](https://forum.abacom-online.de/phpBB3/viewtopic.php?t=954). ABACOM lists JPG, PNG, BMP, EMF and SVG in the [sPlan 8.0 manual (p. 94)](https://www.abacom-online.de/PDF/sPlan80_UK.pdf#page=94). [Compare .spl8 → DXF, the SVG route and QElectroTech](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/) and see how to check text and scale in AutoCAD.
 
 **Try an example.** Convert [demo.spl8](https://raw.githubusercontent.com/aleksandrgapeev824/splan2dxf/main/examples/demo.spl8) or open [demo.dxf](https://raw.githubusercontent.com/aleksandrgapeev824/splan2dxf/main/examples/demo.dxf) in a CAD editor. Select the **330 Ω** label and change its value. The [sample circuit](examples/README.md#english) has eight editable text labels.
 

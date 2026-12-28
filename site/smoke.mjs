@@ -320,3 +320,36 @@ assert.equal(diff(oldPage,{...oldPage,width:99}).size,true);
 assert.equal(diff(raster.previews[0],raster.previews[0]).raster,true);
 assert.equal(diff(raster.previews[0],raster.previews[0]).added.length,0);
 console.log("PASS  Sheet comparison, duplicate objects, stacking, image and missing sheet checks");
+
+// The inspector reads the exported DXF itself, not the converter's counters.
+const {inspect} = await import(new URL("inspect.mjs", root));
+const known = {model:26, text:8, hatches:2, masks:0, solids:2, groups:3, inserts:0, images:0, units:4};
+for (const data of [single.data, read("demo.dxf"), ...drawings.values()]) {
+  assert.deepEqual(inspect(data), known);
+}
+assert.equal(inspect(files.get("Sheet_001.dxf")).images, raster.objects);
+const mini = "0\nSECTION\n2\nENTITIES\n";
+const tail = "0\nENDSEC\n0\nEOF";
+const inputDXF = body => Buffer.from(mini + body + tail);
+const unknown = {model:0, text:0, hatches:0, masks:0, solids:0, groups:0, inserts:0, images:0, units:null};
+assert.deepEqual(inspect(inputDXF("")), unknown);
+assert.deepEqual(inspect(inputDXF("0\nWIPEOUT\n0\nSOLID\n")), {...unknown, model:2, masks:1, solids:1});
+assert.deepEqual(inspect(inputDXF("0\nTEXT\n1\nHATCH\n0\nMTEXT\n1\n\n0\nTEXT\n67\n1\n")), {...unknown, model:2, text:2});
+assert.deepEqual(inspect(inputDXF("0\nPOLYLINE\n0\nVERTEX\n0\nSEQEND\n0\nINSERT\n0\nATTRIB\n0\nSEQEND\n")), {...unknown, model:2, inserts:1});
+const wrapped = "0\nSECTION\n2\nBLOCKS\n0\nBLOCK\n0\nTEXT\n0\nENDBLK\n0\nENDSEC\n" + mini + tail;
+assert.deepEqual(inspect(Buffer.from("\ufeff" + wrapped)), unknown);
+for (const bad of ["", "0\nEOF", mini, mini + tail.slice(0,-1), mini + tail + "\n0\nTEXT",
+                  mini + mini + tail, mini + "no\nTEXT\n" + tail, mini + "0\nTEXT\n1\n" + tail]) {
+  assert.throws(() => inspect(Buffer.from(bad)), /invalid/);
+}
+assert.throws(() => inspect(Buffer.from("AutoCAD Binary DXF\r\n\x1a\x00")), /binary/);
+assert.throws(() => inspect({byteLength:32*1024*1024 + 1}), /large/);
+for (const [lang, route] of Object.entries(guides)) {
+  const guide = read(route + "index.html").toString();
+  assert.ok(guide.includes('id="inspect"'));
+  for (const name of ["inspect.mjs","check.js","check.css"]) {
+    assert.ok(guide.includes(name+"?v="+createHash("sha256").update(read(name)).digest("hex").slice(0,12)));
+  }
+  for (const page of [routes[lang], views[lang]]) assert.ok(read(page+"index.html").toString().includes("#inspect"));
+}
+console.log("PASS  DXF inventory, real WASM exports, spaces, blocks, units, damaged files and page links");
