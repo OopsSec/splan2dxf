@@ -257,7 +257,7 @@ var messages = [messageCount][2]string{
 	msgVertexArc:      {"Arc or ellipse reconstructed from vertices", "Дуга или эллипс восстановлены по вершинам"},
 	msgSplitLabel:     {"A long label was split into adjacent TEXT objects", "Длинная надпись разделена на соседние объекты TEXT"},
 	msgDXFType:        {"0x%X: unknown object type %d", "0x%X: неизвестный тип %d"},
-	msgEOF:            {"unexpected end of file, need %d bytes, %d remaining", "неожиданный конец файла, нужно %d байт, осталось %d"},
+	msgEOF:            {"unexpected end of file, need %d bytes, %d remaining", "неожиданный конец файла, требуется байтов %d, доступно %d"},
 	msgDecodedSize:    {"decoded data exceeds the limit of %d MiB", "превышен лимит данных после разбора (%d МиБ)"},
 	msgCount:          {"invalid count of %s (%d, limit %d)", "недопустимое количество %s (%d, предел %d)"},
 	msgUnits:          {"UTF-16 code units", "элементов UTF-16"},

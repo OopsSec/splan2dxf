@@ -1,5 +1,19 @@
 # Changelog · История изменений
 
+## 1.6.0
+
+### English
+
+- [Compare drawings](docs/VIEWER.md#english) or two sheets from the same project. Inspect removed and added objects, jump between changes and print a PDF report. A second project uses a separate worker and keeps the first download intact.
+- Open a folder in supported browsers. Filter by file or subfolder and step through the results. Only selected files are read.
+- Added automated checks for duplicates, stacking order, missing sheets, failed replacements, text encoding and offline navigation. Prevented opening a stale result during a new conversion.
+
+### Русский
+
+- [Сравнивайте чертежи](docs/VIEWER.md#русский) или два листа одного проекта. Добавлены подсветка удалённых и добавленных объектов, переход по изменениям и печать отчёта в PDF. Второй файл обрабатывается отдельно, ссылка на первый DXF сохраняется.
+- В браузерах с поддержкой выбора папки можно искать по имени файла и подпапке и листать результаты. Читаются только выбранные чертежи.
+- Добавлены тесты дубликатов, порядка отрисовки, отсутствующих листов, ошибок чтения, кодировки и навигации без сети. При загрузке новой схемы кнопка просмотра больше не открывает старый результат.
+
 ## 1.5.0
 
 ### English

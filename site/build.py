@@ -107,13 +107,16 @@ def build():
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
-    for src in ("res/icon.svg", "site/site.css", "site/app.js", "site/worker.js", "site/preview.js",
+    for src in ("res/icon.svg", "site/diff.js", "site/compare.js", "site/folder.js", "site/app.js", "site/worker.js", "site/preview.js",
                 "site/print.js", "site/ruler.js",
                 "site/social.png", "site/viewer-card.png", "examples/demo.spl8", "examples/variants.spl8", "examples/demo.dxf",
                 "examples/demo.svg", "docs/splan2dxf-ru.png", "docs/splan2dxf-ru.svg", "NOTICES.txt", "LICENSE"):
         shutil.copyfile(src, OUT / Path(src).name)
+    css = "\n".join(Path("site/" + name + ".css").read_text(encoding="utf-8") for name in ("site", "folder", "compare"))
+    (OUT / "site.css").write_text(css, encoding="utf-8", newline="\n")
     compile_engine(OUT)
-    assets = dict(print_js=revision("print.js"), ruler_js=revision("ruler.js"),
+    assets = dict(diff_js=revision("diff.js"), compare_js=revision("compare.js"), folder_js=revision("folder.js"),
+                  print_js=revision("print.js"), ruler_js=revision("ruler.js"),
                   preview=revision("preview.js"), css=revision("site.css"), app=revision("app.js"),
                   engine=revision("worker.js", "wasm_exec.js", "converter.wasm"))
     sitemap = ['<?xml version="1.0" encoding="UTF-8"?>',

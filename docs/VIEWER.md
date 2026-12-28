@@ -1,0 +1,68 @@
+# Comparing sPlan drawings · Сравнение схем sPlan
+
+[English](#english) · [Русский](#русский) · [Deutsch](QUICKSTART.de.md) · [Checks / Проверки](#checks)
+
+## English
+
+**[Try the comparison](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#compare)**. The example shows a 330 Ω resistor in A and 470 Ω in B. Press the right arrow twice to see the original label and its replacement in their actual positions. Click **Changes** to return to the overlay.
+
+[![Two versions of the example circuit with 330 Ω replaced by 470 Ω](review-en.png)](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#compare)
+
+1. Open the original drawing A in the [viewer](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/) or `SPlanViewer.html`. Click **Compare**.
+2. Choose a second sheet in the same project or drop another file as B. Each project has its own [browser limits](LIMITS.md#viewer). For sPlan 7 check the encoding in A before entering comparison. B has a separate encoding selector.
+3. For different files, the numbered buttons initially match sheets by position. Use the two selectors if sheets were reordered. The signs = and ≠ compare the preview and sheet name. A plus or minus indicates a missing sheet on one side. A question mark means a preview is unavailable or incomplete.
+4. Removed drawing objects appear in dashed red, additions in blue. Unchanged objects fade into the background. When two objects coincide, the added object can cover the removed one. Use the arrows or switch between **A** and **B**. The two label lists show up to six removed and six added text snippets per sheet.
+5. **Print comparison / PDF** prints a review of the selected pair, including the overlay and labels. This report is for review, with no physical scale guarantee. **Back** or Escape returns to the original drawing and its DXF. To export B separately, open it as a new drawing.
+
+**Open folder** appears when the browser provides a directory picker. Browsers may call the selection an upload. The app lists matching names from the selected directory and its subfolders in memory. Only a selected drawing is read. The arrow buttons beside the file name follow the filtered list. **Close list** clears that list. Reload the page to clear the current drawing as well. Use the Windows EXE for batch export. It processes only the top level of a dropped folder.
+
+### What the counts mean
+
+The comparison pairs identical preview primitives one for one, including position, colour, style and text. Two coincident wires count twice. Editing or moving a component can change several primitives. Reversing the endpoints of a line can register as a change. The coordinates are aligned at the top left, measured in millimetres on paper. Different sheet sizes, drawing order and missing sheets are flagged separately.
+
+These checks cover the visible preview. They cannot establish electrical equivalence, verify hidden attributes, or rule out changes below rendering precision. Bitmaps use the generated preview, which may be reduced or missing. Inspect originals for critical details, especially where a mask overlaps other graphics. A failed read of B keeps the previous valid pair. Verify both names before printing.
+
+## Русский
+
+**[Открыть пример сравнения](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/#compare)**. На схеме A резистор подписан «330 Ω», на схеме B — «470 Ω». Дважды нажмите стрелку вправо. Сначала увидите старую надпись, затем новую на том же месте. Кнопка **Изменения** вернёт совмещённый вид.
+
+[![Сравнение двух вариантов индикатора с заменой 330 Ом на 470 Ом](review-ru.png)](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/#compare)
+
+1. Откройте исходную схему A в [просмотрщике](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/) или в `SPlanViewer.html`. Нажмите **Сравнить**.
+2. Выберите второй лист того же проекта или перетащите в окно другой файл B. [Лимиты браузера](LIMITS.md#viewer) применяются к каждому проекту отдельно. Для sPlan 7 проверьте кодировку A до начала сравнения. У файла B свой переключатель кодировки.
+3. При сравнении файлов кнопки с номерами сопоставляют листы по порядку. Если листы переставлены, выберите нужные вручную. Знаки = и ≠ учитывают вид листа и его имя. Плюс или минус означает, что у одного из файлов такого листа нет. Знак вопроса указывает на отсутствующий или неполный предпросмотр.
+4. Удалённые объекты отмечены красным пунктиром, добавленные — синим. Остальная схема приглушена. Если объекты расположены друг над другом, новая версия может перекрыть старую. Переключайтесь между **A** и **B** или переходите по изменениям стрелками. Под схемой показано до шести фрагментов текста каждого вида.
+5. Нажмите **Отчёт / PDF** для печати выбранной пары с подсветкой и подписями. Масштаб в отчёте не сохраняется. Кнопка **Назад** или Escape вернёт вас к исходному чертежу и его DXF. Для отдельного экспорта B откройте его как новый чертёж.
+
+**Открыть папку** доступно в браузерах с поддержкой выбора каталога. В системном окне браузера действие может называться «Загрузить». Просмотрщик хранит список имён из папки и подпапок в памяти вкладки. Содержимое читается только при открытии выбранной схемы. Стрелки рядом с именем файла листают результаты с учётом фильтра. Кнопка **Закрыть список** очищает список. Чтобы убрать и текущую схему, обновите страницу. Для пакетной конвертации перетащите папку на EXE. Настольная программа обрабатывает только верхний уровень каталога.
+
+### Что означают числа
+
+Сравнение сопоставляет графические объекты предпросмотра по одному, учитывая координаты, цвет, оформление и текст. Два совпадающих проводника считаются дважды. Правка или перенос одного компонента могут изменить несколько объектов. Даже перестановка начала и конца линии может считаться изменением. Листы совмещаются по левому верхнему углу в миллиметрах на бумаге. Разные размеры листов, перестановка графических объектов и отсутствие листа отмечаются отдельно.
+
+Проверка охватывает видимые объекты предпросмотра. По ней нельзя судить об электрической эквивалентности схем, скрытых свойствах или отличиях меньше точности отрисовки. Встроенные картинки могут быть уменьшены или пропущены. Ответственные участки, особенно перекрытия и маски, сверьте с оригиналом. Если B прочитать не удалось, сохраняется предыдущая исправная пара. Перед печатью проверьте оба имени.
+
+<a id="checks"></a>
+
+## v1.6.0 · Checks / Проверки
+
+[Run the tests / Запуск тестов](../verification/README.md#browser) · [Matcher / Алгоритм](../site/diff.js)
+
+| Synthetic change / Контрольное изменение | Removed / Убрано | Added / Добавлено |
+| --- | ---: | ---: |
+| R1 · 330 → 470 Ω | 1 | 1 |
+| SPL7 · 5 → 12 В | 1 | 1 |
+| 1 mm wire gap / Разрыв провода 1 мм | 1 | 2 |
+| Move a switch and labels / Перенос ключа и надписей | 5 | 5 |
+| Duplicate wire at the same location / Совпадающий дубликат проводника | 0 | 1 |
+| Wire colour / Цвет линии | 1 | 1 |
+| Reorder non-overlapping lines / Перестановка непересекающихся линий | 0 | 0 |
+| Fourth sheet added / Новый четвёртый лист | 0 | 26 |
+| Bitmap replaced / Замена картинки | 1 | 1 |
+| Stacking order only / Только порядок наложения | 0 | 0 |
+| Paper size only / Только размер листа | 0 | 0 |
+| Wire end shifted 0.1 mm / Сдвиг конца провода на 0,1 мм | 1 | 1 |
+
+The 12 pairs produced 15 sheet comparisons in offline Chromium. Order and paper changes give separate notices. The 0.1 mm case is a regression test, not a minimum detectable change.
+
+В автономном Chromium проверены 12 пар и 15 сопоставлений листов. Изменения порядка и размера бумаги отмечаются отдельными сообщениями. Проверка на 0,1 мм относится к конкретному примеру и не задаёт порог точности.

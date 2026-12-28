@@ -2,6 +2,8 @@
 
 **Offline ansehen** · Entpacken Sie das ZIP-Archiv, öffnen Sie `SPlanViewer.html` in einem aktuellen Browser und ziehen Sie eine `.spl8`- oder `.spl7`-Datei auf die Seite. Die HTML-Datei funktioniert auch ohne EXE. Das Limit beträgt 16 MiB und 100 Blätter.
 
+**[Zwei Versionen vergleichen](https://aleksandrgapeev824.github.io/splan2dxf/de/spl8-oeffnen/#compare)** · Öffnen Sie die erste Zeichnung, wählen Sie **Vergleichen** und ziehen Sie die zweite Datei ins Fenster. Die Pfeile springen zu entfernten und hinzugefügten Objekten. Mit A und B sehen Sie die Originalansichten. Der PDF-Bericht ist nicht maßstäblich. Mit **Ordner öffnen** können Sie in unterstützten Browsern nach Dateinamen und Unterordnern suchen.
+
 **sPlan 7 (Beta)** · Prüfen Sie Beschriftungen und Linienenden. Wählen Sie bei Bedarf über der Zeichnung Windows-1252 für westeuropäische Zeichen oder Windows-1251 für Kyrillisch. Für die Konvertierung per Kommandozeile verwenden Sie z. B. `SPlan8ToDXF.exe --encoding 1252 "Plan.spl7"`.
 
 Sie möchten eine Zeichnung nur ansehen? [SPL7 oder SPL8 im Browser öffnen](https://aleksandrgapeev824.github.io/splan2dxf/de/spl8-oeffnen/). Für den [DXF-Export im Browser](https://aleksandrgapeev824.github.io/splan2dxf/de/) brauchen Sie ebenfalls keine Installation. Die Zeichnung bleibt auf Ihrem Gerät.

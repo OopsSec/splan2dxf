@@ -5,7 +5,11 @@ English  •  Русский ниже
 2. To view a schematic, open SPlanViewer.html in a modern browser.
    Drop a .spl8 or .spl7 drawing onto the page. Works offline.
    Search across sheets, measure in mm, print to PDF or save a DXF.
-   The viewer accepts one project at a time, up to 16 MiB and 100 sheets.
+   Each project can contain up to 100 sheets and use up to 16 MiB.
+   To compare two drawings, open the first one and click Compare.
+   Drop the second onto the window. Use A and B to inspect the originals.
+   To browse a folder, click Open folder and choose a drawing from the list.
+   Folder selection depends on browser support.
 3. To convert directly, drop a file onto SPlan8ToDXF.exe, or double-click the program
    and select one or more drawings. You can also drop a folder.
 4. Open the DXF next to your input. Existing files are kept.
@@ -39,7 +43,11 @@ Export guide: https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/
 2. Для просмотра откройте SPlanViewer.html в современном браузере.
    Перетащите .spl8 или .spl7 в окно. Интернет не нужен. Доступны
    поиск по листам, линейка, печать в PDF и сохранение DXF.
-   За один раз можно открыть один проект до 16 МиБ и 100 листов.
+   Для каждого проекта действует лимит 16 МиБ и 100 листов.
+   Для сравнения откройте первый чертёж, нажмите «Сравнить» и перетащите
+   второй в окно. Кнопки A и B показывают исходные виды.
+   Для просмотра каталога нажмите «Открыть папку» и выберите чертёж
+   из списка. Выбор папки доступен в поддерживающих его браузерах.
 3. Для конвертации перетащите файл на SPlan8ToDXF.exe или запустите его
    двойным щелчком и выберите чертежи. Можно перетащить целую папку.
 4. Откройте DXF рядом с исходником. При повторном запуске к имени добавится

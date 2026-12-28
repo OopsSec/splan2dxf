@@ -8,10 +8,12 @@
 
 | Version | Best for | Maximum per project |
 | --- | --- | --- |
-| Browser or offline HTML | One drawing, no installation | 16 MiB, 100 sheets |
+| Browser or offline HTML | View, browse and compare without installation | 16 MiB, 100 sheets |
 | Windows x64 | Offline work, folders and batch conversion | 256 MiB, 10,000 sheets |
 
-**To work offline**, extract [SPlan8ToDXF_Win64.zip](https://github.com/aleksandrgapeev824/splan2dxf/releases/latest/download/SPlan8ToDXF_Win64.zip). Open `SPlanViewer.html` in a modern browser and drop your drawing onto the page. The HTML file works on its own. For folders, use the Windows EXE.
+**[Compare two schematic revisions](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#compare)** · Try the 330 Ω → 470 Ω example. For your own drawings, open A, click **Compare** and drop B into the window. Use the arrows to inspect each change, switch between A and B, or print a comparison report. The original DXF stays separate. [How the comparison works](docs/VIEWER.md#english)
+
+**To work offline**, extract [SPlan8ToDXF_Win64.zip](https://github.com/aleksandrgapeev824/splan2dxf/releases/latest/download/SPlan8ToDXF_Win64.zip). Open `SPlanViewer.html` in a modern browser and drop your drawing onto the page. The HTML file works on its own. Use **Open folder** in a compatible browser to filter by file name or subfolder. Use the Windows EXE to convert a whole batch.
 
 **[Open the browser viewer](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/)** or [launch the example](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#demo). Search the sheet for `330`, zoom with the mouse wheel and drag to pan. Use the sheet selector to change pages. You can save a vector sheet as SVG. The preview uses the generated DXF geometry, with approximate text and stroke rendering. Large bitmaps use thumbnails. Missing images are marked with dashed boxes. Keep the full DXF bundle for CAD. [Viewer limits](docs/LIMITS.md#viewer)
 

@@ -35,7 +35,7 @@ for (const [lang, path] of Object.entries(routes)) {
       assert.equal(html.split('id="' + id + '"').length, 2);
     }
     for (const key of ["reading","loading","cancel","cancelled"]) assert.ok(html.includes("&quot;" + key + "&quot;:"));
-    for (const script of ["ruler.js", "print.js", "preview.js"]) {
+    for (const script of ["ruler.js", "print.js", "preview.js", "diff.js", "compare.js", "folder.js"]) {
       assert.ok(html.includes(script + "?v=" + createHash("sha256").update(read(script)).digest("hex").slice(0,12)));
     }
     assert.ok(html.includes('data-engine="' + engine + '"'));
@@ -289,3 +289,34 @@ rejected(new Uint8Array((16 << 20) + 1), "en", /16 MiB/);
 pair.writeInt32LE(100, offset);
 rejected(pair, "en", /101.*100/);
 console.log("PASS  Invalid input, damaged second sheet, size and sheet limits");
+
+// Exercise the exact preview format from the published WASM. One replacement
+// produces two records, preserving both versions even at identical coordinates.
+globalThis.window = {};
+await import(new URL("diff.js", root));
+const {diff, bounds, overlay} = window.splanDiff;
+const [oldPage, newPage] = variations.previews;
+const change = diff(oldPage,newPage);
+assert.equal(change.removed.length,1);
+assert.equal(change.added.length,1);
+assert.match(change.removed[0],/>330 Ω<\/text>/);
+assert.match(change.added[0],/>470 Ω<\/text>/);
+assert.ok(bounds(change.removed[0]).every(Number.isFinite));
+assert.equal(change.order,false);
+assert.equal(change.size,false);
+assert.ok(overlay(change).includes("470 Ω"));
+assert.deepEqual(diff(oldPage,oldPage).added,[]);
+assert.equal(diff(null,newPage).added.length,change.common.length+1);
+assert.equal(diff(oldPage,null).removed.length,change.common.length+1);
+assert.deepEqual(diff(newPage,oldPage).added,change.removed);
+const [wire1,wire2] = oldPage.svg.match(/<path [^>]+\/>/g);
+const changed = svg => diff(oldPage,{...oldPage,svg});
+assert.deepEqual(changed(oldPage.svg.replace(wire1,wire1+wire1)).added,[wire1]);
+const reordered = changed(oldPage.svg.replace(wire1+wire2,wire2+wire1));
+assert.ok(reordered.order && !reordered.added.length && !reordered.removed.length);
+assert.throws(()=>changed(""));
+assert.throws(()=>changed(oldPage.svg.replace(wire1,"<unknown/>")));
+assert.equal(diff(oldPage,{...oldPage,width:99}).size,true);
+assert.equal(diff(raster.previews[0],raster.previews[0]).raster,true);
+assert.equal(diff(raster.previews[0],raster.previews[0]).added.length,0);
+console.log("PASS  Sheet comparison, duplicate objects, stacking, image and missing sheet checks");

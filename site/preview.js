@@ -15,7 +15,7 @@
   const match = byId("match");
   const next = byId("next-match");
   const prev = byId("prev-match");
-  let pages, filename, blob, marked, zoom, drag, timer;
+  let primary, pages, filename, blob, marked, zoom, drag, timer;
   const all = byId("all-sheets");
   const note = byId("scope-note");
   let parsed, index, results, current;
@@ -146,7 +146,7 @@
   }
   all.onchange = find;
   dialog.addEventListener("keydown", event => {
-    if ((event.ctrlKey || event.metaKey) && (event.code === "KeyF" || event.key.toLowerCase() === "f") && !byId("find-tools").hidden) {
+    if ((event.ctrlKey || event.metaKey) && (event.code === "KeyF" || event.key.toLowerCase() === "f") && !byId("find-tools").hidden && !window.splanCompare?.active) {
       event.preventDefault();
       search.focus();
       search.select();
@@ -182,6 +182,10 @@
   pane.onlostpointercapture = () => { drag = null; };
   image.onerror = () => {
     if (!dialog.open || !image.hasAttribute("src")) return;
+    if (window.splanCompare?.active) {
+      window.splanCompare.fail();
+      return;
+    }
     clearSearch();
     clearImage();
     pane.hidden = byId("zoom").hidden = byId("find-tools").hidden = save.hidden = true;
@@ -192,14 +196,61 @@
   byId("fit").onclick = () => scale(0);
   select.onchange = () => { clearSearch(); show(); };
   byId("close").onclick = () => dialog.close();
-  dialog.onclose = () => { if (!dialog.open) { clearSearch(); clearImage(); index = []; } };
+  dialog.onclose = () => {
+    if (!dialog.open) {
+      window.splanCompare?.close();
+      clearSearch();
+      clearImage();
+      index = [];
+    }
+  };
+  // The comparison reuses zoom and pan. Its overlay is never assigned to
+  // the original SVG download or to the normal sheet print handler.
+  function display(svg, w, h, fit, focus, reuse) {
+    const frame = byId("diff-focus");
+    frame.toggleAttribute("hidden", !focus);
+    if (!reuse) {
+      if (blob) URL.revokeObjectURL(blob);
+      blob = null;
+      pane.hidden = byId("zoom").hidden = !svg;
+      if (!svg) { image.removeAttribute("src"); return; }
+      pane.classList.toggle("wide", w >= h);
+      blob = makeImage(svg);
+      image.src = blob;
+    }
+    if (fit) scale(0);
+    if (!focus) return;
+    const [cx,cy,width,height] = focus;
+    const x = Math.max(0,Math.min(w,cx)), y = Math.max(0,Math.min(h,cy));
+    frame.setAttribute("viewBox", "0 0 " + w + " " + h);
+    for (const [k,v] of Object.entries({x:cx-width/2-2, y:cy-height/2-2, width:width+4, height:height+4})) {
+      frame.firstElementChild.setAttribute(k,v);
+    }
+    const initial = Math.min(pane.clientWidth / w, pane.clientHeight / h);
+    const ideal = Math.min(pane.clientWidth * .68 / (width + 6), pane.clientHeight * .68 / (height + 6));
+    scale(Math.floor(Math.log2(ideal / initial)));
+    const ratio = Math.min(pane.scrollWidth / w, pane.scrollHeight / h);
+    pane.scrollLeft = (pane.scrollWidth - pane.clientWidth) / 2 + (x - w/2) * ratio;
+    pane.scrollTop = (pane.scrollHeight - pane.clientHeight) / 2 + (y - h/2) * ratio;
+  }
+  byId("compare").onclick = () => {
+    if (!window.splanCompare || !pages?.length || !dialog.open) return;
+    clearSearch();
+    clearImage();
+    window.splanCompare.open(primary, select.selectedIndex, display, () => {
+      show();
+      byId("compare").focus();
+    });
+  };
   open.onclick = () => { dialog.showModal(); show(); };
-  window.splanPreview = ({previews, warnings = [], sourceName}, name, href, reopen) => {
+  window.splanPreview = ({previews, warnings = [], sourceName, encoding, libreCAD}, name, href, reopen) => {
+    window.splanCompare?.close();
     if (dialog.open) dialog.close();
     open.hidden = true;
     clearSearch();
     clearImage();
     pages = previews;
+    primary = {pages, name:sourceName, encoding, libreCAD};
     index = [];
     if (!pages?.length || !dialog.showModal) return;
     const cad = byId("save-cad");

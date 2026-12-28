@@ -67,8 +67,14 @@ python -m pip install playwright pymupdf
 python -m playwright install chromium
 python site/build.py
 python verification/viewer.py
+python verification/compare.py
+python verification/folder.py
 ```
 
-The check serves the generated pages on loopback. It exercises touch and mouse input, measures the demo, checks a clean SVG and PDF, repeats a cross-sheet search on three locales and verifies missing previews and invalid print ranges.
+The comparison and folder checks exercise a single copied HTML file offline. They cover preserving A after an invalid B, object multiplicity, page count, drawing order, code pages, PDF and filtered navigation across result pages. The Node smoke test separately verifies the matcher against WebAssembly output.
 
-Тест запускает локальный сервер на петлевом интерфейсе. Он проверяет касания и мышь, размер на примере, отсутствие разметки в SVG и PDF, поиск на трёх языках, пропуски предпросмотра и ошибочные диапазоны печати.
+The viewer check serves the generated pages on loopback. It exercises touch and mouse input, measures the demo, checks a clean SVG and PDF, repeats a cross-sheet search on three locales and verifies missing previews and invalid print ranges.
+
+Тесты сравнения и папок открывают копию одного HTML-файла без сети. Они проверяют возврат к A при ошибке в B, совпадающие объекты, число листов, порядок отрисовки, кодировки, PDF и переходы между страницами списка после фильтрации. Тест Node отдельно проверяет сравнение на данных WebAssembly.
+
+Тест просмотрщика запускает локальный сервер на петлевом интерфейсе. Он проверяет касания и мышь, размер на примере, отсутствие разметки в SVG и PDF, поиск на трёх языках, пропуски предпросмотра и ошибочные диапазоны печати.

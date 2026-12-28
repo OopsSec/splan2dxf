@@ -1,19 +1,21 @@
-### v1.5.0 · Offline viewer and sPlan 7 import (beta)
+### v1.6.0 · Compare revisions and browse folders
 
-[Open a drawing](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/) · [Открыть схему](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/) · [Schaltplan öffnen](https://aleksandrgapeev824.github.io/splan2dxf/de/spl8-oeffnen/)
+[Try the comparison](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#compare) · [Открыть сравнение](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/#compare) · [Vergleich starten](https://aleksandrgapeev824.github.io/splan2dxf/de/spl8-oeffnen/#compare)
 
-Download `SPlan8ToDXF_Win64.zip` and extract it. No installer, Python or sPlan required.
+Download and extract `SPlan8ToDXF_Win64.zip`. No installer, Python or sPlan required.
 
-- **To view or print**, open `SPlanViewer.html` in a modern browser and drop a `.spl8` or `.spl7` file onto the page. The HTML file works offline on its own. Search across sheets, measure distances, print to PDF or save a DXF. One project up to 16 MiB and 100 sheets.
-- **For batch conversion on Windows x64**, drop files or a folder onto `SPlan8ToDXF.exe`. Each sheet gets a separate DXF beside the original. Keep generated BMPs with the DXF. The executable is unsigned.
-- **sPlan 7 is in beta.** Check text, line ends and junctions. Select Windows-1251 for Cyrillic or Windows-1252 for Western European text in the viewer, or use `SPlan8ToDXF.exe --encoding 1252 "Board.spl7"`. Older `.spl` files and some record types remain unsupported.
+- **View offline.** Open `SPlanViewer.html` in a modern browser. This file works on its own. Select a drawing or browse a folder in supported browsers.
+- **Compare.** Open A, click **Compare** and drop B, or select two sheets of one project. Use the arrows to inspect the old and new versions. Print the overlay as a PDF report. Counts refer to visible objects. Check connections and overlapping details separately.
+- **Export to DXF.** Drop files or a folder onto `SPlan8ToDXF.exe` on Windows x64. Keep any generated BMPs with the DXF. The executable is unsigned.
 
-### Автономный просмотрщик и поддержка sPlan 7 (бета)
+### Сравнение версий и просмотр папок
 
 Скачайте и распакуйте `SPlan8ToDXF_Win64.zip`. Установка, Python и sPlan не нужны.
 
-- **Для просмотра и печати** откройте `SPlanViewer.html` в современном браузере. Перетащите `.spl8` или `.spl7` в окно. Этот HTML можно передать отдельно. Без интернета работают поиск по листам, линейка, печать в PDF и сохранение DXF. Лимит на один проект — 16 МиБ и 100 листов.
-- **Для пакетной конвертации в Windows x64** перетащите файлы или папку на `SPlan8ToDXF.exe`. Рядом с исходником появится отдельный DXF на каждый лист. Если появятся BMP, храните их вместе с DXF. EXE без цифровой подписи.
-- **Поддержка sPlan 7 пока в бета-версии.** Сверьте текст, окончания линий и узлы. При искажении букв выберите в просмотрщике 1251 для кириллицы или 1252 для западноевропейских языков. В командной строке можно выполнить `SPlan8ToDXF.exe --encoding 1251 "Плата.spl7"`. Старый формат `.spl` и часть типов объектов пока не поддерживаются.
+- **Просмотр без сети.** Откройте `SPlanViewer.html` в современном браузере. Этот файл можно передать отдельно. Выберите схему или откройте папку, если браузер поддерживает выбор каталога.
+- **Сравнение.** Откройте A, нажмите **Сравнить** и перетащите B. Можно выбрать и два листа одного проекта. Стрелки показывают изменения по одному. Кнопка **Отчёт / PDF** печатает сравнение с подсветкой. Подсчёт относится к видимым объектам. Электрические связи и перекрытия проверьте отдельно.
+- **Экспорт в DXF.** В Windows x64 перетащите файлы или папку на `SPlan8ToDXF.exe`. Храните созданные BMP вместе с DXF. EXE без цифровой подписи.
 
-[Tests and limits · Проверки и ограничения](https://github.com/aleksandrgapeev824/splan2dxf/blob/v1.5.0/docs/SPLAN7.md) · [Feedback · Отзывы](https://github.com/aleksandrgapeev824/splan2dxf/discussions)
+sPlan 8 · sPlan 7 (beta / бета) · 16 MiB and 100 sheets per browser project / 16 МиБ и 100 листов на каждый проект в браузере.
+
+[Guide and checks · Инструкция и проверки](https://github.com/aleksandrgapeev824/splan2dxf/blob/v1.6.0/docs/VIEWER.md) · [Feedback · Отзывы](https://github.com/aleksandrgapeev824/splan2dxf/discussions)

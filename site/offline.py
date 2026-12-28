@@ -46,9 +46,9 @@ def digest(source):
 def make_viewer(folder, repo):
     templates = []
     version = text("VERSION").strip()
-    css = text("site/site.css") + "\n" + text("site/offline.css")
+    css = "\n".join(text("site/" + name + ".css") for name in ("site", "folder", "compare", "offline"))
     worker = text(folder / "wasm_exec.js") + "\n" + text("site/worker.js")
-    js = "\n".join(text("site/" + name + ".js") for name in ("offline", "print", "ruler", "preview", "app"))
+    js = "\n".join(text("site/" + name + ".js") for name in ("offline", "print", "ruler", "preview", "diff", "compare", "folder", "app"))
     if "</script" in (worker + js).lower() or "</style" in css.lower():
         raise ValueError("Unexpected end tag in bundled source")
     svg = "data:image/svg+xml;base64,"

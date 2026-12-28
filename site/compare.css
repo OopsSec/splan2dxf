@@ -1,0 +1,90 @@
+#compare-demo {display:block;margin:.65rem 0 .9rem;font-size:.95rem;min-height:36px;text-align:left}
+#drawing #compare {background:#e8f7f3;color:#005f51;border-color:#a0cac0}
+#drawing.comparing .sheet-picker,#drawing.comparing #find-tools,#drawing.comparing #folder-nav,
+#drawing.comparing #compare,#drawing.comparing #measure,#drawing.comparing #legacy-options,
+#drawing.comparing #dimensions,#drawing.comparing #drawing-file,#drawing.comparing > .small,
+#drawing.comparing #unavailable,#drawing.comparing .sheet-files,#drawing.comparing #review,
+#drawing.comparing #print-note,#drawing.comparing #print-error {display:none!important}
+#drawing.comparing .viewer-heading {justify-content:flex-start}
+#drawing.comparing #close {margin-left:auto}
+.diff-inputs {display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:.8rem;padding-top:.6rem}
+.diff-inputs label {display:flex;min-width:0;gap:.4rem;align-items:center}
+#diff-bar .diff-input {flex:1;min-width:0}
+.diff-input bdi {display:block;font-size:.82rem;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#diff-bar .prompt {white-space:normal;line-height:1.3}
+#diff-bar .diff-input select {width:100%;min-height:38px;text-overflow:ellipsis;font-size:.85rem}
+.diff-key {display:grid;place-items:center;border-radius:8px;font-size:1rem;font-weight:750;width:2.2rem;height:2.6rem}
+.old {color:#a31d39;background:#ffedef}
+.new {color:#0054a5;background:#e4f2ff}
+#diff-actions,#diff-pages,#diff-tools,#diff-switch,#diff-steps,#diff-counts,#diff-footer,#diff-text {display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+#diff-actions {max-width:17rem}
+#drawing #diff-choose,#drawing #diff-print {background:var(--ink);color:white;border-color:transparent}
+#drawing #diff-choose:hover,#drawing #diff-print:hover {background:var(--green)}
+#diff-pages {padding-top:.5rem;flex-wrap:nowrap;overflow:auto;white-space:nowrap;font-size:.8rem;color:var(--faint)}
+#diff-pages button {min-height:34px;font-size:.86rem}
+#diff-out,#diff-note,#diff-status {color:#7e4107;font-size:.87rem;overflow-wrap:anywhere}
+#diff-note:not(:empty),#diff-status:not(:empty) {padding-top:.35rem}
+#diff-status.problem {color:#a31d39}
+#diff-counts span,#diff-report span,#diff-text bdi,#diff-report bdi {display:inline-block;border-radius:6px;padding:.23rem .52rem;font-size:.87rem;overflow-wrap:anywhere;font-weight:620}
+#diff-switch,#diff-steps {flex-wrap:nowrap;gap:.18rem}
+#diff-tools {gap:.5rem 1rem}
+#drawing #diff-switch button[aria-pressed=true],#drawing #diff-pages button[aria-pressed=true] {color:white;background:var(--ink);border-color:var(--ink)}
+#diff-at {font-size:.84rem;min-width:3.5rem;font-variant-numeric:tabular-nums;text-align:center}
+#diff-footer {justify-content:space-between}
+#diff-text {flex:1}
+#diff-help {font-size:.8rem;flex-basis:100%;margin:.15rem 0 0}
+#diff-focus {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#diff-report {display:none}
+#drawing.comparing #paper {height:clamp(12rem,100dvh - 25rem,59dvh)}
+@media(max-width:1000px) {
+  #drawing #diff-tools {gap:.48rem}
+  #diff-actions {max-width:13rem}
+  #drawing #diff-actions select {max-width:100%}
+  #drawing #diff-choose {font-size:.88rem}
+}
+@media(max-width:740px) {
+  #compare-demo {order:3;margin:.3rem 0}
+  #drawing.comparing .viewer-heading {display:flex;gap:.45rem}
+  .diff-inputs {grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.4rem}
+  #diff-actions {grid-column:1/-1;max-width:100%}
+  #drawing #diff-actions select {width:auto;max-width:100%;font-size:.82rem}
+  #diff-bar label {gap:.25rem}
+  #diff-bar .diff-input select {font-size:.78rem}
+  .diff-key {width:1.25rem;height:2rem;font-size:.8rem}
+  #drawing.comparing .viewer-tools {display:grid;grid-template-columns:1fr auto}
+  #drawing #diff-tools {display:contents}
+  #diff-switch {grid-column:1/-1}
+  #drawing.comparing #zoom {grid-row:1;grid-column:2}
+  #diff-counts {gap:.2rem}
+  #diff-at {min-width:2.6rem;font-size:.76rem}
+  #diff-counts span,#diff-text bdi {padding:.13rem .35rem;font-size:.77rem}
+  #diff-text {flex-basis:100%}
+  #drawing.comparing #paper.wide {height:clamp(10rem,53vw,45dvh)}
+  #drawing.comparing #drawing-label {font-size:.87rem;overflow-wrap:anywhere}
+  #drawing.comparing button {font-size:.81rem;min-width:36px;padding-inline:.33rem}
+  #drawing.comparing #diff-actions button {font-size:.79rem}
+  #diff-bar .diff-input bdi {font-size:.74rem}
+}
+@media(max-width:410px) {
+  #drawing.comparing #zoom {grid-row:auto;grid-column:2;flex-wrap:nowrap;justify-content:flex-end}
+  #drawing.comparing #zoom button {min-width:32px;padding-inline:.2rem}
+  #drawing.comparing .viewer-tools {column-gap:.25rem}
+  #drawing.comparing #diff-at {min-width:2.2rem}
+  #drawing.comparing #diff-steps {gap:.1rem}
+  #drawing.comparing .viewer-tools {grid-template-columns:auto 1fr}
+  #diff-counts {grid-row:2;grid-column:1/-1}
+  #diff-switch {grid-column:1/-1}
+  #diff-steps {grid-row:3;grid-column:1}
+}
+@media print {
+  body:has(#drawing.comparing[open]) > #diff-report {display:block!important;background:white;color:#132f46;font:10pt/1.4 sans-serif;padding:5mm;overflow-wrap:anywhere}
+  @page comparison-wide {size:A4 landscape;margin:10mm}
+  @page comparison-tall {size:A4 portrait;margin:10mm}
+  #diff-report.landscape {page:comparison-wide}
+  #diff-report:not(.landscape) {page:comparison-tall}
+  #diff-report img {display:block;width:100%;height:58vh;object-fit:contain;margin:2mm 0}
+  #diff-report.landscape img {height:110mm}
+  #diff-report .old,#diff-report .new {background:none}
+  #diff-report span,#diff-report bdi {font-size:10pt;padding:.02rem .4rem 0 0}
+  #diff-report small {color:#375266}
+}

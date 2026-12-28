@@ -6,6 +6,8 @@
   const file = document.getElementById("file");
   const choose = document.getElementById("choose");
   const demo = document.getElementById("demo");
+  const view = document.getElementById("view");
+  const compareDemo = document.getElementById("compare-demo");
   const sampleSheet = document.getElementById("sample-sheet");
   const variants = document.getElementById("variants");
   const cadMode = document.getElementById("librecad");
@@ -93,6 +95,7 @@
     status.append(document.createElement("br"), link, notes);
     feedback.hidden = false;
     link.focus();
+    window.splanFolderOpened?.(source);
     void preview(output, reopen);
   }
 
@@ -104,54 +107,29 @@
   }
 
   // Use a fresh worker per drawing to release the Go heap and all file data.
-  async function convert(files, sample = "", encoding = "auto") {
-    if (choose.disabled) return;
-    if (download && previous.hidden) {
-      download.textContent = copy.previous + " " + download.download + " ↓";
-      previous.replaceChildren(download, notes);
-      previous.hidden = false;
-    }
-    // A drop's FileList is only available during the synchronous event.
+  async function run(files, sample, encoding, libreCAD, phase, controller) {
     const source = files[0];
-    const libreCAD = Boolean(cadMode?.checked);
+    const fail = error => ({error});
     if (!sample) {
-      if (files.length !== 1) return message(copy.invalid, true);
+      if (files.length !== 1) return fail(copy.invalid);
       const {name, size} = source;
-      if (/\.spl$/i.test(name)) return message(copy.legacy, true);
-      if (!/\.spl[78]$/i.test(name)) return message(copy.invalid, true);
-      if (!size) return message(copy.empty, true);
-      if (size > maxBytes) return message(copy.size, true);
+      if (/\.spl$/i.test(name)) return fail(copy.legacy);
+      if (!/\.spl[78]$/i.test(name)) return fail(copy.invalid);
+      if (!size) return fail(copy.empty);
+      if (size > maxBytes) return fail(copy.size);
     }
-    // A file may be coming from a slow cloud-backed picker. Allow cancellation
-    // during the read as well as while downloading or running WebAssembly.
-    const controller = new AbortController();
     const stopped = new Promise((_, reject) => { controller.signal.onabort = reject; });
-    const phase = document.createElement("span");
-    phase.textContent = copy.reading;
-    const progress = document.createElement("progress");
-    progress.setAttribute("aria-hidden", "true");
-    const cancel = document.createElement("button");
-    cancel.type = "button";
-    cancel.textContent = copy.cancel;
-    cancel.onclick = () => controller.abort();
-    choose.disabled = demo.disabled = true;
-    if (sampleSheet) sampleSheet.disabled = true;
-    if (variants) variants.disabled = true;
-    if (cadMode) cadMode.disabled = true;
-    message("");
-    status.append(phase, document.createElement("br"), progress, document.createElement("br"), cancel);
-    status.scrollIntoView({block: "nearest"});
     let worker, timedOut = false;
     const timer = setTimeout(() => { timedOut = true; controller.abort(); }, 90000);
     try {
       const lang = document.documentElement.lang === "ru" ? "ru" : "en";
       const read = sample ? readDemo(controller.signal, sample) : source.arrayBuffer();
       const buffer = await Promise.race([read, stopped]);
-      if (!buffer.byteLength) return message(copy.empty, true);
-      if (buffer.byteLength > maxBytes) return message(copy.size, true);
+      if (!buffer.byteLength) return fail(copy.empty);
+      if (buffer.byteLength > maxBytes) return fail(copy.size);
       const header = String.fromCharCode(...new Uint8Array(buffer, 0, Math.min(8, buffer.byteLength)));
       if (header !== "\x07SPLAN70" && header !== "\x07SPLAN80") {
-        return message(/^\x07SPLAN[0-7]\d$/.test(header) ? copy.legacy : copy.signature, true);
+        return fail(/^\x07SPLAN[0-7]\d$/.test(header) ? copy.legacy : copy.signature);
       }
       phase.textContent = copy.loading;
       worker = new Worker(engine);
@@ -164,22 +142,77 @@
         const wasm = local?.read("wasm");
         worker.postMessage({buffer, lang, libreCAD, encoding, wasm}, wasm ? [buffer, wasm] : [buffer]);
       });
-      showResult(await Promise.race([result, stopped]), sample || source.name, source, encoding !== "auto");
+      return await Promise.race([result, stopped]);
     } catch {
-      if (timedOut) message(copy.timeout, true);
-      else if (controller.signal.aborted) message(copy.cancelled);
-      else message(copy.failed, true);
+      if (timedOut) return fail(copy.timeout);
+      if (controller.signal.aborted) return {cancelled:true};
+      return fail(copy.failed);
     } finally {
       clearTimeout(timer);
       worker?.terminate();
+    }
+  }
+
+  // Comparison never replaces the primary drawing or its download.
+  window.splanSecond = async (files, encoding, libreCAD, phase, controller) => {
+    phase.textContent = copy.reading;
+    const result = await run(files, "", encoding, libreCAD, phase, controller);
+    if (!result.previews?.length) return {error:result.error || copy.failed};
+    return {pages:result.previews, encoding:result.encoding, warnings:result.warnings};
+  };
+
+  async function convert(files, sample = "", encoding = "auto") {
+    if (choose.disabled) return;
+    if (download && previous.hidden) {
+      download.textContent = copy.previous + " " + download.download + " ↓";
+      previous.replaceChildren(download, notes);
+      previous.hidden = false;
+    }
+    // A drop's FileList is only available during the synchronous event.
+    const source = files[0];
+    const libreCAD = Boolean(cadMode?.checked);
+    // A file may be coming from a slow cloud-backed picker. Allow cancellation
+    // during the read as well as while downloading or running WebAssembly.
+    const controller = new AbortController();
+    const phase = document.createElement("span");
+    phase.textContent = copy.reading;
+    const progress = document.createElement("progress");
+    progress.setAttribute("aria-hidden", "true");
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.textContent = copy.cancel;
+    cancel.onclick = () => controller.abort();
+    choose.disabled = demo.disabled = true;
+    if (view) view.disabled = true;
+    if (compareDemo) compareDemo.disabled = true;
+    if (sampleSheet) sampleSheet.disabled = true;
+    if (variants) variants.disabled = true;
+    if (cadMode) cadMode.disabled = true;
+    message("");
+    status.append(phase, document.createElement("br"), progress, document.createElement("br"), cancel);
+    status.scrollIntoView({block: "nearest"});
+    try {
+      const result = await run(files, sample, encoding, libreCAD, phase, controller);
+      if (result.cancelled) {
+        message(copy.cancelled);
+        choose.focus();
+        return;
+      }
+      if (view) view.disabled = false;
+      result.libreCAD = libreCAD;
+      showResult(result, sample || source?.name, source, encoding !== "auto");
+      return Boolean(!result.error && result.previews?.length);
+    } finally {
+      if (view) view.disabled = false;
+      if (compareDemo) compareDemo.disabled = false;
       choose.disabled = demo.disabled = false;
       if (sampleSheet) sampleSheet.disabled = false;
       if (variants) variants.disabled = false;
       if (cadMode) cadMode.disabled = false;
-      if (controller.signal.aborted && !timedOut) choose.focus();
     }
   }
 
+  window.splanFolder?.(source => convert([source]));
   choose.onclick = () => { file.value = ""; file.click(); };
   file.onchange = () => {
     if (!file.files.length) return;
@@ -193,6 +226,12 @@
     variants.onclick = () => convert([], "variants.spl8");
   }
   if (sampleSheet) { sampleSheet.disabled = false; sampleSheet.onclick = demo.onclick; }
+  if (compareDemo) {
+    compareDemo.disabled = false;
+    compareDemo.onclick = async () => {
+      if (await convert([], "variants.spl8")) document.getElementById("compare").click();
+    };
+  }
   document.addEventListener("dragover", event => {
     if (!event.dataTransfer.types.includes("Files")) return;
     event.preventDefault();
@@ -205,10 +244,12 @@
     area.classList.remove("drag");
     if (!event.dataTransfer.types.includes("Files")) return;
     event.preventDefault();
+    if (window.splanCompare?.active) return window.splanCompare.load(event.dataTransfer.files);
     return convert(event.dataTransfer.files);
   });
   choose.disabled = demo.disabled = false;
   // Only the bundled public examples can be opened through shared links.
   if (sampleSheet && location.hash === "#demo") demo.click();
   if (variants && location.hash === "#sheets") variants.click();
+  if (compareDemo && location.hash === "#compare") compareDemo.click();
 })();
