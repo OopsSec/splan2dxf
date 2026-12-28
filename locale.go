@@ -80,6 +80,7 @@ func (l language) help(exe string) string {
 		"--lang en|ru   "+l.tr(msgLangFlag),
 		"--quiet        "+l.tr(msgQuiet),
 		"--zip          "+l.tr(msgZipFlag),
+		"--librecad     "+l.tr(msgLibreCAD),
 		fmt.Sprintf("-o %-12s%s", l.tr(msgFolderArg), l.tr(msgOutputFolder)),
 		"--version      "+l.tr(msgVersionFlag),
 		"--help         "+l.tr(msgHelpFlag),
@@ -108,6 +109,7 @@ const (
 	msgMore
 	msgQuiet
 	msgZipFlag
+	msgLibreCAD
 	msgZipName
 	msgZipSaved
 	msgOutputFolder
@@ -206,6 +208,7 @@ var messages = [messageCount][2]string{
 	msgSaveError:      {"Could not save %s (%w)", "не удалось сохранить %s (%w)"},
 	msgEmptyFolder:    {"No .spl8 files in “%s”", "В папке «%s» нет файлов .spl8"},
 	msgMore:           {"\r\n… and %d more", "\r\n… и ещё %d"},
+	msgLibreCAD:       {"Use LibreCAD text and line styles", "Текст и линии для LibreCAD"},
 	msgZipFlag:        {"One ZIP per source with all DXF sheets and images", "Один ZIP на проект со всеми листами DXF и изображениями"},
 	msgZipName:        {"Could not find an unused ZIP filename", "Не найдено свободное имя для ZIP"},
 	msgZipSaved:       {"ZIP archives saved: %d. Extract all files before opening a DXF.\r\n", "Создано ZIP-архивов: %d. Перед открытием DXF распакуйте архив целиком.\r\n"},

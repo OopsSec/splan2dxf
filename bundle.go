@@ -12,7 +12,7 @@ import (
 
 // Each input gets its own archive. Use portable, generated member names
 // only. Neither source files nor unrelated adjacent BMPs are ever collected.
-func (l language) bundle(dir, tmp, base string, pages []Sheet) (result, error) {
+func (l language) bundle(dir, tmp, base string, pages []Sheet, libreCAD bool) (result, error) {
 	res := result{notes: map[string]int{}}
 	var dest string
 	for trial := 1; trial < 10000; trial++ {
@@ -37,7 +37,7 @@ func (l language) bundle(dir, tmp, base string, pages []Sheet) (result, error) {
 			if err != nil {
 				return err
 			}
-			d := &drawing{lang: l, sheet: sheet, next: 255, bitmaps: images, warnings: res.notes}
+			d := &drawing{lang: l, libreCAD: libreCAD, sheet: sheet, next: 255, bitmaps: images, warnings: res.notes}
 			if err := d.emit(member); err != nil {
 				return fmt.Errorf(l.tr(msgSheetError), i+1, err)
 			}

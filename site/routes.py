@@ -1,3 +1,4 @@
 """Public routes shared by static generation and deployment notifications."""
+VIEW = {"en": "spl8-viewer/", "ru": "ru/otkryt-spl8/", "de": "de/spl8-oeffnen/"}
 HOME = {"en": "", "ru": "ru/", "de": "de/"}
 GUIDE = {"en": "splan-to-dxf/", "ru": "ru/splan-v-dxf/", "de": "de/splan-in-dxf/"}

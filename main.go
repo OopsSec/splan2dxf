@@ -12,11 +12,12 @@ import (
 	"path/filepath"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 )
 
 const title = "sPlan 8 → DXF"
-const version = "1.2.1"
+const version = "1.3.0"
 
 type result struct {
 	files        []string
@@ -58,13 +59,14 @@ func (l language) load(path string) ([]byte, error) {
 	return io.ReadAll(io.LimitReader(f, splMaxInput+1))
 }
 func (l language) names(root, base string, n int) ([]string, error) {
+	digits := max(3, len(fmt.Sprint(n)))
 	for trial := 1; trial < 10000; trial++ {
 		prefix := outputPrefix(base, trial, n)
 		files := make([]string, 0, n)
 		for i := 1; i <= n; i++ {
 			suffix := ""
 			if n > 1 {
-				suffix = fmt.Sprintf("_%03d", i)
+				suffix = fmt.Sprintf("_%0*d", digits, i)
 			}
 			path := filepath.Join(root, prefix+suffix+".dxf")
 			_, e := os.Lstat(path)
@@ -170,9 +172,9 @@ func convert(path, dir string) (result, error) {
 	return systemLanguage().convert(path, dir)
 }
 func (l language) convert(path, dir string) (result, error) {
-	return l.export(path, dir, false)
+	return l.export(path, dir, false, false)
 }
-func (l language) export(path, dir string, archive bool) (res result, err error) {
+func (l language) export(path, dir string, archive, libreCAD bool) (res result, err error) {
 	ext := filepath.Ext(path)
 	if strings.EqualFold(ext, ".spl") || strings.EqualFold(ext, ".spl7") {
 		return res, errors.New(l.tr(msgLegacyFile))
@@ -204,7 +206,7 @@ func (l language) export(path, dir string, archive bool) (res result, err error)
 	}
 	defer os.RemoveAll(tmp)
 	if archive {
-		return l.bundle(dir, tmp, base, pages)
+		return l.bundle(dir, tmp, base, pages, libreCAD)
 	}
 	paths, err := l.names(dir, base, len(pages))
 	if err != nil {
@@ -214,7 +216,7 @@ func (l language) export(path, dir string, archive bool) (res result, err error)
 	res.notes = map[string]int{}
 	var queue []staged
 	for i, sheet := range pages {
-		d := &drawing{lang: l, sheet: sheet, next: 255, bitmaps: bitmaps, warnings: res.notes}
+		d := &drawing{lang: l, libreCAD: libreCAD, sheet: sheet, next: 255, bitmaps: bitmaps, warnings: res.notes}
 		name := filepath.Join(tmp, fmt.Sprintf("%d.tmp", i))
 		file, e := stageFile(name, paths[i], d.emit)
 		if e != nil {
@@ -276,7 +278,7 @@ func (l language) expand(paths []string) ([]string, []string) {
 		list = append(list, p)
 	}
 	for _, p := range paths {
-		name, err := filepath.Abs(p)
+		name, err := absolutePath(p)
 		if err != nil {
 			problems = append(problems, l.pathError(err))
 			continue
@@ -319,6 +321,35 @@ func run(args []string) int {
 	return runWithStreams(args, os.Stdout, os.Stderr)
 }
 
+// The flag package consumes the next option as a value in "-o --zip".
+// Stop there so Parse reports a missing value. Literal directory names
+// starting with a dash can use -o=--zip or -o ./--zip.
+func optionArgs(args []string) []string {
+	for i := 0; i+1 < len(args); i++ {
+		arg := args[i]
+		if !strings.HasPrefix(arg, "-") || arg == "-" || arg == "--" {
+			break
+		}
+		switch arg {
+		case "-o", "--o", "-lang", "--lang":
+			i++
+			if len(args[i]) > 1 && args[i][0] == '-' {
+				return args[:i]
+			}
+		}
+	}
+	return args
+}
+
+func requestsQuiet(arg string) bool {
+	name, value, explicit := strings.Cut(arg, "=")
+	if name != "-quiet" && name != "--quiet" {
+		return false
+	}
+	on, _ := strconv.ParseBool(value)
+	return !explicit || on
+}
+
 func runWithStreams(args []string, stdout, stderr io.Writer) int {
 	l := systemLanguage()
 	opts := flag.NewFlagSet("SPlan8ToDXF", flag.ContinueOnError)
@@ -332,6 +363,7 @@ func runWithStreams(args []string, stdout, stderr io.Writer) int {
 		dest = value
 		return nil
 	})
+	libreCAD := opts.Bool("librecad", false, l.tr(msgLibreCAD))
 	archive := opts.Bool("zip", false, l.tr(msgZipFlag))
 	ver := opts.Bool("version", false, l.tr(msgVersionFlag))
 	requested := opts.String("lang", "auto", l.tr(msgLangFlag))
@@ -348,10 +380,10 @@ func runWithStreams(args []string, stdout, stderr io.Writer) int {
 			l.notify(title, s, bad)
 		}
 	}
-	parseErr := opts.Parse(args)
+	parseErr := opts.Parse(optionArgs(args))
 	// flag stops at the first bad option. A later --quiet must still
 	// prevent an unattended invocation from waiting on a message box.
-	if parseErr != nil && (slices.Contains(args, "--quiet") || slices.Contains(args, "-quiet")) {
+	if parseErr != nil && slices.ContainsFunc(args, requestsQuiet) {
 		*quiet = true
 	}
 	l, valid := selectedLanguage(*requested, l)
@@ -394,7 +426,7 @@ func runWithStreams(args []string, stdout, stderr io.Writer) int {
 		}
 	}
 	if dest != "" {
-		abs, e := filepath.Abs(dest)
+		abs, e := absolutePath(dest)
 		if e != nil {
 			message(e.Error(), true)
 			return 1
@@ -420,7 +452,7 @@ func runWithStreams(args []string, stdout, stderr io.Writer) int {
 	warn := map[string]int{}
 	nimg, nfiles, total, labels := 0, 0, 0, 0
 	for _, file := range files {
-		r, e := l.export(file, dest, *archive)
+		r, e := l.export(file, dest, *archive, *libreCAD)
 		if e != nil {
 			label := filepath.Base(file)
 			if *quiet {

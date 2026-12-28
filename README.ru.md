@@ -1,8 +1,8 @@
 <div align="center">
   <img src="res/icon.svg" alt="splan2dxf" width="64">
-  <h1>Из sPlan 8 в DXF для AutoCAD</h1>
+  <h1>Просмотр схем sPlan 8 и конвертация в DXF для AutoCAD</h1>
   <p>splan2dxf преобразует схемы <code>.spl8</code> в редактируемые чертежи DXF в масштабе 1:1. Файлы остаются на вашем устройстве.</p>
-  <p><b><a href="https://aleksandrgapeev824.github.io/splan2dxf/ru/">Открыть конвертер в браузере</a></b> · <b><a href="https://github.com/aleksandrgapeev824/splan2dxf/releases/latest">Скачать для Windows x64</a></b> · <a href="SUPPORT.md#русский">Помощь</a></p>
+  <p><b><a href="https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/">Посмотреть схему .spl8</a></b> · <b><a href="https://aleksandrgapeev824.github.io/splan2dxf/ru/">Открыть конвертер в браузере</a></b> · <b><a href="https://github.com/aleksandrgapeev824/splan2dxf/releases/latest">Скачать для Windows x64</a></b> · <a href="SUPPORT.md#русский">Помощь</a></p>
   <p><a href="README.md">English</a> · <b>Русский</b></p>
 </div>
 
@@ -10,6 +10,8 @@
 | --- | --- | --- |
 | В браузере | Один чертёж без установки программы | 16 МиБ, 100 листов |
 | Windows x64 | Работа без интернета, обработка папок и нескольких чертежей | 256 МиБ, 10 000 листов |
+
+**[Откройте просмотрщик SPL8](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/)** и попробуйте встроенный пример. Введите `330` в поиск по листу. Увеличьте схему колёсиком, перетащите её мышью или выберите другой лист. Векторный лист можно сохранить в SVG. Просмотр строится по готовому DXF. Шрифты и штрихи могут отличаться от оригинала. Крупные изображения показаны миниатюрами, пропущенные отмечены пунктиром. Для САПР скачайте полный результат. [Лимиты просмотра](docs/LIMITS.md#viewer)
 
 **Есть ли в sPlan встроенный экспорт DXF?** В [руководстве ABACOM для sPlan 8.0 (стр. 94)](https://www.abacom-online.de/PDF/sPlan80_UK.pdf#page=94) перечислены JPG, PNG, BMP, EMF и SVG. [Сравнение способов перевода из sPlan в DXF](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/) поможет выбрать между исходным .spl8, SVG и QElectroTech и проверить результат в Автокаде.
 
@@ -72,6 +74,7 @@ echo %ERRORLEVEL%
 ```
 
 - `--lang ru` и `--lang en` задают язык для одного запуска. По умолчанию на русскоязычных системах выбран русский, на остальных — английский. Подписи стандартных кнопок определяет Windows.
+- `--librecad` включает стиль текста `lc_opengost-ar` и стандартные имена типов линий для LibreCAD. В браузере поставьте флажок LibreCAD перед выбором файла. [Результаты проверки](docs/COMPATIBILITY.md#русский)
 - `--zip` создаёт отдельный архив для каждого проекта. Существующие архивы сохраняются.
 - `--quiet` отключает окна и выводит все пути и ошибки. Параметр `-o` задаёт папку результата. `--help` и `--version` работают без входного файла.
 - Код 0 означает успешное завершение или отмену выбора, 1 — ошибку файла или конвертации, 2 — ошибку параметров.

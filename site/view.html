@@ -1,0 +1,48 @@
+{head}<script defer src="{path}preview.js?v={preview}"></script>
+<script defer src="{path}app.js?v={app}"></script>
+</head>
+<body data-viewer="auto">
+<a class="skip" href="#convert">{skip}</a>
+<header><div class="wrap row">
+  <a class="brand" href="{home}"><img src="{path}icon.svg" alt="" width="39" height="39">splan2dxf</a>
+  <div class="menu"><a href="#steps">{help}</a></div>
+  <nav aria-label="{language}">{choices}</nav>
+  <a class="github" href="{repo}">GitHub ↗</a>
+</div></header>
+<main>
+  <div class="hero"><div class="wrap pair">
+    <div class="lead">
+      <div class="tag"><i></i>{eyebrow}</div>
+      <h1>{heading}</h1>
+      <p>{intro}</p>
+      <button type="button" id="sample-sheet" aria-label="{trydemo}" disabled>
+        <img src="{path}demo.svg" alt="{alt}" width="1200" height="600">
+        <span>demo.spl8 <b>{trydemo} ↗</b></span>
+      </button>
+      <a href="{home}">{convert_link} →</a>
+    </div>
+{picker}
+  </div></div>
+  <article class="wrap guide guide-body">
+    <h2 id="steps">{how_view}</h2>
+    <ol><li>{view_first}</li><li>{view_next}</li><li>{view_last}</li></ol>
+
+    <div class="links"><a href="{path}demo.spl8" download>demo.spl8 ↓</a><a href="{path}demo.dxf" download>demo.dxf ↓</a></div>
+    <h2>{about_title}</h2><p>{about}</p>
+    <h2>{older_title}</h2><p>{older_text}</p><a href="{vendor_viewer}">{official} ↗</a>
+    <h2>{boundary}</h2><p>{note}</p>
+    <div class="links"><a href="{guide_path}">{guide_label} →</a><a href="{zip}">{desktop} ↓</a>{de_windows}</div>
+    <div class="links"><a href="{repo}/discussions/categories/q-a">{question} ↗</a><a href="{repo}/discussions/categories/ideas">{idea} ↗</a></div>
+  </article>
+</main>
+<footer class="wrap"><div class="row">
+  <a href="{repo}">☆ {star}</a><a href="{repo}/tree/main/site">{source}</a>
+  <a href="{repo}/blob/main/LICENSE">MIT</a><a href="{path}NOTICES.txt">Notices</a>
+</div>
+<div class="links sharing">
+  <button id="share" data-copied="{copied}" hidden>{share}</button>
+  <a href="{path}{card}" download="spl8-viewer.png">{poster} ↓</a>
+  {handout}<span id="share-status" role="status"></span>
+</div>
+<p class="small">{disclaimer}</p></footer>
+</body></html>

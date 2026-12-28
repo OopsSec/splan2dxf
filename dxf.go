@@ -67,7 +67,19 @@ type raster struct {
 	width, height int
 	reactors      []string
 }
+
+// The LibreCAD DXF reader recognizes standard names but draws custom
+// patterns as continuous lines. Keep numeric pattern definitions for CAD
+// programs which do read the table, without rewriting user text or XDATA.
+var libreLines = map[string]string{
+	"SP_DASH": "DASHED2", "SP_DASH_2": "DASHED",
+	"SP_DOT_5": "DOT2", "SP_DOT_6": "DOT",
+}
+
+const libreStyle = "lc_opengost-ar"
+
 type drawing struct {
+	libreCAD                     bool
 	lang                         language
 	sheet                        Sheet
 	ent, objects, groups, images tags
@@ -119,13 +131,20 @@ func (d *drawing) start(kind, layer string, o *Item, fill bool) string {
 	}
 	stroke := !fill && (o.Kind == 1 || o.Kind == 2 || o.Kind == 4 || o.Kind == 5 || o.Kind == 12)
 	if stroke && layer != "SP_MARK" {
+		name := ""
 		switch style {
 		case 1:
-			t.put(6, "SP_DASH")
+			name = "SP_DASH"
 		case 2:
-			t.put(6, "SP_DASH_2")
+			name = "SP_DASH_2"
 		case 5, 6:
-			t.put(6, "SP_DOT_"+strconv.Itoa(style))
+			name = "SP_DOT_" + strconv.Itoa(style)
+		}
+		if name != "" {
+			if d.libreCAD {
+				name = libreLines[name]
+			}
+			t.put(6, name)
 		}
 	}
 	switch rgb {
@@ -294,6 +313,9 @@ func (d *drawing) text(o *Item) error {
 		layer = "SP_HIDDEN"
 	}
 	style := "SP_ARIAL_" + strconv.Itoa(int(o.Attr[0]&3))
+	if d.libreCAD {
+		style = libreStyle
+	}
 	a, b, l := o.Points[0].mul(.1), o.Points[1].mul(.1), o.Points[3].mul(.1)
 	width, ht := b.sub(a).norm(), l.sub(a).norm()
 	u := Point{1, 0}
@@ -786,6 +808,14 @@ func (d *drawing) emit(out io.Writer) error {
 		"@GROUPDICT@", d.groups.String(), "@IMAGEDICT@", d.images.String(),
 		"@ENTITIES@", d.ent.String(), "@OBJECTS@", d.objects.String())
 	scaffold := strings.ReplaceAll(strings.ReplaceAll(templateDXF, "\r\n", "\n"), "\n", "\r\n")
+	// LibreCAD 2.2 selects its bundled stroke font by style name.
+	// Rename only the matching STYLE table record, before inserting entities.
+	if d.libreCAD {
+		for from, to := range libreLines {
+			scaffold = strings.Replace(scaffold, "  2\r\n"+from+"\r\n", "  2\r\n"+to+"\r\n", 1)
+		}
+		scaffold = strings.Replace(scaffold, "  2\r\nSP_ARIAL_0\r\n", "  2\r\n"+libreStyle+"\r\n", 1)
+	}
 	_, err := repl.WriteString(out, scaffold)
 	return err
 }

@@ -16,7 +16,33 @@
 
 [Automated checks](../verification/README.md) read back generated drawings and archives. They verify a selection of geometry, text, metadata and error paths. Desktop AutoCAD and exact print fidelity require a separate visual check.
 
-The output is DXF 2010 in UTF-8. Some GDAL versions assume Windows-1252 based on the legacy header. For GDAL 3.10, use `ogrinfo -oo ENCODING=UTF-8 -al drawing.dxf`. GDAL exposes a subset of the drawing. Counts need not match all DXF entities.
+### Independent DXF readers
+
+Version 1.2.1 converted eight public SPL8 files into 24 DXF sheets. We compared the reader outputs against the DXF records, including 8,502 model-space entities and 3,229 text labels. The counts below exclude paper-space viewports and image definitions.
+
+| Reader | Entities returned | Result |
+| --- | ---: | --- |
+| libdxfrw from LibreCAD 2.2.1.6 | 8,406 | All labels and 13 image references matched. No WIPEOUT callbacks for the 96 masks. |
+| dxflib 3.26.4 | 8,406 | Same label and image results. All 96 masks were absent. |
+| GDAL/OGR 3.10.3 | 8,393 | Skipped the masks and 13 IMAGE entities. All labels matched after forcing UTF-8. |
+
+**LibreCAD printing.** LibreCAD 2.2.0.2 on Debian exported all 24 sheets to PDF, including all 13 images. On [demo.dxf](../examples/demo.dxf), the default font mapping printed diamonds in place of Cyrillic letters and Ω.
+
+Before conversion, select the **LibreCAD** checkbox in the browser or pass `--librecad` on the command line. This optional mode gives all TEXT labels one shared style, `lc_opengost-ar`. The PDF then showed `+5 В`, `Ключ`, `Красный` and `330 Ω` correctly. Bold and italic distinctions are lost. The four custom dash and dot patterns use the names DASHED2, DASHED, DOT2 and DOT. Dash lengths depend on the CAD reader. Check that the font is available and review spacing and symbols before printing.
+
+To repeat the print check, run these commands from the repository root with a fresh output directory. Inspect `check/demo.pdf`.
+
+```sh
+./splan2dxf --quiet --librecad -o check examples/demo.spl8
+librecad dxf2pdf -s 1 check/demo.dxf
+```
+
+**GDAL text.** The converter writes DXF 2010 in UTF-8. With default GDAL settings, all 912 labels containing non-ASCII characters were decoded incorrectly. In this version, `-oo ENCODING=UTF-8` did not fix the demo. Use `--config DXF_ENCODING UTF-8`. From the repository root, the first command lists all eight labels, including `Ключ` and `330 Ω`. The second checks all labels, 26 features and 34 mm between the terminals using only Python's standard library and `ogrinfo`.
+
+```sh
+ogrinfo --config DXF_ENCODING UTF-8 -ro -al -geom=NO -where "Layer='SP_TEXT'" examples/demo.dxf
+python verification/check_gdal.py
+```
 
 ## Русский
 
@@ -32,7 +58,33 @@ The output is DXF 2010 in UTF-8. Some GDAL versions assume Windows-1252 based on
 
 [Автоматические тесты](../verification/README.md) заново открывают чертежи и архивы, сверяют геометрию, надписи, служебные записи и обработку ошибок. Для проверки вида в настольном AutoCAD и качества печати нужен визуальный контроль.
 
-Результат сохраняется в DXF 2010 с кодировкой UTF-8. Некоторые версии GDAL по старому полю заголовка выбирают Windows-1252. Для GDAL 3.10 используйте `ogrinfo -oo ENCODING=UTF-8 -al drawing.dxf`. GDAL читает часть типов объектов, поэтому количество записей может отличаться от общего числа объектов DXF.
+### Независимые программы чтения DXF
+
+Версия 1.2.1 преобразовала восемь общедоступных файлов SPL8 в 24 листа DXF. Результаты чтения сверили с записями DXF. В пространстве модели было 8502 объекта, включая 3229 надписей. Видовые экраны листа и определения изображений в подсчёт не входят.
+
+| Средство чтения | Получено объектов | Результат |
+| --- | ---: | --- |
+| libdxfrw из LibreCAD 2.2.1.6 | 8406 | Совпали все надписи и 13 ссылок на изображения. Библиотека пропустила 96 масок WIPEOUT. |
+| dxflib 3.26.4 | 8406 | Надписи и ссылки также совпали. Все 96 масок пропущены. |
+| GDAL/OGR 3.10.3 | 8393 | Пропущены маски и 13 объектов IMAGE. При явном выборе UTF-8 совпали все надписи. |
+
+**Печать в LibreCAD.** LibreCAD 2.2.0.2 в Debian создал PDF для каждого из 24 листов. В PDF вошли все 13 изображений. При печати [demo.dxf](../examples/demo.dxf) с настройками по умолчанию вместо кириллицы и Ω появились ромбы.
+
+Перед конвертацией поставьте флажок **LibreCAD** в браузере или добавьте параметр `--librecad` в командной строке. Этот режим включается по выбору и задаёт всем надписям TEXT общий стиль `lc_opengost-ar`. В полученном PDF правильно отображались `+5 В`, `Ключ`, `Красный` и `330 Ω`. Различия между обычным, полужирным и курсивным начертаниями исчезают. Для штриховых и точечных линий используются имена DASHED2, DASHED, DOT2 и DOT. Длина штриха зависит от САПР. Перед печатью проверьте наличие шрифта, интервалы и символы.
+
+Для повторной проверки запустите эти команды из корня проекта. Используйте новую папку для результата и откройте `check/demo.pdf`.
+
+```sh
+./splan2dxf --quiet --librecad -o check examples/demo.spl8
+librecad dxf2pdf -s 1 check/demo.dxf
+```
+
+**Текст в GDAL.** Конвертер записывает DXF 2010 в UTF-8. При стандартных настройках GDAL исказились все 912 надписей с символами за пределами ASCII. В этой версии `-oo ENCODING=UTF-8` не исправил вывод примера. Используйте `--config DXF_ENCODING UTF-8`. Запустите обе команды из корня проекта. Первая выводит восемь надписей, в том числе `Ключ` и `330 Ω`. Вторая проверяет их содержимое, число объектов (26) и расстояние между клеммами (34 мм). Для проверки нужны только стандартная библиотека Python и `ogrinfo`.
+
+```sh
+ogrinfo --config DXF_ENCODING UTF-8 -ro -al -geom=NO -where "Layer='SP_TEXT'" examples/demo.dxf
+python verification/check_gdal.py
+```
 
 ## References · Источники
 
@@ -41,3 +93,4 @@ The output is DXF 2010 in UTF-8. Some GDAL versions assume Windows-1252 based on
 - [Microsoft BMP header](https://learn.microsoft.com/en-us/windows/win32/api/wingdi/ns-wingdi-bitmapfileheader) · [DIB pixel layout](https://learn.microsoft.com/en-us/windows/win32/api/wingdi/ns-wingdi-bitmapinfoheader) · [RLE compression](https://learn.microsoft.com/en-us/windows/win32/gdi/bitmap-compression)
 - [GDAL DXF driver](https://gdal.org/en/stable/drivers/vector/dxf.html)
 - Reference prints / Печатные образцы · [Software.pdf](https://github.com/fkrenn12/BLDC-Drive-6-sector-commutation/blob/main/sPlan/Software.pdf) · [Э1.png](https://github.com/Lapchik-RTC/doc/blob/main/%D0%AD1/%D0%AD1.png)
+- Public test files / Публичные примеры · [CallidusRobot](https://github.com/CallidusRobot/Documentation) · [Lapchik-RTC](https://github.com/Lapchik-RTC/doc) · [Press-P-477A](https://github.com/volodyaredsun/Press-P-477A/tree/main/02-SCHEMES) · [BLDC drive](https://github.com/fkrenn12/BLDC-Drive-6-sector-commutation/tree/main/sPlan)

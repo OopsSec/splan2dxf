@@ -242,6 +242,26 @@ def main():
                 verify(out / f"{name}.dxf", data)
             except Exception as exc:
                 raise RuntimeError(f"{name}: {exc}") from exc
+        # Exercise the actual packaged binary in both LibreCAD modes.
+        for zipped in (False, True):
+            target = root / ("lc-zip" if zipped else "lc")
+            args = [exe, "--quiet", "--librecad", "-o", target]
+            subprocess.run(args + (["--zip"] if zipped else []) + [src / "styles.spl8"],
+                           check=True, cwd=root, capture_output=True, timeout=30)
+            path = target / "styles.dxf"
+            if zipped:
+                with zipfile.ZipFile(target / "styles.zip") as z:
+                    path.write_bytes(z.read("Sheet_001.dxf"))
+            doc, items = read_dxf(path, good["styles"])
+            check("lc_opengost-ar" in doc.styles and "SP_ARIAL_0" not in doc.styles,
+                  "LibreCAD font table")
+            check([e.dxf.style for e in items if e.dxftype() == "TEXT"] == ["lc_opengost-ar"] * 4,
+                  "LibreCAD font override")
+            check([items[i].dxf.linetype for i in (5, 7, 8)] == ["DASHED2", "DOT2", "DOT"],
+                  "LibreCAD line patterns")
+            check(all(n in doc.linetypes for n in ("DASHED", "DASHED2", "DOT2", "DOT")),
+                  "Missing LibreCAD linetype")
+        print("PASS  LibreCAD text style in DXF and ZIP")
         # Validate the archive produced by the actual executable with a
         # second ZIP implementation. All images must resolve after a move.
         bundle = root / "bundles"

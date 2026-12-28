@@ -11,14 +11,15 @@ from http.client import HTTPException
 from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-from routes import GUIDE, HOME
+from routes import GUIDE, HOME, VIEW
 
 REPOSITORY = "aleksandrgapeev824/splan2dxf"
 HOST = "aleksandrgapeev824.github.io"
 BASE = f"https://{HOST}/splan2dxf/"
 KEY_URL = BASE + "indexnow.txt"
 ENDPOINT = "https://api.indexnow.org/indexnow"
-PAGES = {**HOME, **{"guide-" + lang: path for lang, path in GUIDE.items()}}
+PAGES = {**HOME, **{"guide-" + lang: path for lang, path in GUIDE.items()},
+         **{"view-" + lang: path for lang, path in VIEW.items()}}
 SITE = Path("build/pages")
 KEY = re.compile(r"[0-9a-f]{32}")
 

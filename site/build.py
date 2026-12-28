@@ -9,7 +9,8 @@ from html import escape
 from pathlib import Path
 
 from guides import GUIDES
-from routes import GUIDE, HOME
+from routes import GUIDE, HOME, VIEW
+from view import VIEW_TEXT
 from translations import PAGES
 
 BASE = "https://aleksandrgapeev824.github.io/splan2dxf/"
@@ -27,8 +28,11 @@ def revision(*files):
 
 
 def render(lang, routes, template, schema_type, alternates, assets):
-    is_app = schema_type == "SoftwareApplication"
-    text = PAGES[lang].copy()
+    is_app = routes is not GUIDE
+    text = {**VIEW_TEXT[lang], **PAGES[lang]}
+    if routes is VIEW:
+        text.update(VIEW_TEXT[lang])
+    text["status"] = {**text["status"], **{k: text[k] for k in ("reading","loading","cancel","cancelled")}}
     if not is_app:
         text.update(GUIDES[lang])
     prefix = "../" * routes[lang].count("/")
@@ -38,18 +42,21 @@ def render(lang, routes, template, schema_type, alternates, assets):
         link = prefix + (route or "./")
         current = ' aria-current="page"' if key == lang else ""
         choices.append(f'<a href="{link}" hreflang="{key}" lang="{key}"{current}>{key.upper()}</a>')
+    card = "viewer-card.png" if routes is VIEW else "social.png"
     meta = {
         "@context": "https://schema.org", "@type": schema_type,
         "url": canonical, "description": text["description"],
-        "inLanguage": lang, "image": BASE + "social.png",
+        "inLanguage": lang, "image": BASE + card,
     }
     if is_app:
         meta.update({
-            "name": "splan2dxf", "applicationCategory": "DesignApplication",
-            "operatingSystem": "Web, Windows x64", "downloadUrl": ZIP,
+            "name": "splan2dxf" if routes is HOME else "splan2dxf · SPL8 Viewer", "applicationCategory": "DesignApplication",
+            "operatingSystem": "Web, Windows x64" if routes is HOME else "Web",
             "license": REPO + "/blob/main/LICENSE",
             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
         })
+        if routes is HOME:
+            meta.update({"downloadUrl": ZIP, "softwareVersion": Path("VERSION").read_text().strip()})
     else:
         meta.update({"headline": text["title"], "mainEntityOfPage": canonical,
                      "author": {"@type": "Organization", "name": "splan2dxf", "url": REPO}})
@@ -58,8 +65,11 @@ def render(lang, routes, template, schema_type, alternates, assets):
     params = dict(
         **{k: escape(v) for k, v in text.items() if isinstance(v, str)},
         **assets,
-        lang=lang, base=BASE, canonical=canonical, repo=REPO, zip=ZIP, path=prefix,
-        home=prefix + (HOME[lang] or "./"), guide_path=GUIDE[lang].removeprefix(HOME[lang]),
+        lang=lang, base=BASE, card=card, canonical=canonical, repo=REPO, zip=ZIP, path=prefix,
+        home=prefix + (HOME[lang] or "./"), guide_path=GUIDE[lang].removeprefix(HOME[lang]) if routes is HOME else prefix + GUIDE[lang],
+        view_path=prefix + VIEW[lang],
+        vendor_viewer="https://www.electronic-software-shop.com/" + ("support/kostenlose-datei-viewer/" if lang == "de" else "lng/en/support/free-viewer-software/"),
+        de_windows=(' <a href="' + REPO + '/blob/main/docs/QUICKSTART.de.md">Windows-Anleitung ↗</a>' if lang == "de" else ""),
         choices="".join(choices), alternates=alternates, schema=schema, digest=digest,
         anchor="русский" if lang == "ru" else "english",
         locale={"en": "en_US", "ru": "ru_RU", "de": "de_DE"}[lang],
@@ -68,13 +78,14 @@ def render(lang, routes, template, schema_type, alternates, assets):
     )
     if is_app:
         params.update(
-            handout=('<a href="../splan2dxf-ru.png" download>Практикум с QR-кодом ↓</a>' if lang == "ru" else ""),
+            handout=('<a href="' + prefix + 'splan2dxf-ru.png" download>Практикум с QR-кодом ↓</a>' if lang == "ru" else ""),
             messages=escape(json.dumps(text["status"], ensure_ascii=False)),
             faq_items="\n".join(
                 f"<details><summary>{escape(q)}</summary><p>{escape(a)}</p></details>"
                 for q, a in text["answers"]
             ),
         )
+        params["picker"] = Path("site/picker.html").read_text(encoding="utf-8").format(**params)
     return template.format(head=HEAD.format(**params), **params)
 
 
@@ -82,8 +93,8 @@ def build():
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
-    for src in ("res/icon.svg", "site/site.css", "site/app.js", "site/worker.js",
-                "site/social.png", "examples/demo.spl8", "examples/demo.dxf",
+    for src in ("res/icon.svg", "site/site.css", "site/app.js", "site/worker.js", "site/preview.js",
+                "site/social.png", "site/viewer-card.png", "examples/demo.spl8", "examples/demo.dxf",
                 "examples/demo.svg", "docs/splan2dxf-ru.png", "docs/splan2dxf-ru.svg", "NOTICES.txt", "LICENSE"):
         shutil.copyfile(src, OUT / Path(src).name)
     goroot = Path(subprocess.check_output(["go", "env", "GOROOT"], text=True).strip())
@@ -91,15 +102,16 @@ def build():
     subprocess.run([
         "go", "build", "-trimpath", "-buildvcs=false", "-ldflags=-s -w",
         "-o", str(OUT / "converter.wasm"), "reader.go", "bitmap.go", "dxf.go",
-        "markers.go", "locale.go", "web_wasm.go",
+        "markers.go", "preview.go", "locale.go", "web_wasm.go",
     ], env={**os.environ, "GOOS": "js", "GOARCH": "wasm", "CGO_ENABLED": "0"}, check=True)
-    assets = dict(css=revision("site.css"), app=revision("app.js"),
+    assets = dict(preview=revision("preview.js"), css=revision("site.css"), app=revision("app.js"),
                   engine=revision("worker.js", "wasm_exec.js", "converter.wasm"))
     sitemap = ['<?xml version="1.0" encoding="UTF-8"?>',
                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
                'xmlns:xhtml="http://www.w3.org/1999/xhtml">']
     for routes, name, schema_type in (
         (HOME, "page.html", "SoftwareApplication"),
+        (VIEW, "view.html", "WebApplication"),
         (GUIDE, "guide.html", "TechArticle"),
     ):
         template = (Path("site") / name).read_text(encoding="utf-8")

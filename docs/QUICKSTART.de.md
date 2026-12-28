@@ -1,0 +1,37 @@
+# sPlan 8 unter Windows in DXF umwandeln
+
+Sie möchten eine Zeichnung nur ansehen? [SPL8 im Browser öffnen](https://aleksandrgapeev824.github.io/splan2dxf/de/spl8-oeffnen/). Für den [DXF-Export im Browser](https://aleksandrgapeev824.github.io/splan2dxf/de/) brauchen Sie ebenfalls keine Installation. Die Zeichnung bleibt auf Ihrem Gerät.
+
+## Windows-Version herunterladen und prüfen
+
+1. Laden Sie [SPlan8ToDXF_Win64.zip](https://github.com/aleksandrgapeev824/splan2dxf/releases/latest/download/SPlan8ToDXF_Win64.zip) und [SHA256SUMS.txt](https://github.com/aleksandrgapeev824/splan2dxf/releases/latest/download/SHA256SUMS.txt) aus derselben Veröffentlichung herunter. Die EXE für Windows x64 ist **nicht digital signiert**.
+2. Öffnen Sie PowerShell im Downloadordner und berechnen Sie die Prüfsumme.
+
+   ```powershell
+   (Get-FileHash .\SPlan8ToDXF_Win64.zip -Algorithm SHA256).Hash
+   ```
+
+3. Vergleichen Sie den Wert mit der Zeile für das ZIP in `SHA256SUMS.txt`. Groß- und Kleinschreibung spielen keine Rolle. Bei einer Abweichung führen Sie die EXE nicht aus.
+4. Klicken Sie mit der rechten Maustaste auf die ZIP-Datei und wählen Sie **Alle extrahieren**. Öffnen Sie den entpackten Ordner.
+
+## Erste Zeichnung umwandeln
+
+Laden Sie [demo.spl8](https://raw.githubusercontent.com/aleksandrgapeev824/splan2dxf/main/examples/demo.spl8) herunter und ziehen Sie die Datei auf **SPlan8ToDXF.exe**. Alternativ öffnen Sie die Dateiauswahl per Doppelklick auf die EXE.
+
+Unter deutschem Windows erscheint das Programm auf Englisch. Nur unter russischsprachigem Windows ist Russisch voreingestellt. Mit `--lang en` oder `--lang ru` wählen Sie die Sprache für einen Start.
+
+Öffnen Sie die erzeugte `demo.dxf` neben der Quelldatei in Ihrem CAD-Programm. Ändern Sie probeweise die Beschriftung **330 Ω**. Messen Sie im Modellbereich den Abstand zwischen den Mittelpunkten der Anschlüsse **+5 В** und **GND**. Er sollte **34 mm** betragen.
+
+## Mehrere Blätter und Bilder weitergeben
+
+Für jedes Blatt entsteht eine eigene Datei, etwa `Plan_001.dxf` und `Plan_002.dxf`. Lassen Sie die zugehörigen `SP_*.bmp` im selben Ordner wie die DXF-Dateien.
+
+Für ein gemeinsames Archiv öffnen Sie PowerShell im entpackten Programmordner und setzen den Pfad zu Ihrer Zeichnung ein.
+
+```powershell
+.\SPlan8ToDXF.exe --zip "C:\Projekte\Plan.spl8"
+```
+
+Die Datei `Plan.zip` enthält alle Blätter und die benötigten Bilder. Entpacken Sie das Archiv vollständig in einen eigenen Ordner, bevor Sie die DXF-Dateien öffnen.
+
+Für **LibreCAD** können Sie ab splan2dxf 1.3.0 vor dem Dateipfad `--librecad` einfügen. Damit erhält der Text den Stil `lc_opengost-ar`.

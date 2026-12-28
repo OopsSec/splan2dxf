@@ -4,6 +4,18 @@
 
 [Preview image · Иллюстрация · Vorschaubild](../site/social.png) · [PNG 1200 × 630](https://aleksandrgapeev824.github.io/splan2dxf/social.png)
 
+## SPL8 Viewer
+
+[English](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/) · [Русский](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/) · [Deutsch](https://aleksandrgapeev824.github.io/splan2dxf/de/spl8-oeffnen/) · [PNG 1200 × 630](../site/viewer-card.png)
+
+> Чем открыть .spl8, если sPlan под рукой нет? Выберите файл в браузере, найдите обозначение на листе и увеличьте нужную часть схемы. Попробуйте найти 330 Ω в демонстрационном проекте. Чертёж остаётся на устройстве.
+>
+> https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/
+
+> Open an sPlan 8 drawing in your browser. Try the example and search for 330 Ω, then save the sheet as SVG or get an editable DXF. Your file stays on your device.
+>
+> https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/
+
 ## Русский
 
 [Карточка для занятия с QR-кодом](https://aleksandrgapeev824.github.io/splan2dxf/splan2dxf-ru.png) · [Векторный оригинал для печати на A5](splan2dxf-ru.svg)

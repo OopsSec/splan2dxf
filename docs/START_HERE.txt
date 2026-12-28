@@ -22,6 +22,8 @@ The app does not verify circuit connections. The executable is unsigned.
 
 For older files, open the original in sPlan 8 and save a copy as .spl8.
 Help and ideas: https://github.com/aleksandrgapeev824/splan2dxf/discussions
+Browser viewer: https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/
+For LibreCAD, try SPlan8ToDXF.exe --librecad "Board.spl8".
 Export guide: https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/
 
 РУССКИЙ
@@ -50,4 +52,6 @@ https://github.com/aleksandrgapeev824/splan2dxf
 
 Старые файлы откройте в sPlan 8 и сохраните копию в формате .spl8.
 Вопросы и идеи: https://github.com/aleksandrgapeev824/splan2dxf/discussions
+Просмотр схем в браузере: https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/
+Для LibreCAD попробуйте SPlan8ToDXF.exe --librecad "Плата.spl8".
 Об экспорте: https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/

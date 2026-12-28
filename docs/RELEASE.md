@@ -6,10 +6,12 @@ Only supported `.spl8` layouts are accepted. Check fonts and curves before print
 
 Поддерживаются известные варианты `.spl8`. Перед печатью проверьте шрифты и кривые.
 
-### v1.2.1
+### v1.3.0 · SPL8 Viewer
 
-DXF now includes hollow and filled diamond endpoints and hollow reverse triangles. Check their sizes against the original. The app now explains how to reopen older .spl and .spl7 drawings and identifies empty files. [Convert in your browser](https://aleksandrgapeev824.github.io/splan2dxf/) · [Compare conversion methods](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/)
+[Open the viewer](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/) · [Открыть просмотрщик](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/) · [Schaltplan ansehen](https://aleksandrgapeev824.github.io/splan2dxf/de/spl8-oeffnen/)
 
-В DXF добавлены полые и закрашенные ромбы и обратные полые треугольники на концах линий. Сверьте их размеры с оригиналом. Программа распознаёт пустые файлы и подсказывает, как пересохранить старые .spl и .spl7. [Конвертер в браузере](https://aleksandrgapeev824.github.io/splan2dxf/ru/) · [Сравнение способов экспорта](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/)
+Try the sample and search for **330**. The browser viewer supports sheet navigation, pan, zoom and SVG download for vector sheets. It renders converted DXF geometry, with thumbnails for large bitmaps. The Windows EXE remains an offline converter. Use `--librecad` for LibreCAD text and line styles. See the [compatibility report](https://github.com/aleksandrgapeev824/splan2dxf/blob/main/docs/COMPATIBILITY.md#english).
 
-[Report a CAD test / Поделиться результатом проверки](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=compatibility.yml) · [Ideas / Предложения](https://github.com/aleksandrgapeev824/splan2dxf/discussions/categories/ideas)
+Откройте пример и найдите **330**. В браузере можно переключать листы, искать надписи, менять масштаб, перемещать схему и скачивать векторные листы в SVG. Просмотр строится по готовому DXF, крупные картинки показаны миниатюрами. Windows EXE по-прежнему выполняет конвертацию без интернета. Для текста и линий LibreCAD добавлен параметр `--librecad`. [Проверка совместимости](https://github.com/aleksandrgapeev824/splan2dxf/blob/main/docs/COMPATIBILITY.md#русский)
+
+[Share a CAD test / Результат проверки](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=compatibility.yml) · [Ideas / Предложения](https://github.com/aleksandrgapeev824/splan2dxf/discussions/categories/ideas)

@@ -17,12 +17,16 @@ Open [localhost](http://127.0.0.1:8000/), try the sample, download the DXF and o
 
 The page uses a fresh Web Worker for each drawing. It downloads the Go runtime and WebAssembly on demand. Only the sample button requests the public example. The app has no upload endpoint or analytics. GitHub Pages serves the static files. The browser processes one file up to 16 MiB and 100 sheets, with separate 32 MiB budgets for estimated decoded data and output. Additional complexity checks apply. A ZIP contains numbered sheets and their BMP assets.
 
-Use translations.py for the converter and guides.py for the export guides. Detailed diagnostics use the Go messages in locale.go. German uses English diagnostics. The build copies an explicit allowlist to build/pages. On the main repository, the deployment workflow compares the three converter pages and three export guides with their previous public versions. After a successful deployment it can notify [IndexNow](https://www.indexnow.org/documentation) about changed URLs only. The verification key is public and scoped to the project path. Preview builds do not submit URLs.
+Use view.py for viewer labels and guides. The viewer opens a local SVG built from the emitted DXF entities. It supports sheet navigation, text search and zoom. For a manual check, visit /spl8-viewer/, run the sample, search for 330, zoom, reset and download the SVG. The downloaded sheet must not include the search highlight. Rebuild the viewer card with `inkscape site/viewer-card.svg -o site/viewer-card.png`.
+
+Use translations.py for the converter and guides.py for the export guides. Detailed diagnostics use the Go messages in locale.go. German uses English diagnostics. The build copies an explicit allowlist to build/pages. On the main repository, the deployment workflow compares the three converter pages, three viewer pages and three export guides with their previous public versions. After a successful deployment it can notify [IndexNow](https://www.indexnow.org/documentation) about changed URLs only. The verification key is public and scoped to the project path. Preview builds do not submit URLs.
 
 ## Русский
 
 Запустите команды выше из корня проекта с Go 1.25.5, Python 3.12 и Node 24. На [локальном сайте](http://127.0.0.1:8000/ru/) проверьте пример, скачивание DXF, ошибочный файл, повторную конвертацию и переключение языка. Автотест сверяет метаданные страниц, объекты DXF, архив двух листов и обработку ошибок.
 
 Модуль WebAssembly загружается при первом запуске. Для каждой схемы создаётся отдельный обработчик в браузере. На сервере размещены статические файлы. У конвертера нет функции отправки схем и встроенной аналитики. Лимиты для одного файла составляют 16 МиБ и 100 листов. Для оценки распакованных данных и размера результата действуют отдельные ограничения по 32 МиБ. Есть дополнительная проверка сложности листа. Несколько листов и связанные BMP упаковываются в ZIP.
+
+Откройте /ru/otkryt-spl8/ и запустите пример. Найдите 330, увеличьте масштаб, верните весь лист и скачайте SVG. Подсветка не должна попадать в файл. Тексты просмотрщика хранятся в view.py.
 
 Тексты конвертера хранятся в translations.py, руководств в guides.py, диагностики в locale.go. На немецкой странице технические сообщения выводятся по-английски. В публикацию попадают только файлы из списка в build.py. После публикации основной ветки IndexNow получает адреса только новых и изменённых страниц.

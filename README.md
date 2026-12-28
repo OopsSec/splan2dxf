@@ -1,15 +1,17 @@
 <div align="center">
   <img src="res/icon.svg" alt="splan2dxf" width="64">
-  <h1>sPlan 8 to DXF for AutoCAD</h1>
+  <h1>sPlan 8 viewer and DXF converter for AutoCAD</h1>
   <p>splan2dxf converts <code>.spl8</code> schematics to editable DXF drawings at 1:1 scale. Your files stay on your device.</p>
-  <p><b><a href="https://aleksandrgapeev824.github.io/splan2dxf/">Convert in your browser</a></b> · <b><a href="https://github.com/aleksandrgapeev824/splan2dxf/releases/latest">Download for Windows x64</a></b> · <a href="SUPPORT.md#english">Get help</a></p>
-  <p><b>English</b> · <a href="README.ru.md">Русский</a> · <a href="https://aleksandrgapeev824.github.io/splan2dxf/de/">Deutsch (Web)</a></p>
+  <p><b><a href="https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/">View an .spl8 file</a></b> · <b><a href="https://aleksandrgapeev824.github.io/splan2dxf/">Convert in your browser</a></b> · <b><a href="https://github.com/aleksandrgapeev824/splan2dxf/releases/latest">Download for Windows x64</a></b> · <a href="SUPPORT.md#english">Get help</a></p>
+  <p><b>English</b> · <a href="README.ru.md">Русский</a> · <a href="https://aleksandrgapeev824.github.io/splan2dxf/de/">Deutsch (Web)</a> · <a href="docs/QUICKSTART.de.md">Windows-Anleitung</a></p>
 </div>
 
 | Version | Best for | Maximum per project |
 | --- | --- | --- |
 | Browser | One drawing, no installation | 16 MiB, 100 sheets |
 | Windows x64 | Offline work, folders and batch conversion | 256 MiB, 10,000 sheets |
+
+**[Open the SPL8 viewer](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/)** and try the example. Search the sheet for `330`, zoom with the mouse wheel and drag to pan. Use the sheet selector to change pages. You can save a vector sheet as SVG. The preview uses the generated DXF geometry, with approximate text and stroke rendering. Large bitmaps use thumbnails. Missing images are marked with dashed boxes. Keep the full DXF bundle for CAD. [Viewer limits](docs/LIMITS.md#viewer)
 
 **Does sPlan export DXF directly?** ABACOM lists JPG, PNG, BMP, EMF and SVG in the [sPlan 8.0 manual (p. 94)](https://www.abacom-online.de/PDF/sPlan80_UK.pdf#page=94). [Compare .spl8 → DXF, the SVG route and QElectroTech](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/) and see how to check text and scale in AutoCAD.
 
@@ -72,6 +74,7 @@ echo %ERRORLEVEL%
 ```
 
 - `--lang en` and `--lang ru` override language detection for this run. The default is Russian on Russian-language systems and English otherwise. Windows supplies the native button labels.
+- `--librecad` selects the LibreCAD `lc_opengost-ar` text style and standard line pattern names. In the browser, tick the LibreCAD option before choosing a file. [Test results](docs/COMPATIBILITY.md#english)
 - `--zip` creates one archive per project. Existing archives are kept.
 - `--quiet` disables dialogs and reports every output path and every error. `-o` selects the output folder. `--help` and `--version` work without input.
 - Exit status is 0 for success or cancelling the picker, 1 for a conversion or file error and 2 for invalid arguments.

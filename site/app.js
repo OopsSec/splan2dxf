@@ -5,6 +5,8 @@
   const file = document.getElementById("file");
   const choose = document.getElementById("choose");
   const demo = document.getElementById("demo");
+  const sampleSheet = document.getElementById("sample-sheet");
+  const cadMode = document.getElementById("librecad");
   const status = document.getElementById("status");
   const copy = JSON.parse(area.dataset.messages);
   const feedback = document.getElementById("feedback");
@@ -15,7 +17,8 @@
   const engine = new URL("worker.js", base);
   engine.searchParams.set("v", area.dataset.engine);
   const maxBytes = 16 * 1024 * 1024;
-  let download;
+  let download, notes;
+  status.tabIndex = -1;
 
   // Never include a file name, blob URL, query string or fragment in a shared link.
   share.hidden = false;
@@ -34,6 +37,14 @@
     failure.hidden = !error;
     status.classList.toggle("error", error);
     status.textContent = text;
+    if (error) status.focus();
+  }
+
+  async function preview(output) {
+    // The download must remain usable even if the optional preview fails.
+    try {
+      if (typeof window !== "undefined") await window.splanPreview?.(output, download.download);
+    } catch {}
   }
 
   function showResult(output, inputName) {
@@ -43,6 +54,12 @@
       return;
     }
     const {ext, data, sheets, texts, objects, warnings = []} = output;
+    const details = document.createElement("div");
+    for (const text of ext === "zip" ? [copy.zip, ...warnings] : warnings) {
+      const p = document.createElement("p");
+      p.textContent = text;
+      details.append(p);
+    }
     const link = document.createElement("a");
     const type = ext === "zip" ? "application/zip" : "image/vnd.dxf";
     link.href = URL.createObjectURL(new Blob([data], {type}));
@@ -55,67 +72,103 @@
     previous.replaceChildren();
     previous.hidden = true;
     download = link;
+    notes = details;
     message([copy.done, copy.sheets + " " + sheets, copy.objects + " " + objects,
       copy.texts + " " + texts].join(" · "));
-    status.append(document.createElement("br"), link);
-    for (const text of ext === "zip" ? [copy.zip, ...warnings] : warnings) {
-      const p = document.createElement("p");
-      p.textContent = text;
-      status.append(p);
-    }
+    status.append(document.createElement("br"), link, notes);
     feedback.hidden = false;
     link.focus();
+    void preview(output);
+  }
+
+  async function readDemo(signal) {
+    const response = await fetch(new URL("demo.spl8", base), {signal});
+    if (!response.ok) throw new Error();
+    return response.arrayBuffer();
   }
 
   // Use a fresh worker per drawing to release the Go heap and all file data.
   async function convert(files, sample = false) {
     if (choose.disabled) return;
-    if (download) {
+    if (download && previous.hidden) {
       download.textContent = copy.previous + " " + download.download + " ↓";
-      previous.replaceChildren(download);
+      previous.replaceChildren(download, notes);
       previous.hidden = false;
     }
+    // A drop's FileList is only available during the synchronous event.
+    const source = files[0];
+    const libreCAD = Boolean(cadMode?.checked);
     if (!sample) {
       if (files.length !== 1) return message(copy.invalid, true);
-      const {name, size} = files[0];
+      const {name, size} = source;
       if (/\.spl7?$/i.test(name)) return message(copy.legacy, true);
       if (!/\.spl8$/i.test(name)) return message(copy.invalid, true);
       if (!size) return message(copy.empty, true);
       if (size > maxBytes) return message(copy.size, true);
     }
+    // A file may be coming from a slow cloud-backed picker. Allow cancellation
+    // during the read as well as while downloading or running WebAssembly.
+    const controller = new AbortController();
+    const stopped = new Promise((_, reject) => { controller.signal.onabort = reject; });
+    const phase = document.createElement("span");
+    phase.textContent = copy.reading;
+    const progress = document.createElement("progress");
+    progress.setAttribute("aria-hidden", "true");
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.textContent = copy.cancel;
+    cancel.onclick = () => controller.abort();
     choose.disabled = demo.disabled = true;
-    message(copy.busy);
-    let worker, timer;
+    if (sampleSheet) sampleSheet.disabled = true;
+    if (cadMode) cadMode.disabled = true;
+    message("");
+    status.append(phase, document.createElement("br"), progress, document.createElement("br"), cancel);
+    status.scrollIntoView({block: "nearest"});
+    let worker, timedOut = false;
+    const timer = setTimeout(() => { timedOut = true; controller.abort(); }, 90000);
     try {
       const lang = document.documentElement.lang === "ru" ? "ru" : "en";
-      const source = sample ? await fetch(new URL("demo.spl8", base), {signal: AbortSignal.timeout(20000)}) : files[0];
-      if (sample && !source.ok) throw new Error();
-      const buffer = await source.arrayBuffer();
+      const read = sample ? readDemo(controller.signal) : source.arrayBuffer();
+      const buffer = await Promise.race([read, stopped]);
       if (!buffer.byteLength) return message(copy.empty, true);
       if (buffer.byteLength > maxBytes) return message(copy.size, true);
       const header = String.fromCharCode(...new Uint8Array(buffer, 0, Math.min(8, buffer.byteLength)));
       if (/^\x07SPLAN[0-7]\d$/.test(header)) return message(copy.legacy, true);
       if (header !== "\x07SPLAN80") return message(copy.signature, true);
+      phase.textContent = copy.loading;
       worker = new Worker(engine);
-      const result = await new Promise((resolve, reject) => {
-        timer = setTimeout(() => resolve({error: copy.timeout}), 90000);
-        worker.onmessage = event => resolve(event.data);
+      const result = new Promise((resolve, reject) => {
+        worker.onmessage = ({data}) => {
+          if (data?.phase === "converting") phase.textContent = copy.busy;
+          else resolve(data);
+        };
         worker.onerror = worker.onmessageerror = reject;
-        worker.postMessage({buffer, lang}, [buffer]);
+        worker.postMessage({buffer, lang, libreCAD}, [buffer]);
       });
-      showResult(result, sample ? "demo.spl8" : source.name);
+      showResult(await Promise.race([result, stopped]), sample ? "demo.spl8" : source.name);
     } catch {
-      message(copy.failed, true);
+      if (timedOut) message(copy.timeout, true);
+      else if (controller.signal.aborted) message(copy.cancelled);
+      else message(copy.failed, true);
     } finally {
       clearTimeout(timer);
       worker?.terminate();
       choose.disabled = demo.disabled = false;
+      if (sampleSheet) sampleSheet.disabled = false;
+      if (cadMode) cadMode.disabled = false;
+      if (controller.signal.aborted && !timedOut) choose.focus();
     }
   }
 
   choose.onclick = () => { file.value = ""; file.click(); };
-  file.onchange = () => { if (file.files.length) return convert(file.files); };
+  file.onchange = () => {
+    if (!file.files.length) return;
+    const files = Array.from(file.files);
+    file.value = "";
+    return convert(files);
+  };
   demo.onclick = () => convert([], true);
+  if (sampleSheet) { sampleSheet.disabled = false; sampleSheet.onclick = demo.onclick; }
   document.addEventListener("dragover", event => {
     if (!event.dataTransfer.types.includes("Files")) return;
     event.preventDefault();

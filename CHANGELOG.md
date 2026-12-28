@@ -1,5 +1,21 @@
 # Changelog · История изменений
 
+## 1.3.0
+
+### English
+
+- Open .spl8 sheets in the browser viewer, find visible labels, zoom, pan and save vector sheets as SVG. Large BMPs use bounded thumbnails. Conversion remains available when a preview exceeds its budget.
+- Cancel slow reads and conversions. A previous ZIP keeps its instructions and warnings on retry.
+- Select optional LibreCAD text and line styles in the browser or use `--librecad` with DXF and ZIP exports. The default AutoCAD styles are unchanged.
+- Keep output sheet numbers sortable from 1,000 sheets, handle Unix symlinks followed by `..` and reject a missing `-o` value before another option.
+
+### Русский
+
+- Просмотр .spl8 в браузере с выбором листа, поиском видимых надписей, увеличением и перемещением схемы. Векторные листы можно скачать в SVG. Для крупных BMP используются миниатюры. Превышение лимита просмотра не мешает получить DXF.
+- Чтение и конвертацию можно отменить. После ошибки у предыдущего архива остаются инструкции и предупреждения.
+- В браузере и через параметр `--librecad` можно выбрать стили текста и линий для LibreCAD. Стандартный режим AutoCAD сохранён.
+- Исправлены сортировка от 1000 листов и пути через символическую ссылку с `..` в Unix. Пропущенное значение `-o` перед другим параметром больше не создаёт постороннюю папку.
+
 ## 1.2.1
 
 ### English

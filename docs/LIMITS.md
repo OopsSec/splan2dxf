@@ -47,3 +47,24 @@ These are the desktop limits. The [browser converter](../site/README.md#english)
 - В режиме `--zip` действуют те же ограничения. В архив входят все листы проекта, каждое общее изображение хранится один раз. Распаковывайте разные проекты в отдельные папки.
 - При выборе папки обрабатываются файлы только на её верхнем уровне. Для номера листа и суффикса при совпадении имён программа может сократить длинное имя. Она проверяет до 9 999 вариантов. Действуют также ограничения ОС, файловой системы и свободного места.
 - При ошибке проверьте версию sPlan и указанную в сообщении позицию в файле. В [Issues](https://github.com/aleksandrgapeev824/splan2dxf/issues) можно приложить небольшой пример без конфиденциальных данных.
+
+## Viewer
+
+[Open the viewer](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/) · [Открыть просмотрщик](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/)
+
+Preview is optional. A sheet can still be downloaded as DXF when the viewer skips it. The search covers visible text on the selected sheet. A long label split into separate TEXT objects must be searched one part at a time. SVG download is available for vector-only sheets. The browser draws the converted DXF. Check line patterns, fonts and print scale in the target application.
+
+Возможность скачать DXF сохраняется, если просмотр пропустил лист. Поиск охватывает видимые надписи выбранного листа. Длинные строки, разделённые на объекты TEXT, ищите по частям. SVG можно скачать для листа без растровых вставок. Браузер показывает схему по результату конвертации в DXF. Перед печатью проверьте масштаб, штриховку и шрифты в нужной программе.
+
+| Preview budget / Лимит просмотра | Limit / Значение |
+| --- | --- |
+| Entities per sheet / Объектов на лист | 12,000 |
+| DXF entity records and SVG per sheet / Записи объектов DXF и SVG на лист | 4 MiB each |
+| SVG per project / SVG на проект | 8 MiB |
+| Bitmap placements / Растровых вставок | 256 |
+| Embedded bitmap data before Base64 / Данные картинок до Base64 | 3 MiB |
+| Displayed bitmap pixels / Пикселей растров в просмотре | 4,194,304 |
+
+The viewer accepts a subset of uncompressed BMPs. Large 24/32-bit images can use PNG thumbnails up to 800 pixels on the longer side. Unsupported or over-budget images have dashed placeholders. The exported ZIP retains the original BMP files.
+
+Просмотрщик поддерживает часть несжатых BMP. Для крупных 24- и 32-битных изображений создаются PNG-миниатюры до 800 пикселей по длинной стороне. Неподдерживаемые вставки и изображения сверх лимита обозначены пунктирными рамками. ZIP сохраняет оригинальные BMP.

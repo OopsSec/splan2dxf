@@ -72,7 +72,7 @@ func (w *webWriter) WriteString(s string) (int, error) {
 	return io.WriteString(w.dst, s)
 }
 
-func webConvert(l language, data []byte) (map[string]any, error) {
+func webConvert(l language, data []byte, libreCAD bool) (map[string]any, error) {
 	sheets, err := l.parseWithLimits(data, webInput, webSheets, webDecoded)
 	if err != nil {
 		return nil, err
@@ -96,6 +96,9 @@ func webConvert(l language, data []byte) (map[string]any, error) {
 	images := make(map[string][]byte)
 	notes := make(map[string]int)
 	objects, texts := 0, 0
+	previews := make([]any, len(sheets))
+	left := totalPreviewBytes
+	var imageBudget previewImageBudget
 	for i, sheet := range sheets {
 		if archive != nil {
 			w.dst, err = archive.Create(fmt.Sprintf("Sheet_%03d.dxf", i+1))
@@ -103,10 +106,13 @@ func webConvert(l language, data []byte) (map[string]any, error) {
 				return nil, err
 			}
 		}
-		d := drawing{lang: l, sheet: sheet, next: 255, bitmaps: images, warnings: notes}
+		d := drawing{lang: l, libreCAD: libreCAD, sheet: sheet, next: 255, bitmaps: images, warnings: notes}
 		if err := d.emit(&w); err != nil {
 			return nil, fmt.Errorf(l.tr(msgSheetError), i+1, err)
 		}
+		svg, skipped := d.previewWithImages(left, &imageBudget)
+		left -= len(svg)
+		previews[i] = map[string]any{"width": sheet.W, "height": sheet.H, "images": d.nimages, "skipped": skipped, "svg": svg}
 		objects += d.count
 		texts += d.ntext
 	}
@@ -144,7 +150,7 @@ func webConvert(l language, data []byte) (map[string]any, error) {
 	}
 	result := js.Global().Get("Uint8Array").New(out.Len())
 	js.CopyBytesToJS(result, out.Bytes())
-	return map[string]any{"data": result, "ext": ext, "sheets": len(sheets),
+	return map[string]any{"previews": previews, "data": result, "ext": ext, "sheets": len(sheets),
 		"texts": texts, "objects": objects, "warnings": list}, nil
 }
 
@@ -171,7 +177,8 @@ func webCall(_ js.Value, args []js.Value) (result any) {
 	}
 	data := make([]byte, n)
 	js.CopyBytesToGo(data, args[0])
-	res, err := webConvert(l, data)
+	libreCAD := len(args) > 2 && args[2].Type() == js.TypeBoolean && args[2].Bool()
+	res, err := webConvert(l, data, libreCAD)
 	if err != nil {
 		return map[string]any{"error": err.Error()}
 	}

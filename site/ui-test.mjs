@@ -8,10 +8,13 @@ const base = "https://example.test/splan2dxf/";
 const engine = "abcdef012345";
 const events = {};
 class Element {
+  constructor(tag) { this.tag = tag; }
   children = [];
   dataset = {};
   classList = {toggle() {}, remove() {}};
-  focus() {}
+  focus() { document.activeElement = this; }
+  scrollIntoView() {}
+  setAttribute(name, value) { this[name] = value; }
   append(...items) { this.children.push(...items); }
   replaceChildren(...items) { this.children = items; }
   set textContent(s) { this.text = s; this.children = []; }
@@ -19,13 +22,13 @@ class Element {
 }
 const ids = "convert file choose demo status feedback failure previous share share-status";
 const ui = Object.fromEntries(ids.split(" ").map(id => [id, new Element()]));
-const keys = "invalid size empty legacy signature busy failed timeout download previous done zip sheets objects texts";
+const keys = "invalid size empty legacy signature reading loading busy cancel cancelled failed timeout download previous done zip sheets objects texts";
 ui.convert.dataset.engine = engine;
 ui.convert.dataset.messages = JSON.stringify(Object.fromEntries(keys.split(" ").map(k => [k, k])));
 ui.previous.hidden = true;
 const document = {
   currentScript: {src: base + "app.js?v=other"}, documentElement: {lang: "ru"},
-  getElementById: id => ui[id], createElement: () => new Element(),
+  getElementById: id => ui[id], createElement: tag => new Element(tag),
   addEventListener: (name, fn) => { events[name] = fn; },
 };
 const urls = [], revoked = [], workers = [];
@@ -33,19 +36,28 @@ class TestURL extends URL {
   static createObjectURL(blob) { return "blob:test-" + urls.push(blob); }
   static revokeObjectURL(url) { revoked.push(url); }
 }
-let result;
+let result, activeWorker, timer, fetchDemo;
 class Worker {
-  constructor(url) { workers.push(url.href); }
+  constructor(url) { workers.push(url.href); activeWorker = this; }
   postMessage({buffer, lang}) {
     assert.equal(lang, "ru");
     assert.ok(buffer.byteLength > 0);
-    this.onmessage({data: result});
+    if (result) this.onmessage({data: result});
   }
-  terminate() {}
+  terminate() { this.terminated = true; }
 }
-runInNewContext(read("app.js"), {document, Worker, URL: TestURL, Blob, setTimeout, clearTimeout});
+const window = {};
+runInNewContext(read("app.js"), {
+  window, document, Worker, URL: TestURL, Blob, AbortController,
+  fetch: (...args) => fetchDemo(...args),
+  setTimeout: fn => { timer = fn; }, clearTimeout: () => { timer = null; },
+});
 const file = (name, data = "\x07SPLAN80") => new File([data], name);
-const drop = (...files) => events.drop({dataTransfer: {types: ["Files"], files}, preventDefault() {}});
+function drop(...files) {
+  const done = events.drop({dataTransfer: {types: ["Files"], files}, preventDefault() {}});
+  files.length = 0; // Browsers clear access when the drop event returns.
+  return done;
+}
 let readLarge = false;
 for (const [label, ...inputs] of [
   ["invalid"], ["invalid", file("a.spl8"), file("b.spl8")], ["invalid", file("a.txt")],
@@ -58,6 +70,7 @@ for (const [label, ...inputs] of [
   assert.equal(ui.status.textContent, label);
   assert.equal(ui.failure.hidden, false);
   assert.equal(ui.choose.disabled, false);
+  assert.equal(document.activeElement, ui.status);
 }
 assert.equal(readLarge, false);
 assert.equal(workers.length, 0);
@@ -71,8 +84,11 @@ const link = ui.status.children[1];
 assert.equal(link.download, "Плата <A&B>.dxf");
 assert.equal(link.textContent, "download Плата <A&B>.dxf ↓");
 assert.equal(ui.feedback.hidden, false);
+assert.equal(document.activeElement, link);
+assert.equal(urls[0].type, "image/vnd.dxf");
 await drop(file("bad.spl8", ""));
-for (const error of [{error: "Sheet 2"}, {failed: true}]) {
+for (const error of [{error: "Sheet 2"}, {failed: true}, output("unknown"),
+  {...output("dxf"), data: new Uint8Array()}]) {
   assert.equal(ui.previous.hidden, false);
   assert.equal(ui.previous.children[0], link);
   assert.equal(link.textContent, "previous Плата <A&B>.dxf ↓");
@@ -81,7 +97,9 @@ for (const error of [{error: "Sheet 2"}, {failed: true}]) {
   assert.equal(ui.status.textContent, error.error || "failed");
   assert.deepEqual(revoked, []);
 }
-result = output("zip");
+let preview;
+window.splanPreview = async (data, name) => { preview = {data, name}; throw new Error("Preview unavailable"); };
+result = {...output("zip"), warnings: ["Sheet 2: <note>"]};
 const maxSize = new Uint8Array(16 << 20);
 maxSize.set(new TextEncoder().encode("\x07SPLAN80"));
 await drop(file("next.spl8", maxSize));
@@ -89,11 +107,85 @@ assert.deepEqual(revoked, [link.href]);
 assert.equal(ui.previous.hidden, true);
 assert.equal(ui.previous.children.length, 0);
 assert.equal(ui.status.children[1].textContent, "download next.zip ↓");
-assert.equal(ui.status.children[2].textContent, "zip");
+const [zip, details] = ui.status.children.slice(1);
+assert.deepEqual(details.children.map(n => n.textContent), ["zip", "Sheet 2: <note>"]);
+assert.equal(urls[1].type, "application/zip");
+assert.equal(preview.data, result);
+assert.equal(preview.name, "next.zip");
 assert.equal(ui.failure.hidden, true);
-assert.equal(workers.length, 4);
+assert.equal(workers.length, 6);
 assert.ok(workers.every(url => url === base + "worker.js?v=" + engine));
 console.log("PASS  Retry preserves the previous download until a successful replacement");
+
+const cancel = () => ui.status.children.find(n => n.tag === "button").onclick();
+const pending = () => new Promise(() => {});
+const slow = {name: "slow.spl8", size: 8, arrayBuffer: pending};
+const reading = drop(slow);
+assert.equal(ui.status.children[0].textContent, "reading");
+assert.equal(ui.choose.disabled, true);
+assert.equal(ui.demo.disabled, true);
+await drop(file("ignored.spl8"));
+cancel();
+await reading;
+assert.equal(ui.status.textContent, "cancelled");
+assert.equal(ui.failure.hidden, true);
+assert.equal(document.activeElement, ui.choose);
+assert.equal(workers.length, 6);
+assert.equal(timer, null);
+const stalled = drop(slow);
+timer();
+await stalled;
+assert.equal(ui.status.textContent, "timeout");
+assert.equal(ui.choose.disabled, false);
+assert.equal(ui.demo.disabled, false);
+assert.equal(ui.failure.hidden, false);
+console.log("PASS  Slow reads can be cancelled or time out before a worker starts");
+
+result = null;
+for (const [trigger, expected] of [
+  ["cancel", "cancelled"], ["timeout", "timeout"], ["onerror", "failed"], ["onmessageerror", "failed"],
+]) {
+  const attempt = drop(file("test.spl8"));
+  await new Promise(resolve => setImmediate(resolve));
+  const worker = activeWorker;
+  assert.equal(ui.status.children[0].textContent, "loading");
+  worker.onmessage({data: {phase: "converting"}});
+  assert.equal(ui.status.children[0].textContent, "busy");
+  if (trigger === "cancel") cancel();
+  else if (trigger === "timeout") timer();
+  else worker[trigger](new Error("Worker failed"));
+  await attempt;
+  worker.onmessage({data: output("dxf")}); // A stale event cannot replace the ZIP.
+  assert.equal(ui.status.textContent, expected);
+  assert.equal(worker.terminated, true);
+  assert.equal(timer, null);
+  assert.equal(ui.previous.hidden, false);
+  assert.deepEqual(ui.previous.children, [zip, details]);
+  assert.equal(zip.textContent, "previous next.zip ↓");
+  assert.deepEqual(revoked, [link.href]);
+}
+console.log("PASS  Progress, cleanup and ZIP instructions survive worker failures and cancellation");
+
+let signal;
+fetchDemo = (_, options) => { signal = options.signal; return pending(); };
+const sample = ui.demo.onclick();
+cancel();
+await sample;
+assert.equal(signal.aborted, true);
+fetchDemo = async () => ({ok: false});
+await ui.demo.onclick();
+assert.equal(ui.status.textContent, "failed");
+assert.deepEqual(revoked, [link.href]);
+fetchDemo = async url => {
+  assert.equal(url.href, base + "demo.spl8");
+  return {ok: true, arrayBuffer: () => file("demo.spl8").arrayBuffer()};
+};
+result = output("dxf");
+await ui.demo.onclick();
+assert.equal(ui.status.children[1].download, "demo.dxf");
+assert.deepEqual(revoked, [link.href, zip.href]);
+assert.equal(ui.failure.hidden, true);
+console.log("PASS  Demo cancellation and fetch error allow retry, preview errors do not hide a download");
 
 const assets = [];
 const self = {location: new URL(workers[0]), postMessage() {}};

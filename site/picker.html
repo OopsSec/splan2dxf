@@ -1,0 +1,54 @@
+    <section id="convert" aria-labelledby="area" data-engine="{engine}" data-messages="{messages}">
+      <h2 id="area">{area}</h2>
+      <div class="zone">
+        <svg class="sheet" width="54" height="54" viewBox="0 0 54 54" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 4h25l11 11v35H9zM34 4v12h11"/>
+          <path d="M16 38h22m-19-8h7l6-7h6" stroke-linecap="round"/>
+          <circle cx="17" cy="30" r="2.5" fill="currentColor"/><circle cx="38" cy="23" r="2.5" fill="currentColor"/>
+        </svg>
+        <strong>{drop}</strong><span class="small">{limit}</span>
+        <input id="file" type="file" hidden>
+        <button class="primary" id="choose" disabled>{choose}</button>
+        <button class="demo" id="demo" disabled>{trydemo}</button>
+      </div>
+      <label class="cad-mode"><input type="checkbox" id="librecad"> {cad_font}</label>
+      <noscript>{noscript}</noscript>
+      <div id="status" role="status" aria-live="polite" aria-atomic="true"></div>
+      <div id="previous" hidden></div>
+      <button type="button" id="view" aria-haspopup="dialog" hidden>{preview_open} ↗</button>
+      <div id="feedback" hidden>
+        <strong>{reaction}</strong>
+        <a href="{repo}/issues/new?template=compatibility.yml">{report} ↗</a>
+        <a href="{repo}/discussions/categories/ideas">{idea} ↗</a>
+      </div>
+      <div id="failure" hidden>
+        <a href="{repo}/blob/main/SUPPORT.md#{anchor}">{support} ↗</a>
+        <a href="{repo}/issues/new?template=bug.yml">{bug} ↗</a>
+      </div>
+      <p class="notice"><svg width="16" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="7" width="12" height="9" rx="2"/><path d="M5 7V4a3 3 0 0 1 6 0v3"/></svg>{private}</p>
+    </section>
+    <dialog id="drawing" aria-labelledby="drawing-label">
+      <div class="row"><strong id="drawing-label">{preview_label}</strong><button id="close" type="button" autofocus>{close} ×</button></div>
+      <bdi id="drawing-file"></bdi>
+      <div class="row">
+        <label>{sheet_label} <select id="sheet"></select></label>
+        <span id="dimensions" aria-live="polite"></span>
+        <div id="find-tools">
+          <input type="search" id="find-label" aria-label="{find}" placeholder="{find}" maxlength="120" autocomplete="off" spellcheck="false">
+          <span id="match" role="status" data-empty="{no_match}"></span>
+          <button id="prev-match" type="button" aria-label="{prev}">↑</button>
+          <button id="next-match" type="button" aria-label="{next_match}">↓</button>
+        </div>
+        <div id="zoom">
+          <button type="button" id="smaller" aria-label="{zoom_out}">−</button>
+          <button type="button" id="fit">{fit}</button>
+          <button type="button" id="larger" aria-label="{zoom_in}">+</button>
+        </div>
+      </div>
+      <p id="unavailable" hidden>{unavailable}</p>
+      <div id="paper" tabindex="0" role="region" aria-label="{preview_label}"><img id="drawing-image" alt="{preview_label}"></div>
+      <p class="small" id="has-images" hidden>{photo}</p>
+      <p class="small" id="no-images" hidden>{no_images}</p>
+      <a id="save-svg" hidden>{save_svg} ↓</a>
+      <p class="small">{approx}</p>
+    </dialog>

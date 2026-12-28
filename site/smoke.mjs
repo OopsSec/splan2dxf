@@ -10,7 +10,8 @@ const base = "https://aleksandrgapeev824.github.io/splan2dxf/";
 const routes = { en: "", ru: "ru/", de: "de/" };
 const sitemap = read("sitemap.xml").toString();
 const entries = sitemap.match(/<url>[\s\S]*?<\/url>/g) ?? [];
-assert.equal(entries.length, 6);
+assert.equal(entries.length, 9);
+const views = {en:"spl8-viewer/",ru:"ru/otkryt-spl8/",de:"de/spl8-oeffnen/"};
 const guides = {en: "splan-to-dxf/", ru: "ru/splan-v-dxf/", de: "de/splan-in-dxf/"};
 const engine = createHash("sha256").update(read("worker.js")).update(read("wasm_exec.js"))
   .update(read("converter.wasm")).digest("hex").slice(0, 12);
@@ -18,6 +19,25 @@ const engine = createHash("sha256").update(read("worker.js")).update(read("wasm_
 for (const [lang, path] of Object.entries(routes)) {
   const page = read(path + "index.html").toString();
   const url = base + path;
+  const view = read(views[lang] + "index.html").toString();
+  const viewURL = base + views[lang];
+  assert.ok(view.includes('rel="canonical" href="' + viewURL + '"'));
+  assert.ok(view.includes('data-viewer="auto"'));
+  assert.ok(page.includes('href="' + "../".repeat(path ? 1 : 0) + views[lang] + '"'));
+  const viewEntry = entries.find(item => item.includes("<loc>" + viewURL + "</loc>"));
+  for (const [key, target] of Object.entries({...views, "x-default":views.en})) {
+    const alt = 'hreflang="' + key + '" href="' + base + target + '"';
+    assert.ok(view.includes(alt) && viewEntry.includes(alt));
+  }
+  for (const html of [view, page]) {
+    for (const id of ["file","view","drawing","find-label","sheet","drawing-image","paper","save-svg","librecad"]) {
+      assert.equal(html.split('id="' + id + '"').length, 2);
+    }
+    for (const key of ["reading","loading","cancel","cancelled"]) assert.ok(html.includes("&quot;" + key + "&quot;:"));
+    assert.ok(html.includes("preview.js?v=" + createHash("sha256").update(read("preview.js")).digest("hex").slice(0,12)));
+    assert.ok(html.includes('data-engine="' + engine + '"'));
+    assert.ok(html.includes("img-src 'self' blob: data:;"));
+  }
   assert.ok(page.includes('data-engine="' + engine + '"'));
   assert.ok(page.includes('id="previous" hidden'));
   const guide = read(guides[lang] + "index.html").toString();
@@ -110,6 +130,18 @@ const sheet = input.subarray(offset + 4);
 const pair = Buffer.concat([input, sheet]);
 pair.writeInt32LE(1, offset);
 const multi = convert(pair, "ru");
+assert.equal(multi.previews.length, 2);
+const preview = single.previews[0].svg;
+assert.equal(single.previews[0].width,160);
+assert.equal(single.previews[0].height,80);
+assert.equal(preview.match(/<text /g).length,8);
+assert.ok(preview.includes("330 Ω") && preview.includes("Ключ"));
+assert.equal(multi.previews[1].svg, preview);
+const libre = convert(input, "ru", true);
+assert.equal(entities(libre.data).split("lc_opengost-ar").length - 1, 8);
+assert.ok(!entities(single.data).includes("lc_opengost-ar"));
+assert.equal(libre.previews[0].svg.match(/<text /g).length,8);
+console.log("PASS  Vector preview, repeated sheets and optional LibreCAD text style");
 checkResult(multi, "zip", 2);
 
 // Go streams entries, so read lengths and CRCs from the central directory.
@@ -195,6 +227,9 @@ assert.ifError(raster.error);
 assert.equal(raster.ext, "zip");
 assert.equal(raster.sheets, 1);
 assert.equal(raster.objects, records.length + 1);
+assert.equal(raster.previews[0].skipped,0);
+assert.equal(raster.previews[0].images,6);
+assert.equal(raster.previews[0].svg.match(/data:image\/bmp;base64,/g).length,6);
 const files = readZip(raster.data);
 const names = [...assets.keys()].sort();
 assert.deepEqual([...files.keys()], ["Sheet_001.dxf", ...names]);

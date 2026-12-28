@@ -70,7 +70,7 @@ func TestBundleRejectLaterSheet(t *testing.T) {
 	if err := os.WriteFile(src, blob, 0600); err != nil {
 		t.Fatal(err)
 	}
-	_, err := english.export(src, dir, true)
+	_, err := english.export(src, dir, true, false)
 	if err == nil || !strings.Contains(err.Error(), "Sheet 2") {
 		t.Fatal(err)
 	}

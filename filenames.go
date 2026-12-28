@@ -2,11 +2,35 @@ package main
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"runtime"
 	"slices"
 	"strings"
 	"unicode/utf8"
 )
+
+// On Unix, link/.. means the parent of the link's target. Abs and Join
+// would collapse that pair before the OS ever sees it. Resolve only through
+// the last .. so a source alias keeps its name and -o can create new folders.
+func absolutePath(path string) (string, error) {
+	if runtime.GOOS == "windows" || !strings.Contains("/"+path+"/", "/../") {
+		return filepath.Abs(path)
+	}
+	if !filepath.IsAbs(path) {
+		cwd, err := os.Getwd()
+		if err != nil {
+			return "", err
+		}
+		path = cwd + "/" + path
+	}
+	end := strings.LastIndex(path+"/", "/../") + len("/..")
+	parent, err := filepath.EvalSymlinks(path[:end])
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(parent, path[end:]), nil
+}
 
 // Keep one prefix for every sheet in a batch. Reserve enough space for
 // the largest sheet number, the collision suffix and the extension.
