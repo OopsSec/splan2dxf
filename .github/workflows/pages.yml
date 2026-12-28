@@ -1,0 +1,90 @@
+name: Build and deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.indexnow.outputs.changed }}
+      key: ${{ steps.indexnow.outputs.key }}
+    env:
+      PUBLISH: >-
+        ${{ github.repository == 'aleksandrgapeev824/splan2dxf' && github.ref == 'refs/heads/main' &&
+        (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.25.5'
+          cache: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Build the static site
+        run: python3 site/build.py
+      - name: Test the browser converter
+        run: node site/smoke.mjs
+      - name: Compare public pages and prepare the IndexNow key
+        id: indexnow
+        if: env.PUBLISH == 'true'
+        continue-on-error: true
+        timeout-minutes: 2
+        run: python3 site/indexnow.py prepare
+      - name: Upload the tested site
+        if: env.PUBLISH == 'true'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: build/pages
+
+  deploy:
+    needs: build
+    if: >-
+      github.repository == 'aleksandrgapeev824/splan2dxf' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  notify:
+    needs: [build, deploy]
+    if: needs.deploy.result == 'success' && needs.build.outputs.changed != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    continue-on-error: true
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Verify the published key and notify IndexNow
+        env:
+          INDEXNOW_CHANGED: ${{ needs.build.outputs.changed }}
+          INDEXNOW_KEY: ${{ needs.build.outputs.key }}
+        run: python3 site/indexnow.py submit

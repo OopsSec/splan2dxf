@@ -2,7 +2,7 @@
 
 ## English
 
-These limits apply to the converter. A project must meet all of them at once. The number of records includes nested groups, hidden objects and implicit component labels. The 384 MiB estimate covers selected decoded data. Actual memory use can be higher, especially with large bitmaps.
+These are the desktop limits. The [browser converter](../site/README.md#english) has lower limits. A project must meet all of them at once. The number of records includes nested groups, hidden objects and implicit component labels. The 384 MiB estimate covers selected decoded data. Actual memory use can be higher, especially with large bitmaps.
 
 | Per project unless specified | Limit |
 | --- | ---: |
@@ -26,7 +26,7 @@ These limits apply to the converter. A project must meet all of them at once. Th
 
 ## Русский
 
-Это ограничения конвертера. Все они действуют одновременно. В общее число записей входят вложенные группы, скрытые объекты и служебные подписи компонентов. Бюджет 384 МиБ учитывает часть распакованных данных. Фактическое потребление памяти может быть выше, особенно при обработке больших изображений.
+Это ограничения настольного конвертера. У [браузерной версии](../site/README.md#русский) они ниже. Все они действуют одновременно. В общее число записей входят вложенные группы, скрытые объекты и служебные подписи компонентов. Бюджет 384 МиБ учитывает часть распакованных данных. Фактическое потребление памяти может быть выше, особенно при обработке больших изображений.
 
 | Параметр одного проекта | Лимит |
 | --- | ---: |

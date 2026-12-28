@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-{digest}'; style-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'self'">
+<meta name="referrer" content="no-referrer">
+<title>{title}</title>
+<meta name="description" content="{description}">
+<meta name="theme-color" content="#102d48">
+<link rel="canonical" href="{canonical}">
+{alternates}
+<link rel="sitemap" type="application/xml" href="{base}sitemap.xml">
+<link rel="icon" type="image/svg+xml" href="{path}icon.svg">
+<link rel="stylesheet" href="{path}site.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="splan2dxf">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{description}">
+<meta property="og:url" content="{canonical}">
+<meta property="og:locale" content="{locale}">
+<meta property="og:image" content="{base}social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{alt}">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{schema}</script>
+<script defer src="{path}app.js"></script>
+</head>
+<body>
+<a class="skip" href="#convert">{skip}</a>
+<header><div class="wrap row">
+  <a class="brand" href="./"><img src="{path}icon.svg" alt="" width="39" height="39">splan2dxf</a>
+  <div class="menu"><a href="#example">{sample}</a><a href="#support">{help}</a></div>
+  <nav aria-label="{language}">{choices}</nav>
+  <a class="github" href="{repo}">GitHub ↗</a>
+</div></header>
+<main>
+  <div class="hero"><div class="wrap pair">
+    <div class="lead">
+      <div class="tag"><i></i>{eyebrow}</div>
+      <h1>{heading}</h1>
+      <p>{intro}</p>
+      <a class="win" href="{zip}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path d="M0 0h8v8H0zM10 0h8v8h-8zM0 10h8v8H0zM10 10h8v8h-8z"/></svg>{desktop} ↓</a>
+      <p class="small">{offline}</p>
+    </div>
+    <section id="convert" aria-labelledby="area" data-messages="{messages}">
+      <h2 id="area">{area}</h2>
+      <div class="zone">
+        <svg class="sheet" width="54" height="54" viewBox="0 0 54 54" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 4h25l11 11v35H9zM34 4v12h11"/>
+          <path d="M16 38h22m-19-8h7l6-7h6" stroke-linecap="round"/>
+          <circle cx="17" cy="30" r="2.5" fill="currentColor"/><circle cx="38" cy="23" r="2.5" fill="currentColor"/>
+        </svg>
+        <strong>{drop}</strong><span class="small">{limit}</span>
+        <input id="file" type="file" accept=".spl8" hidden>
+        <button class="primary" id="choose" disabled>{choose}</button>
+        <button class="demo" id="demo" disabled>{trydemo}</button>
+      </div>
+      <noscript>{noscript}</noscript>
+      <div id="status" role="status" aria-live="polite" aria-atomic="true"></div>
+      <p class="notice"><svg width="16" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="7" width="12" height="9" rx="2"/><path d="M5 7V4a3 3 0 0 1 6 0v3"/></svg>{private}</p>
+    </section>
+  </div></div>
+  <section id="example" class="wrap pair">
+    <figure><img src="{path}demo.svg" alt="{alt}" width="1200" height="600"><figcaption>160 × 80 mm <span>DXF 2010 · 1:1</span></figcaption></figure>
+    <div><div class="tag"><i></i>{sample}</div><h2>{example_title}</h2>
+      <p>{example_text}</p><div class="links"><a download href="{path}demo.spl8">demo.spl8 ↓</a><a download href="{path}demo.dxf">demo.dxf ↓</a></div>
+      <p class="small">{demo_note}</p>
+    </div>
+  </section>
+  <section class="wrap questions"><h2>{faq}</h2><div>{faq_items}
+    <div class="links"><a href="{repo}/blob/main/docs/COMPATIBILITY.md#{anchor}">{checks} ↗</a><a href="{repo}/blob/main/SUPPORT.md#{anchor}">{support} ↗</a></div></div>
+  </section>
+  <section id="support"><div class="wrap pair">
+    <div><h2>{together}</h2><p>{invite}</p><a class="primary" href="{repo}/issues/new?template=compatibility.yml">{report} ↗</a></div>
+    <div class="actions">
+      <a href="{repo}/discussions/categories/q-a">{question}<span>↗</span></a>
+      <a href="{repo}/discussions/categories/ideas">{idea}<span>↗</span></a>
+      <a href="{repo}/issues/new?template=bug.yml">{bug}<span>↗</span></a>
+      <a href="{repo}/contribute">{contribute}<span>↗</span></a>
+    </div>
+  </div></section>
+</main>
+<footer class="wrap"><div class="row">
+  <a href="{repo}">☆ {star}</a><a href="{repo}/tree/main/site">{source}</a>
+  <a href="{repo}/blob/main/LICENSE">MIT</a><a href="{path}NOTICES.txt">Notices</a>
+</div><p class="small">{disclaimer}</p></footer>
+</body></html>

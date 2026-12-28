@@ -1,0 +1,37 @@
+name: "CAD compatibility / Совместимость с САПР"
+description: "Share a successful or failed DXF test / Расскажите, как открылся DXF в вашей программе"
+title: "[CAD] "
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Successful tests help too. Write in English or Russian. Reports are public. No drawing or screenshot is needed.
+
+        Полезен и успешный результат. Достаточно пары строк на русском или английском. Отчёт увидят все. Схема и снимок экрана не нужны.
+  - type: input
+    id: viewer
+    attributes:
+      label: "CAD program or viewer / САПР или просмотрщик"
+      description: "Include the version if known. / Если знаете версию, укажите её."
+      placeholder: "AutoCAD 2025, Windows 11"
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: "What happened? / Как открылся DXF?"
+      options:
+        - "Opened as expected / Без замечаний"
+        - "Opened with warnings or differences / Есть предупреждения или отличия"
+        - "Could not open / Не удалось открыть"
+    validations:
+      required: true
+  - type: textarea
+    id: checks
+    attributes:
+      label: "What did you check? / Что проверили?"
+      description: |
+        Mention any known converter and sPlan versions. Did you check text, a known distance, images or print preview? Remove personal details from any warning.
+
+        Укажите версии конвертера и sPlan, если знаете. Сверили надписи, известный размер, изображения или вид при печати? Удалите личные данные из текста предупреждения.

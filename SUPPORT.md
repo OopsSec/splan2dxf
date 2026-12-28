@@ -1,0 +1,61 @@
+# splan2dxf help · Помощь по splan2dxf
+
+[English](#english) · [Русский](#русский)
+
+## English
+
+[Download for Windows x64](https://github.com/aleksandrgapeev824/splan2dxf/releases/latest) · [Quick start](README.md#quick-start) · [Search issues](https://github.com/aleksandrgapeev824/splan2dxf/issues?q=is%3Aissue)
+
+[Try the browser converter](https://aleksandrgapeev824.github.io/splan2dxf/) for one .spl8 file up to 16 MiB and 100 sheets. Download the result and extract the entire ZIP if one is generated. For a browser problem, include the browser name and version.
+
+Extract `SPlan8ToDXF_Win64.zip` and drop a `.spl8` drawing onto `SPlan8ToDXF.exe`. Conversion runs locally. No installation or Python is needed.
+
+| What happened? | What to check |
+| --- | --- |
+| No DXF appeared | Check the folder containing the drawing. Repeated exports add `(2)`, `(3)` and so on. Multiple sheets get `_001`, `_002` and so on. With `--zip`, look for a ZIP instead. |
+| The file was rejected | Older `.spl` and `.spl7` drawings need to be opened and saved in sPlan 8. Renaming the extension does not convert the file. For a failed `.spl8`, keep the error message and sheet number. |
+| Cannot save | Copy the drawing into an empty folder you can write to, then convert the copy. |
+| Images are missing | Keep the generated `SP_*.bmp` files beside the DXF. Extract the whole project ZIP before opening a sheet. |
+| The drawing looks different | Measure a known distance in model space in millimetres. Compare text, arrowheads and masks with the original. Check print preview at 1:1 with automatic fitting off. |
+
+[More checks before printing](docs/COMPATIBILITY.md#english) · [File limits](docs/LIMITS.md#english)
+
+### Get help or give feedback
+
+To find the converter version, right-click `SPlan8ToDXF.exe` and open **Properties → Details**.
+
+- [Ask the community](https://github.com/aleksandrgapeev824/splan2dxf/discussions/categories/q-a) or look through previous answers.
+- [Report a bug](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=bug.yml) if conversion fails or something is missing or misplaced.
+- [Share a CAD test](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=compatibility.yml) to tell us whether your viewer opened the DXF correctly. Include the program name and version if known.
+- [Discuss an idea](https://github.com/aleksandrgapeev824/splan2dxf/discussions/categories/ideas) if you are exploring possible solutions.
+
+**Issues and discussions are public.** Write in English or Russian. A description is enough. Remove personal details, file paths and project names from messages and screenshots. Drawings and ZIPs can contain hidden labels or images. If an example helps, create a new drawing with only the affected element and share it only if you can publish it. Follow the [security reporting instructions](SECURITY.md#english) for sensitive findings.
+
+## Русский
+
+[Скачать для Windows x64](https://github.com/aleksandrgapeev824/splan2dxf/releases/latest) · [Быстрый старт](README.ru.md#быстрый-старт) · [Поиск по обращениям](https://github.com/aleksandrgapeev824/splan2dxf/issues?q=is%3Aissue)
+
+[В браузере](https://aleksandrgapeev824.github.io/splan2dxf/ru/) можно обработать один .spl8 до 16 МиБ и 100 листов. Скачайте результат и полностью распакуйте ZIP, если получен архив. Если возникла ошибка, укажите браузер и его версию.
+
+Распакуйте `SPlan8ToDXF_Win64.zip` и перетащите чертёж `.spl8` на значок `SPlan8ToDXF.exe`. Программа работает на вашем компьютере. Установка и Python не нужны.
+
+| Что случилось? | Что проверить |
+| --- | --- |
+| Не видно DXF | Загляните в папку с исходником. При повторной конвертации к имени добавляется `(2)`, `(3)` и так далее. У отдельных листов есть номера `_001`, `_002`. Если использовали `--zip`, ищите архив ZIP. |
+| Программа отклонила файл | Старые `.spl` и `.spl7` нужно открыть и сохранить в sPlan 8. Смена расширения не меняет формат. Если возникла ошибка с `.spl8`, запишите её текст и номер листа. |
+| Не удаётся сохранить | Скопируйте чертёж в пустую папку, где вы можете создавать файлы. Запустите конвертацию копии. |
+| Пропали изображения | Храните созданные `SP_*.bmp` рядом с DXF. Перед открытием листа распакуйте архив проекта целиком. |
+| Чертёж выглядит иначе | Измерьте в модели отрезок известной длины. Единицы модели — миллиметры. Сравните надписи, стрелки и маски с оригиналом. Проверьте предварительный просмотр печати в масштабе 1:1 без автоматической подгонки. |
+
+[Проверка перед печатью](docs/COMPATIBILITY.md#русский) · [Лимиты файлов и ресурсов](docs/LIMITS.md#русский)
+
+### Получить помощь или поделиться результатом
+
+Чтобы узнать версию конвертера, щёлкните правой кнопкой мыши по `SPlan8ToDXF.exe` и откройте **Свойства → Подробно**.
+
+- [Спросить у сообщества](https://github.com/aleksandrgapeev824/splan2dxf/discussions/categories/q-a) или посмотреть готовые ответы.
+- [Сообщить об ошибке](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=bug.yml), если конвертация прервалась или элемент чертежа пропал либо сместился.
+- [Рассказать о проверке в САПР](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=compatibility.yml), даже если всё открылось правильно. Укажите название программы и версию, если знаете.
+- [Обсудить идею](https://github.com/aleksandrgapeev824/splan2dxf/discussions/categories/ideas), если пока выбираете способ решения.
+
+**Обращения и обсуждения на GitHub видны всем.** Можно писать по-русски или по-английски. Достаточно описания. Уберите из сообщений и снимков экрана личные данные, пути к файлам и названия проектов. В чертежах и архивах могут оставаться скрытые надписи и изображения. Если нужен пример, создайте отдельную схему с одним проблемным элементом и убедитесь, что её можно публиковать. О проблемах безопасности сообщайте [по отдельной инструкции](SECURITY.md#русский).

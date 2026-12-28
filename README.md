@@ -1,16 +1,31 @@
 <div align="center">
-  <img src="res/icon.svg" alt="splan2dxf" width="86">
-  <h1>splan2dxf</h1>
-  <p>Convert sPlan 8 schematics to editable AutoCAD DXF drawings.</p>
-  <p><b>English</b> · <a href="README.ru.md">Русский</a></p>
-  <p><a href="https://github.com/aleksandrgapeev824/splan2dxf/releases/latest">Download for Windows x64</a> · <a href="CONTRIBUTING.md">Contribute</a> · <a href="https://github.com/aleksandrgapeev824/splan2dxf/issues/new/choose">Report a problem or suggest a feature</a></p>
+  <img src="res/icon.svg" alt="splan2dxf" width="64">
+  <h1>sPlan 8 to DXF for AutoCAD</h1>
+  <p>splan2dxf converts <code>.spl8</code> schematics to editable DXF drawings at 1:1 scale. Your files stay on your device.</p>
+  <p><b><a href="https://aleksandrgapeev824.github.io/splan2dxf/">Convert in your browser</a></b> · <b><a href="https://github.com/aleksandrgapeev824/splan2dxf/releases/latest">Download for Windows x64</a></b> · <a href="SUPPORT.md#english">Get help</a></p>
+  <p><b>English</b> · <a href="README.ru.md">Русский</a> · <a href="https://aleksandrgapeev824.github.io/splan2dxf/de/">Deutsch (Web)</a></p>
 </div>
 
-Drop a `.spl8` file onto the executable. Each sheet becomes a DXF next to the source. The converter runs offline and needs no installer, Python, sPlan or AutoCAD.
+| Version | Best for | Maximum per project |
+| --- | --- | --- |
+| Browser | One drawing, no installation | 16 MiB, 100 sheets |
+| Windows x64 | Offline work, folders and batch conversion | 256 MiB, 10,000 sheets |
+
+**Try an example.** Convert [demo.spl8](https://raw.githubusercontent.com/aleksandrgapeev824/splan2dxf/main/examples/demo.spl8) or open [demo.dxf](https://raw.githubusercontent.com/aleksandrgapeev824/splan2dxf/main/examples/demo.dxf) in a CAD editor. Select the **330 Ω** label and change its value. The [sample circuit](examples/README.md#english) has eight editable text labels.
+
+<p align="center">
+  <img src="examples/demo.svg" width="520" alt="DXF preview of a 5 V LED circuit with switch S1, resistor R1 and editable labels">
+</p>
 
 ## Quick start
 
-1. Download **SPlan8ToDXF_Win64.zip** from [Releases](https://github.com/aleksandrgapeev824/splan2dxf/releases/latest). Extract it before running.
+### In your browser
+
+Open the [browser converter](https://aleksandrgapeev824.github.io/splan2dxf/) and select a `.spl8` file. Conversion runs locally without uploading the drawing. A single sheet without images downloads as a DXF. For multiple sheets or embedded images, extract the entire ZIP before opening the DXFs. If the drawing exceeds the browser's memory or output limits, use the Windows version.
+
+### On Windows
+
+1. Download [SPlan8ToDXF_Win64.zip](https://github.com/aleksandrgapeev824/splan2dxf/releases/latest/download/SPlan8ToDXF_Win64.zip) and extract it. No installer, Python, sPlan or AutoCAD is required. If you use Scoop, you can [install from this project's own bucket](docs/SCOOP.md#english).
 2. Drop drawings or a folder onto **SPlan8ToDXF.exe**. Alternatively, double-click it to choose files. Folder input is non-recursive.
 3. Open the resulting DXF. If the drawing contains images, keep the generated `SP_*.bmp` files beside it.
 
@@ -33,7 +48,9 @@ Existing files are preserved. A damaged second sheet stops that drawing before a
 | Hidden labels and masks | Disabled SP_HIDDEN layer and WIPEOUT objects |
 | Embedded raster images | IMAGE references with separate BMPs |
 
-**Scope.** The reader supports known uncompressed SPLAN80 layouts. Older `.spl` and `.spl7` files require conversion to sPlan 8 first. Unknown layouts can fail with a location in the file. Review fonts, special line endings, masks, arcs and ellipses before plotting. Some curves use their stored vertices. Electrical connectivity and component intelligence are outside the export. This project creates DXF only. [File and resource limits](docs/LIMITS.md#english).
+**Supported files.** The reader supports known uncompressed SPLAN80 layouts. Save older `.spl` and `.spl7` drawings in sPlan 8 first. Unknown layouts can fail with a location in the file. The output format is DXF. To create a DWG, open the DXF in a CAD editor that can save DWG.
+
+Review fonts, special line endings, masks, arcs and ellipses before plotting. Some curves use their stored vertices. Electrical connectivity and component logic are outside the export. [Desktop file and resource limits](docs/LIMITS.md#english).
 
 ## Send a drawing to someone else
 
@@ -70,9 +87,13 @@ go build -trimpath -o splan2dxf .
 
 The [optional DXF check](verification/README.md) generates 46 example projects locally and validates the output with ezdxf. It uses no personal drawings.
 
-## Help improve compatibility
+## Support and compatibility
 
-Feedback in English or Russian is welcome. Tell us the sPlan version, CAD viewer and which element looks wrong. A small, original sample showing a single issue is especially useful. Please keep private diagrams and personal information out of public reports.
+- [Troubleshooting](SUPPORT.md#english) covers missing files, images, rejected drawings and scale. Ask a question in [Q&A](https://github.com/aleksandrgapeev824/splan2dxf/discussions/categories/q-a) or suggest a workflow in [Ideas](https://github.com/aleksandrgapeev824/splan2dxf/discussions/categories/ideas).
+- [Share a CAD compatibility result](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=compatibility.yml), including successful tests. Tell us which viewer and version you used.
+- [Report a bug](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=bug.yml) if conversion fails or an element looks wrong. Include the sPlan version and describe the affected element.
+
+English and Russian are welcome. Reports and discussions are public. Keep private drawings and personal information out of them.
 
 [Contribution guide](CONTRIBUTING.md) · [Format notes](docs/FORMAT.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md)
 

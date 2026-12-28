@@ -1,0 +1,27 @@
+# Browser converter · Веб-конвертер
+
+[English](https://aleksandrgapeev824.github.io/splan2dxf/) · [Русский](https://aleksandrgapeev824.github.io/splan2dxf/ru/) · [Deutsch](https://aleksandrgapeev824.github.io/splan2dxf/de/)
+
+## English
+
+From the project root, use Go 1.25.5, Python 3.12 and Node 24. No package installation is needed.
+
+~~~sh
+python3 site/build.py
+node site/smoke.mjs
+python3 -m http.server 8000 --bind 127.0.0.1 --directory build/pages
+~~~
+
+Open [localhost](http://127.0.0.1:8000/), try the sample, download the DXF and open it in your CAD editor. Check one invalid file, a second run and the language links. The smoke test checks the rendered metadata, demo entities, multi-sheet archive and rejection paths. Regenerate the sharing image with `inkscape site/social.svg --export-filename=site/social.png`.
+
+The page uses a fresh Web Worker for each drawing. It downloads the Go runtime and WebAssembly on demand. Only the sample button requests the public example. The app has no upload endpoint or analytics. GitHub Pages serves the static files. The browser processes one file up to 16 MiB and 100 sheets, with separate 32 MiB budgets for estimated decoded data and output. Additional complexity checks apply. A ZIP contains numbered sheets and their BMP assets.
+
+Use translations.py for page text. Detailed diagnostics use the Go messages in locale.go. German uses English diagnostics. The build copies an explicit allowlist to build/pages. On the main repository, the deployment workflow compares the three pages with their previous public versions. After a successful deployment it can notify [IndexNow](https://www.indexnow.org/documentation) about changed URLs only. The verification key is public and scoped to the project path. Preview builds do not submit URLs.
+
+## Русский
+
+Запустите команды выше из корня проекта с Go 1.25.5, Python 3.12 и Node 24. На [локальном сайте](http://127.0.0.1:8000/ru/) проверьте пример, скачивание DXF, ошибочный файл, повторную конвертацию и переключение языка. Автотест сверяет метаданные страниц, объекты DXF, архив двух листов и обработку ошибок.
+
+Модуль WebAssembly загружается при первом запуске. Для каждой схемы создаётся отдельный обработчик в браузере. На сервере размещены статические файлы. У конвертера нет функции отправки схем и встроенной аналитики. Лимиты для одного файла составляют 16 МиБ и 100 листов. Для оценки распакованных данных и размера результата действуют отдельные ограничения по 32 МиБ. Есть дополнительная проверка сложности листа. Несколько листов и связанные BMP упаковываются в ZIP.
+
+Тексты страниц хранятся в translations.py, диагностика в locale.go. На немецкой странице технические сообщения выводятся по-английски. В публикацию попадают только файлы из списка в build.py. После публикации основной ветки IndexNow получает адреса только новых и изменённых страниц.

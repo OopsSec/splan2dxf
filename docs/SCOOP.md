@@ -1,0 +1,45 @@
+# Scoop · Windows x64
+
+[English](#english) · [Русский](#русский)
+
+## English
+
+### Install
+
+For a manual installation, see [Quick start](../README.md#quick-start). If you already use [Scoop](https://scoop.sh/) and have Git installed, run these commands in PowerShell. The first command adds this project's repository as a package source. The second installs the version pinned in [the manifest](../bucket/splan2dxf.json).
+
+```powershell
+scoop bucket add splan2dxf https://github.com/aleksandrgapeev824/splan2dxf.git
+scoop install splan2dxf/splan2dxf
+```
+
+Open **sPlan 8 to DXF** from the Start menu to choose files, or run `splan2dxf "Board.spl8"` in the drawing's folder. Each sheet becomes a DXF beside the original. Keep any generated BMP files with the DXF.
+
+The Windows executable is unsigned. Scoop checks the archive against the SHA-256 in the manifest. If verification fails, stop and [report the mismatch](https://github.com/aleksandrgapeev824/splan2dxf/issues).
+
+### Update the manifest (maintainers only)
+
+1. After publishing a [stable release](https://github.com/aleksandrgapeev824/splan2dxf/releases), download its `SPlan8ToDXF_Win64.zip` and `SHA256SUMS.txt`. Compare `Get-FileHash .\SPlan8ToDXF_Win64.zip -Algorithm SHA256` with the ZIP entry in that file. Stop on a mismatch. The internal `SHA256.txt` covers only the EXE.
+2. In [the manifest](../bucket/splan2dxf.json), set `version` to `X.Y.Z`, update the `64bit` URL to the release under `/releases/download/vX.Y.Z/` and set `hash` to the verified ZIP digest. Keep the URL pinned to the tag.
+3. Validate against [Scoop's schema](https://github.com/ScoopInstaller/Scoop/blob/master/schema.json). On a clean Windows x64 test account, run `scoop install .\bucket\splan2dxf.json` from the repository root. Check `splan2dxf --version`, the Start menu shortcut and conversion of a sample. Review the manifest change separately from the release.
+
+## Русский
+
+### Установка
+
+Установка вручную описана в разделе [«Быстрый старт»](../README.ru.md#быстрый-старт). Если у вас уже установлены [Scoop](https://scoop.sh/) и Git, выполните команды в PowerShell. Первая добавляет репозиторий проекта как источник пакетов. Вторая устанавливает версию из [манифеста](../bucket/splan2dxf.json).
+
+```powershell
+scoop bucket add splan2dxf https://github.com/aleksandrgapeev824/splan2dxf.git
+scoop install splan2dxf/splan2dxf
+```
+
+Чтобы выбрать файлы, откройте **sPlan 8 to DXF** в меню «Пуск». Можно также выполнить `splan2dxf "Board.spl8"` в папке с чертежом. Для каждого листа рядом с исходником появится отдельный DXF. Если программа создала файлы BMP, храните их вместе с DXF.
+
+У программы для Windows нет цифровой подписи. Scoop сверяет SHA-256 архива со значением в манифесте. Если проверка не прошла, остановите установку и [сообщите о расхождении](https://github.com/aleksandrgapeev824/splan2dxf/issues).
+
+### Обновление манифеста (только для сопровождающих проекта)
+
+1. После публикации [стабильного релиза](https://github.com/aleksandrgapeev824/splan2dxf/releases) скачайте из него `SPlan8ToDXF_Win64.zip` и `SHA256SUMS.txt`. Сравните результат `Get-FileHash .\SPlan8ToDXF_Win64.zip -Algorithm SHA256` со строкой ZIP в этом файле. При расхождении остановитесь. Внутренний `SHA256.txt` содержит сумму только для EXE.
+2. В [манифесте](../bucket/splan2dxf.json) укажите `version` в формате `X.Y.Z`. В разделе `64bit` обновите ссылку на архив из `/releases/download/vX.Y.Z/` и запишите проверенную сумму ZIP в `hash`. Ссылка должна указывать на конкретный тег.
+3. Проверьте манифест по [схеме Scoop](https://github.com/ScoopInstaller/Scoop/blob/master/schema.json). В чистой тестовой учётной записи Windows x64 из корня репозитория выполните `scoop install .\bucket\splan2dxf.json`. Проверьте `splan2dxf --version`, ярлык в меню «Пуск» и конвертацию примера. Проверяйте изменения манифеста отдельно от выпуска программы.

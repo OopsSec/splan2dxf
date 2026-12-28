@@ -1,23 +1,23 @@
-name: "Feature or idea / Предложение"
-description: "Suggest a change, format extension or new workflow / Идея, новый формат или сценарий"
+name: "Suggest a feature / Предложить улучшение"
+description: "Request support for an element or a workflow / Предложите новый сценарий или поддержку элемента"
 title: "[Idea] "
+labels: ["enhancement"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        English and Russian are welcome. This is public. Describe the task without sharing private designs or personal details.
+
+        Можно писать по-русски или по-английски. Обращение увидят все. Опишите задачу без рабочих чертежей и личных данных.
   - type: textarea
     id: problem
     attributes:
-      label: "What do you need to do? / Какую задачу нужно решить?"
-      description: "Describe the current limitation. / Расскажите, что мешает сейчас."
+      label: "What would you like to change? / Что хотите изменить?"
+      description: "What are you trying to do, and what gets in the way? / Какую задачу решаете и что сейчас мешает?"
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
-      label: "What would a good result look like? / Какой результат вам нужен?"
-      description: "Describe the behaviour or DXF entities you expect. / Опишите поведение или нужные объекты DXF."
-    validations:
-      required: true
-  - type: textarea
-    id: context
-    attributes:
-      label: "Alternatives and examples / Варианты и примеры"
-      description: "Only share material you can make public. / Публикуйте только материалы, которыми можно делиться открыто."
+      label: "Desired result / Желаемый результат"
+      description: "How should this work in your CAD program? / Как это должно работать в вашей САПР?"

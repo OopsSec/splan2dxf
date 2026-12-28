@@ -1,0 +1,116 @@
+:root {
+  --ink:#102d48; --body:#344f64; --faint:#4b6579; --line:#cfdfe6; --green:#006c5a; --mint:#5ef1c8;
+  color:var(--ink); font:17px/1.54 system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+* {box-sizing:border-box}
+body,h1,h2,p,figure {margin:0}
+h1,h2,strong {line-height:1.13;text-wrap:balance}
+h1 {font-size:clamp(2.6rem,5.3vw,4.6rem);letter-spacing:-.064em;margin:.24em 0}
+h2 {font-size:clamp(1.74rem,3vw,2.25rem);letter-spacing:-.042em}
+p {color:var(--body);margin:1rem 0}
+a,button {color:var(--green);font:inherit;font-weight:650;text-underline-offset:.2em}
+a {text-decoration:none}
+a:hover,button:hover {text-decoration:underline}
+button {border:none;cursor:pointer;padding:0;background:none}
+button:disabled {cursor:wait;opacity:.62}
+:focus-visible {outline:3px solid #1883d8;outline-offset:5px}
+.skip {position:absolute;left:1rem;top:-6rem;padding:.6rem;background:white}
+.skip:focus {top:.4rem}
+.wrap {width:min(1120px,90%);margin:auto}
+.row,.brand,.menu,nav,.links,.notice,.tag,.win {display:flex;align-items:center}
+.row {gap:2rem;min-height:4.65rem}
+.brand,.menu a,.github,nav a {color:var(--ink)}
+.brand {font-size:1.3rem;letter-spacing:-.05em;gap:.48rem;margin-right:auto;font-weight:770}
+.menu {gap:1.6rem}
+.menu,.github {font-size:.91rem}
+nav {border:1px solid var(--line);border-radius:9px;padding:3px}
+nav a {padding:.27rem .52rem;font-size:.8rem;border-radius:6px}
+nav [aria-current] {background:var(--ink);color:white}
+.pair,.questions {display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(2rem,7vw,6rem);align-items:center;padding-block:clamp(3rem,5.5vw,5rem)}
+.hero {
+  border-block:1px solid var(--line);
+  background:linear-gradient(105deg,#f2f9f9 13%,transparent 78%),radial-gradient(#bfd9dd .85px,transparent 1px) 0 0/20px 20px,#eef7f9;
+}
+.tag,figcaption {font:600 .8rem/1.4 ui-monospace,Consolas,monospace;letter-spacing:.06em}
+.tag {color:var(--green);text-transform:uppercase;gap:.58rem}
+.tag i {border-block:2px solid currentColor;width:1.64rem;height:7px;transform:skew(-35deg)}
+.lead>p:first-of-type {font-size:1.15rem;max-width:45ch;margin-bottom:1.7rem;line-height:1.5}
+.win,.primary {min-height:3rem;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;padding:.65rem 1.15rem;gap:.6rem;text-align:center}
+.win {background:var(--ink);color:white}
+.win:hover {background:#193e61}
+.primary {background:var(--green);color:white}
+.primary:hover {background:#005343}
+.win:hover,.primary:hover {text-decoration:none}
+.small,.notice {color:var(--faint);font-size:.866rem;line-height:1.5}
+.small {margin:.74rem 0 0;max-width:51ch}
+#convert {padding:1.35rem;border-radius:20px;background:white;border:1px solid #c1d8de;box-shadow:0 12px 36px #163b5410;text-align:center;scroll-margin-top:1rem}
+#area {font-size:1.27rem;margin:.2rem 0 1.2rem;letter-spacing:-.03em}
+.zone {padding:1.45rem .5rem 1rem;display:flex;align-items:center;flex-direction:column;border-radius:12px;border:2px dashed #89bcb7;background:#f4fbf9}
+.drag .zone {background:#d4fbed;border-color:var(--green)}
+.sheet {color:var(--green);margin-bottom:.95rem}
+.zone strong {font-size:1.19rem;letter-spacing:-.03em}
+.zone .small {margin:.4rem 0 1.1rem}
+.zone .primary {min-width:11.8rem}
+.demo {font-size:.91rem;min-height:2.75rem;padding-top:.35rem}
+.notice {gap:.5rem;margin:1.05rem 0 0;justify-content:center}
+.notice svg {flex:none}
+#status:not(:empty) {margin-top:1rem;padding:.9rem .6rem;background:#edf8f8;border-radius:8px;overflow-wrap:anywhere;font-size:.9rem}
+#status.error:not(:empty) {color:#9b241a;background:#fff1ed}
+#status a {margin-top:.72rem}
+#status p {margin:.4rem 0 0}
+#example .tag {margin-bottom:.7rem}
+figure {border-radius:13px;overflow:hidden;border:1px solid #cbdae8}
+figure img {display:block;width:100%;height:auto}
+figcaption {display:flex;justify-content:space-between;background:var(--ink);color:white;padding:.85rem 1.1rem;font-weight:500}
+figcaption span {color:var(--mint)}
+.links {gap:.7rem 1.55rem;flex-wrap:wrap;margin-top:1.35rem}
+.questions {border-top:1px solid var(--line);grid-template-columns:.81fr 1.6fr;align-items:start}
+details {border-bottom:1px solid var(--line);padding:1.12rem 0}
+details:first-child {padding-top:0}
+summary {font-weight:650;cursor:pointer;display:flex;justify-content:space-between;gap:1rem;list-style:none}
+summary::-webkit-details-marker {display:none}
+summary::after {content:"+";color:var(--green);font-size:1.4rem;line-height:1}
+[open] summary::after {content:"−"}
+details p {margin-bottom:.1rem}
+#support {background:var(--ink);color:#fff}
+#support p {color:#d9e6ed;margin-bottom:1.55rem}
+#support .primary {background:var(--mint);color:var(--ink)}
+#support .primary:hover {background:#a6ffdf}
+.actions a {color:white;border-bottom:1px solid #41617a;display:flex;justify-content:space-between;padding:1.12rem .1rem}
+.actions a span {color:var(--mint)}
+footer {padding-block:1.8rem}
+footer .row {min-height:unset;font-size:.88rem;flex-wrap:wrap;gap:.75rem 1.3rem}
+footer a:first-child {margin-right:auto}
+@media(max-width:880px) {
+  .pair,.questions {gap:2rem;grid-template-columns:1fr 1fr}
+  .menu {display:none}
+  #convert {padding:1rem}
+  .wrap {width:92%}
+  .win {font-size:.93rem}
+}
+@media(max-width:740px) {
+  .wrap {width:min(91%,550px)}
+  .pair,.questions {grid-template-columns:minmax(0,1fr);gap:1.55rem;padding-block:2.25rem}
+  .hero .pair {padding-block:1.75rem 2.2rem}
+  .row {gap:.6rem;min-height:4rem}
+  .brand {font-size:1.12rem}
+  .brand img {width:32px;height:32px}
+  .github {display:none}
+  nav a {padding:.34rem .47rem}
+  .tag,figcaption {font-size:.72rem}
+  h1 {font-size:clamp(2.25rem,10.5vw,3.7rem)}
+  .lead {display:contents}
+  .lead .tag {display:none}
+  .hero .pair {gap:0}
+  .lead>p:first-of-type {font-size:1rem;margin:.15rem 0 1.25rem}
+  .win {order:1;margin-top:1.3rem}
+  .lead .small {order:2}
+  .zone {padding-top:1rem;padding-bottom:.55rem}
+  .sheet {width:36px;height:36px;margin-bottom:.7rem}
+  .small,.notice {font-size:.82rem}
+  #area {font-size:1.14rem;margin:.14rem 0 .84rem}
+  .notice {margin-top:.85rem}
+  #convert {padding:.87rem}
+  .zone strong {font-size:1.08rem}
+  #example figure {order:1}
+}

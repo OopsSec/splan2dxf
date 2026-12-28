@@ -1,0 +1,23 @@
+name: "Ask for help / Задать вопрос"
+description: "Get help with files, settings or opening a DXF / Вопрос о файлах, настройках или открытии DXF"
+title: "[Help] "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You can write in English or Russian. This is public. Leave out private drawings, names and file paths.
+
+        Можно писать по-русски или по-английски. Вопрос будет виден всем. Уберите рабочие схемы, имена и пути к файлам.
+  - type: textarea
+    id: question
+    attributes:
+      label: "What would you like to do? / Что хотите сделать?"
+      description: "Where are you stuck? / На каком шаге возник вопрос?"
+    validations:
+      required: true
+  - type: input
+    id: context
+    attributes:
+      label: "Programs and versions / Программы и версии"
+      description: "List any known versions of the converter, OS and viewer. / Укажите версии конвертера, ОС и САПР, если знаете."

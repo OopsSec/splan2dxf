@@ -6,13 +6,15 @@
 
 Issues, small test cases, documentation improvements and pull requests are welcome in English or Russian. Please follow the [code of conduct](CODE_OF_CONDUCT.md).
 
-### Report a conversion problem
+### Help without writing code
 
-1. Search [existing issues](https://github.com/aleksandrgapeev824/splan2dxf/issues). If the symptoms differ, open a [new report](https://github.com/aleksandrgapeev824/splan2dxf/issues/new/choose).
-2. Include the converter version, operating system, exact sPlan version and the viewer used to open the DXF. Give the expected and actual results. Copy the sheet number and byte offset from any error.
-3. If possible, create a new one-element example that you own. Remove author information, paths, hidden labels and embedded images. A screenshot of a tiny fragment often suffices. GitHub issues are public.
+See [support and feedback](SUPPORT.md#english) for quick checks, community discussions and bug reports. You can also use the forms for [questions](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=question.yml) and [specific feature requests](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=feature.yml).
 
-For a potentially sensitive finding, see [SECURITY.md](SECURITY.md). Use the feature template to describe unsupported elements and how you would like to edit them in CAD.
+A [CAD compatibility report](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=compatibility.yml) is useful even when the DXF opens correctly. Tell us which viewer you used and what you checked.
+
+When reporting a bug, explain how to reproduce it. Include the converter version, error message, sheet number and byte offset if available. A short description is enough. If an example would help, make a new drawing with a single element and check that you can publish it. Remove author details, paths, hidden labels and embedded images. Issues are public. Follow [SECURITY.md](SECURITY.md#english) for sensitive findings.
+
+[Starter tasks](https://github.com/aleksandrgapeev824/splan2dxf/contribute) · [Build and test the browser app](site/README.md#english)
 
 ### Send a patch
 
@@ -28,13 +30,15 @@ Good first contributions include a small synthetic regression case, a correction
 
 Принимаем отчёты об ошибках, минимальные примеры, исправления документации и запросы на слияние на русском и английском. Просьба соблюдать [правила общения](CODE_OF_CONDUCT.md).
 
-### Как сообщить об ошибке
+### Как помочь без программирования
 
-1. Проверьте [открытые и закрытые обращения](https://github.com/aleksandrgapeev824/splan2dxf/issues). Если случай отличается, [создайте новое](https://github.com/aleksandrgapeev824/splan2dxf/issues/new/choose).
-2. Укажите версию конвертера, ОС, точную версию sPlan и программу просмотра DXF. Опишите ожидаемый и фактический результат. Если есть ошибка, скопируйте номер листа и смещение записи.
-3. По возможности создайте свой пример с одним проблемным элементом. Удалите данные автора, пути, скрытые подписи и встроенные изображения. Часто достаточно снимка небольшого фрагмента. Все обращения видны публично.
+В [разделе помощи](SUPPORT.md#русский) есть быстрые проверки, ссылки на обсуждения и форма для ошибок. Также можно заполнить форму [вопроса](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=question.yml) или [предложения конкретной функции](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=feature.yml).
 
-Для чувствительных сообщений предусмотрен [отдельный порядок](SECURITY.md). При запросе функции укажите, какого элемента не хватает и как вы хотите редактировать его в САПР.
+[Отчёт о совместимости](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=compatibility.yml) полезен и при успешном открытии DXF. Напишите, какую программу использовали и что проверили.
+
+Объясните, как повторить ошибку. Укажите версию конвертера, текст сообщения, номер листа и позицию в файле, если они известны. Достаточно описания. Если хотите показать пример, создайте свою схему с одним элементом. Удалите данные автора, пути, скрытые подписи и встроенные изображения. Обращения видны всем. О проблемах безопасности сообщайте [по отдельной инструкции](SECURITY.md#русский).
+
+[Задачи для начала](https://github.com/aleksandrgapeev824/splan2dxf/contribute) · [Сборка и проверка сайта](site/README.md#русский)
 
 ### Как предложить исправление
 

@@ -3,3 +3,5 @@
 *.syso binary
 *.png binary
 *.in text eol=lf
+examples/demo.spl8 binary
+examples/demo.dxf binary

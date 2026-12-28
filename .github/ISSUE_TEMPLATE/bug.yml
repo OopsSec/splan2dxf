@@ -1,39 +1,31 @@
-name: "Conversion problem / Ошибка конвертации"
-description: "Report a failed conversion or incorrect geometry / Ошибка чтения или оформления DXF"
+name: "Report a bug / Сообщить об ошибке"
+description: "Conversion failed or the result is wrong / Сбой конвертации или ошибка в чертеже"
 title: "[Bug] "
+labels: ["bug"]
 body:
   - type: markdown
     attributes:
-      value: "English or Russian is welcome. Public reports must contain no private drawings. Можно писать по-русски. Не прикладывайте рабочие чертежи с ограниченным доступом."
-  - type: input
-    id: versions
+      value: |
+        Write in English or Russian. Reports are public. Remove names and paths from messages. A short description is enough. Only share a new example you own and can publish.
+
+        Можно писать на русском или английском. Обращение увидят все. Уберите имена и пути из сообщений. Достаточно описания. Прикладывайте только свой тестовый пример, который можно публиковать.
+  - type: textarea
+    id: actual
     attributes:
-      label: "Converter, sPlan, OS and viewer / Конвертер, sPlan, ОС и САПР"
-      description: "Include versions if known / Укажите известные версии"
+      label: "What went wrong? / Что пошло не так?"
+      description: |
+        Describe the expected and actual result. For an error, include the message, sheet number and offset if shown.
+
+        Опишите, что ожидали и что получили. При сбое приведите сообщение, номер листа и позицию в файле, если они указаны.
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: "Steps to reproduce / Как воспроизвести"
-      description: "How did you run it? Which element is affected? / Как запустили программу и какой элемент затронут?"
-    validations:
-      required: true
-  - type: textarea
-    id: expected
+      label: "How can we repeat it? / Как повторить?"
+      description: "How did you run the converter? Which element is affected? / Как вы запустили конвертер? С каким элементом возникла проблема?"
+  - type: input
+    id: versions
     attributes:
-      label: "Expected result / Ожидаемый результат"
-    validations:
-      required: true
-  - type: textarea
-    id: actual
-    attributes:
-      label: "Actual result / Фактический результат"
-      description: "Paste the error without personal details. Include the sheet and offset. / Текст ошибки без личных данных, номер листа и смещение."
-    validations:
-      required: true
-  - type: textarea
-    id: sample
-    attributes:
-      label: "Minimal example / Минимальный пример"
-      description: "Optional. Attach your own non-sensitive example or a cropped screenshot. / По желанию приложите свой обезличенный пример или фрагмент снимка."
+      label: "Programs and versions / Программы и версии"
+      description: "List what you know about the converter, sPlan, OS and CAD viewer. / Укажите известные версии конвертера, sPlan, ОС и САПР."
