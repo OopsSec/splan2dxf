@@ -10,11 +10,11 @@
 
 > Чем открыть .spl8, если sPlan под рукой нет? Выберите файл в браузере, найдите обозначение на листе и увеличьте нужную часть схемы. Попробуйте найти 330 Ω в демонстрационном проекте. Чертёж остаётся на устройстве.
 >
-> https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/
+> https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/#demo
 
 > Open an sPlan 8 drawing in your browser. Try the example and search for 330 Ω, then save the sheet as SVG or get an editable DXF. Your file stays on your device.
 >
-> https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/
+> https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#demo
 
 ## Русский
 

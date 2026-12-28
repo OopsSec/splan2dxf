@@ -11,7 +11,7 @@
 | Browser | One drawing, no installation | 16 MiB, 100 sheets |
 | Windows x64 | Offline work, folders and batch conversion | 256 MiB, 10,000 sheets |
 
-**[Open the SPL8 viewer](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/)** and try the example. Search the sheet for `330`, zoom with the mouse wheel and drag to pan. Use the sheet selector to change pages. You can save a vector sheet as SVG. The preview uses the generated DXF geometry, with approximate text and stroke rendering. Large bitmaps use thumbnails. Missing images are marked with dashed boxes. Keep the full DXF bundle for CAD. [Viewer limits](docs/LIMITS.md#viewer)
+**[Open the SPL8 viewer](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/)** or [launch the example](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#demo). Search the sheet for `330`, zoom with the mouse wheel and drag to pan. Use the sheet selector to change pages. You can save a vector sheet as SVG. The preview uses the generated DXF geometry, with approximate text and stroke rendering. Large bitmaps use thumbnails. Missing images are marked with dashed boxes. Keep the full DXF bundle for CAD. [Viewer limits](docs/LIMITS.md#viewer)
 
 **Does sPlan export DXF directly?** ABACOM lists JPG, PNG, BMP, EMF and SVG in the [sPlan 8.0 manual (p. 94)](https://www.abacom-online.de/PDF/sPlan80_UK.pdf#page=94). [Compare .spl8 → DXF, the SVG route and QElectroTech](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/) and see how to check text and scale in AutoCAD.
 

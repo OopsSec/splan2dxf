@@ -43,7 +43,7 @@
   async function preview(output) {
     // The download must remain usable even if the optional preview fails.
     try {
-      if (typeof window !== "undefined") await window.splanPreview?.(output, download.download);
+      if (typeof window !== "undefined") await window.splanPreview?.(output, download.download, download.href);
     } catch {}
   }
 
@@ -184,4 +184,6 @@
     return convert(event.dataTransfer.files);
   });
   choose.disabled = demo.disabled = false;
+  // Only the bundled, public example can be opened through a shared link.
+  if (sampleSheet && location.hash === "#demo") demo.click();
 })();

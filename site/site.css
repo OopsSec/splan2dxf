@@ -166,7 +166,10 @@ footer a:first-child {margin-right:auto}
 #paper[data-zoom="3"] img {width:800%;height:800%}
 #paper[data-zoom="4"] img {width:1600%;height:1600%}
 #paper[data-zoom="5"] img {width:3200%;height:3200%}
-#save-svg {display:inline-block;padding:.7rem 0}
+.sheet-files {display:flex;flex-wrap:wrap;gap:.1rem 1.4rem}
+.sheet-files a {display:inline-flex;align-items:center;min-height:44px}
+#match:not(:empty) {margin-left:.4rem}
+#find-label:focus-visible {outline-offset:1px}
 #preview-link {margin-top:.65rem}
 @media(max-width:480px) {
   #drawing {padding:.75rem}

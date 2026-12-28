@@ -152,11 +152,15 @@
   byId("close").onclick = () => dialog.close();
   dialog.onclose = () => { if (!dialog.open) clearImage(); };
   open.onclick = () => { dialog.showModal(); show(); };
-  window.splanPreview = ({previews}, name) => {
+  window.splanPreview = ({previews}, name, href) => {
     if (dialog.open) dialog.close();
     open.hidden = true;
     pages = previews;
     if (!pages?.length || !dialog.showModal) return;
+    const cad = byId("save-cad");
+    cad.href = href;
+    cad.download = name;
+    cad.textContent = JSON.parse(byId("convert").dataset.messages).download + " " + name.slice(-3).toUpperCase() + " ↓";
     filename = name.slice(0, -4);
     byId("drawing-file").textContent = filename + ".spl8";
     select.replaceChildren();

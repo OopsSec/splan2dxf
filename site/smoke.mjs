@@ -30,7 +30,7 @@ for (const [lang, path] of Object.entries(routes)) {
     assert.ok(view.includes(alt) && viewEntry.includes(alt));
   }
   for (const html of [view, page]) {
-    for (const id of ["file","view","drawing","find-label","sheet","drawing-image","paper","save-svg","librecad"]) {
+    for (const id of ["file","view","drawing","find-label","sheet","drawing-image","paper","save-cad","save-svg","librecad"]) {
       assert.equal(html.split('id="' + id + '"').length, 2);
     }
     for (const key of ["reading","loading","cancel","cancelled"]) assert.ok(html.includes("&quot;" + key + "&quot;:"));
