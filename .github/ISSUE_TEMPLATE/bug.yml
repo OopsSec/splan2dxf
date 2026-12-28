@@ -1,0 +1,39 @@
+name: "Conversion problem / Ошибка конвертации"
+description: "Report a failed conversion or incorrect geometry / Ошибка чтения или оформления DXF"
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "English or Russian is welcome. Public reports must contain no private drawings. Можно писать по-русски. Не прикладывайте рабочие чертежи с ограниченным доступом."
+  - type: input
+    id: versions
+    attributes:
+      label: "Converter, sPlan, OS and viewer / Конвертер, sPlan, ОС и САПР"
+      description: "Include versions if known / Укажите известные версии"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Steps to reproduce / Как воспроизвести"
+      description: "How did you run it? Which element is affected? / Как запустили программу и какой элемент затронут?"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "Expected result / Ожидаемый результат"
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: "Actual result / Фактический результат"
+      description: "Paste the error without personal details. Include the sheet and offset. / Текст ошибки без личных данных, номер листа и смещение."
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: "Minimal example / Минимальный пример"
+      description: "Optional. Attach your own non-sensitive example or a cropped screenshot. / По желанию приложите свой обезличенный пример или фрагмент снимка."

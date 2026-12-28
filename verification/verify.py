@@ -1,0 +1,190 @@
+"""Audit generated test projects using an independent DXF reader."""
+import argparse
+import math
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+import ezdxf
+
+sys.dont_write_bytecode = True
+from fixtures import PIXEL, ROWS, malformed, valid
+
+
+def check(ok, why):
+    if not ok:
+        raise AssertionError(why)
+
+
+def near(values, expected):
+    got = list(values)
+    check(len(got) == len(expected) and
+          all(math.isclose(a, b, abs_tol=1e-7, rel_tol=0) for a, b in zip(got, expected)),
+          f"Got {got}, expected {expected}")
+
+
+def read_dxf(path, source):
+    lines = path.read_bytes().splitlines()
+    check(len(lines) % 2 == 0 and lines[-1] == b"EOF", "Incomplete DXF")
+    check(b"QA_LINK_FIELD" not in lines, "Source hyperlink copied")
+    handles = [int(lines[i+1], 16) for i in range(0, len(lines), 2)
+               if lines[i].strip() in (b"5", b"105") and lines[i-1] != b"$HANDSEED"]
+    check(len(handles) == len(set(handles)), "Duplicate DXF handle")
+    doc = ezdxf.readfile(path)
+    check(int(doc.header["$HANDSEED"], 16) > max(handles), "Invalid next handle")
+    audit = doc.audit()
+    check(not audit.errors and not audit.fixes, f"DXF audit: {audit.errors}, {audit.fixes}")
+    check(doc.dxfversion == "AC1024" and doc.units == 4, "Expected DXF 2010 in mm")
+    check(doc.layers.get("SP_HIDDEN").is_off(), "Hidden layer is enabled")
+    check("SPLAN8" in doc.appids, "Missing XDATA registration")
+    w, h = {"frame": (594, 420), "two_002": (210, 297), "three_002": (420, 297),
+            "three_003": (367, 333)}.get(path.stem, (297, 210))
+    near(doc.header["$EXTMIN"], (0, 0, 0))
+    near(doc.header["$EXTMAX"], (w, h, 0))
+    layout = doc.layout()
+    near((layout.dxf.paper_width, layout.dxf.paper_height), (w, h))
+    viewport, = layout.query('VIEWPORT[layer=="SP_VIEW"]')
+    near((viewport.dxf.width, viewport.dxf.height, viewport.dxf.view_height), (w, h, h))
+    entities = list(doc.modelspace())
+    for e in entities:
+        check(e.dxf.layer in doc.layers, f"Unknown layer {e.dxf.layer}")
+        address, kind, role, index, *_ = [tag.value for tag in e.get_xdata("SPLAN8")]
+        check(0 <= address < len(source) and (kind in (-1, -2) or source[address] == kind),
+              "Source offset or record type changed")
+        check(role and index >= 0, "Invalid role or sub-index")
+    for name, group in doc.groups:
+        check(len(group) and all(group.dxf.handle in e.get_reactors() for e in group),
+              f"Missing reciprocal group link in {name}")
+    return doc, entities
+
+
+def verify(path, source):
+    doc, items = read_dxf(path, source)
+    name = path.stem
+    texts = [e for e in items if e.dxftype() == "TEXT"]
+    labels = [e.dxf.text for e in texts]
+    check(all(e.dxf.halign == 5 and e.dxf.style in doc.styles for e in texts),
+          "Missing text style or FIT alignment")
+    kinds = [e.dxftype() for e in items]
+    if name in ("wire", "two_001", "three_003"):
+        wire, = items
+        height = 333 if name == "three_003" else 210
+        near(wire.dxf.start, (15, height-24, 0))
+        near(wire.dxf.end, (36.5, height-25, 0))
+        check(wire.dxf.layer == "SP_WIRE" and wire.dxf.lineweight == 20, "Stroke")
+    elif name == "text":
+        check(labels == ["Секция № 2 — ΔU ± 5 мВ", "Поворот 90°", "Обратно", "Наклон",
+                         "12", " 🔧 GND — Ω  ", "A1", "B2"], "Unicode or dynamic text")
+        near([e.dxf.rotation for e in texts[:4]], (0, 90, 180, 333.434948822922))
+        near(texts[0].dxf.insert, (10.3, 196.5, 0))
+        near(texts[0].dxf.align_point, (29.7, 196.5, 0))
+    elif name in ("part", "hidden", "nested", "three_001"):
+        nested = name == "nested"
+        check(labels == ["A1", "K8", "24 В"] * (2 if nested else 1), "Component text")
+        index = {e.dxf.handle: i for i, e in enumerate(items)}
+        groups = sorted(sorted(index[e.dxf.handle] for e in g) for _, g in doc.groups)
+        expected = ([list(range(9)), [1, 2], [1, 2, 3, 4], [5, 6], [5, 6, 7, 8]]
+                    if nested else [[0, 1], [0, 1, 2, 3]])
+        check(groups == sorted(expected), "Nested group membership")
+        fields = ["SP_HIDDEN"]*2 if name == "hidden" else ["SP_ID", "SP_VALUE"]
+        check([e.dxf.layer for e in texts[:3]] == ["SP_PIN"]+fields, "Component visibility")
+    elif name == "styles":
+        check([e.dxf.style for e in texts] == [f"SP_ARIAL_{i}" for i in range(4)], "Styles")
+        check(all(e.dxf.true_color == 0x196b4a for e in texts), "Text color")
+        a, b, c, d, e, f = items[4:]
+        check(a.dxf.true_color == 0x123456 and b.dxf.color == c.dxf.color == 1, "Stroke colors")
+        check([v.dxf.linetype for v in (b, d, e)] == ["SP_DASH", "SP_DOT_5", "SP_DOT_6"],
+              "Linetypes")
+        check(f.dxf.lineweight == 60, "Line weight")
+    elif name == "marks":
+        check(kinds.count("SOLID") == 4 and kinds.count("HATCH") == 4, "Marker count")
+        near(items[2].dxf.vtx0, (10, 180, 0))
+        for e, center, radius in zip(items[-2:], ((40, 160), (52, 155)), (.6, 1.5)):
+            check(e.dxf.layer == "SP_DOT", "Junction layer")
+            first, second = e.paths[0].edges
+            for arc in (first, second):
+                near(arc.center, center)
+                near([arc.radius], [radius])
+            near([first.start_angle, first.end_angle, second.start_angle, second.end_angle],
+                 [0, 180, 180, 360])
+    elif name == "shapes":
+        check(kinds == "LWPOLYLINE WIPEOUT LWPOLYLINE HATCH HATCH LWPOLYLINE CIRCLE HATCH CIRCLE".split(),
+              "Shape draw order")
+        check(items[0].closed and len(items[0]) == 4, "Rectangle")
+        near(items[1].boundary_path_wcs()[0], (10, 200, 0))
+        check(items[3].paths[0].is_closed and len(items[3].paths[0].vertices) == 3, "Triangle")
+        near(items[6].dxf.center, (30, 170, 0))
+        near([items[6].dxf.radius, items[8].dxf.radius], (2, 2))
+    elif name == "curves":
+        spline, fallback, oval, arc = items
+        check(spline.dxf.degree == 3 and len(spline.control_points) == 4, "Cubic spline")
+        near(spline.knots, (0, 0, 0, 0, 1, 1, 1, 1))
+        check(not fallback.closed and oval.closed and not arc.closed, "Curve closure")
+    elif name == "columns":
+        check(labels == [s for s in ROWS if s]*3, "Multiline content")
+        near([texts[i].dxf.insert.y-texts[i+1].dxf.insert.y for i in (0, 5, 10)], [5.7884]*3)
+        near([(texts[i].dxf.insert.x+texts[i].dxf.align_point.x)/2 for i in range(10, 15)], [69]*5)
+    elif name == "raster":
+        check(kinds == ["IMAGE", "LINE", "IMAGE"], "Bitmap ordering")
+        bmp, = path.parent.glob("*.bmp")
+        check(bmp.read_bytes() == PIXEL, "Extracted bitmap bytes")
+        for image in (items[0], items[-1]):
+            check(image.image_def.dxf.filename == bmp.name, "Image file reference")
+            reactor = doc.entitydb[image.dxf.image_def_reactor_handle]
+            check(reactor.dxf.image_handle == image.dxf.handle and
+                  reactor.dxf.handle in image.image_def.get_reactors(), "Image link")
+            near(image.dxf.insert, (10, 195, 0))
+            near(image.dxf.u_pixel, (20, 0, 0))
+            near(image.dxf.v_pixel, (0, 5, 0))
+    elif name == "negative":
+        near(items[0].get_points("xy")[0], (-4, 220))
+        near(items[0].get_points("xy")[-1], (-5.5, 8))
+    elif name == "empty":
+        check(not items, "Unexpected items on empty sheet")
+    else:
+        check(labels == [{"two_002": "Б", "three_002": "Два", "frame": "Проба",
+                          "Пример с пробелом": "Файл с пробелами"}[name]], "Sheet label")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("converter", type=Path)
+    exe = parser.parse_args().converter.resolve()
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        good = dict(valid())
+        bad = dict(malformed())
+        src = root / "inputs"
+        out = root / "outputs"
+        src.mkdir()
+        for name, data in good.items():
+            (src / f"{name}.spl8").write_bytes(data)
+        subprocess.run([exe, "--quiet", "-o", out, src], check=True, cwd=root, timeout=60,
+                       stdout=subprocess.DEVNULL)
+        expected = {}
+        for name, data in good.items():
+            check((src / f"{name}.spl8").read_bytes() == data, f"Changed input {name}")
+            n = {"two": 2, "three": 3}.get(name, 1)
+            for i in range(1, n+1):
+                expected[name if n == 1 else f"{name}_{i:03d}"] = data
+        check({p.stem for p in out.glob("*.dxf")} == set(expected), "Wrong output file set")
+        for name, data in expected.items():
+            try:
+                verify(out / f"{name}.dxf", data)
+            except Exception as exc:
+                raise RuntimeError(f"{name}: {exc}") from exc
+        for name, data in bad.items():
+            folder = root / name
+            folder.mkdir()
+            target = folder / "broken.spl8"
+            target.write_bytes(data)
+            result = subprocess.run([exe, "--quiet", target], capture_output=True, cwd=folder, timeout=15)
+            check(result.returncode == 1, f"{name}: unexpected status {result.returncode}")
+            check(list(folder.iterdir()) == [target] and target.read_bytes() == data,
+                  f"{name}: changed input or left partial output")
+        print(f"PASS: {len(good)} projects, {len(expected)} audited DXFs, {len(bad)} rejected inputs")
+
+
+if __name__ == "__main__":
+    main()

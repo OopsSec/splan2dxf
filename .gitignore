@@ -1,0 +1,31 @@
+# Keep drawings, customer data and local exports out of Git.
+*.[sS][pP][lL]*
+*.[dD][xX][fF]
+*.[dD][wW][gG]
+*.[bB][mM][pP]
+*.[pP][dD][fF]
+.sp8-*/
+*.log
+*.bak
+*.tmp
+*.env
+.env.*
+*.pem
+*.key
+
+# Generated files
+*.exe
+*.zip
+*.test
+*.out
+/splan2dxf
+/build/
+/dist/
+/bin/
+__pycache__/
+*.py[cod]
+.venv/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

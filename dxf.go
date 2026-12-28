@@ -1,0 +1,627 @@
+// Экспорт объектов SPLAN80 в стандартный текстовый DXF AC1024, миллиметры.
+// Встроенная заготовка содержит только таблицы, разделы и видовые экраны.
+package main
+
+import (
+	"crypto/rand"
+	"crypto/sha256"
+	_ "embed"
+	"fmt"
+	"io"
+	"math"
+	"regexp"
+	"strconv"
+	"strings"
+	"time"
+	"unicode"
+)
+
+//go:embed drawing.in
+var templateDXF string
+
+func (p Point) add(q Point) Point     { return Point{p.X + q.X, p.Y + q.Y} }
+func (p Point) sub(q Point) Point     { return Point{p.X - q.X, p.Y - q.Y} }
+func (p Point) mul(k float64) Point   { return Point{p.X * k, p.Y * k} }
+func (p Point) norm() float64         { return math.Hypot(p.X, p.Y) }
+func (p Point) normal() Point         { return Point{-p.Y, p.X} }
+func (p Point) dot(q Point) float64   { return p.X*q.X + p.Y*q.Y }
+func (p Point) world(h float64) Point { return Point{p.X / 10, h - p.Y/10} }
+
+type tags struct{ strings.Builder }
+
+func num(n float64) string { return strconv.FormatFloat(n, 'f', -1, 64) }
+func (t *tags) put(items ...any) {
+	for i := 0; i < len(items); i += 2 {
+		code := items[i].(int)
+		if code < 100 {
+			t.WriteByte(' ')
+		}
+		if code < 10 {
+			t.WriteByte(' ')
+		}
+		t.WriteString(strconv.Itoa(code))
+		t.WriteString("\r\n")
+		switch v := items[i+1].(type) {
+		case int:
+			t.WriteString(strconv.Itoa(v))
+		case string:
+			t.WriteString(v)
+		case float64:
+			t.WriteString(num(v))
+		default:
+			panic("invalid DXF field type")
+		}
+		t.WriteString("\r\n")
+	}
+}
+func (t *tags) xy(n int, p Point)  { t.put(n, p.X, n+10, p.Y) }
+func (t *tags) xyz(n int, p Point) { t.xy(n, p); t.put(n+20, 0) }
+
+type group struct {
+	handle  string
+	members []string
+}
+type raster struct {
+	name, handle  string
+	width, height int
+	reactors      []string
+}
+type drawing struct {
+	lang                         language
+	sheet                        Sheet
+	ent, objects, groups, images tags
+	next, count, ntext, ngroups  int
+	active                       []*group
+	bitmaps                      map[string][]byte
+	defs                         []*raster
+	warnings                     map[string]int
+}
+
+func (d *drawing) id() string    { d.next++; return fmt.Sprintf("%X", d.next) }
+func (d *drawing) warn(s string) { d.warnings[s]++ }
+func (d *drawing) start(kind, layer string, o *Item, fill bool) string {
+	h := d.id()
+	d.count++
+	t := &d.ent
+	t.put(0, kind, 5, h)
+	if len(d.active) > 0 {
+		t.put(102, "{ACAD_REACTORS")
+		for i := len(d.active) - 1; i >= 0; i-- {
+			g := d.active[i]
+			g.members = append(g.members, h)
+			t.put(330, g.handle)
+		}
+		t.put(102, "}")
+	}
+	t.put(330, "17", 100, "AcDbEntity", 8, layer)
+	if kind == "WIPEOUT" || kind == "IMAGE" {
+		return h
+	}
+	style := i32(o.Raw, 11)
+	rgb := i32(o.Raw, 7)
+	if fill || o.Kind == 8 {
+		rgb = i32(o.Raw, 15)
+	} else {
+		if len(o.Attr) > 0 && i32(o.Attr, 1) != 0 {
+			rgb = i32(o.Attr, 1)
+		}
+		if rgb == 0 && style > 31 {
+			rgb = style
+		}
+	}
+	stroke := !fill && (o.Kind == 1 || o.Kind == 2 || o.Kind == 4 || o.Kind == 5 || o.Kind == 12)
+	if stroke {
+		switch style {
+		case 1:
+			t.put(6, "SP_DASH")
+		case 5, 6:
+			t.put(6, "SP_DOT_"+strconv.Itoa(style))
+		}
+	}
+	switch rgb {
+	case 0, 0xffffff:
+		t.put(62, 7)
+	case 255:
+		t.put(62, 1)
+	default:
+		if kind == "HATCH" {
+			t.put(62, 7)
+		}
+		t.put(420, (rgb&255)<<16|rgb&65280|(rgb>>16)&255)
+	}
+	if stroke {
+		w := max(0, i32(o.Raw, 3)*10)
+		closest := 0
+		for _, x := range []int{5, 9, 13, 15, 18, 20, 25, 30, 35, 40, 50, 53, 60, 70, 80, 90, 100, 106, 120, 140, 158, 200, 211} {
+			if math.Abs(float64(w-x)) < math.Abs(float64(w-closest)) {
+				closest = x
+			}
+		}
+		t.put(370, closest)
+	}
+	return h
+}
+func (d *drawing) end(o *Item, role string, index int) {
+	t := &d.ent
+	t.put(1001, "SPLAN8", 1071, o.Pos, 1070, o.Kind, 1000, role)
+	if index > 32767 {
+		t.put(1071, index)
+	} else {
+		t.put(1070, index)
+	}
+	if role == "text" {
+		t.put(1000, clip(o.Font, 240))
+	}
+}
+func clip(s string, limit int) string {
+	s = strings.Map(func(c rune) rune {
+		if c < 32 {
+			return ' '
+		}
+		return c
+	}, s)
+	if len(s) <= limit {
+		return s
+	}
+	for limit > 0 && (s[limit]&192) == 128 {
+		limit--
+	}
+	return s[:limit]
+}
+
+var unsafeName = regexp.MustCompile("[^A-Za-z0-9_-]+")
+
+func (d *drawing) collection(o *Item, part bool) error {
+	g := &group{handle: d.id()}
+	d.active = append(d.active, g)
+	for _, item := range o.Kids {
+		if err := d.draw(item, part || o.Kind == 7); err != nil {
+			return err
+		}
+	}
+	d.active = d.active[:len(d.active)-1]
+	if len(g.members) == 0 {
+		return nil
+	}
+	d.ngroups++
+	prefix := "GROUP"
+	if o.Kind == 7 {
+		prefix = "PART"
+	}
+	name := fmt.Sprintf("%s_%06X", prefix, o.Pos)
+	if label := strings.Trim(unsafeName.ReplaceAllString(o.Title, "_"), "_"); label != "" {
+		name += "_" + clip(label, 40)
+	}
+	d.groups.put(3, name, 350, g.handle)
+	t := &d.objects
+	t.put(0, "GROUP", 5, g.handle, 102, "{ACAD_REACTORS", 330, "C", 102, "}", 330, "C", 100, "AcDbGroup", 300, clip(o.Title, 240), 70, 0, 71, 1)
+	for _, h := range g.members {
+		t.put(340, h)
+	}
+	return nil
+}
+
+func measure(ch rune) float64 {
+	switch {
+	case strings.ContainsRune("1iIl .,:;!|'", ch):
+		return .281
+	case strings.ContainsRune("MWЖШЩЮФ", ch):
+		return .60
+	case strings.ContainsRune("()-/", ch):
+		return .31
+	case unicode.IsLower(ch):
+		return .37
+	}
+	return .425
+}
+func (d *drawing) text(o *Item) error {
+	layer := "SP_TEXT"
+	switch o.Kind {
+	case -1:
+		layer = "SP_ID"
+	case -2:
+		layer = "SP_VALUE"
+	case 10, 11:
+		layer = "SP_PIN"
+	case 3:
+		if o.Raw[23] != 0 {
+			layer = "SP_FRAME"
+		}
+	}
+	if o.Hidden {
+		layer = "SP_HIDDEN"
+	}
+	style := "SP_ARIAL_" + strconv.Itoa(int(o.Attr[0]&3))
+	a, b, l := o.Points[0].mul(.1), o.Points[1].mul(.1), o.Points[3].mul(.1)
+	width, ht := b.sub(a).norm(), l.sub(a).norm()
+	u := Point{1, 0}
+	if width > 1e-8 {
+		u = b.sub(a).mul(1 / width)
+	}
+	v := u.normal()
+	if l.sub(a).dot(v) < 0 {
+		v = v.mul(-1)
+	}
+	for row, s := range o.Lines {
+		if strings.TrimSpace(s) == "" {
+			continue
+		}
+		if strings.ContainsAny(s, "\x00\n\r") {
+			return fmt.Errorf(d.lang.tr(msgNewline), o.Pos)
+		}
+		x, length, cell, offset := 0., width, ht, 0.
+		if o.Kind == 10 {
+			cell = float64(i32(o.Attr, 5)) / 10
+			if cell <= 0 || cell >= 1000 {
+				return fmt.Errorf(d.lang.tr(msgFontSize), o.Pos)
+			}
+			offset = float64(row) * cell * .998
+			units := 0.
+			for _, ch := range s {
+				units += measure(ch)
+			}
+			length = math.Min(width, units*cell)
+			switch o.Align {
+			case 1:
+				x = width - length
+			case 2:
+				x = (width - length) / 2
+			}
+		}
+		if length <= 1e-6 || cell <= 1e-6 {
+			return fmt.Errorf(d.lang.tr(msgTextBox), o.Pos)
+		}
+		base := a.add(v.mul(offset + cell*.70)).add(u.mul(x))
+		pad := .06 * math.Min(cell, length)
+		p, q := base.add(u.mul(pad)), base.add(u.mul(length-pad))
+		p.Y = float64(d.sheet.H) - p.Y
+		q.Y = float64(d.sheet.H) - q.Y
+		angle := math.Atan2(q.Y-p.Y, q.X-p.X) * 180 / math.Pi
+		if angle < 0 {
+			angle += 360
+		}
+		d.start("TEXT", layer, o, false)
+		d.ntext++
+		t := &d.ent
+		t.put(100, "AcDbText")
+		t.xyz(10, p)
+		t.put(40, cell*.52, 1, s)
+		if angle != 0 {
+			t.put(50, angle)
+		}
+		t.put(7, style, 72, 5)
+		t.xyz(11, q)
+		t.put(100, "AcDbText")
+		d.end(o, "text", row)
+	}
+	return nil
+}
+
+func (d *drawing) hatch(o *Item, layer string, fill bool) {
+	d.start("HATCH", layer, o, fill)
+	d.ent.put(100, "AcDbHatch", 10, 0, 20, 0, 30, 0, 210, 0, 220, 0, 230, 1, 2, "SOLID", 70, 1, 71, 0, 91, 1)
+}
+func (d *drawing) closeHatch(o *Item, role string, sub int) {
+	d.ent.put(97, 0, 75, 0, 76, 1, 98, 0)
+	d.end(o, role, sub)
+}
+func (d *drawing) disk(o *Item, center Point, r float64, layer, role string, sub int) {
+	d.hatch(o, layer, role == "fill")
+	t := &d.ent
+	t.put(92, 1, 93, 2)
+	for _, angle := range []int{0, 180} {
+		t.put(72, 2)
+		t.xy(10, center)
+		t.put(40, r, 50, angle, 51, angle+180, 73, 1)
+	}
+	d.closeHatch(o, role, sub)
+}
+func (d *drawing) mask(o *Item, pts []Point) error {
+	lo, hi := pts[0], pts[0]
+	for _, p := range pts {
+		lo.X = min(lo.X, p.X)
+		lo.Y = min(lo.Y, p.Y)
+		hi.X = max(hi.X, p.X)
+		hi.Y = max(hi.Y, p.Y)
+	}
+	size := hi.sub(lo)
+	if size.X <= 0 || size.Y <= 0 {
+		return fmt.Errorf(d.lang.tr(msgMask), o.Pos)
+	}
+	d.start("WIPEOUT", "SP_FILL", o, true)
+	t := &d.ent
+	t.put(100, "AcDbWipeout", 90, 0)
+	t.xyz(10, lo)
+	t.xyz(11, Point{size.X, 0})
+	t.xyz(12, Point{0, size.Y})
+	t.put(13, 1, 23, 1, 340, "0", 70, 7, 280, 1, 281, 50, 282, 50, 283, 0, 360, "0", 71, 2, 91, len(pts)+1)
+	for j := 0; j <= len(pts); j++ {
+		p := pts[j%len(pts)].sub(lo)
+		t.put(14, p.X/size.X-.5, 24, .5-p.Y/size.Y)
+	}
+	t.put(290, 0)
+	d.end(o, "mask", 0)
+	return nil
+}
+func (d *drawing) fill(o *Item, pts []Point, center Point, r float64) error {
+	if o.Raw[2] != 0 {
+		return nil
+	}
+	if i32(o.Raw, 15) == 0xffffff {
+		return d.mask(o, pts)
+	}
+	if r > 0 {
+		d.disk(o, center, r, "SP_FILL", "fill", 0)
+		return nil
+	}
+	d.hatch(o, "SP_FILL", true)
+	d.ent.put(92, 3, 72, 0, 73, 1, 93, len(pts))
+	for _, p := range pts {
+		d.ent.xy(10, p)
+	}
+	d.closeHatch(o, "fill", 0)
+	return nil
+}
+func (d *drawing) poly(o *Item, layer string, pts []Point, closed bool, role string) {
+	d.start("LWPOLYLINE", layer, o, false)
+	flag := 0
+	if closed {
+		flag = 1
+	}
+	d.ent.put(100, "AcDbPolyline", 90, len(pts), 70, flag)
+	for _, p := range pts {
+		d.ent.xy(10, p)
+	}
+	d.end(o, role, 0)
+}
+func (d *drawing) ends(o *Item, pts []Point) {
+	for side, code := range o.Tail[5:7] {
+		if code == 0 {
+			continue
+		}
+		j, step := 0, 1
+		if side == 1 {
+			j = len(pts) - 1
+			step = -1
+		}
+		tip := pts[j]
+		j += step
+		for j >= 0 && j < len(pts) && pts[j].sub(tip).norm() < 1e-10 {
+			j += step
+		}
+		if j < 0 || j >= len(pts) {
+			d.warn(d.lang.tr(msgZeroLine))
+			continue
+		}
+		u := pts[j].sub(tip)
+		dist := u.norm()
+		u = u.mul(1 / dist)
+		width := max(.1, float64(i32(o.Raw, 3))/10)
+		switch code {
+		case 5:
+			r := 2 * width
+			d.disk(o, tip.add(u.mul(min(r*.9, dist))), r, "SP_MARK", "dot_end", side)
+		case 1, 2, 3:
+			length := 9 * width
+			if code == 3 {
+				length = 6 * width
+			}
+			length = min(length, .85*dist)
+			base := tip.add(u.mul(length))
+			v := u.normal().mul(.3 * length)
+			d.start("SOLID", "SP_MARK", o, false)
+			t := &d.ent
+			t.put(100, "AcDbTrace")
+			t.xyz(10, tip)
+			t.xyz(11, base.add(v))
+			t.xyz(12, base.sub(v))
+			t.xyz(13, base.sub(v))
+			d.end(o, "arrow", side)
+		default:
+			d.warn(fmt.Sprintf(d.lang.tr(msgLineEnd), code))
+		}
+	}
+}
+func (d *drawing) image(o *Item, pts []Point) error {
+	w, h := i32(o.Bitmap, 18), i32(o.Bitmap, 22)
+	if h < 0 {
+		h = -h
+	}
+	if w <= 0 || h <= 0 || w > 100000 || h > 100000 {
+		return fmt.Errorf(d.lang.tr(msgBMPDimensions), o.Pos)
+	}
+	sum := sha256.Sum256(o.Bitmap)
+	name := fmt.Sprintf("SP_%x.bmp", sum[:10])
+	d.bitmaps[name] = o.Bitmap
+	var def *raster
+	for _, a := range d.defs {
+		if a.name == name {
+			def = a
+			break
+		}
+	}
+	if def == nil {
+		def = &raster{name: name, handle: d.id(), width: w, height: h}
+		d.defs = append(d.defs, def)
+		d.images.put(3, name, 350, def.handle)
+	}
+	origin := pts[3]
+	u, v := pts[2].sub(origin), pts[0].sub(origin)
+	if u.norm() < 1e-8 || v.norm() < 1e-8 {
+		return fmt.Errorf(d.lang.tr(msgImageBox), o.Pos)
+	}
+	hnd := d.start("IMAGE", "SP_SHAPE", o, false)
+	reactor := d.id()
+	def.reactors = append(def.reactors, reactor)
+	t := &d.ent
+	t.put(100, "AcDbRasterImage", 90, 0)
+	t.xyz(10, origin)
+	t.xyz(11, u.mul(1/float64(w)))
+	t.xyz(12, v.mul(1/float64(h)))
+	t.put(13, w, 23, h, 340, def.handle, 70, 3, 280, 0, 281, 50, 282, 50, 283, 0, 360, reactor, 71, 1, 91, 2, 14, -.5, 24, -.5, 14, float64(w)-.5, 24, float64(h)-.5, 290, 0)
+	d.end(o, "bitmap", 0)
+	d.objects.put(0, "IMAGEDEF_REACTOR", 5, reactor, 330, hnd, 100, "AcDbRasterImageDefReactor", 90, 2, 330, hnd)
+	return nil
+}
+func (d *drawing) draw(o *Item, part bool) error {
+	if d.ent.Len()+d.objects.Len() > 300<<20 {
+		return fmt.Errorf("%s", d.lang.tr(msgLargeSheet))
+	}
+	k := o.Kind
+	if k == 6 || k == 7 {
+		return d.collection(o, part)
+	}
+	if k == -1 || k == -2 || k == 3 || k == 10 || k == 11 {
+		return d.text(o)
+	}
+	pts := make([]Point, len(o.Points))
+	for j, p := range o.Points {
+		pts[j] = p.world(float64(d.sheet.H))
+	}
+	layer := "SP_SHAPE"
+	if part {
+		layer = "SP_PART"
+	} else if k == 4 || k == 12 {
+		layer = "SP_WIRE"
+	}
+	if o.Raw[23] != 0 {
+		layer = "SP_FRAME"
+	}
+	if k != 8 {
+		style := i32(o.Raw, 11)
+		if style > 0 && style <= 31 && style != 1 && style != 5 && style != 6 {
+			d.warn(d.lang.tr(msgLineStyle))
+		}
+	}
+	switch k {
+	case 9:
+		return d.image(o, pts)
+	case 8:
+		diameter := i32(o.Raw, 11)
+		if o.Raw[1] == 0 {
+			diameter = i32(o.Raw, 3) * i32(o.Raw, 7)
+		}
+		if diameter <= 0 || diameter > 10000 {
+			return fmt.Errorf(d.lang.tr(msgJunction), o.Pos)
+		}
+		d.disk(o, pts[0], float64(diameter)/20, "SP_DOT", "junction", 0)
+	case 4, 12:
+		if o.Tail[4] != 0 || o.Tail[11] != 0 || o.Tail[12] != 0 {
+			d.warn(d.lang.tr(msgLineDecoration))
+		}
+		t := &d.ent
+		if k == 12 && len(pts) == 4 {
+			d.start("SPLINE", layer, o, false)
+			t.put(100, "AcDbSpline", 70, 0, 71, 3, 72, 8, 73, 4, 74, 0)
+			for j := 0; j < 8; j++ {
+				t.put(40, j/4)
+			}
+			for _, pt := range pts {
+				t.xyz(10, pt)
+			}
+			d.end(o, "path", 0)
+		} else if len(pts) == 2 {
+			d.start("LINE", layer, o, false)
+			t.put(100, "AcDbLine")
+			t.xyz(10, pts[0])
+			t.xyz(11, pts[1])
+			d.end(o, "path", 0)
+		} else {
+			d.poly(o, layer, pts, false, "path")
+			if k == 12 {
+				d.warn(d.lang.tr(msgVertexCurve))
+			}
+		}
+		d.ends(o, pts)
+	case 2, 5:
+		if pts[0] == pts[len(pts)-1] {
+			pts = pts[:len(pts)-1]
+		}
+		if len(pts) < 3 {
+			return fmt.Errorf(d.lang.tr(msgPolygon), o.Pos)
+		}
+		if err := d.fill(o, pts, Point{}, 0); err != nil {
+			return err
+		}
+		if i32(o.Raw, 3) > 0 || o.Raw[2] != 0 {
+			d.poly(o, layer, pts, true, "outline")
+		}
+	case 1:
+		f := func(off int) float64 { return float64(math.Float32frombits(uint32(i32(o.Tail, off)))) }
+		center := Point{f(0), f(4)}.world(float64(d.sheet.H))
+		a := math.Abs(f(8) - f(12))
+		full := a < 1e-5 || math.Abs(a-2*math.Pi) < 1e-5
+		hi, lo, sum := 0., math.Inf(1), 0.
+		for _, p := range pts {
+			r := p.sub(center).norm()
+			hi = max(hi, r)
+			lo = min(lo, r)
+			sum += r
+		}
+		radius := sum / float64(len(pts))
+		if !full || hi-lo >= max(.001, radius*.0002) || radius <= 1e-7 {
+			radius = 0
+		}
+		if err := d.fill(o, pts, center, radius); err != nil {
+			return err
+		}
+		if radius > 0 {
+			d.start("CIRCLE", layer, o, false)
+			d.ent.put(100, "AcDbCircle")
+			d.ent.xyz(10, center)
+			d.ent.put(40, radius)
+			d.end(o, "outline", 0)
+		} else {
+			d.poly(o, layer, pts, full, "outline")
+			d.warn(d.lang.tr(msgVertexArc))
+		}
+	default:
+		return fmt.Errorf(d.lang.tr(msgDXFType), o.Pos, k)
+	}
+	return nil
+}
+func guid() string {
+	var id [16]byte
+	rand.Read(id[:])
+	id[6] = (id[6] & 15) | 64
+	id[8] = (id[8] & 63) | 128
+	return fmt.Sprintf("{%X-%X-%X-%X-%X}", id[:4], id[4:6], id[6:8], id[8:10], id[10:])
+}
+func paper(w, h int) string {
+	label := map[[2]int]string{{1189, 841}: "A0", {841, 594}: "A1", {594, 420}: "A2", {420, 297}: "A3", {297, 210}: "A4"}[[2]int{max(w, h), min(w, h)}]
+	if label != "" {
+		label = "ISO_full_bleed_" + label
+	} else {
+		label = fmt.Sprintf("sPlan_%dx%d", w, h)
+	}
+	return fmt.Sprintf("%s_(%d.00_x_%d.00_MM)", label, w, h)
+}
+func (d *drawing) emit(out io.Writer) error {
+	for _, item := range d.sheet.Items {
+		if err := d.draw(item, false); err != nil {
+			return err
+		}
+	}
+	for _, def := range d.defs {
+		t := &d.objects
+		t.put(0, "IMAGEDEF", 5, def.handle, 102, "{ACAD_REACTORS", 330, "4A")
+		for _, id := range def.reactors {
+			t.put(330, id)
+		}
+		t.put(102, "}", 330, "4A", 100, "AcDbRasterImageDef", 90, 0, 1, def.name, 10, def.width, 20, def.height, 11, .01, 21, .01, 280, 1, 281, 0)
+	}
+	w, h := float64(d.sheet.W), float64(d.sheet.H)
+	current := float64(time.Now().Unix())/86400 + 2440587.5
+	// Replace markers once in the static scaffold. Text from the drawing is
+	// never interpreted as an additional template, expression or hyperlink.
+	repl := strings.NewReplacer(
+		"@W@", num(w), "@H@", num(h), "@CX@", num(w/2), "@CY@", num(h/2),
+		"@PW@", num(w*1.1), "@PH@", num(h*1.1), "@VH@", num(max(h*1.07, w*.8)),
+		"@PAPER@", paper(d.sheet.W, d.sheet.H), "@NEXT@", d.id(),
+		"@FINGERPRINTGUID@", guid(), "@VERSIONGUID@", guid(), "@TIME@", num(current),
+		"@GROUPDICT@", d.groups.String(), "@IMAGEDICT@", d.images.String(),
+		"@ENTITIES@", d.ent.String(), "@OBJECTS@", d.objects.String())
+	scaffold := strings.ReplaceAll(strings.ReplaceAll(templateDXF, "\r\n", "\n"), "\n", "\r\n")
+	_, err := repl.WriteString(out, scaffold)
+	return err
+}

@@ -1,0 +1,38 @@
+splan2dxf  |  sPlan 8 → DXF  |  Windows x64
+English  •  Русский ниже
+
+1. Extract the ZIP into a folder.
+2. Drop a .spl8 file onto SPlan8ToDXF.exe, or double-click the program
+   and select one or more drawings. You can also drop a folder.
+3. Open the DXF next to your input. Existing files are kept.
+   Repeated runs add (2), (3) and so on. Each sheet gets its own DXF.
+
+Keep any SP_*.bmp files beside the DXF. No installation or network is
+needed. The app uses Russian on Russian-language Windows and English
+otherwise. For example, type SPlan8ToDXF.exe --lang en in cmd to change
+the language for one run.
+
+Only supported sPlan 8 files work. Older .spl and .spl7 files are not
+readable. Output uses editable text with Arial substitution and millimetres
+at 1:1. Check lettering, curves, special line styles and masks before use.
+The app does not verify circuit connections. The executable is unsigned.
+
+РУССКИЙ
+
+1. Распакуйте архив в папку.
+2. Перетащите файл .spl8 на значок SPlan8ToDXF.exe или запустите программу
+   двойным щелчком и выберите чертежи. Можно перетащить целую папку.
+3. Откройте DXF рядом с исходником. При повторном запуске к имени добавится
+   (2), (3) и так далее. Каждый лист сохраняется в отдельный DXF.
+
+Если рядом появились файлы SP_*.bmp, храните их вместе с DXF. Программа
+работает локально без установки. На русскоязычной Windows она выбирает
+русский язык, на остальных системах — английский. Команда
+SPlan8ToDXF.exe --lang ru в cmd включит русский язык на один запуск.
+
+Поддерживаются известные варианты sPlan 8. Старые .spl и .spl7 не читаются.
+Масштаб модели 1:1, единицы — миллиметры. Надписи можно редактировать.
+Для них используется Arial. До печати проверьте текст, кривые, особые типы
+линий и маски. Программа не проверяет электрические связи. EXE не подписан.
+
+https://github.com/aleksandrgapeev824/splan2dxf

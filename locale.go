@@ -1,0 +1,276 @@
+package main
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"runtime"
+	"strings"
+)
+
+// A language belongs to a single invocation. The wire format, coordinates,
+// layer names, filenames and all user-provided labels are language-independent.
+type language uint8
+
+const (
+	english language = iota
+	russian
+)
+
+func selectedLanguage(name string, fallback language) (language, bool) {
+	switch strings.ToLower(name) {
+	case "auto":
+		return fallback, true
+	case "ru":
+		return russian, true
+	case "en":
+		return english, true
+	}
+	return fallback, false
+}
+
+// A Windows LANGID carries the primary language in its low ten bits.
+func windowsLanguage(id uint16) language {
+	if id&0x3ff == 0x19 {
+		return russian
+	}
+	return english
+}
+
+func envLanguage(get func(string) string) language {
+	for _, key := range []string{"LC_ALL", "LC_MESSAGES", "LANG"} {
+		tag := strings.TrimSpace(get(key))
+		if tag == "" {
+			continue
+		}
+		if i := strings.IndexAny(tag, "-_.@"); i >= 0 {
+			tag = tag[:i]
+		}
+		if strings.EqualFold(tag, "ru") {
+			return russian
+		}
+		break
+	}
+	return english
+}
+
+func (l language) tr(key messageKey) string { return messages[key][l] }
+
+func (l language) pathError(err error) string {
+	var path *os.PathError
+	if errors.As(err, &path) {
+		switch {
+		case errors.Is(err, os.ErrNotExist):
+			return fmt.Sprintf(l.tr(msgNoPath), path.Path)
+		case errors.Is(err, os.ErrPermission):
+			return fmt.Sprintf(l.tr(msgDenied), path.Path)
+		}
+	}
+	return err.Error()
+}
+
+func (l language) help(exe string) string {
+	var lines []string
+	if runtime.GOOS == "windows" {
+		lines = append(lines, l.tr(msgWinUsage), "")
+	}
+	lines = append(lines,
+		fmt.Sprintf(l.tr(msgUsage), exe),
+		"",
+		"--lang en|ru   "+l.tr(msgLangFlag),
+		"--quiet        "+l.tr(msgQuiet),
+		fmt.Sprintf("-o %-12s%s", l.tr(msgFolderArg), l.tr(msgOutputFolder)),
+		"--version      "+l.tr(msgVersionFlag),
+		"--help         "+l.tr(msgHelpFlag),
+		"",
+		l.tr(msgUsageHint),
+	)
+	return strings.Join(lines, "\r\n")
+}
+
+// Add one key and a pair of translations for each new user-facing message.
+// TestMessageCatalog checks missing strings and formatting arguments.
+type messageKey uint8
+
+const (
+	msgRegular messageKey = iota
+	msgInputSize
+	msgNoName
+	msgBadExtension
+	msgNoWrite
+	msgSheetError
+	msgImageName
+	msgSaveError
+	msgEmptyFolder
+	msgMore
+	msgQuiet
+	msgOutputFolder
+	msgVersionFlag
+	msgAbout
+	msgMissingFile
+	msgSaved
+	msgBatchSummary
+	msgCounts
+	msgKeepImages
+	msgReview
+	msgProblems
+	msgChoosePath
+	msgSystemFolder
+	msgFilter
+	msgPicker
+	msgRestoreFolder
+	msgManyFiles
+	msgDialogError
+	msgNewline
+	msgFontSize
+	msgTextBox
+	msgMask
+	msgZeroLine
+	msgLineEnd
+	msgBMPDimensions
+	msgImageBox
+	msgLargeSheet
+	msgLineStyle
+	msgJunction
+	msgLineDecoration
+	msgVertexCurve
+	msgPolygon
+	msgVertexArc
+	msgDXFType
+	msgEOF
+	msgDecodedSize
+	msgCount
+	msgUnits
+	msgSurrogate
+	msgSurrogatePair
+	msgFontBytes
+	msgFontLength
+	msgCoordinate
+	msgZlib
+	msgBMPSize
+	msgBMPLength
+	msgBMPDecode
+	msgBMPStream
+	msgBMPFormat
+	msgBMPBounds
+	msgObjects
+	msgDepth
+	msgUnsupported
+	msgGroupItems
+	msgVertices
+	msgTooFewVertices
+	msgTextLines
+	msgLinesShort
+	msgSheetSize
+	msgSheetObjects
+	msgFooter
+	msgFooterLength
+	msgNextSheet
+	msgFileSize
+	msgSignature
+	msgSheets
+	msgNoSheets
+	msgReadError
+	msgLangFlag
+	msgBadLanguage
+	msgOptions
+	msgHelpFlag
+	msgWinUsage
+	msgUsage
+	msgUsageHint
+	msgFolderArg
+	msgNoPath
+	msgDenied
+	messageCount
+)
+
+var messages = [messageCount][2]string{
+	msgRegular:        {"Choose a regular sPlan 8 file", "нужен обычный файл sPlan 8"},
+	msgInputSize:      {"File size exceeds 256 MiB", "файл превышает 256 МиБ"},
+	msgNoName:         {"Could not find an unused filename for the DXF", "не найдено свободное имя для DXF"},
+	msgBadExtension:   {"Select a .spl8 file created in sPlan 8", "выберите файл .spl8, созданный в sPlan 8"},
+	msgNoWrite:        {"Cannot write to the selected folder. Copy the drawing to Documents and try again (%w)", "нет доступа для записи в выбранную папку. Скопируйте схему в Документы и повторите попытку (%w)"},
+	msgSheetError:     {"Sheet %d: %w", "лист %d: %w"},
+	msgImageName:      {"Image filename already in use: %s", "имя файла изображения уже занято: %s"},
+	msgSaveError:      {"Could not save %s (%w)", "не удалось сохранить %s (%w)"},
+	msgEmptyFolder:    {"No .spl8 files in “%s”", "В папке «%s» нет файлов .spl8"},
+	msgMore:           {"\r\n… and %d more", "\r\n… и ещё %d"},
+	msgQuiet:          {"Run without dialogs", "Работать без диалоговых окон"},
+	msgOutputFolder:   {"Output folder", "Папка для сохранения DXF"},
+	msgVersionFlag:    {"Show version", "Показать версию"},
+	msgAbout:          {"\r\nDXF 2010  ·  millimetres  ·  1:1", "\r\nDXF 2010  ·  миллиметры  ·  1:1"},
+	msgMissingFile:    {"No .spl8 file specified", "Не указан файл .spl8"},
+	msgSaved:          {"Drawing saved\r\n", "Чертёж сохранён\r\n"},
+	msgBatchSummary:   {"Source files processed: %d. DXF files created: %d.\r\n", "Обработано файлов %d. Создано DXF %d.\r\n"},
+	msgCounts:         {"Objects: %d   ·   Text labels: %d   ·   Scale 1:1", "Объектов %d   ·   Надписей %d   ·   Масштаб 1:1"},
+	msgKeepImages:     {"Keep the BMP files in the same folder as the drawings.", "Храните файлы BMP в одной папке с чертежами."},
+	msgReview:         {"Check the following details\r\n", "Проверьте оформление\r\n"},
+	msgProblems:       {"Could not process\r\n", "Не удалось обработать\r\n"},
+	msgChoosePath:     {"Specify a path to a .spl8 file", "укажите путь к файлу .spl8"},
+	msgSystemFolder:   {"Could not locate the Windows system folder (%v)", "не удалось определить системную папку Windows (%v)"},
+	msgFilter:         {"sPlan 8 drawings (*.spl8)\x00*.spl8\x00All files (*.*)\x00*.*\x00\x00", "Чертежи sPlan 8 (*.spl8)\x00*.spl8\x00Все файлы (*.*)\x00*.*\x00\x00"},
+	msgPicker:         {"Select sPlan 8 drawings", "Выберите чертежи sPlan 8"},
+	msgRestoreFolder:  {"Could not restore the working folder (%w)", "не удалось восстановить рабочую папку (%w)"},
+	msgManyFiles:      {"Too many files selected. Try smaller batches.", "слишком много файлов, выберите их несколькими группами"},
+	msgDialogError:    {"Windows file selection failed (code 0x%04X)", "ошибка выбора файлов в Windows (код 0x%04X)"},
+	msgNewline:        {"0x%X: unexpected line break or NUL in a label", "0x%X: недопустимый перенос строки или нулевой символ в надписи"},
+	msgFontSize:       {"0x%X: invalid text size", "0x%X: неверный размер текста"},
+	msgTextBox:        {"0x%X: empty text frame", "0x%X: пустая рамка текста"},
+	msgMask:           {"0x%X: empty mask", "0x%X: пустая маска"},
+	msgZeroLine:       {"Line with a marker has zero length", "Нулевая длина линии с маркером"},
+	msgLineEnd:        {"Unknown line ending %d", "Неизвестное окончание линии %d"},
+	msgBMPDimensions:  {"0x%X: invalid BMP dimensions", "0x%X: некорректный размер BMP"},
+	msgImageBox:       {"0x%X: empty image frame", "0x%X: пустая рамка изображения"},
+	msgLargeSheet:     {"Drawing exceeds the per-sheet size limit", "слишком большой объём чертежа для одного листа"},
+	msgLineStyle:      {"Unknown line type replaced with a continuous line", "Неизвестный тип линии заменён сплошным"},
+	msgJunction:       {"0x%X: invalid junction diameter", "0x%X: неверный диаметр узла"},
+	msgLineDecoration: {"Additional line styling was simplified", "Дополнительное оформление линии упрощено"},
+	msgVertexCurve:    {"Curve reconstructed from vertices", "Кривая восстановлена по вершинам"},
+	msgPolygon:        {"0x%X: too few polygon vertices", "0x%X: недостаточно точек многоугольника"},
+	msgVertexArc:      {"Arc or ellipse reconstructed from vertices", "Дуга или эллипс восстановлены по вершинам"},
+	msgDXFType:        {"0x%X: unknown object type %d", "0x%X: неизвестный тип %d"},
+	msgEOF:            {"unexpected end of file, need %d bytes, %d remaining", "неожиданный конец файла, нужно %d байт, осталось %d"},
+	msgDecodedSize:    {"decoded data exceeds the limit of %d MiB", "превышен лимит данных после разбора (%d МиБ)"},
+	msgCount:          {"invalid count of %s (%d, limit %d)", "недопустимое количество %s (%d, предел %d)"},
+	msgUnits:          {"UTF-16 code units", "элементов UTF-16"},
+	msgSurrogate:      {"unpaired UTF-16 surrogate", "непарный суррогат UTF-16"},
+	msgSurrogatePair:  {"invalid UTF-16 surrogate pair", "ошибочная пара UTF-16"},
+	msgFontBytes:      {"bytes in font name", "байт в имени шрифта"},
+	msgFontLength:     {"inconsistent font name lengths", "не совпадают длины имени шрифта"},
+	msgCoordinate:     {"invalid coordinate or angle", "недопустимая координата или угол"},
+	msgZlib:           {"cannot open compressed image stream (%v)", "не удалось открыть поток изображения zlib (%v)"},
+	msgBMPSize:        {"cannot read BMP size (%v)", "не удалось прочитать размер BMP (%v)"},
+	msgBMPLength:      {"invalid BMP length (%d bytes)", "недопустимая длина BMP (%d байт)"},
+	msgBMPDecode:      {"cannot decompress BMP (%v)", "ошибка распаковки BMP (%v)"},
+	msgBMPStream:      {"incorrect BMP size or damaged zlib stream", "неверный размер BMP или повреждённый поток zlib"},
+	msgBMPFormat:      {"expected BMP, got an unknown image format", "вместо BMP обнаружено изображение неизвестного формата"},
+	msgBMPBounds:      {"invalid BMP dimensions (%d × %d)", "недопустимый размер BMP (%d × %d)"},
+	msgObjects:        {"cannot read %d objects", "невозможно прочитать %d объектов"},
+	msgDepth:          {"object count or nesting limit exceeded", "превышено число объектов или уровней вложенности"},
+	msgUnsupported:    {"unsupported object type %02X", "неподдерживаемый тип объекта %02X"},
+	msgGroupItems:     {"group items", "элементов группы"},
+	msgVertices:       {"vertices", "вершин"},
+	msgTooFewVertices: {"too few vertices", "недостаточно вершин"},
+	msgTextLines:      {"text lines", "строк текста"},
+	msgLinesShort:     {"not enough data for %d lines", "не хватает данных для %d строк"},
+	msgSheetSize:      {"invalid sheet dimensions %d × %d mm or grid spacing %d", "недопустимые размеры листа %d × %d мм или шаг сетки %d"},
+	msgSheetObjects:   {"objects on sheet", "объектов на листе"},
+	msgFooter:         {"unrecognised sheet footer", "неизвестный формат окончания листа"},
+	msgFooterLength:   {"unexpected sheet footer length (%d bytes)", "неизвестная длина окончания листа (%d байт)"},
+	msgNextSheet:      {"cannot find the next sheet header", "не удалось найти заголовок следующего листа"},
+	msgFileSize:       {"0x0: file size exceeds %d MiB", "0x0: размер файла больше %d МиБ"},
+	msgSignature:      {"0x0: expected an sPlan 8 file with the SPLAN80 signature", "0x0: ожидался файл sPlan 8 с сигнатурой SPLAN80"},
+	msgSheets:         {"sheets", "листов"},
+	msgNoSheets:       {"the file contains no sheets", "в файле нет листов"},
+	msgReadError:      {"Sheet %d, %w", "лист %d, %w"},
+	msgLangFlag:       {"Interface language", "Язык интерфейса"},
+	msgBadLanguage:    {"Invalid language. Use --lang en or --lang ru.", "Укажите язык с помощью --lang en или --lang ru."},
+	msgOptions:        {"Invalid command-line options.", "Неверные параметры командной строки."},
+	msgHelpFlag:       {"Show this help", "Показать справку"},
+	msgWinUsage:       {"Drop .spl8 files onto the application icon or double-click it to choose drawings.", "Перетащите файлы .spl8 на значок программы или запустите её двойным щелчком."},
+	msgUsage:          {"%s [options] <file.spl8 | folder> …", "%s [параметры] <файл.spl8 | папка> …"},
+	msgUsageHint:      {"Put options before paths. By default, each DXF is saved beside its source file.", "Указывайте параметры перед путями. По умолчанию DXF сохраняется рядом с исходным файлом."},
+	msgFolderArg:      {"folder", "папка"},
+	msgNoPath:         {"File or folder not found: %s", "Файл или папка не найдены: %s"},
+	msgDenied:         {"Access denied: %s", "Нет доступа: %s"},
+}

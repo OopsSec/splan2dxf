@@ -1,0 +1,23 @@
+name: "Feature or idea / Предложение"
+description: "Suggest a change, format extension or new workflow / Идея, новый формат или сценарий"
+title: "[Idea] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: "What do you need to do? / Какую задачу нужно решить?"
+      description: "Describe the current limitation. / Расскажите, что мешает сейчас."
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: "What would a good result look like? / Какой результат вам нужен?"
+      description: "Describe the behaviour or DXF entities you expect. / Опишите поведение или нужные объекты DXF."
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: "Alternatives and examples / Варианты и примеры"
+      description: "Only share material you can make public. / Публикуйте только материалы, которыми можно делиться открыто."
