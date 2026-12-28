@@ -13,7 +13,7 @@ import (
 )
 
 const title = "sPlan 8 → DXF"
-const version = "1.1.0"
+const version = "1.1.1"
 
 type result struct {
 	files        []string
@@ -46,10 +46,7 @@ func (l language) load(path string) ([]byte, error) {
 }
 func (l language) names(root, base string, n int) ([]string, error) {
 	for trial := 1; trial < 10000; trial++ {
-		prefix := base
-		if trial > 1 {
-			prefix += fmt.Sprintf(" (%d)", trial)
-		}
+		prefix := outputPrefix(base, trial, n)
 		files := make([]string, 0, n)
 		for i := 1; i <= n; i++ {
 			suffix := ""
@@ -181,12 +178,24 @@ func (l language) convert(path, dir string) (res result, err error) {
 }
 func (l language) expand(paths []string) ([]string, []string) {
 	var list, problems []string
-	seen := map[string]bool{}
+	seen := map[string][]string{}
 	add := func(p string) {
-		if !seen[p] {
-			seen[p] = true
-			list = append(list, p)
+		// Explorer may pass the same file with different casing as well
+		// as its parent folder. Preserve distinct files on case-sensitive
+		// volumes, checking identities only on a potential collision.
+		key := strings.ToUpper(p)
+		for _, prior := range seen[key] {
+			if prior == p {
+				return
+			}
+			a, ea := os.Stat(prior)
+			b, eb := os.Stat(p)
+			if ea == nil && eb == nil && os.SameFile(a, b) {
+				return
+			}
 		}
+		seen[key] = append(seen[key], p)
+		list = append(list, p)
 	}
 	for _, p := range paths {
 		name, err := filepath.Abs(p)

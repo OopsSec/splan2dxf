@@ -1,5 +1,21 @@
 # Changelog · История изменений
 
+## 1.1.1
+
+### English
+
+- Fixed literal angle brackets, caret and percent sequences, reflected labels and very long text.
+- Fixed detection of unnamed sheets after a 104-byte footer.
+- Improved Windows handling of long paths, filename collisions and the same input selected with different casing.
+- Added reader boundary tests and end-to-end checks for literal formulas and reflected text. See [limits](docs/LIMITS.md#english).
+
+### Русский
+
+- Исправлен перенос угловых скобок, знаков степени и процента, зеркальных и очень длинных надписей.
+- Исправлено распознавание безымянного листа после 104-байтового окончания предыдущего листа.
+- Улучшена обработка длинных путей и совпадающих имён в Windows. Разный регистр букв при повторном выборе одного файла больше не создаёт лишнюю копию.
+- Добавлены тесты граничных значений, проверка формул и отражённого текста в готовом DXF. См. [лимиты](docs/LIMITS.md#русский).
+
 ## 1.1.0
 
 ### English

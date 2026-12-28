@@ -33,7 +33,7 @@ Existing files are preserved. A damaged second sheet stops that drawing before a
 | Hidden labels and masks | Disabled SP_HIDDEN layer and WIPEOUT objects |
 | Embedded raster images | IMAGE references with separate BMPs |
 
-**Scope.** The reader supports known uncompressed SPLAN80 layouts. Older `.spl` and `.spl7` files require conversion to sPlan 8 first. Unknown layouts can fail with a location in the file. Review fonts, special line endings, masks, arcs and ellipses before plotting. Some curves use their stored vertices. Electrical connectivity and component intelligence are outside the export. This project creates DXF only.
+**Scope.** The reader supports known uncompressed SPLAN80 layouts. Older `.spl` and `.spl7` files require conversion to sPlan 8 first. Unknown layouts can fail with a location in the file. Review fonts, special line endings, masks, arcs and ellipses before plotting. Some curves use their stored vertices. Electrical connectivity and component intelligence are outside the export. This project creates DXF only. [File and resource limits](docs/LIMITS.md#english).
 
 ## Command line
 
@@ -59,7 +59,7 @@ go build -trimpath -o splan2dxf .
 ./splan2dxf --quiet -o output drawing.spl8
 ```
 
-The [optional DXF check](verification/README.md) generates 34 example projects locally and validates the output with ezdxf. It uses no personal drawings.
+The [optional DXF check](verification/README.md) generates 36 example projects locally and validates the output with ezdxf. It uses no personal drawings.
 
 ## Help improve compatibility
 

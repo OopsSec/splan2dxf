@@ -263,3 +263,23 @@ func FuzzSPLReader(f *testing.F) {
 		}
 	})
 }
+
+func TestLiteralLabelsAndResolvedFields(t *testing.T) {
+	for _, literal := range []string{"x < y > z", "1<2; 5>3", "БЛОК<1>", "Q1 из <ОУ>"} {
+		for _, next := range [][]byte{nil, fixtureLine(), fixturePart(), fixtureJoin([]byte{6}, fixtureInt(0), fixtureLine())} {
+			records := [][]byte{fixtureLabel(3, literal)}
+			if next != nil {
+				records = append(records, next)
+			}
+			ss := fixtureParse(t, fixtureFile(fixtureSheet("A", 104, records...)))
+			if len(ss[0].Items) != len(records) || ss[0].Items[0].Lines[0] != literal {
+				t.Fatal("lost literal", literal)
+			}
+		}
+	}
+	resolved := fixtureJoin(fixtureLabel(3, "<CUSTOM>"), fixtureText("U1"))
+	ss := fixtureParse(t, fixtureFile(fixtureSheet("A", 102, resolved, fixtureLine())))
+	if ss[0].Items[0].Lines[0] != "U1" || ss[0].Items[1].Kind != 4 {
+		t.Fatal("lost resolved label or next line")
+	}
+}

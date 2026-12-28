@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 	"unicode"
+	"unicode/utf8"
 )
 
 //go:embed drawing.in
@@ -214,6 +215,43 @@ func measure(ch rune) float64 {
 	}
 	return .425
 }
+
+// Keep group 1 below the DXF string limit, including UTF-8 and literal
+// escapes. Each span remains an editable, fitted TEXT on the same baseline.
+const textTagBytes = 2048
+
+var escapeLabel = strings.NewReplacer("^", "^ ", "%%", "%%%%%%")
+
+func textSpans(s string) []string {
+	start, size := 0, 0
+	var spans []string
+	for i, ch := range s {
+		n := utf8.RuneLen(ch)
+		switch ch {
+		case '^':
+			n = 2
+		case '%':
+			// Charge both adjacent signs, even at a span boundary.
+			if (i > 0 && s[i-1] == '%') || (i+1 < len(s) && s[i+1] == '%') {
+				n = 3
+			}
+		}
+		if size+n > textTagBytes {
+			spans = append(spans, s[start:i])
+			start, size = i, 0
+		}
+		size += n
+	}
+	return append(spans, s[start:])
+}
+
+func textWidth(s string) (units float64) {
+	for _, ch := range s {
+		units += measure(ch)
+	}
+	return units
+}
+
 func (d *drawing) text(o *Item) error {
 	layer := "SP_TEXT"
 	switch o.Kind {
@@ -239,7 +277,8 @@ func (d *drawing) text(o *Item) error {
 		u = b.sub(a).mul(1 / width)
 	}
 	v := u.normal()
-	if l.sub(a).dot(v) < 0 {
+	mirrored := l.sub(a).dot(v) < 0
+	if mirrored {
 		v = v.mul(-1)
 	}
 	for row, s := range o.Lines {
@@ -256,11 +295,7 @@ func (d *drawing) text(o *Item) error {
 				return fmt.Errorf(d.lang.tr(msgFontSize), o.Pos)
 			}
 			offset = float64(row) * cell * .998
-			units := 0.
-			for _, ch := range s {
-				units += measure(ch)
-			}
-			length = math.Min(width, units*cell)
+			length = math.Min(width, textWidth(s)*cell)
 			switch o.Align {
 			case 1:
 				x = width - length
@@ -280,19 +315,40 @@ func (d *drawing) text(o *Item) error {
 		if angle < 0 {
 			angle += 360
 		}
-		d.start("TEXT", layer, o, false)
-		d.ntext++
-		t := &d.ent
-		t.put(100, "AcDbText")
-		t.xyz(10, p)
-		t.put(40, cell*.52, 1, s)
-		if angle != 0 {
-			t.put(50, angle)
+		spans := textSpans(s)
+		start, units, used := p, 0., 0.
+		if len(spans) > 1 {
+			d.warn(d.lang.tr(msgSplitLabel))
+			units = textWidth(s)
 		}
-		t.put(7, style, 72, 5)
-		t.xyz(11, q)
-		t.put(100, "AcDbText")
-		d.end(o, "text", row)
+		for i, span := range spans {
+			end := q
+			if i < len(spans)-1 {
+				used += textWidth(span)
+				end = p.add(q.sub(p).mul(used / units))
+			}
+			d.start("TEXT", layer, o, false)
+			d.ntext++
+			t := &d.ent
+			t.put(100, "AcDbText")
+			t.xyz(10, start)
+			t.put(40, cell*.52, 1, escapeLabel.Replace(span))
+			if angle != 0 {
+				t.put(50, angle)
+			}
+			t.put(7, style)
+			if mirrored {
+				t.put(71, 4)
+			}
+			t.put(72, 5)
+			t.xyz(11, end)
+			t.put(100, "AcDbText")
+			d.end(o, "text", row)
+			if d.tooLarge() {
+				return fmt.Errorf("%s", d.lang.tr(msgLargeSheet))
+			}
+			start = end
+		}
 	}
 	return nil
 }
@@ -463,8 +519,14 @@ func (d *drawing) image(o *Item, pts []Point) error {
 	d.objects.put(0, "IMAGEDEF_REACTOR", 5, reactor, 330, hnd, 100, "AcDbRasterImageDefReactor", 90, 2, 330, hnd)
 	return nil
 }
+
+// Guard the generated per-sheet sections, excluding the fixed scaffold.
+func (d *drawing) tooLarge() bool {
+	return d.ent.Len()+d.objects.Len()+d.groups.Len()+d.images.Len() > 300<<20
+}
+
 func (d *drawing) draw(o *Item, part bool) error {
-	if d.ent.Len()+d.objects.Len() > 300<<20 {
+	if d.tooLarge() {
 		return fmt.Errorf("%s", d.lang.tr(msgLargeSheet))
 	}
 	k := o.Kind
@@ -609,6 +671,9 @@ func (d *drawing) emit(out io.Writer) error {
 			t.put(330, id)
 		}
 		t.put(102, "}", 330, "4A", 100, "AcDbRasterImageDef", 90, 0, 1, def.name, 10, def.width, 20, def.height, 11, .01, 21, .01, 280, 1, 281, 0)
+	}
+	if d.tooLarge() {
+		return fmt.Errorf("%s", d.lang.tr(msgLargeSheet))
 	}
 	w, h := float64(d.sheet.W), float64(d.sheet.H)
 	current := float64(time.Now().Unix())/86400 + 2440587.5

@@ -66,3 +66,43 @@ func TestDXFMetadataUTF8(t *testing.T) {
 		}
 	}
 }
+
+func TestTextGroupByteLimit(t *testing.T) {
+	for _, s := range []string{strings.Repeat("a", 2048), strings.Repeat("a", 2049),
+		strings.Repeat("Щ", 1024) + "🔧", strings.Repeat("^", 1025), strings.Repeat("%", 2049),
+		strings.Repeat("Номиналы 5%%, U^2 🔧", 400)} {
+		spans := textSpans(s)
+		if strings.Join(spans, "") != s {
+			t.Fatal("lost text")
+		}
+		for _, part := range spans {
+			code := escapeLabel.Replace(part)
+			if !utf8.ValidString(code) || len(code) == 0 || len(code) > textTagBytes {
+				t.Fatalf("bad DXF TEXT, %d bytes", len(code))
+			}
+		}
+		d := testDrawing(t, fixtureLabel(3, s))
+		if err := d.emit(io.Discard); err != nil {
+			t.Fatal(err)
+		}
+		if d.ntext != len(spans) || (len(d.warnings) > 0) != (len(spans) > 1) {
+			t.Fatal("incorrect split or missing warning")
+		}
+	}
+	if len(textSpans(strings.Repeat("a", 2048))) != 1 || len(textSpans(strings.Repeat("a", 2049))) != 2 {
+		t.Fatal("wrong split threshold")
+	}
+}
+
+func TestLiteralFormulaAndMirror(t *testing.T) {
+	raw := fixtureLabel(3, "P=I^2 · R, 100%%")
+	copy(raw[24:], fixtureFloats(100, 150, 300, 150, 300, 100, 100, 100))
+	d := testDrawing(t, raw)
+	if err := d.emit(io.Discard); err != nil {
+		t.Fatal(err)
+	}
+	out := d.ent.String()
+	if !strings.Contains(out, "P=I^ 2 · R, 100%%%%%%\r\n") || !strings.Contains(out, " 71\r\n4\r\n 72\r\n5\r\n") {
+		t.Fatal("escaped text or mirror flag missing")
+	}
+}

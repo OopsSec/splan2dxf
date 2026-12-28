@@ -406,12 +406,36 @@ func (r *splReader) item(depth, implicit int) *Item {
 			if txt == "" {
 				txt = contact
 			}
-		} else if o.Kind == -1 || splVariable.MatchString(txt) {
+		} else if o.Kind == -1 {
 			txt = r.text()
+		} else if splVariable.MatchString(txt) {
+			txt = r.resolvedOrLiteral(txt)
 		}
 		o.Lines = []string{txt}
 	}
 	return o
+}
+
+// A label containing <...> may be literal (e.g. "x < y > z") or may
+// have a second, resolved string. Do not consume the following record
+// unless a complete, plausible counted string is present. A component's
+// reference designator is different: its expansion is mandatory.
+func (r *splReader) resolvedOrLiteral(literal string) string {
+	if r.err != nil || len(r.data)-r.pos < 4 {
+		return literal
+	}
+	n := i32(r.data, r.pos)
+	if n < 0 || n > splMaxUnits || n > (len(r.data)-r.pos-4)/2 {
+		return literal
+	}
+	b := r.data[r.pos+4 : r.pos+4+2*n]
+	for i := 0; i < len(b); i += 2 {
+		c := binary.LittleEndian.Uint16(b[i:])
+		if c < 32 && c != '\t' {
+			return literal
+		}
+	}
+	return r.text()
 }
 
 // Поля после имени листа. Одна и та же проверка используется и при выборе
@@ -439,6 +463,7 @@ func (r *splReader) footer(last bool) int {
 		r.fail(at, r.lang.tr(msgFooter))
 		return 0
 	}
+	fallback := 0
 	for _, size := range []int{102, 104} {
 		next := at + size
 		if last {
@@ -460,9 +485,24 @@ func (r *splReader) footer(last bool) int {
 		probe.pos = next + 4 + 2*units
 		_, n := probe.sheetFields("")
 		if probe.err == nil && n <= (len(r.data)-probe.pos-102)/5 {
-			r.pos = next
-			return size
+			// A short, empty sheet name can make a header two bytes
+			// before the real one look valid. Prefer a candidate that
+			// also starts with an object or an empty-sheet footer.
+			if fallback == 0 {
+				fallback = size
+			}
+			first := r.data[probe.pos:]
+			if (n == 0 && string(first[:8]) == "\xff\xff\xff\xff\xff\xff\xff\xff") ||
+				(n > 0 && first[0] >= 1 && first[0] <= 12) {
+				r.pos = next
+				return size
+			}
 		}
+	}
+	// Preserve the exact diagnostic for e.g. a new, unknown object type.
+	if fallback != 0 {
+		r.pos = at + fallback
+		return fallback
 	}
 	if last {
 		r.fail(at, r.lang.tr(msgFooterLength), len(r.data)-at)

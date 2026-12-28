@@ -143,3 +143,23 @@ func TestDuplicateImages(t *testing.T) {
 		t.Fatal("extra DXF after failure")
 	}
 }
+
+func TestCaseOnlyPaths(t *testing.T) {
+	dir := t.TempDir()
+	a, b := filepath.Join(dir, "Проба.SPL8"), filepath.Join(dir, "проба.spl8")
+	if err := os.WriteFile(a, fixtureFile(fixtureSheet("A", 102, fixtureLine())), 0600); err != nil {
+		t.Fatal(err)
+	}
+	// On a case-sensitive filesystem these can be distinct drawings.
+	want := 1
+	if _, err := os.Stat(b); errors.Is(err, os.ErrNotExist) {
+		if err := os.WriteFile(b, fixtureFile(fixtureSheet("B", 102, fixtureLine())), 0600); err != nil {
+			t.Fatal(err)
+		}
+		want = 2
+	}
+	files, problems := english.expand([]string{a, b, dir, a})
+	if len(problems) != 0 || len(files) != want {
+		t.Fatalf("files %v problems %v, want %d", files, problems, want)
+	}
+}

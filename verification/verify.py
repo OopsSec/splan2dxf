@@ -9,7 +9,7 @@ import tempfile
 import ezdxf
 
 sys.dont_write_bytecode = True
-from fixtures import PIXEL, ROWS, malformed, valid
+from fixtures import EDGE_TEXT, PIXEL, ROWS, malformed, valid
 
 
 def check(ok, why):
@@ -140,6 +140,18 @@ def verify(path, source):
     elif name == "negative":
         near(items[0].get_points("xy")[0], (-4, 220))
         near(items[0].get_points("xy")[-1], (-5.5, 8))
+    elif name == "literal":
+        spans = {}
+        for e in texts:
+            check(len(e.dxf.text.encode("utf-8")) <= 2048, "Oversized TEXT")
+            parts = spans.setdefault(e.get_xdata("SPLAN8")[0].value, [])
+            if parts:
+                near(parts[-1].dxf.align_point, e.dxf.insert)
+            parts.append(e)
+        recovered = tuple("".join(e.plain_text() for e in parts) for parts in spans.values())
+        check(recovered == EDGE_TEXT and kinds[-1] == "LINE", "Literal or split label changed")
+    elif name == "mirror":
+        check(labels == ["ABC"] and texts[0].dxf.text_generation_flag == 4, "Reflected label")
     elif name == "empty":
         check(not items, "Unexpected items on empty sheet")
     else:

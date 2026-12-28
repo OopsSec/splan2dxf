@@ -78,11 +78,17 @@ def bitmap(data):
     return head(9) + points(*BOX) + data + bytes(4)
 
 
+EDGE_TEXT = ("x < y > z", "Шина <1>", "P=I^2·R", "10^-3", "100%%", "%%D %%P",
+             "Щ" * 1023 + "🔧" + "4" * 1024)
+
+
 def valid():
     def single(*items, **kw):
         return project(page(*items, **kw))
 
     yield "wire", single(line())
+    yield "literal", single(*(label(s) for s in EDGE_TEXT), line())
+    yield "mirror", single(label("ABC", ((100, 150), (300, 150), (300, 100), (100, 100))))
     yield "text", single(
         label("Секция № 2 — ΔU ± 5 мВ"),
         label("Поворот 90°", ((100, 400), (100, 200), (150, 200), (150, 400))),

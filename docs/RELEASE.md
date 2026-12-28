@@ -5,3 +5,9 @@
 Only supported `.spl8` layouts are accepted. Check fonts and curves before printing.
 
 Поддерживаются известные варианты `.spl8`. Перед печатью проверьте шрифты и кривые.
+
+### v1.1.1
+
+Fixes for formulas, reflected and long labels, unnamed sheets, duplicate inputs and long Windows paths. [Limits](https://github.com/aleksandrgapeev824/splan2dxf/blob/v1.1.1/docs/LIMITS.md#english)
+
+Исправлена обработка формул, зеркальных и длинных надписей, безымянных листов, повторно выбранных файлов и длинных путей Windows. [Ограничения](https://github.com/aleksandrgapeev824/splan2dxf/blob/v1.1.1/docs/LIMITS.md#русский)
