@@ -6,6 +6,7 @@
   const choose = document.getElementById("choose");
   const demo = document.getElementById("demo");
   const sampleSheet = document.getElementById("sample-sheet");
+  const variants = document.getElementById("variants");
   const cadMode = document.getElementById("librecad");
   const status = document.getElementById("status");
   const copy = JSON.parse(area.dataset.messages);
@@ -81,14 +82,14 @@
     void preview(output);
   }
 
-  async function readDemo(signal) {
-    const response = await fetch(new URL("demo.spl8", base), {signal});
+  async function readDemo(signal, name) {
+    const response = await fetch(new URL(name, base), {signal});
     if (!response.ok) throw new Error();
     return response.arrayBuffer();
   }
 
   // Use a fresh worker per drawing to release the Go heap and all file data.
-  async function convert(files, sample = false) {
+  async function convert(files, sample = "") {
     if (choose.disabled) return;
     if (download && previous.hidden) {
       download.textContent = copy.previous + " " + download.download + " ↓";
@@ -120,6 +121,7 @@
     cancel.onclick = () => controller.abort();
     choose.disabled = demo.disabled = true;
     if (sampleSheet) sampleSheet.disabled = true;
+    if (variants) variants.disabled = true;
     if (cadMode) cadMode.disabled = true;
     message("");
     status.append(phase, document.createElement("br"), progress, document.createElement("br"), cancel);
@@ -128,7 +130,7 @@
     const timer = setTimeout(() => { timedOut = true; controller.abort(); }, 90000);
     try {
       const lang = document.documentElement.lang === "ru" ? "ru" : "en";
-      const read = sample ? readDemo(controller.signal) : source.arrayBuffer();
+      const read = sample ? readDemo(controller.signal, sample) : source.arrayBuffer();
       const buffer = await Promise.race([read, stopped]);
       if (!buffer.byteLength) return message(copy.empty, true);
       if (buffer.byteLength > maxBytes) return message(copy.size, true);
@@ -145,7 +147,7 @@
         worker.onerror = worker.onmessageerror = reject;
         worker.postMessage({buffer, lang, libreCAD}, [buffer]);
       });
-      showResult(await Promise.race([result, stopped]), sample ? "demo.spl8" : source.name);
+      showResult(await Promise.race([result, stopped]), sample || source.name);
     } catch {
       if (timedOut) message(copy.timeout, true);
       else if (controller.signal.aborted) message(copy.cancelled);
@@ -155,6 +157,7 @@
       worker?.terminate();
       choose.disabled = demo.disabled = false;
       if (sampleSheet) sampleSheet.disabled = false;
+      if (variants) variants.disabled = false;
       if (cadMode) cadMode.disabled = false;
       if (controller.signal.aborted && !timedOut) choose.focus();
     }
@@ -167,7 +170,11 @@
     file.value = "";
     return convert(files);
   };
-  demo.onclick = () => convert([], true);
+  demo.onclick = () => convert([], "demo.spl8");
+  if (variants) {
+    variants.disabled = false;
+    variants.onclick = () => convert([], "variants.spl8");
+  }
   if (sampleSheet) { sampleSheet.disabled = false; sampleSheet.onclick = demo.onclick; }
   document.addEventListener("dragover", event => {
     if (!event.dataTransfer.types.includes("Files")) return;
@@ -184,6 +191,7 @@
     return convert(event.dataTransfer.files);
   });
   choose.disabled = demo.disabled = false;
-  // Only the bundled, public example can be opened through a shared link.
+  // Only the bundled public examples can be opened through shared links.
   if (sampleSheet && location.hash === "#demo") demo.click();
+  if (variants && location.hash === "#sheets") variants.click();
 })();

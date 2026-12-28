@@ -13,6 +13,10 @@
 
 **[Откройте просмотрщик SPL8](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/)** или [сразу запустите пример](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/#demo). Введите `330` в поиск по листу. Увеличьте схему колёсиком, перетащите её мышью или выберите другой лист. Векторный лист можно сохранить в SVG. Просмотр строится по готовому DXF. Шрифты и штрихи могут отличаться от оригинала. Крупные изображения показаны миниатюрами, пропущенные отмечены пунктиром. Для САПР скачайте полный результат. [Лимиты просмотра](docs/LIMITS.md#viewer)
 
+[Пример с тремя листами](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/#sheets) · [Сравнение с ABACOM, OpenLoch, QElectroTech и другими инструментами](docs/COMPARISON.md#русский)
+
+Найдите `470` через Ctrl+F. Просмотрщик откроет второй лист. Нажмите «Вписать» и «Линейка», укажите центры клемм +5 В и GND. Расстояние на листе составит **34 мм**. Для печати текущего листа оставьте поле «Листы» пустым, для всех введите `*`, для первого и третьего — `1,3`. Нажмите «Печать / PDF» и выберите принтер или сохранение в PDF. Проверьте масштаб. Разные форматы лучше печатать отдельно.
+
 **Есть ли в sPlan встроенный экспорт DXF?** В [руководстве ABACOM для sPlan 8.0 (стр. 94)](https://www.abacom-online.de/PDF/sPlan80_UK.pdf#page=94) перечислены JPG, PNG, BMP, EMF и SVG. [Сравнение способов перевода из sPlan в DXF](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/) поможет выбрать между исходным .spl8, SVG и QElectroTech и проверить результат в Автокаде.
 
 **Попробуйте на примере.** Преобразуйте [demo.spl8](https://raw.githubusercontent.com/aleksandrgapeev824/splan2dxf/main/examples/demo.spl8) или сразу откройте [demo.dxf](https://raw.githubusercontent.com/aleksandrgapeev824/splan2dxf/main/examples/demo.dxf) в САПР. Выберите надпись **330 Ω** и измените номинал резистора. На [тестовой схеме](examples/README.md#русский) можно редактировать все восемь надписей.

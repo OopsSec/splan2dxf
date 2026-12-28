@@ -10,7 +10,9 @@ These notes describe how the converter interprets the files it supports. Some fi
 
 The reader accepts the signature `07 53 50 4C 41 4E 38 30`. Numbers are little-endian. Points use two 32-bit floats in tenths of a millimetre. Text starts with a signed 32-bit count of UTF-16LE code units. Font names use a 32-bit length followed by a second, one-byte length and Latin-1 bytes.
 
-Sheet, object, child and variable point counts store the **last index**. String lengths and multiline row counts store the **actual count**. Sheet dimensions are read as height then width in millimetres. Each footer starts with eight `FF` bytes and occupies 102 or 104 bytes. The reader checks the next sheet header or the end of the file.
+Sheet, object, child and variable point counts store the **last index**. String lengths and multiline row counts store the **actual count**. Sheet dimensions are read as height then width in millimetres. The 32-bit integer at byte offset 11 counts document variable strings. It is followed by that many counted UTF-16LE strings.
+
+A sheet ends with two guide arrays (last index, then one float32 per guide), 20 bytes of settings, a counted UTF-16LE description and 70 bytes of settings. This takes `102 + 4 × guides + 2 × description_units` bytes. Two empty guide arrays start with eight `FF` bytes. An empty footer can also have two trailing bytes. The reader validates metadata while excluding guide lines and descriptions from drawing geometry. It reads saved labels without running a variable evaluator. [Boundary tests](../reader_metadata_test.go)
 
 Most records start with a 24-byte header including the type. Groups and components start directly with a type and child index. A component also has two text records without type bytes for the designator and value. Unknown types stop conversion of the source file with a byte offset.
 
@@ -40,7 +42,9 @@ Create a small synthetic record in [reader_test.go](../reader_test.go). Follow i
 
 Сигнатура файла — `07 53 50 4C 41 4E 38 30`. Числа записаны младшим байтом вперёд. Точка хранится как пара 32-битных чисел с плавающей запятой в десятых долях миллиметра. Перед текстом стоит 32-битное знаковое число кодовых единиц UTF-16LE. Для имени шрифта длина указана дважды, в четырёх байтах и в одном, затем идут байты Latin-1.
 
-Для листов, объектов, вложенных элементов и массивов точек переменной длины записан **индекс последнего элемента**. Для строк и количества строк в текстовом блоке записано **фактическое количество**. Сначала читается высота листа, затем ширина в миллиметрах. Конец листа занимает 102 или 104 байта и начинается с восьми байтов `FF`. Конвертер проверяет заголовок следующего листа или конец файла.
+Для листов, объектов, вложенных элементов и массивов точек переменной длины записан **индекс последнего элемента**. Для строк и количества строк в текстовом блоке записано **фактическое количество**. Сначала читается высота листа, затем ширина в миллиметрах. По смещению 11 от начала файла хранится 32-битное количество строк переменных проекта. Далее идут сами строки UTF-16LE с длинами.
+
+В конце листа записаны два массива направляющих (последний индекс и координаты float32), 20 байт настроек, строка описания UTF-16LE с длиной и 70 байт настроек. Общая длина в байтах равна `102 + 4 × число направляющих + 2 × число кодовых единиц описания`. Два пустых массива начинаются с восьми байтов `FF`. Для пустого окончания поддержан также вариант с двумя дополнительными байтами. Направляющие и описание проверяются при чтении и исключаются из геометрии. Конвертер использует сохранённые значения надписей без вычисления переменных. [Граничные тесты](../reader_metadata_test.go)
 
 У большинства объектов заголовок занимает 24 байта вместе с типом. У групп и компонентов сразу за типом идёт индекс последнего дочернего элемента. У компонента есть две дополнительные текстовые записи без байта типа для обозначения и номинала. При неизвестном типе конвертер останавливает обработку файла и сообщает смещение в байтах.
 
@@ -64,12 +68,23 @@ Create a small synthetic record in [reader_test.go](../reader_test.go). Follow i
 
 ## Line ends · Окончания линий
 
-The two end codes are bytes 5 and 6 of the path tail (zero-based). The mapping of codes 6, 7 and 12 is inferred from [OpenLoch's documented order](https://github.com/denizkoekden/OpenLoch/blob/302b4239e5268c97eb66c2a51151b0284ec4b8af/docs/modules/schematic.md#L96). Synthetic examples check the resulting geometry and draw order. Actual marker sizes need comparison to a reference print.
+Bytes 5 and 6 of the path tail specify the start and end shapes. Byte 7 selects a size. We cross-checked [the OpenLoch description](https://github.com/denizkoekden/OpenLoch/blob/302b4239e5268c97eb66c2a51151b0284ec4b8af/docs/modules/schematic.md#L96) with a chart in ABACOM Viewer. The chart covers all 12 codes at 5 sizes and 4 widths (0.1, 0.2, 0.5 and 1 mm). For codes 2, 3 and 5 we also compared enlarged samples at 20 pixels/mm. The measurements are screen estimates. Filled DXF polygons, corners and pen edges may differ in print.
 
-Коды концов линии лежат в байтах со смещениями 5 и 6 от начала хвоста записи. Для кодов 6, 7 и 12 использован порядок, описанный в документации OpenLoch. Синтетические примеры проверяют геометрию и последовательность отрисовки. Для уточнения размеров нужен эталон из sPlan.
+Байты 5 и 6 хвоста записи задают форму начала и конца линии. Байт 7 выбирает размер. Сопоставили описание OpenLoch с таблицей в ABACOM Viewer. Проверили 12 кодов при 5 размерах и 4 толщинах (0,1, 0,2, 0,5 и 1 мм). Для кодов 2, 3 и 5 дополнительно измерили увеличенные образцы при 20 пикселях на миллиметр. Размеры оценены по экрану. На печати возможны отличия на углах, краях штриха и границах заливок.
 
 | Code | Shape / Вид | DXF |
 | --- | --- | --- |
+| 1 | Hollow triangle / Полый треугольник | WIPEOUT + LWPOLYLINE |
+| 2 | Filled triangle / Закрашенный треугольник | SOLID |
+| 3 | Two open wings / Два штриха без основания | LWPOLYLINE |
+| 4 | Hollow circle / Окружность | WIPEOUT + CIRCLE |
+| 5 | Filled circle / Круг | HATCH |
 | 6 | Hollow diamond / Полый ромб | WIPEOUT + LWPOLYLINE |
 | 7 | Filled diamond / Закрашенный ромб | SOLID |
+| 8 | Hollow square / Полый квадрат | WIPEOUT + LWPOLYLINE |
+| 9 | Filled square / Закрашенный квадрат | SOLID |
+| 10 | Bar / Поперечная черта | LINE |
+| 11 | Reverse filled triangle / Обратный закрашенный треугольник | SOLID |
 | 12 | Reverse hollow triangle / Обратный полый треугольник | WIPEOUT + LWPOLYLINE |
+
+[Geometry / Геометрия](../markers.go) · [Chart checks / Проверки размеров](../marker_test.go)

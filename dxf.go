@@ -124,8 +124,12 @@ func (d *drawing) start(kind, layer string, o *Item, fill bool) string {
 	} else {
 		if len(o.Attr) > 0 && i32(o.Attr, 1) != 0 {
 			rgb = i32(o.Attr, 1)
-		}
-		if rgb == 0 && style > 31 {
+			// A WindowText font color follows the CAD background (ACI 7).
+			// Match the full 32 bits to preserve literal BGR 0x00000008.
+			if kind == "TEXT" && (uint32(rgb) == 0x80000008 || uint32(rgb) == 0xff000008) {
+				rgb = 0
+			}
+		} else if rgb == 0 && style > 31 {
 			rgb = style
 		}
 	}
@@ -551,28 +555,11 @@ func (d *drawing) ends(o *Item, pts []Point) error {
 		u := pts[j].sub(tip)
 		dist := u.norm()
 		u = u.mul(1 / dist)
-		width := max(.1, float64(i32(o.Raw, 3))/10)
 		switch code {
-		case 5:
-			r := 2 * width
-			d.disk(o, tip.add(u.mul(min(r*.9, dist))), r, "SP_MARK", "dot_end", side)
-		case 1, 2, 4, 6, 7, 8, 9, 10, 11, 12:
-			if err := d.marker(o, code, side, tip, u, width); err != nil {
+		case 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12:
+			if err := d.marker(o, code, side, tip, u); err != nil {
 				return err
 			}
-		case 3:
-			length := 6 * width
-			length = min(length, .85*dist)
-			base := tip.add(u.mul(length))
-			v := u.normal().mul(.3 * length)
-			d.start("SOLID", "SP_MARK", o, false)
-			t := &d.ent
-			t.put(100, "AcDbTrace")
-			t.xyz(10, tip)
-			t.xyz(11, base.add(v))
-			t.xyz(12, base.sub(v))
-			t.xyz(13, base.sub(v))
-			d.end(o, "arrow", side)
 		default:
 			d.warn(fmt.Sprintf(d.lang.tr(msgLineEnd), code))
 		}
@@ -677,8 +664,8 @@ func (d *drawing) draw(o *Item, part bool) error {
 			// represent the same disk. An arrow would need a tangent.
 			for side, code := range o.Tail[5:7] {
 				if code == 5 {
-					width := max(.1, float64(i32(o.Raw, 3))/10)
-					d.disk(o, pts[0], 2*width, "SP_MARK", "dot_end", side)
+					width, unit := markerSize(o)
+					d.disk(o, pts[0], 2*unit+width/2, "SP_MARK", "dot_end", side)
 					break
 				}
 			}

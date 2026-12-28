@@ -30,11 +30,14 @@ for (const [lang, path] of Object.entries(routes)) {
     assert.ok(view.includes(alt) && viewEntry.includes(alt));
   }
   for (const html of [view, page]) {
-    for (const id of ["file","view","drawing","find-label","sheet","drawing-image","paper","save-cad","save-svg","librecad"]) {
+    for (const id of ["file","view","drawing","find-label","sheet","drawing-image","paper","save-cad","save-svg","librecad",
+                      "all-sheets","measure","snap","ruler","length","print-sheet","print-pages","print-range","print-note","print-error"]) {
       assert.equal(html.split('id="' + id + '"').length, 2);
     }
     for (const key of ["reading","loading","cancel","cancelled"]) assert.ok(html.includes("&quot;" + key + "&quot;:"));
-    assert.ok(html.includes("preview.js?v=" + createHash("sha256").update(read("preview.js")).digest("hex").slice(0,12)));
+    for (const script of ["ruler.js", "print.js", "preview.js"]) {
+      assert.ok(html.includes(script + "?v=" + createHash("sha256").update(read(script)).digest("hex").slice(0,12)));
+    }
     assert.ok(html.includes('data-engine="' + engine + '"'));
     assert.ok(html.includes("img-src 'self' blob: data:;"));
   }
@@ -115,6 +118,12 @@ function checkResult(result, ext, count) {
   assert.equal(result.objects, 26 * count);
   assert.deepEqual(result.warnings, []);
 }
+const variations = convert(read("variants.spl8"), "en");
+checkResult(variations, "zip", 3);
+for (const [i, value] of ["330", "470", "680"].entries()) {
+  assert.equal(variations.previews[i].name, "R1 · " + value + " Ω");
+  assert.ok(variations.previews[i].svg.includes(value + " Ω"));
+}
 const single = convert(input, "en");
 checkResult(single, "dxf", 1);
 assert.ok(entities(single.data) === expected, "Unexpected DXF entities in demo");
@@ -132,6 +141,7 @@ pair.writeInt32LE(1, offset);
 const multi = convert(pair, "ru");
 assert.equal(multi.previews.length, 2);
 const preview = single.previews[0].svg;
+assert.equal(single.previews[0].name, "Тест");
 assert.equal(single.previews[0].width,160);
 assert.equal(single.previews[0].height,80);
 assert.equal(preview.match(/<text /g).length,8);

@@ -28,30 +28,58 @@
       <p class="notice"><svg width="16" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="7" width="12" height="9" rx="2"/><path d="M5 7V4a3 3 0 0 1 6 0v3"/></svg>{private}</p>
     </section>
     <dialog id="drawing" aria-labelledby="drawing-label">
-      <div class="row"><strong id="drawing-label">{preview_label}</strong><button id="close" type="button" autofocus>{close} ×</button></div>
-      <bdi id="drawing-file"></bdi>
-      <div class="row">
-        <label>{sheet_label} <select id="sheet"></select></label>
+      <div class="row viewer-heading">
+        <strong id="drawing-label">{preview_label}</strong>
+        <bdi id="drawing-file"></bdi>
         <span id="dimensions" aria-live="polite"></span>
+        <button id="close" type="button" autofocus>{close} ×</button>
+      </div>
+      <div class="row viewer-tools">
+        <label class="sheet-picker">{sheet_label} <select id="sheet"></select></label>
         <div id="find-tools">
           <input type="search" id="find-label" aria-label="{find}" placeholder="{find}" maxlength="120" autocomplete="off" spellcheck="false">
           <span id="match" role="status" data-empty="{no_match}"></span>
-          <button id="prev-match" type="button" aria-label="{prev}">↑</button>
-          <button id="next-match" type="button" aria-label="{next_match}">↓</button>
+          <button id="prev-match" type="button" aria-label="{prev}" title="{prev}">↑</button>
+          <button id="next-match" type="button" aria-label="{next_match}" title="{next_match}">↓</button>
+          <label id="scope" hidden><input type="checkbox" id="all-sheets" checked> {all_sheets}</label>
         </div>
         <div id="zoom">
           <button type="button" id="smaller" aria-label="{zoom_out}">−</button>
           <button type="button" id="fit">{fit}</button>
           <button type="button" id="larger" aria-label="{zoom_in}">+</button>
+          <button type="button" id="measure" aria-pressed="false" hidden>{measure}</button>
         </div>
       </div>
+      <div id="scope-note" class="small" data-note="{unsearched}" hidden></div>
+      <div id="ruler-tools" hidden>
+        <label><input id="snap" type="checkbox" checked> {snap}</label>
+        <output id="length" data-start="{measure_help}" data-end="{measure_end}" data-unit="{mm}"></output>
+      </div>
       <p id="unavailable" hidden>{unavailable}</p>
-      <div id="paper" tabindex="0" role="region" aria-label="{preview_label}"><img id="drawing-image" alt="{preview_label}"></div>
+      <div id="paper" tabindex="0" role="region" aria-label="{preview_label}">
+        <div id="stage">
+          <img id="drawing-image" alt="{preview_label}">
+          <svg xmlns="http://www.w3.org/2000/svg" id="ruler" aria-hidden="true" hidden>
+            <line id="segment" vector-effect="non-scaling-stroke" />
+            <circle id="start-point" vector-effect="non-scaling-stroke" />
+            <circle id="end-point" vector-effect="non-scaling-stroke" />
+          </svg>
+        </div>
+      </div>
       <p class="small" id="has-images" hidden>{photo}</p>
       <p class="small" id="no-images" hidden>{no_images}</p>
       <div class="sheet-files">
         <a id="save-cad"></a>
         <a id="save-svg" hidden>{save_svg} ↓</a>
+        <div class="print-tools">
+          <label id="print-pages" hidden>{print_pages}
+            <input id="print-range" type="text" spellcheck="false" autocomplete="off" maxlength="400" placeholder="{print_hint}" aria-label="{print_help}" title="{print_help}">
+          </label>
+          <button type="button" id="print-sheet" hidden>{print_sheet}</button>
+        </div>
       </div>
+      <span id="print-note" role="status" data-mixed="{print_mixed}" data-images="{print_images}"></span>
+      <span id="print-error" role="status" data-invalid="{print_invalid}" data-missing="{print_missing}"></span>
+      <details id="review" hidden><summary>{review}</summary><ul id="review-list"></ul></details>
       <p class="small">{approx}</p>
     </dialog>

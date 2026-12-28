@@ -1,0 +1,156 @@
+"""Optional Chromium integration checks. Run after python site/build.py."""
+import functools
+import http.server
+import os
+from pathlib import Path
+import threading
+
+import pymupdf
+from playwright.sync_api import expect, sync_playwright
+
+from fixtures import label, line, page, project, text
+
+
+class Local(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def open_file(tab, data):
+    if tab.locator("#drawing").is_visible():
+        tab.click("#close")
+    tab.set_input_files("#file", {"name": "check.spl8", "mimeType": "application/octet-stream", "buffer": data})
+    tab.wait_for_selector("#drawing[open]")
+
+
+def pdf(tab):
+    tab.wait_for_selector("#print-sheet:enabled")
+    return pymupdf.open(stream=tab.pdf(prefer_css_page_size=True), filetype="pdf")
+
+
+def point(tab, x, y):
+    # Derive terminal positions from the known 160 x 80 demo, independent
+    # of the ruler's own coordinate and snapping code.
+    box = tab.locator("#drawing-image").bounding_box()
+    k = min(box["width"] / 160, box["height"] / 80)
+    return (box["x"] + box["width"] / 2 + (x - 80) * k,
+            box["y"] + box["height"] / 2 + (y - 40) * k)
+
+
+def check_demo(tab, touch):
+    tab.wait_for_selector("#drawing[open]")
+    expect(tab.locator("#sheet option")).to_have_text("1 / 1 · Тест")
+    with pdf(tab) as doc:
+        assert len(doc) == 1
+        clean = doc[0].get_pixmap().samples
+        assert "Ключ" in doc[0].get_text() and "330 Ω" in doc[0].get_text()
+        assert not doc[0].get_images() and len(doc[0].get_drawings()) >= 15
+    tab.click("#measure")
+    for y in (26, 60):
+        (tab.touchscreen.tap if touch else tab.mouse.click)(*point(tab, 14, y))
+    result = tab.inner_text("#length").replace(",", ".")
+    assert result.startswith("34.00") and "ΔX 0.00" in result and "ΔY -34.00" in result, result
+    assert tab.locator("#ruler .snapped").count() == 2
+    tab.keyboard.press("Control+f")
+    expect(tab.locator("#find-label")).to_be_focused()
+    tab.fill("#find-label", "кЛюЧ")
+    expect(tab.locator("#match")).to_have_text("1 / 1")
+    assert tab.get_attribute("#paper", "data-zoom") != "0"
+    with pdf(tab) as doc:
+        assert doc[0].get_pixmap().samples == clean
+    with tab.expect_download() as received:
+        tab.click("#save-svg")
+    svg = received.value.path().read_text(encoding="utf-8")
+    assert "Ключ" in svg and "#ffdf63" not in svg and "segment" not in svg
+    tab.keyboard.press("Escape")
+    expect(tab.locator("#measure")).to_have_attribute("aria-pressed", "false")
+    expect(tab.locator("#drawing")).to_be_visible()
+    tab.click("#fit")
+    assert tab.locator("#drawing").evaluate("d => d.scrollWidth <= d.clientWidth + 1")
+
+
+def check_project(tab):
+    first = page(label("Общая"), line())
+    last = page(label("Общая"), label("Узел"), width=420, height=297)
+    name = "Насос <b>\u202e" + "X" * 90
+    last = text(name) + last[len(text("Тест")):]
+    open_file(tab, project(first, page(), last))
+    opt = tab.locator("#sheet option").last
+    assert opt.text_content().startswith("3 / 3 · Насос <b>X")
+    assert opt.text_content().endswith("…")
+    tab.fill("#find-label", "общАЯ")
+    expect(tab.locator("#match")).to_have_text("1 / 2")
+    tab.press("#find-label", "Enter")
+    expect(tab.locator("#sheet")).to_have_value("2")
+    tab.press("#find-label", "Shift+Enter")
+    expect(tab.locator("#sheet")).to_have_value("0")
+    tab.uncheck("#all-sheets")
+    expect(tab.locator("#match")).to_have_text("1 / 1")
+    tab.fill("#find-label", "узел")
+    expect(tab.locator("#match")).not_to_have_text("1 / 1")
+    tab.check("#all-sheets")
+    expect(tab.locator("#sheet")).to_have_value("2")
+    tab.fill("#print-range", "3,1–2,1")
+    with pdf(tab) as doc:
+        assert len(doc) == 3
+        assert "Узел" in doc[0].get_text() and "Общая" in doc[1].get_text()
+        assert not doc[2].get_text().strip()
+        for item, width in zip(doc, [420, 297, 297]):
+            assert abs(item.rect.width * 25.4 / 72 - width) < .4
+    assert tab.inner_text("#print-note")
+    for invalid in ("0", "3-1", "1,4", "1,,2", "100000000000000"):
+        tab.fill("#print-range", invalid)
+        expect(tab.locator("#print-sheet")).to_be_disabled()
+        assert tab.inner_text("#print-error") and not tab.locator("#print-output").count()
+    tab.fill("#print-range", "*")
+    with pdf(tab) as doc:
+        assert len(doc) == 3
+    # First sheet too dense for a preview, second still available for search.
+    open_file(tab, project(page(*([line()] * 12001)), first))
+    expect(tab.locator("#unavailable")).to_be_visible()
+    tab.fill("#find-label", "Общая")
+    expect(tab.locator("#sheet")).to_have_value("1")
+    assert tab.inner_text("#scope-note").endswith("1")
+    tab.fill("#print-range", "*")
+    expect(tab.locator("#print-sheet")).to_be_disabled()
+    assert tab.inner_text("#print-error").endswith("1")
+    expect(tab.locator("#save-cad")).to_be_visible()
+    tab.click("#close")
+    expect(tab.locator("#print-output")).to_have_count(0)
+
+
+def main():
+    root = Path(__file__).resolve().parents[1] / "build/pages"
+    handler = functools.partial(Local, directory=root)
+    with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as pw:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        base = f"http://127.0.0.1:{server.server_port}/"
+        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"), args=["--disable-webgl"])
+        try:
+            for route, width in [("ru/otkryt-spl8/", 1280), ("de/spl8-oeffnen/", 375), ("spl8-viewer/", 320)]:
+                touch = width < 600
+                tab = browser.new_page(viewport={"width": width, "height": 820}, has_touch=touch)
+                tab.set_default_timeout(10000)
+                errors = []
+                tab.on("pageerror", lambda error: errors.append(str(error)))
+                tab.on("request", lambda req: errors.append(req.method) if req.method != "GET" or
+                       not req.url.startswith((base, "data:", "blob:")) else None)
+                tab.goto(base + route + "#demo")
+                check_demo(tab, touch)
+                check_project(tab)
+                tab.goto(base + route + "?test=variants#sheets")
+                tab.wait_for_selector("#drawing[open]")
+                tab.fill("#find-label", "680")
+                expect(tab.locator("#sheet")).to_have_value("2")
+                tab.fill("#find-label", "R1")
+                expect(tab.locator("#match")).to_have_text("1 / 3")
+                assert not errors, errors
+                tab.close()
+                print("PASS", route, width, "px, ruler, search, SVG and PDF")
+        finally:
+            browser.close()
+            server.shutdown()
+
+
+if __name__ == "__main__":
+    main()

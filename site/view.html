@@ -1,4 +1,6 @@
-{head}<script defer src="{path}preview.js?v={preview}"></script>
+{head}<script defer src="{path}print.js?v={print_js}"></script>
+<script defer src="{path}ruler.js?v={ruler_js}"></script>
+<script defer src="{path}preview.js?v={preview}"></script>
 <script defer src="{path}app.js?v={app}"></script>
 </head>
 <body data-viewer="auto">
@@ -19,15 +21,16 @@
         <img src="{path}demo.svg" alt="{alt}" width="1200" height="600">
         <span>demo.spl8 <b>{trydemo} ↗</b></span>
       </button>
+      <button type="button" id="variants" disabled>{variants_label} ↗</button>
       <a href="{home}">{convert_link} →</a>
     </div>
 {picker}
   </div></div>
   <article class="wrap guide guide-body">
     <h2 id="steps">{how_view}</h2>
-    <ol><li>{view_first}</li><li>{view_next}</li><li>{view_last}</li></ol>
+    <ol><li>{view_first}</li><li>{view_next}</li><li>{view_measure}</li><li>{view_print}</li><li>{view_last}</li></ol>
 
-    <div class="links"><a href="{path}demo.spl8" download>demo.spl8 ↓</a><a href="{path}demo.dxf" download>demo.dxf ↓</a></div>
+    <div class="links"><a href="{path}demo.spl8" download>demo.spl8 ↓</a><a href="{path}variants.spl8" download>variants.spl8 ↓</a><a href="{path}demo.dxf" download>demo.dxf ↓</a></div>
     <h2>{about_title}</h2><p>{about}</p>
     <h2>{older_title}</h2><p>{older_text}</p><a href="{vendor_viewer}">{official} ↗</a>
     <h2>{boundary}</h2><p>{note}</p>

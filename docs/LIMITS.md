@@ -52,9 +52,13 @@ These are the desktop limits. The [browser converter](../site/README.md#english)
 
 [Open the viewer](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/) · [Открыть просмотрщик](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/)
 
-Preview is optional. A sheet can still be downloaded as DXF when the viewer skips it. The search covers visible text on the selected sheet. A long label split into separate TEXT objects must be searched one part at a time. SVG download is available for vector-only sheets. The browser draws the converted DXF. Check line patterns, fonts and print scale in the target application.
+Preview is optional. A sheet can still be downloaded as DXF when the viewer skips it. Search covers visible labels on all previewable sheets by default. Uncheck All sheets to search the current sheet only. Sheet names are shown up to 80 characters and never used for output paths. A long label split into separate TEXT objects must be searched one part at a time. SVG download is available for vector-only sheets. The browser draws the converted DXF. Check line patterns, fonts and print scale in the target application.
 
-Возможность скачать DXF сохраняется, если просмотр пропустил лист. Поиск охватывает видимые надписи выбранного листа. Длинные строки, разделённые на объекты TEXT, ищите по частям. SVG можно скачать для листа без растровых вставок. Браузер показывает схему по результату конвертации в DXF. Перед печатью проверьте масштаб, штриховку и шрифты в нужной программе.
+Возможность скачать DXF сохраняется, если просмотр пропустил лист. Поиск по умолчанию охватывает видимые надписи всех доступных для просмотра листов. Снимите флажок «Все листы» для поиска по текущему. Названия листов сокращаются до 80 символов и не влияют на пути файлов. Длинные строки, разделённые на объекты TEXT, ищите по частям. SVG можно скачать для листа без растровых вставок. Браузер показывает схему по результату конвертации в DXF. Перед печатью проверьте масштаб, штриховку и шрифты в нужной программе.
+
+The ruler measures paper coordinates. It can snap to the nearest line vertex or circle centre within 9 screen pixels. Hold Alt or disable Snap for a free point. The Y axis points up. The viewer requests the original sheet size for print. A selection containing a missing preview or a dimension above 5,080 mm is blocked. For mixed paper sizes, print each format separately and verify a known distance. PDF output uses preview images. The CAD download retains the original BMPs.
+
+Линейка измеряет расстояния на листе. Привязка выбирает ближайшую вершину линии или центр окружности в радиусе 9 экранных пикселей. Удерживайте Alt или выключите привязку для свободного выбора точки. Ось Y направлена вверх. При печати запрашивается исходный размер бумаги. Печать выбранного набора блокируется, если отсутствует предпросмотр или сторона листа превышает 5080 мм. Разные форматы печатайте отдельно и сверяйте известный размер. В PDF попадают изображения из предпросмотра. В архиве DXF сохраняются исходные BMP.
 
 | Preview budget / Лимит просмотра | Limit / Значение |
 | --- | --- |

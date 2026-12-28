@@ -1,5 +1,21 @@
 # Changelog · История изменений
 
+## 1.4.0
+
+### English
+
+- Read SPLAN80 document variable lists, sheet descriptions and guides. Check counts, metadata bounds, coordinates, Unicode and truncated records.
+- Calibrate line ends against 240 samples in ABACOM Viewer. Keep code 3 arrowheads open and scale markers with pen width. Fix both demo projects for the vendor viewer.
+- Preserve system text contrast on changing CAD backgrounds while keeping explicit colours.
+- Search across named sheets, inspect conversion warnings and measure on paper with optional snapping. Print selected sheets or save a PDF through browser printing. A separate three-sheet demo exercises all three tools.
+
+### Русский
+
+- Добавлена поддержка списков переменных, описаний листов и направляющих SPLAN80. Проверяются счётчики, границы записей, координаты, Юникод и обрывы файла.
+- По 240 образцам в ABACOM Viewer уточнены размеры окончаний с учётом толщины линии. У стрелок с кодом 3 удалены основание и заливка. Оба примера исправлены для просмотра в фирменной программе.
+- Исправлен контраст системного цвета надписей при смене фона САПР. Явно заданные цвета сохранены.
+- В браузере доступны поиск по именованным листам, предупреждения о конвертации и линейка с привязкой. Через диалог печати можно распечатать выбранные листы или сохранить PDF. Добавлен пример с тремя листами.
+
 ## 1.3.0
 
 ### English

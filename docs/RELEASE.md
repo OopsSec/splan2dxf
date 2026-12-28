@@ -6,12 +6,14 @@ Only supported `.spl8` layouts are accepted. Check fonts and curves before print
 
 Поддерживаются известные варианты `.spl8`. Перед печатью проверьте шрифты и кривые.
 
-### v1.3.0 · SPL8 Viewer
+### v1.4.0 · Sheet tools and SPL8 compatibility
 
-[Open the viewer](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/) · [Открыть просмотрщик](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/) · [Schaltplan ansehen](https://aleksandrgapeev824.github.io/splan2dxf/de/spl8-oeffnen/)
+[Try three sheets](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#sheets) · [Попробовать на трёх листах](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/#sheets) · [Drei Blätter öffnen](https://aleksandrgapeev824.github.io/splan2dxf/de/spl8-oeffnen/#sheets)
 
-Try the sample and search for **330**. The browser viewer supports sheet navigation, pan, zoom and SVG download for vector sheets. It renders converted DXF geometry, with thumbnails for large bitmaps. The Windows EXE remains an offline converter. Use `--librecad` for LibreCAD text and line styles. See the [compatibility report](https://github.com/aleksandrgapeev824/splan2dxf/blob/main/docs/COMPATIBILITY.md#english).
+Both converters now read projects with guide lines, sheet descriptions and document variables. A text colour fix helps keep labels visible on dark CAD backgrounds. In the browser, search for **470** to open sheet 2, click Fit and measure the 34 mm between the terminals. Print `1,3` to save two sheets as a PDF. Check scale in the print dialog. Windows remains an offline converter.
 
-Откройте пример и найдите **330**. В браузере можно переключать листы, искать надписи, менять масштаб, перемещать схему и скачивать векторные листы в SVG. Просмотр строится по готовому DXF, крупные картинки показаны миниатюрами. Windows EXE по-прежнему выполняет конвертацию без интернета. Для текста и линий LibreCAD добавлен параметр `--librecad`. [Проверка совместимости](https://github.com/aleksandrgapeev824/splan2dxf/blob/main/docs/COMPATIBILITY.md#русский)
+Обе версии теперь читают проекты с направляющими, описаниями листов и переменными. Исправлен вывод системного цвета текста для тёмного фона САПР. В браузере найдите **470**, чтобы открыть второй лист, нажмите «Вписать» и измерьте 34 мм между клеммами. Введите `1,3`, чтобы сохранить два листа в PDF. Проверьте масштаб в диалоге печати. EXE для Windows по-прежнему служит для офлайн-конвертации.
+
+[Comparison and test results / Сравнение и результаты проверок](https://github.com/aleksandrgapeev824/splan2dxf/blob/main/docs/COMPARISON.md)
 
 [Share a CAD test / Результат проверки](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=compatibility.yml) · [Ideas / Предложения](https://github.com/aleksandrgapeev824/splan2dxf/discussions/categories/ideas)

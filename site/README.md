@@ -2,6 +2,8 @@
 
 [English](https://aleksandrgapeev824.github.io/splan2dxf/) · [Русский](https://aleksandrgapeev824.github.io/splan2dxf/ru/) · [Deutsch](https://aleksandrgapeev824.github.io/splan2dxf/de/)
 
+[Automated Chromium checks / Проверки в Chromium](../verification/README.md#browser)
+
 ## English
 
 From the project root, use Go 1.25.5, Python 3.12 and Node 24. No package installation is needed.
@@ -15,9 +17,9 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory build/pages
 
 Open [localhost](http://127.0.0.1:8000/), try the sample, download the DXF and open it in your CAD editor. Check one invalid file, a second run and the language links. The smoke test checks the rendered metadata, demo entities, multi-sheet archive and rejection paths. Regenerate the sharing image with `inkscape site/social.svg --export-filename=site/social.png`.
 
-The page uses a fresh Web Worker for each drawing. It downloads the Go runtime and WebAssembly on demand. Only the sample button requests the public example. The app has no upload endpoint or analytics. GitHub Pages serves the static files. The browser processes one file up to 16 MiB and 100 sheets, with separate 32 MiB budgets for estimated decoded data and output. Additional complexity checks apply. A ZIP contains numbered sheets and their BMP assets.
+The page uses a fresh Web Worker for each drawing. It downloads the Go runtime and WebAssembly on demand. The example buttons and the fixed #demo and #sheets links load bundled examples. The app has no upload endpoint or analytics. GitHub Pages serves the static files. The browser processes one file up to 16 MiB and 100 sheets, with separate 32 MiB budgets for estimated decoded data and output. Additional complexity checks apply. A ZIP contains numbered sheets and their BMP assets.
 
-Use view.py for viewer labels and guides. The viewer opens a local SVG built from the emitted DXF entities. It supports sheet navigation, text search and zoom. For a manual check, visit /spl8-viewer/, run the sample, search for 330, zoom, reset and download the SVG. The downloaded sheet must not include the search highlight. Rebuild the viewer card with `inkscape site/viewer-card.svg -o site/viewer-card.png`.
+Use view.py for viewer labels and guides. The viewer opens a local SVG built from the emitted DXF entities. It supports named sheets, project-wide search, zoom, measurements and printing selected sheets. The overlay never enters the SVG or PDF. For a manual check, visit /spl8-viewer/, run the sample, search for 330, zoom, reset and download the SVG. The downloaded sheet must not include the search highlight. Rebuild the viewer card with `inkscape site/viewer-card.svg -o site/viewer-card.png`.
 
 Use translations.py for the converter and guides.py for the export guides. Detailed diagnostics use the Go messages in locale.go. German uses English diagnostics. The build copies an explicit allowlist to build/pages. On the main repository, the deployment workflow compares the three converter pages, three viewer pages and three export guides with their previous public versions. After a successful deployment it can notify [IndexNow](https://www.indexnow.org/documentation) about changed URLs only. The verification key is public and scoped to the project path. Preview builds do not submit URLs.
 
@@ -27,6 +29,6 @@ Use translations.py for the converter and guides.py for the export guides. Detai
 
 Модуль WebAssembly загружается при первом запуске. Для каждой схемы создаётся отдельный обработчик в браузере. На сервере размещены статические файлы. У конвертера нет функции отправки схем и встроенной аналитики. Лимиты для одного файла составляют 16 МиБ и 100 листов. Для оценки распакованных данных и размера результата действуют отдельные ограничения по 32 МиБ. Есть дополнительная проверка сложности листа. Несколько листов и связанные BMP упаковываются в ZIP.
 
-Откройте /ru/otkryt-spl8/ и запустите пример. Найдите 330, увеличьте масштаб, верните весь лист и скачайте SVG. Подсветка не должна попадать в файл. Тексты просмотрщика хранятся в view.py.
+Откройте /ru/otkryt-spl8/ и запустите пример. Найдите 330, увеличьте масштаб, верните весь лист и скачайте SVG. Подсветка не должна попадать в файл. Тексты просмотрщика хранятся в view.py. Ссылка с #sheets открывает три варианта. Для печати всех листов введите *. Поиск и линейка не должны попадать в PDF.
 
 Тексты конвертера хранятся в translations.py, руководств в guides.py, диагностики в locale.go. На немецкой странице технические сообщения выводятся по-английски. В публикацию попадают только файлы из списка в build.py. После публикации основной ветки IndexNow получает адреса только новых и изменённых страниц.

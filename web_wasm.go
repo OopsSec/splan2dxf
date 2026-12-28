@@ -11,7 +11,9 @@ import (
 	"fmt"
 	"io"
 	"sort"
+	"strings"
 	"syscall/js"
+	"unicode"
 )
 
 const (
@@ -72,6 +74,24 @@ func (w *webWriter) WriteString(s string) (int, error) {
 	return io.WriteString(w.dst, s)
 }
 
+// Keep tab labels short. Never use a sheet name as a download path.
+func webSheetName(name string) string {
+	var label strings.Builder
+	count := 0
+	for _, c := range name {
+		if unicode.IsControl(c) || unicode.In(c, unicode.Cf, unicode.Zl, unicode.Zp) {
+			continue
+		}
+		if count == 80 {
+			label.WriteRune('…')
+			break
+		}
+		label.WriteRune(c)
+		count++
+	}
+	return strings.TrimSpace(label.String())
+}
+
 func webConvert(l language, data []byte, libreCAD bool) (map[string]any, error) {
 	sheets, err := l.parseWithLimits(data, webInput, webSheets, webDecoded)
 	if err != nil {
@@ -112,7 +132,7 @@ func webConvert(l language, data []byte, libreCAD bool) (map[string]any, error) 
 		}
 		svg, skipped := d.previewWithImages(left, &imageBudget)
 		left -= len(svg)
-		previews[i] = map[string]any{"width": sheet.W, "height": sheet.H, "images": d.nimages, "skipped": skipped, "svg": svg}
+		previews[i] = map[string]any{"name": webSheetName(sheet.Name), "width": sheet.W, "height": sheet.H, "images": d.nimages, "skipped": skipped, "svg": svg}
 		objects += d.count
 		texts += d.ntext
 	}

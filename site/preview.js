@@ -16,20 +16,30 @@
   const next = byId("next-match");
   const prev = byId("prev-match");
   let pages, filename, blob, marked, zoom, drag, timer;
-  let parsed, labels, results, current;
+  const all = byId("all-sheets");
+  const note = byId("scope-note");
+  let parsed, index, results, current;
+  const normalize = text => text.normalize("NFC").toLowerCase();
+  const parse = page => new DOMParser().parseFromString(page.svg, "image/svg+xml");
+  const activeDoc = () => parsed ??= parse(pages[select.selectedIndex]);
   const makeImage = text => URL.createObjectURL(new Blob([text], {type: "image/svg+xml;charset=utf-8"}));
 
-  function clearImage() {
+  function clearSearch() {
     clearTimeout(timer);
     timer = null;
     search.value = match.textContent = "";
     prev.disabled = next.disabled = true;
+    results = [];
+    note.hidden = true;
+  }
+  function clearImage() {
+    window.splanPrintSheet?.();
+    window.splanRuler?.();
     image.removeAttribute("src");
     save.removeAttribute("href");
     if (blob) URL.revokeObjectURL(blob);
     if (marked) URL.revokeObjectURL(marked);
-    blob = marked = parsed = labels = drag = null;
-    results = [];
+    blob = marked = parsed = drag = null;
   }
   function scale(level, x = pane.clientWidth / 2, y = pane.clientHeight / 2) {
     const cx = (pane.scrollLeft + x) / (pane.scrollWidth || 1);
@@ -45,9 +55,13 @@
     clearImage();
     const i = select.selectedIndex;
     const page = pages[i];
-    byId("dimensions").textContent = page.width + " × " + page.height + " mm";
+    byId("dimensions").textContent = page.width + " × " + page.height + " " + byId("length").dataset.unit;
+    pane.classList.toggle("wide", page.width >= page.height);
     const available = Boolean(page.svg);
-    pane.hidden = byId("zoom").hidden = byId("find-tools").hidden = !available;
+    pane.hidden = byId("zoom").hidden = !available;
+    byId("find-tools").hidden = !available && !pages.some(p => p.svg);
+    if (!available) all.checked = true;
+    all.disabled = !available;
     byId("unavailable").hidden = available;
     byId("no-images").hidden = !available || !page.skipped;
     byId("has-images").hidden = !available || !page.images || !!page.skipped;
@@ -60,6 +74,8 @@
       save.download = filename + (pages.length > 1 ? "_" + String(i+1).padStart(3, "0") : "") + ".svg";
     }
     scale(0);
+    window.splanPrintSheet?.(pages, i, blob);
+    window.splanRuler?.(page, activeDoc);
   }
 
   // Search visible text only. Reuse the parsed sheet until the dialog closes.
@@ -71,12 +87,17 @@
     }
     if (!results.length) {
       match.textContent = search.value.trim() ? match.dataset.empty : "";
-      image.src = blob;
+      if (blob) image.src = blob;
       return;
     }
     current = (current + step + results.length) % results.length;
     match.textContent = (current + 1) + " / " + results.length;
-    const text = results[current];
+    const [pageIndex, labelIndex] = results[current];
+    if (pageIndex !== select.selectedIndex) {
+      select.selectedIndex = pageIndex;
+      show();
+    }
+    const text = activeDoc().getElementsByTagName("text")[labelIndex];
     const width = Number(text.getAttribute("textLength"));
     const height = Number(text.getAttribute("font-size"));
     const transform = text.getAttribute("transform");
@@ -102,16 +123,35 @@
   function find() {
     clearTimeout(timer);
     timer = null;
-    const needle = search.value.trim().toLowerCase();
-    if (needle && !parsed) {
-      parsed = new DOMParser().parseFromString(pages[select.selectedIndex].svg, "image/svg+xml");
-      labels = Array.from(parsed.getElementsByTagName("text"));
-    }
-    results = needle ? labels.filter(label => label.textContent.toLowerCase().includes(needle)) : [];
+    const needle = normalize(search.value.trim());
+    results = [];
+    let missing = 0;
+    if (needle) pages.forEach((page, i) => {
+      if (!all.checked && i !== select.selectedIndex) return;
+      if (!page.svg) { missing++; return; }
+      // Retain just the normalized strings, never a document tree per sheet.
+      if (!index[i]) {
+        const doc = i === select.selectedIndex ? activeDoc() : parse(page);
+        index[i] = Array.from(doc.getElementsByTagName("text"), el => normalize(el.textContent));
+      }
+      index[i].forEach((label, j) => {
+        if (label.includes(needle)) results.push([i,j]);
+      });
+    });
+    note.hidden = !missing;
+    note.textContent = missing ? note.dataset.note + " " + missing : "";
     prev.disabled = next.disabled = results.length < 2;
     current = 0;
     highlight(0);
   }
+  all.onchange = find;
+  dialog.addEventListener("keydown", event => {
+    if ((event.ctrlKey || event.metaKey) && (event.code === "KeyF" || event.key.toLowerCase() === "f") && !byId("find-tools").hidden) {
+      event.preventDefault();
+      search.focus();
+      search.select();
+    }
+  });
   search.oninput = () => { clearTimeout(timer); timer = setTimeout(find, 180); };
   search.onkeydown = event => {
     if (event.key !== "Enter") return;
@@ -142,20 +182,25 @@
   pane.onlostpointercapture = () => { drag = null; };
   image.onerror = () => {
     if (!dialog.open || !image.hasAttribute("src")) return;
+    clearSearch();
+    clearImage();
     pane.hidden = byId("zoom").hidden = byId("find-tools").hidden = save.hidden = true;
     byId("unavailable").hidden = false;
   };
   less.onclick = () => scale(zoom - 1);
   more.onclick = () => scale(zoom + 1);
   byId("fit").onclick = () => scale(0);
-  select.onchange = show;
+  select.onchange = () => { clearSearch(); show(); };
   byId("close").onclick = () => dialog.close();
-  dialog.onclose = () => { if (!dialog.open) clearImage(); };
+  dialog.onclose = () => { if (!dialog.open) { clearSearch(); clearImage(); index = []; } };
   open.onclick = () => { dialog.showModal(); show(); };
-  window.splanPreview = ({previews}, name, href) => {
+  window.splanPreview = ({previews, warnings = []}, name, href) => {
     if (dialog.open) dialog.close();
     open.hidden = true;
+    clearSearch();
+    clearImage();
     pages = previews;
+    index = [];
     if (!pages?.length || !dialog.showModal) return;
     const cad = byId("save-cad");
     cad.href = href;
@@ -164,7 +209,20 @@
     filename = name.slice(0, -4);
     byId("drawing-file").textContent = filename + ".spl8";
     select.replaceChildren();
-    for (let i = 0; i < pages.length; i++) select.add(new Option((i+1) + " / " + pages.length));
+    all.checked = true;
+    byId("scope").hidden = pages.length < 2;
+    pages.forEach((page, i) => {
+      const title = (i+1) + " / " + pages.length + (page.name ? " · " + page.name : "");
+      select.add(new Option(title, String(i)));
+    });
+    const review = byId("review");
+    review.open = false;
+    review.hidden = !warnings.length;
+    byId("review-list").replaceChildren(...warnings.map(message => {
+      const row = document.createElement("li");
+      row.textContent = message;
+      return row;
+    }));
     open.hidden = false;
     if (document.body.dataset.viewer === "auto") open.click();
   };

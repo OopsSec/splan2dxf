@@ -20,7 +20,7 @@ def counts(data):
     # Normalize CRLF as well as LF. Do not audit or save the imported DXF.
     with io.StringIO(data.decode("utf-8"), newline=None) as stream:
         doc = ezdxf.read(stream)
-    return len(doc.modelspace().query("TEXT")), len(doc.objects.query("GROUP"))
+    return len(doc.modelspace()), len(doc.modelspace().query("TEXT")), len(doc.objects.query("GROUP"))
 
 
 def main():
@@ -30,6 +30,8 @@ def main():
     parser.add_argument("--python", default=sys.executable,
                         help="Python interpreter with the Inkscape extension dependencies")
     parser.add_argument("--pythonpath", help="override PYTHONPATH for the two extensions only")
+    parser.add_argument("--svg", type=Path, default=EXAMPLES / "demo.svg",
+                        help="optional comparison input, such as the demo saved from the viewer")
     args = parser.parse_args()
     env = os.environ.copy()
     if args.pythonpath is not None:
@@ -40,14 +42,14 @@ def main():
         script = args.extensions / name
         if not script.is_file():
             parser.error(f"Cannot find {script}. Set --extensions to the Inkscape extensions directory.")
-        cmd = [args.python, str(script), str(EXAMPLES / "demo.svg")]
+        cmd = [args.python, str(script), str(args.svg.resolve())]
         data = subprocess.check_output(cmd, env=env, timeout=90)
         rows.append((name, counts(data)))
 
-    print("demo.svg is a DXF-derived preview with an added grid, not a native sPlan export.")
-    print(f"{'Source':<22} {'TEXT':>5} {'GROUP':>6}")
-    for name, (texts, groups) in rows:
-        print(f"{name:<22} {texts:>5} {groups:>6}")
+    print("Compared with", args.svg)
+    print(f"{'Source':<22} {'Entities':>9} {'TEXT':>5} {'GROUP':>6}")
+    for name, (entities, texts, groups) in rows:
+        print(f"{name:<22} {entities:>9} {texts:>5} {groups:>6}")
 
 
 if __name__ == "__main__":

@@ -13,6 +13,10 @@
 
 **[Open the SPL8 viewer](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/)** or [launch the example](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#demo). Search the sheet for `330`, zoom with the mouse wheel and drag to pan. Use the sheet selector to change pages. You can save a vector sheet as SVG. The preview uses the generated DXF geometry, with approximate text and stroke rendering. Large bitmaps use thumbnails. Missing images are marked with dashed boxes. Keep the full DXF bundle for CAD. [Viewer limits](docs/LIMITS.md#viewer)
 
+[Try three sheets](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#sheets) · [Compare ABACOM, OpenLoch, QElectroTech and other tools](docs/COMPARISON.md#english)
+
+Use Ctrl+F and search for `470` to jump to the second sheet. Click Fit, then Measure and select the centres of the +5 В and GND terminals. The paper distance is **34 mm**. Leave Sheets empty for the current sheet, enter `*` for all or `1,3` to select the first and third. Choose Print / PDF and save a PDF or select a printer. Verify the scale and print each paper format separately.
+
 **Does sPlan export DXF directly?** ABACOM lists JPG, PNG, BMP, EMF and SVG in the [sPlan 8.0 manual (p. 94)](https://www.abacom-online.de/PDF/sPlan80_UK.pdf#page=94). [Compare .spl8 → DXF, the SVG route and QElectroTech](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/) and see how to check text and scale in AutoCAD.
 
 **Try an example.** Convert [demo.spl8](https://raw.githubusercontent.com/aleksandrgapeev824/splan2dxf/main/examples/demo.spl8) or open [demo.dxf](https://raw.githubusercontent.com/aleksandrgapeev824/splan2dxf/main/examples/demo.dxf) in a CAD editor. Select the **330 Ω** label and change its value. The [sample circuit](examples/README.md#english) has eight editable text labels.

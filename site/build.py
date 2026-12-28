@@ -94,7 +94,8 @@ def build():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
     for src in ("res/icon.svg", "site/site.css", "site/app.js", "site/worker.js", "site/preview.js",
-                "site/social.png", "site/viewer-card.png", "examples/demo.spl8", "examples/demo.dxf",
+                "site/print.js", "site/ruler.js",
+                "site/social.png", "site/viewer-card.png", "examples/demo.spl8", "examples/variants.spl8", "examples/demo.dxf",
                 "examples/demo.svg", "docs/splan2dxf-ru.png", "docs/splan2dxf-ru.svg", "NOTICES.txt", "LICENSE"):
         shutil.copyfile(src, OUT / Path(src).name)
     goroot = Path(subprocess.check_output(["go", "env", "GOROOT"], text=True).strip())
@@ -104,7 +105,8 @@ def build():
         "-o", str(OUT / "converter.wasm"), "reader.go", "bitmap.go", "dxf.go",
         "markers.go", "preview.go", "locale.go", "web_wasm.go",
     ], env={**os.environ, "GOOS": "js", "GOARCH": "wasm", "CGO_ENABLED": "0"}, check=True)
-    assets = dict(preview=revision("preview.js"), css=revision("site.css"), app=revision("app.js"),
+    assets = dict(print_js=revision("print.js"), ruler_js=revision("ruler.js"),
+                  preview=revision("preview.js"), css=revision("site.css"), app=revision("app.js"),
                   engine=revision("worker.js", "wasm_exec.js", "converter.wasm"))
     sitemap = ['<?xml version="1.0" encoding="UTF-8"?>',
                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '

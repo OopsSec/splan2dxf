@@ -510,7 +510,7 @@ func (next splBoundary) matches(b []byte, componentValue bool) bool {
 	}
 	switch next {
 	case splFooter:
-		return len(b) >= 8 && string(b[:8]) == "\xff\xff\xff\xff\xff\xff\xff\xff"
+		return plausibleFooter(b)
 	case splDesignator:
 		// Implicit label = 23 header bytes, four points, text, font.
 		if len(b) < 55 {
@@ -521,6 +521,51 @@ func (next splBoundary) matches(b []byte, componentValue bool) bool {
 	default:
 		return plausibleRecord(b)
 	}
+}
+
+// A sheet can have two lists of guide coordinates before its settings.
+// Return the two payload lengths in bytes, excluding the last-index fields.
+// Check against remaining input before multiplying, including on wasm/386.
+func guideSizes(b []byte) (sizes [2]int, ok bool) {
+	for i := range sizes {
+		if len(b) < 4 {
+			return sizes, false
+		}
+		last := i32(b, 0)
+		b = b[4:]
+		if last < -1 || last >= splMaxObjects || last >= len(b)/4 {
+			return sizes, false
+		}
+		sizes[i] = 4 * (last + 1)
+		b = b[sizes[i]:]
+	}
+	return sizes, true
+}
+
+// A single guide has last index 0, indistinguishable from an empty
+// evaluated label until we check where the whole footer would end.
+func plausibleFooter(b []byte) bool {
+	sizes, ok := guideSizes(b)
+	start := 8 + sizes[0] + sizes[1] + 20
+	if !ok || len(b) < start {
+		return false
+	}
+	tail := skipText(b[start:])
+	if len(tail) < 70 {
+		return false
+	}
+	rest := tail[70:]
+	padded := start == 28 && len(b)-len(rest) == 102
+	if len(rest) == 0 || (padded && len(rest) == 2) {
+		return true
+	}
+	// Only a bounded lookahead. Never parse another sheet while probing.
+	header := func(data []byte) bool {
+		data = skipText(data)
+		return len(data) >= 28+102 && i32(data, 0) > 0 && i32(data, 0) <= 100000 &&
+			i32(data, 4) > 0 && i32(data, 4) <= 100000
+	}
+	return header(rest) || (padded && len(rest) >= 2 && header(rest[2:]))
 }
 
 func plausibleRecord(b []byte) bool {
@@ -563,9 +608,38 @@ func (r *splReader) footer(last bool) int {
 		return 0
 	}
 	at := r.pos
-	if string(r.take(8)) != "\xff\xff\xff\xff\xff\xff\xff\xff" {
+	sizes, ok := guideSizes(r.data[at:])
+	if !ok {
 		r.fail(at, r.lang.tr(msgFooter))
 		return 0
+	}
+	// Guides, document variables and sheet descriptions are editor data.
+	// Validate them but never add them to the drawing or evaluate the text.
+	for _, size := range sizes {
+		r.take(4)
+		coords := r.take(size)
+		for k := 0; k < len(coords); k += 4 {
+			r.scalar(coords, k)
+			if r.err != nil {
+				return 0
+			}
+		}
+	}
+	r.take(20)
+	r.text()
+	r.take(70)
+	if r.err != nil {
+		return 0
+	}
+	// Only the plain, empty footer has a known two-byte padded variant.
+	// Never infer omitted description bytes from the file length.
+	size := r.pos - at
+	if size != 102 {
+		if last && r.pos != len(r.data) {
+			r.fail(at, r.lang.tr(msgFooterLength), len(r.data)-at)
+			return 0
+		}
+		return size
 	}
 	fallback := 0
 	for _, size := range []int{102, 104} {
@@ -601,7 +675,7 @@ func (r *splReader) footer(last bool) int {
 				continue
 			}
 			first := r.data[probe.pos:]
-			if (n == 0 && string(first[:8]) == "\xff\xff\xff\xff\xff\xff\xff\xff") ||
+			if (n == 0 && plausibleFooter(first)) ||
 				(n > 0 && plausibleRecord(first)) {
 				r.pos = next
 				return size
@@ -644,7 +718,12 @@ func (l language) parseWithLimits(data []byte, maxInput, maxSheets, maxDecoded i
 	if string(r.take(8)) != "\x07SPLAN80" {
 		return nil, fmt.Errorf("%s", l.tr(msgSignature))
 	}
-	r.take(9)
+	r.take(3)
+	variables := r.count(l.tr(msgTextLines), 0, splMaxObjects)
+	for i := 0; i < variables && r.err == nil; i++ {
+		r.text()
+	}
+	r.take(2)
 	r.text()
 	r.text()
 	r.take(4)

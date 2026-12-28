@@ -51,3 +51,20 @@ python verification/compare_svg.py --python /usr/bin/python3 --extensions /usr/s
 ```
 
 Укажите свои пути к Python с зависимостями Inkscape и к каталогу расширений. Параметр `--pythonpath` задаёт каталог модулей только для двух дочерних процессов. До аудита ezdxf насчитал в исходном DXF **8 объектов TEXT в модели и 3 группы GROUP**. После обработки SVG расширениями R12 (`dxf12_outlines.py`) и R14 (`dxf_outlines.py`) оба значения в каждом файле равны **нулю**. Результат относится только к этому примеру и этим настройкам.
+
+## Browser
+
+Optional local check of the built site. In a separate Python environment with Playwright and PyMuPDF, run the following from the repository root. If you have Chromium, set the CHROMIUM environment variable to its executable path and skip the browser installation.
+
+Для дополнительной проверки сайта используйте отдельное окружение Python с Playwright и PyMuPDF. Запустите команды из корня репозитория. Если Chromium уже есть, задайте переменную окружения CHROMIUM с путём к программе и пропустите установку браузера.
+
+```sh
+python -m pip install playwright pymupdf
+python -m playwright install chromium
+python site/build.py
+python verification/viewer.py
+```
+
+The check serves the generated pages on loopback. It exercises touch and mouse input, measures the demo, checks a clean SVG and PDF, repeats a cross-sheet search on three locales and verifies missing previews and invalid print ranges.
+
+Тест запускает локальный сервер на петлевом интерфейсе. Он проверяет касания и мышь, размер на примере, отсутствие разметки в SVG и PDF, поиск на трёх языках, пропуски предпросмотра и ошибочные диапазоны печати.

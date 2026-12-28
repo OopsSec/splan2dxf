@@ -29,9 +29,9 @@
     <polygon points="120,37 134,37 127,49" stroke="#d53838" stroke-width="0.6" fill="none"/>
     <path d="M120,49 L134,49" stroke="#193554" stroke-width="0.8" fill="none"/>
     <path d="M135,40 L144,31" stroke="#d53838" stroke-width="0.5" fill="none"/>
-    <polygon points="144,31 141.921,34.578 140.422,33.0789" fill="#d53838"/>
+    <polygon points="144,31 139.757,38.2973 136.703,35.2426" fill="#d53838"/>
     <path d="M139,45 L148,36" stroke="#d53838" stroke-width="0.5" fill="none"/>
-    <polygon points="148,36 145.921,39.578 144.422,38.0789" fill="#d53838"/>
+    <polygon points="148,36 143.757,43.2973 140.703,40.2426" fill="#d53838"/>
     <text x="98.98" y="42.6" fill="#193554" font-weight="700" font-size="5.94286" textLength="12.04" lengthAdjust="spacingAndGlyphs">VD1</text>
     <text x="92.48" y="51.6" fill="#d53838" font-weight="400" font-size="5.94286" textLength="25.04" lengthAdjust="spacingAndGlyphs">Красный</text>
   </g>

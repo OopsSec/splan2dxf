@@ -40,9 +40,9 @@ BOX = ((100, 100), (300, 100), (300, 150), (100, 150))
 FONT = integer(5) + b"\x05Arial"
 
 
-def label(s, box=BOX, *, kind=3, face=0, color=0):
+def label(s, box=BOX, *, kind=3, face=0, color=0, link="QA_LINK_FIELD"):
     return (head(kind) + points(*box) + text(s) + FONT + bytes([face]) + integer(color)
-            + integer(50) + bytes(5) + text("QA_LINK_FIELD") + bytes(38))
+            + integer(50) + bytes(5) + text(link) + bytes(38))
 
 
 def part(visible=True):
