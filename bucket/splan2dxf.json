@@ -1,13 +1,13 @@
 {
     "$schema": "https://raw.githubusercontent.com/ScoopInstaller/Scoop/master/schema.json",
-    "version": "1.4.0",
-    "description": "Convert sPlan 8 schematics (.spl8) to editable AutoCAD DXF files offline.",
+    "version": "1.5.0",
+    "description": "Offline viewer and editable DXF export for sPlan 8 and supported sPlan 7 schematics.",
     "homepage": "https://github.com/aleksandrgapeev824/splan2dxf",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/aleksandrgapeev824/splan2dxf/releases/download/v1.4.0/SPlan8ToDXF_Win64.zip",
-            "hash": "a32fef7d219b6b848fbd3101ce4657d140c1cd1cedb809ef54d3b34f87cec586"
+            "url": "https://github.com/aleksandrgapeev824/splan2dxf/releases/download/v1.5.0/SPlan8ToDXF_Win64.zip",
+            "hash": "91d438e3b2f42165c975867bfce8bb4858858d8079fd5e92521f069b9b3e29fb"
         }
     },
     "bin": [

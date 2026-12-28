@@ -15,6 +15,8 @@ scoop install splan2dxf/splan2dxf
 
 Open **sPlan 8 to DXF** from the Start menu to choose files, or run `splan2dxf "Board.spl8"` in the drawing's folder. Each sheet becomes a DXF beside the original. Keep any generated BMP files with the DXF.
 
+For offline viewing, run `scoop prefix splan2dxf`, open the printed folder and double-click `SPlanViewer.html`. Drop a `.spl8` or `.spl7` (beta) file into the browser window.
+
 The Windows executable is unsigned. Scoop checks the archive against the SHA-256 in the manifest. If verification fails, stop and [report the mismatch](https://github.com/aleksandrgapeev824/splan2dxf/issues).
 
 ### Update the manifest (maintainers only)
@@ -35,6 +37,8 @@ scoop install splan2dxf/splan2dxf
 ```
 
 Чтобы выбрать файлы, откройте **sPlan 8 to DXF** в меню «Пуск». Можно также выполнить `splan2dxf "Board.spl8"` в папке с чертежом. Для каждого листа рядом с исходником появится отдельный DXF. Если программа создала файлы BMP, храните их вместе с DXF.
+
+Для просмотра без интернета выполните `scoop prefix splan2dxf`. Откройте папку, которую покажет команда, и дважды щёлкните по `SPlanViewer.html`. Перетащите файл `.spl8` или `.spl7` (бета) в окно браузера.
 
 У программы для Windows нет цифровой подписи. Scoop сверяет SHA-256 архива со значением в манифесте. Если проверка не прошла, остановите установку и [сообщите о расхождении](https://github.com/aleksandrgapeev824/splan2dxf/issues).
 
