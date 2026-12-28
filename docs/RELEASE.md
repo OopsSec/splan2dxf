@@ -6,8 +6,8 @@ Only supported `.spl8` layouts are accepted. Check fonts and curves before print
 
 Поддерживаются известные варианты `.spl8`. Перед печатью проверьте шрифты и кривые.
 
-### v1.1.1
+### v1.2.0
 
-Fixes for formulas, reflected and long labels, unnamed sheets, duplicate inputs and long Windows paths. [Limits](https://github.com/aleksandrgapeev824/splan2dxf/blob/v1.1.1/docs/LIMITS.md#english)
+Run `SPlan8ToDXF.exe --zip "Board.spl8"` for a single archive with all sheets and images. This release improves endpoint symbols, dashed lines, long text and handling of damaged BMPs. It also fixes ambiguous labels and cleanup after Windows file collisions. [Compatibility](https://github.com/aleksandrgapeev824/splan2dxf/blob/v1.2.0/docs/COMPATIBILITY.md#english)
 
-Исправлена обработка формул, зеркальных и длинных надписей, безымянных листов, повторно выбранных файлов и длинных путей Windows. [Ограничения](https://github.com/aleksandrgapeev824/splan2dxf/blob/v1.1.1/docs/LIMITS.md#русский)
+Команда `SPlan8ToDXF.exe --zip "Плата.spl8"` собирает листы и картинки в один архив. Улучшены окончания линий, штрихи и длинные подписи. Исправлены разбор неоднозначных надписей, обработка повреждённых BMP и откат при конфликте имён в Windows. [Совместимость](https://github.com/aleksandrgapeev824/splan2dxf/blob/v1.2.0/docs/COMPATIBILITY.md#русский)

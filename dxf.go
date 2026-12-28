@@ -72,9 +72,11 @@ type drawing struct {
 	sheet                        Sheet
 	ent, objects, groups, images tags
 	next, count, ntext, ngroups  int
+	nmasks, nimages              int
 	active                       []*group
 	bitmaps                      map[string][]byte
 	defs                         []*raster
+	defByName                    map[string]*raster
 	warnings                     map[string]int
 }
 
@@ -95,7 +97,12 @@ func (d *drawing) start(kind, layer string, o *Item, fill bool) string {
 		t.put(102, "}")
 	}
 	t.put(330, "17", 100, "AcDbEntity", 8, layer)
-	if kind == "WIPEOUT" || kind == "IMAGE" {
+	switch kind {
+	case "WIPEOUT":
+		d.nmasks++
+		return h
+	case "IMAGE":
+		d.nimages++
 		return h
 	}
 	style := i32(o.Raw, 11)
@@ -111,10 +118,12 @@ func (d *drawing) start(kind, layer string, o *Item, fill bool) string {
 		}
 	}
 	stroke := !fill && (o.Kind == 1 || o.Kind == 2 || o.Kind == 4 || o.Kind == 5 || o.Kind == 12)
-	if stroke {
+	if stroke && layer != "SP_MARK" {
 		switch style {
 		case 1:
 			t.put(6, "SP_DASH")
+		case 2:
+			t.put(6, "SP_DASH_2")
 		case 5, 6:
 			t.put(6, "SP_DOT_"+strconv.Itoa(style))
 		}
@@ -216,31 +225,46 @@ func measure(ch rune) float64 {
 	return .425
 }
 
-// Keep group 1 below the DXF string limit, including UTF-8 and literal
-// escapes. Each span remains an editable, fitted TEXT on the same baseline.
-const textTagBytes = 2048
+// AcDbText::setTextString documents a 256-byte maximum. Keep both the
+// UTF-8 group 1 value and its UTF-16 representation below that threshold,
+// including control escapes. Spans remain editable on one FIT baseline.
+const textTagBytes = 250
 
 var escapeLabel = strings.NewReplacer("^", "^ ", "%%", "%%%%%%")
 
 func textSpans(s string) []string {
-	start, size := 0, 0
 	var spans []string
+	start, bytes8, bytes16 := 0, 0, 0
+	cluster, prefix8, prefix16 := 0, 0, 0
+	var prev rune
 	for i, ch := range s {
-		n := utf8.RuneLen(ch)
-		switch ch {
-		case '^':
-			n = 2
-		case '%':
-			// Charge both adjacent signs, even at a span boundary.
-			if (i > 0 && s[i-1] == '%') || (i+1 < len(s) && s[i+1] == '%') {
-				n = 3
+		n8, n16 := utf8.RuneLen(ch), 2
+		switch {
+		case ch > 0xffff:
+			n16 = 4
+		case ch == '^':
+			n8, n16 = 2, 4
+		case ch == '%' && ((i > 0 && s[i-1] == '%') || (i+1 < len(s) && s[i+1] == '%')):
+			// A literal percent pair is represented by six percent signs.
+			n8, n16 = 3, 6
+		}
+		// Keep a base character and its combining marks together when
+		// possible, including common emoji sequences and formula escapes.
+		joined := unicode.IsMark(ch) || ch == 0x200d || prev == 0x200d || prev == '^' || (ch >= 0x1f3fb && ch <= 0x1f3ff)
+		if !joined {
+			cluster, prefix8, prefix16 = i, bytes8, bytes16
+		}
+		if bytes8+n8 > textTagBytes || bytes16+n16 > textTagBytes {
+			if cluster <= start || bytes8-prefix8+n8 > textTagBytes || bytes16-prefix16+n16 > textTagBytes {
+				cluster, prefix8, prefix16 = i, bytes8, bytes16
 			}
+			spans = append(spans, s[start:cluster])
+			start, bytes8, bytes16 = cluster, bytes8-prefix8, bytes16-prefix16
+			prefix8, prefix16 = 0, 0
 		}
-		if size+n > textTagBytes {
-			spans = append(spans, s[start:i])
-			start, size = i, 0
-		}
-		size += n
+		bytes8 += n8
+		bytes16 += n16
+		prev = ch
 	}
 	return append(spans, s[start:])
 }
@@ -373,6 +397,9 @@ func (d *drawing) disk(o *Item, center Point, r float64, layer, role string, sub
 	d.closeHatch(o, role, sub)
 }
 func (d *drawing) mask(o *Item, pts []Point) error {
+	return d.maskFor(o, pts, "SP_FILL", "mask", 0)
+}
+func (d *drawing) maskFor(o *Item, pts []Point, layer, role string, side int) error {
 	lo, hi := pts[0], pts[0]
 	for _, p := range pts {
 		lo.X = min(lo.X, p.X)
@@ -384,7 +411,7 @@ func (d *drawing) mask(o *Item, pts []Point) error {
 	if size.X <= 0 || size.Y <= 0 {
 		return fmt.Errorf(d.lang.tr(msgMask), o.Pos)
 	}
-	d.start("WIPEOUT", "SP_FILL", o, true)
+	d.start("WIPEOUT", layer, o, true)
 	t := &d.ent
 	t.put(100, "AcDbWipeout", 90, 0)
 	t.xyz(10, lo)
@@ -396,11 +423,58 @@ func (d *drawing) mask(o *Item, pts []Point) error {
 		t.put(14, p.X/size.X-.5, 24, .5-p.Y/size.Y)
 	}
 	t.put(290, 0)
-	d.end(o, "mask", 0)
+	d.end(o, role, side)
 	return nil
 }
+
+func allCoincident(pts []Point) bool {
+	for _, p := range pts[1:] {
+		if p != pts[0] {
+			return false
+		}
+	}
+	return true
+}
+
+// The closing edge is implicit in closed polylines and hatch loops. A
+// WIPEOUT adds exactly one closing vertex when writing its clipping path.
+// Only compact the converted contour, never the original or a spline.
+func contour(pts []Point, closed bool) []Point {
+	out := pts[:0]
+	for _, p := range pts {
+		if len(out) == 0 || out[len(out)-1] != p {
+			out = append(out, p)
+		}
+	}
+	if closed && len(out) > 1 && out[0] == out[len(out)-1] {
+		out = out[:len(out)-1]
+	}
+	return out
+}
+
+// A diagonal line has nonzero bounding-box dimensions but no area.
+// Allow roundoff in the cross product after the millimetre conversion.
+func hasArea(pts []Point) bool {
+	if len(pts) < 3 {
+		return false
+	}
+	u := pts[1].sub(pts[0])
+	for _, p := range pts[2:] {
+		v := p.sub(pts[0])
+		a, b := u.X*v.Y, u.Y*v.X
+		if math.Abs(a-b) > 1e-12*(math.Abs(a)+math.Abs(b)) {
+			return true
+		}
+	}
+	return false
+}
+
 func (d *drawing) fill(o *Item, pts []Point, center Point, r float64) error {
 	if o.Raw[2] != 0 {
+		return nil
+	}
+	if !hasArea(pts) {
+		d.warn(d.lang.tr(msgDegenerateFill))
 		return nil
 	}
 	if i32(o.Raw, 15) == 0xffffff {
@@ -424,13 +498,16 @@ func (d *drawing) poly(o *Item, layer string, pts []Point, closed bool, role str
 	if closed {
 		flag = 1
 	}
+	if i32(o.Raw, 11) == 2 {
+		flag |= 128
+	} // Continuous dash phase around corners.
 	d.ent.put(100, "AcDbPolyline", 90, len(pts), 70, flag)
 	for _, p := range pts {
 		d.ent.xy(10, p)
 	}
 	d.end(o, role, 0)
 }
-func (d *drawing) ends(o *Item, pts []Point) {
+func (d *drawing) ends(o *Item, pts []Point) error {
 	for side, code := range o.Tail[5:7] {
 		if code == 0 {
 			continue
@@ -457,11 +534,12 @@ func (d *drawing) ends(o *Item, pts []Point) {
 		case 5:
 			r := 2 * width
 			d.disk(o, tip.add(u.mul(min(r*.9, dist))), r, "SP_MARK", "dot_end", side)
-		case 1, 2, 3:
-			length := 9 * width
-			if code == 3 {
-				length = 6 * width
+		case 1, 2, 4, 8, 9, 10, 11:
+			if err := d.marker(o, code, side, tip, u, width); err != nil {
+				return err
 			}
+		case 3:
+			length := 6 * width
 			length = min(length, .85*dist)
 			base := tip.add(u.mul(length))
 			v := u.normal().mul(.3 * length)
@@ -477,6 +555,7 @@ func (d *drawing) ends(o *Item, pts []Point) {
 			d.warn(fmt.Sprintf(d.lang.tr(msgLineEnd), code))
 		}
 	}
+	return nil
 }
 func (d *drawing) image(o *Item, pts []Point) error {
 	w, h := i32(o.Bitmap, 18), i32(o.Bitmap, 22)
@@ -489,21 +568,19 @@ func (d *drawing) image(o *Item, pts []Point) error {
 	sum := sha256.Sum256(o.Bitmap)
 	name := fmt.Sprintf("SP_%x.bmp", sum[:10])
 	d.bitmaps[name] = o.Bitmap
-	var def *raster
-	for _, a := range d.defs {
-		if a.name == name {
-			def = a
-			break
-		}
+	if d.defByName == nil {
+		d.defByName = make(map[string]*raster)
 	}
+	def := d.defByName[name]
 	if def == nil {
 		def = &raster{name: name, handle: d.id(), width: w, height: h}
 		d.defs = append(d.defs, def)
+		d.defByName[name] = def
 		d.images.put(3, name, 350, def.handle)
 	}
 	origin := pts[3]
 	u, v := pts[2].sub(origin), pts[0].sub(origin)
-	if u.norm() < 1e-8 || v.norm() < 1e-8 {
+	if u.norm() < 1e-8 || v.norm() < 1e-8 || math.Abs(u.X*v.Y-u.Y*v.X) <= 1e-10*u.norm()*v.norm() {
 		return fmt.Errorf(d.lang.tr(msgImageBox), o.Pos)
 	}
 	hnd := d.start("IMAGE", "SP_SHAPE", o, false)
@@ -551,7 +628,7 @@ func (d *drawing) draw(o *Item, part bool) error {
 	}
 	if k != 8 {
 		style := i32(o.Raw, 11)
-		if style > 0 && style <= 31 && style != 1 && style != 5 && style != 6 {
+		if style > 0 && style <= 31 && style != 1 && style != 2 && style != 5 && style != 6 {
 			d.warn(d.lang.tr(msgLineStyle))
 		}
 	}
@@ -571,10 +648,24 @@ func (d *drawing) draw(o *Item, part bool) error {
 		if o.Tail[4] != 0 || o.Tail[11] != 0 || o.Tail[12] != 0 {
 			d.warn(d.lang.tr(msgLineDecoration))
 		}
+		// A loop may have coincident endpoints and still be a real path.
+		if allCoincident(pts) {
+			d.warn(d.lang.tr(msgZeroLine))
+			// A round end needs no direction. Two identical markers
+			// represent the same disk. An arrow would need a tangent.
+			for side, code := range o.Tail[5:7] {
+				if code == 5 {
+					width := max(.1, float64(i32(o.Raw, 3))/10)
+					d.disk(o, pts[0], 2*width, "SP_MARK", "dot_end", side)
+					break
+				}
+			}
+			return nil
+		}
 		t := &d.ent
 		if k == 12 && len(pts) == 4 {
 			d.start("SPLINE", layer, o, false)
-			t.put(100, "AcDbSpline", 70, 0, 71, 3, 72, 8, 73, 4, 74, 0)
+			t.put(100, "AcDbSpline", 210, 0, 220, 0, 230, 1, 70, 8, 71, 3, 72, 8, 73, 4, 74, 0)
 			for j := 0; j < 8; j++ {
 				t.put(40, j/4)
 			}
@@ -594,21 +685,27 @@ func (d *drawing) draw(o *Item, part bool) error {
 				d.warn(d.lang.tr(msgVertexCurve))
 			}
 		}
-		d.ends(o, pts)
+		return d.ends(o, pts)
 	case 2, 5:
-		if pts[0] == pts[len(pts)-1] {
-			pts = pts[:len(pts)-1]
-		}
-		if len(pts) < 3 {
+		if len(pts) < 3 || (len(pts) == 3 && pts[0] == pts[2]) {
 			return fmt.Errorf(d.lang.tr(msgPolygon), o.Pos)
+		}
+		pts = contour(pts, true)
+		if len(pts) == 1 {
+			d.warn(d.lang.tr(msgZeroLine))
+			return nil
 		}
 		if err := d.fill(o, pts, Point{}, 0); err != nil {
 			return err
 		}
 		if i32(o.Raw, 3) > 0 || o.Raw[2] != 0 {
-			d.poly(o, layer, pts, true, "outline")
+			d.poly(o, layer, pts, len(pts) > 2, "outline")
 		}
 	case 1:
+		if allCoincident(pts) {
+			d.warn(d.lang.tr(msgZeroLine))
+			return nil
+		}
 		f := func(off int) float64 { return float64(math.Float32frombits(uint32(i32(o.Tail, off)))) }
 		center := Point{f(0), f(4)}.world(float64(d.sheet.H))
 		a := math.Abs(f(8) - f(12))
@@ -621,7 +718,8 @@ func (d *drawing) draw(o *Item, part bool) error {
 			sum += r
 		}
 		radius := sum / float64(len(pts))
-		if !full || hi-lo >= max(.001, radius*.0002) || radius <= 1e-7 {
+		pts = contour(pts, full)
+		if !full || hi-lo >= max(.001, radius*.0002) || radius <= 1e-7 || !hasArea(pts) {
 			radius = 0
 		}
 		if err := d.fill(o, pts, center, radius); err != nil {
@@ -683,6 +781,7 @@ func (d *drawing) emit(out io.Writer) error {
 		"@W@", num(w), "@H@", num(h), "@CX@", num(w/2), "@CY@", num(h/2),
 		"@PW@", num(w*1.1), "@PH@", num(h*1.1), "@VH@", num(max(h*1.07, w*.8)),
 		"@PAPER@", paper(d.sheet.W, d.sheet.H), "@NEXT@", d.id(),
+		"@NMASK@", strconv.Itoa(d.nmasks), "@NIMAGE@", strconv.Itoa(d.nimages), "@NDEF@", strconv.Itoa(len(d.defs)),
 		"@FINGERPRINTGUID@", guid(), "@VERSIONGUID@", guid(), "@TIME@", num(current),
 		"@GROUPDICT@", d.groups.String(), "@IMAGEDICT@", d.images.String(),
 		"@ENTITIES@", d.ent.String(), "@OBJECTS@", d.objects.String())

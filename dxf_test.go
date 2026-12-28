@@ -6,6 +6,7 @@ import (
 	"io"
 	"strings"
 	"testing"
+	"unicode/utf16"
 	"unicode/utf8"
 )
 
@@ -70,14 +71,15 @@ func TestDXFMetadataUTF8(t *testing.T) {
 func TestTextGroupByteLimit(t *testing.T) {
 	for _, s := range []string{strings.Repeat("a", 2048), strings.Repeat("a", 2049),
 		strings.Repeat("Щ", 1024) + "🔧", strings.Repeat("^", 1025), strings.Repeat("%", 2049),
-		strings.Repeat("Номиналы 5%%, U^2 🔧", 400)} {
+		strings.Repeat("Номиналы 5%%, U^2 🔧", 400), strings.Repeat("漢", 180),
+		strings.Repeat("ё", 124) + "е\u0308", strings.Repeat("👩‍🔧", 80), strings.Repeat("a", 124) + strings.Repeat("\u0308", 300)} {
 		spans := textSpans(s)
 		if strings.Join(spans, "") != s {
 			t.Fatal("lost text")
 		}
 		for _, part := range spans {
 			code := escapeLabel.Replace(part)
-			if !utf8.ValidString(code) || len(code) == 0 || len(code) > textTagBytes {
+			if !utf8.ValidString(code) || len(code) == 0 || len(code) > textTagBytes || len(utf16.Encode([]rune(code)))*2 > textTagBytes {
 				t.Fatalf("bad DXF TEXT, %d bytes", len(code))
 			}
 		}
@@ -89,7 +91,7 @@ func TestTextGroupByteLimit(t *testing.T) {
 			t.Fatal("incorrect split or missing warning")
 		}
 	}
-	if len(textSpans(strings.Repeat("a", 2048))) != 1 || len(textSpans(strings.Repeat("a", 2049))) != 2 {
+	if len(textSpans(strings.Repeat("a", 125))) != 1 || len(textSpans(strings.Repeat("a", 126))) != 2 || len(textSpans(strings.Repeat("漢", 83))) != 1 || len(textSpans(strings.Repeat("漢", 84))) != 2 {
 		t.Fatal("wrong split threshold")
 	}
 }
@@ -104,5 +106,14 @@ func TestLiteralFormulaAndMirror(t *testing.T) {
 	out := d.ent.String()
 	if !strings.Contains(out, "P=I^ 2 · R, 100%%%%%%\r\n") || !strings.Contains(out, " 71\r\n4\r\n 72\r\n5\r\n") {
 		t.Fatal("escaped text or mirror flag missing")
+	}
+}
+
+func TestTextSpanCombiningSequences(t *testing.T) {
+	for _, tail := range []string{"е\u0308", "👩‍🔧", "^2", "π\u0301"} {
+		spans := textSpans(strings.Repeat("X", 124) + tail)
+		if len(spans) != 2 || spans[1] != tail {
+			t.Fatalf("split sequence %q", spans)
+		}
 	}
 }

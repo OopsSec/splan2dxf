@@ -1,19 +1,22 @@
 package main
 
 import (
+	"bufio"
 	"bytes"
+	"crypto/sha256"
 	"errors"
 	"flag"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 )
 
 const title = "sPlan 8 → DXF"
-const version = "1.1.1"
+const version = "1.2.0"
 
 type result struct {
 	files        []string
@@ -23,10 +26,20 @@ type result struct {
 }
 type staged struct {
 	src, dest string
-	image     bool
+	info      os.FileInfo
+	digest    []byte
 }
 
 func (l language) load(path string) ([]byte, error) {
+	// Opening a FIFO can wait indefinitely for a writer. Check before
+	// opening, then validate the handle as the directory entry may change.
+	before, err := os.Stat(path)
+	if err != nil {
+		return nil, err
+	}
+	if !before.Mode().IsRegular() {
+		return nil, errors.New(l.tr(msgRegular))
+	}
 	f, err := os.Open(path)
 	if err != nil {
 		return nil, err
@@ -69,24 +82,97 @@ func (l language) names(root, base string, n int) ([]string, error) {
 	}
 	return nil, errors.New(l.tr(msgNoName))
 }
-func savePage(path string, d *drawing) error {
-	f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0644)
+
+// Finish the contents before publishing a file. On Windows os.Stat(path)
+// can defer looking up the file ID until os.SameFile, when MoveFileW has
+// already removed the source path. File.Stat records it from the open handle.
+func stageFile(src, dest string, write func(io.Writer) error) (staged, error) {
+	item := staged{src: src, dest: dest}
+	f, err := os.OpenFile(src, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0644)
+	if err != nil {
+		return item, err
+	}
+	sum := sha256.New()
+	// Stream potentially large DXF strings in bounded chunks. Passing
+	// MultiWriter.WriteString through would copy the entire string to hash it.
+	buf := bufio.NewWriterSize(struct{ io.Writer }{io.MultiWriter(f, sum)}, 64<<10)
+	if err = write(buf); err == nil {
+		err = buf.Flush()
+	}
+	if err == nil {
+		err = f.Sync()
+	}
+	if err == nil {
+		item.info, err = f.Stat()
+	}
+	if closeErr := f.Close(); err == nil {
+		err = closeErr
+	}
+	item.digest = sum.Sum(nil)
+	return item, err
+}
+
+// A failed later sheet must not delete a replacement or an in-place edit.
+// Size and timestamps alone miss equal-length edits on coarse filesystems.
+func (item staged) rollback() error {
+	now, err := os.Lstat(item.dest)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
 	if err != nil {
 		return err
 	}
-	defer f.Close()
-	if err = d.emit(f); err != nil {
+	if !now.Mode().IsRegular() || now.Size() != item.info.Size() || !os.SameFile(now, item.info) {
+		return nil
+	}
+	f, err := os.Open(item.dest)
+	if err != nil {
 		return err
 	}
-	if err = f.Sync(); err != nil {
+	sum := sha256.New()
+	_, err = io.Copy(sum, io.LimitReader(f, item.info.Size()+1))
+	if closeErr := f.Close(); err == nil {
+		err = closeErr
+	}
+	if err != nil || !bytes.Equal(sum.Sum(nil), item.digest) {
 		return err
 	}
-	return f.Close()
+	// Recheck the directory entry after reading, before removing it.
+	last, err := os.Lstat(item.dest)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if os.SameFile(now, last) && last.Size() == now.Size() && last.ModTime().Equal(now.ModTime()) {
+		return os.Remove(item.dest)
+	}
+	return nil
 }
+
+func (l language) publishAll(queue []staged) error {
+	for i, file := range queue {
+		if e := publish(file.src, file.dest); e != nil {
+			err := fmt.Errorf(l.tr(msgSaveError), file.dest, e)
+			for j := i - 1; j >= 0; j-- {
+				if undoErr := queue[j].rollback(); undoErr != nil {
+					err = errors.Join(err, undoErr)
+				}
+			}
+			return err
+		}
+	}
+	return nil
+}
+
 func convert(path, dir string) (result, error) {
 	return systemLanguage().convert(path, dir)
 }
-func (l language) convert(path, dir string) (res result, err error) {
+func (l language) convert(path, dir string) (result, error) {
+	return l.export(path, dir, false)
+}
+func (l language) export(path, dir string, archive bool) (res result, err error) {
 	if !strings.EqualFold(filepath.Ext(path), ".spl8") {
 		return res, errors.New(l.tr(msgBadExtension))
 	}
@@ -102,31 +188,35 @@ func (l language) convert(path, dir string) (res result, err error) {
 		dir = filepath.Dir(path)
 	}
 	if err = os.MkdirAll(dir, 0755); err != nil {
-		return res, err
+		return res, fmt.Errorf(l.tr(msgNoWrite), err)
 	}
 	base := strings.TrimSuffix(filepath.Base(path), filepath.Ext(path))
 	if base == "" {
 		base = "sPlan"
-	}
-	paths, err := l.names(dir, base, len(pages))
-	if err != nil {
-		return res, err
 	}
 	tmp, err := os.MkdirTemp(dir, ".sp8-")
 	if err != nil {
 		return res, fmt.Errorf(l.tr(msgNoWrite), err)
 	}
 	defer os.RemoveAll(tmp)
+	if archive {
+		return l.bundle(dir, tmp, base, pages)
+	}
+	paths, err := l.names(dir, base, len(pages))
+	if err != nil {
+		return res, err
+	}
 	bitmaps := map[string][]byte{}
 	res.notes = map[string]int{}
 	var queue []staged
 	for i, sheet := range pages {
 		d := &drawing{lang: l, sheet: sheet, next: 255, bitmaps: bitmaps, warnings: res.notes}
 		name := filepath.Join(tmp, fmt.Sprintf("%d.tmp", i))
-		if e := savePage(name, d); e != nil {
+		file, e := stageFile(name, paths[i], d.emit)
+		if e != nil {
 			return res, fmt.Errorf(l.tr(msgSheetError), i+1, e)
 		}
-		queue = append(queue, staged{name, paths[i], false})
+		queue = append(queue, file)
 		res.count += d.count
 		res.texts += d.ntext
 	}
@@ -144,33 +234,17 @@ func (l language) convert(path, dir string) (res result, err error) {
 			return res, e
 		}
 		source := filepath.Join(tmp, name)
-		if e := os.WriteFile(source, content, 0644); e != nil {
-			return res, e
-		}
-		queue = append(queue, staged{source, target, true})
-	}
-	// Publish only after all pages are converted. On a failure roll back only
-	// files created by this call, never someone else's file or an edited DXF.
-	type ownFile struct {
-		path string
-		info os.FileInfo
-	}
-	var committed []ownFile
-	for _, file := range queue {
-		info, e := os.Stat(file.src)
-		if e == nil {
-			e = publish(file.src, file.dest)
-		}
+		image, e := stageFile(source, target, func(w io.Writer) error {
+			_, err := w.Write(content)
+			return err
+		})
 		if e != nil {
-			for _, c := range committed {
-				now, se := os.Stat(c.path)
-				if se == nil && os.SameFile(c.info, now) && now.Size() == c.info.Size() && now.ModTime().Equal(c.info.ModTime()) {
-					os.Remove(c.path)
-				}
-			}
-			return res, fmt.Errorf(l.tr(msgSaveError), file.dest, e)
+			return res, fmt.Errorf(l.tr(msgSaveError), target, e)
 		}
-		committed = append(committed, ownFile{file.dest, info})
+		queue = append(queue, image)
+	}
+	if err := l.publishAll(queue); err != nil {
+		return res, err
 	}
 	res.files = paths
 	res.bitmaps = len(bitmaps)
@@ -230,12 +304,6 @@ func (l language) expand(paths []string) ([]string, []string) {
 	}
 	return list, problems
 }
-func (l language) first(lines []string, n int) string {
-	if len(lines) <= n {
-		return strings.Join(lines, "\r\n")
-	}
-	return strings.Join(lines[:n], "\r\n") + fmt.Sprintf(l.tr(msgMore), len(lines)-n)
-}
 func compact(s string) string {
 	r := []rune(s)
 	if len(r) > 600 {
@@ -252,7 +320,15 @@ func runWithStreams(args []string, stdout, stderr io.Writer) int {
 	opts := flag.NewFlagSet("SPlan8ToDXF", flag.ContinueOnError)
 	opts.SetOutput(io.Discard)
 	quiet := opts.Bool("quiet", false, l.tr(msgQuiet))
-	dest := opts.String("o", "", l.tr(msgOutputFolder))
+	var dest string
+	opts.Func("o", l.tr(msgOutputFolder), func(value string) error {
+		if value == "" {
+			return os.ErrInvalid
+		}
+		dest = value
+		return nil
+	})
+	archive := opts.Bool("zip", false, l.tr(msgZipFlag))
 	ver := opts.Bool("version", false, l.tr(msgVersionFlag))
 	requested := opts.String("lang", "auto", l.tr(msgLangFlag))
 	help := opts.Bool("help", false, l.tr(msgHelpFlag))
@@ -269,6 +345,11 @@ func runWithStreams(args []string, stdout, stderr io.Writer) int {
 		}
 	}
 	parseErr := opts.Parse(args)
+	// flag stops at the first bad option. A later --quiet must still
+	// prevent an unattended invocation from waiting on a message box.
+	if parseErr != nil && (slices.Contains(args, "--quiet") || slices.Contains(args, "-quiet")) {
+		*quiet = true
+	}
 	l, valid := selectedLanguage(*requested, l)
 	if !valid {
 		message(l.tr(msgBadLanguage), true)
@@ -288,6 +369,11 @@ func runWithStreams(args []string, stdout, stderr io.Writer) int {
 		return 0
 	}
 	paths := opts.Args()
+	// A blank shell variable must never expand to the working directory.
+	if slices.Contains(paths, "") {
+		message(l.tr(msgMissingFile), true)
+		return 2
+	}
 	if len(paths) == 0 {
 		if *quiet {
 			message(l.tr(msgMissingFile), true)
@@ -303,22 +389,40 @@ func runWithStreams(args []string, stdout, stderr io.Writer) int {
 			return 0
 		}
 	}
-	if *dest != "" {
-		abs, e := filepath.Abs(*dest)
+	if dest != "" {
+		abs, e := filepath.Abs(dest)
 		if e != nil {
 			message(e.Error(), true)
 			return 1
 		}
-		*dest = abs
+		dest = abs
 	}
 	files, problems := l.expand(paths)
+	// Keep message boxes short but preserve every path and error in CLI logs.
+	list := func(lines []string, limit int) string {
+		if *quiet {
+			return strings.Join(lines, "\r\n")
+		}
+		shown := make([]string, min(limit, len(lines)))
+		for i := range shown {
+			shown[i] = compact(lines[i])
+		}
+		if len(shown) < len(lines) {
+			return strings.Join(shown, "\r\n") + fmt.Sprintf(l.tr(msgMore), len(lines)-len(shown))
+		}
+		return strings.Join(shown, "\r\n")
+	}
 	var created []string
 	warn := map[string]int{}
 	nimg, nfiles, total, labels := 0, 0, 0, 0
 	for _, file := range files {
-		r, e := l.convert(file, *dest)
+		r, e := l.export(file, dest, *archive)
 		if e != nil {
-			problems = append(problems, compact(filepath.Base(file)+" — "+e.Error()))
+			label := filepath.Base(file)
+			if *quiet {
+				label = file
+			}
+			problems = append(problems, label+" — "+e.Error())
 			continue
 		}
 		nfiles++
@@ -331,15 +435,17 @@ func runWithStreams(args []string, stdout, stderr io.Writer) int {
 		}
 	}
 	var parts []string
-	if len(created) == 1 {
-		parts = append(parts, l.tr(msgSaved)+compact(created[0]))
+	if *archive && len(created) > 0 {
+		parts = append(parts, fmt.Sprintf(l.tr(msgZipSaved), len(created))+list(created, 5))
+	} else if len(created) == 1 {
+		parts = append(parts, l.tr(msgSaved)+list(created, 1))
 	} else if len(created) > 1 {
-		parts = append(parts, fmt.Sprintf(l.tr(msgBatchSummary), nfiles, len(created))+l.first(created, 5))
+		parts = append(parts, fmt.Sprintf(l.tr(msgBatchSummary), nfiles, len(created))+list(created, 5))
 	}
 	if len(created) > 0 {
 		parts = append(parts, fmt.Sprintf(l.tr(msgCounts), total, labels))
 	}
-	if nimg > 0 {
+	if nimg > 0 && !*archive {
 		parts = append(parts, l.tr(msgKeepImages))
 	}
 	if len(warn) > 0 {
@@ -348,10 +454,10 @@ func runWithStreams(args []string, stdout, stderr io.Writer) int {
 			lines = append(lines, fmt.Sprintf("%s (%d)", why, n))
 		}
 		sort.Strings(lines)
-		parts = append(parts, l.tr(msgReview)+l.first(lines, 5))
+		parts = append(parts, l.tr(msgReview)+list(lines, 5))
 	}
 	if len(problems) > 0 {
-		parts = append(parts, l.tr(msgProblems)+l.first(problems, 4))
+		parts = append(parts, l.tr(msgProblems)+list(problems, 4))
 	}
 	message(strings.Join(parts, "\r\n\r\n"), len(problems) > 0)
 	if len(problems) > 0 {

@@ -245,11 +245,29 @@ func (r *splReader) bitmap() []byte {
 		r.fail(start, r.lang.tr(msgBMPBounds), w, h)
 		return nil
 	}
+	if !validBitmap(bmp) {
+		r.fail(start, r.lang.tr(msgBMPLayout))
+		return nil
+	}
 	r.pos += len(b) - src.Len()
 	return bmp
 }
 
+// Labels may be followed by an optional evaluated value. Carry the expected
+// next record through nested groups to distinguish it from unrelated bytes.
+type splBoundary uint8
+
+const (
+	splRecord splBoundary = iota
+	splFooter
+	splDesignator
+)
+
 func (r *splReader) items(n, depth int) []*Item {
+	return r.sequence(n, depth, splFooter)
+}
+
+func (r *splReader) sequence(n, depth int, after splBoundary) []*Item {
 	if r.err != nil {
 		return nil
 	}
@@ -263,7 +281,11 @@ func (r *splReader) items(n, depth int) []*Item {
 	}
 	items := make([]*Item, n)
 	for i := range items {
-		items[i] = r.item(depth, 0)
+		next := splRecord
+		if i == n-1 {
+			next = after
+		}
+		items[i] = r.item(depth, 0, next)
 		if r.err != nil {
 			return nil
 		}
@@ -271,8 +293,8 @@ func (r *splReader) items(n, depth int) []*Item {
 	return items
 }
 
-func (r *splReader) component(o *Item, depth int) {
-	tag, val := r.item(depth+1, -1), r.item(depth+1, -2)
+func (r *splReader) component(o *Item, depth int, after splBoundary) {
+	tag, val := r.item(depth+1, -1, after), r.item(depth+1, -2, after)
 	flags := r.take(4)
 	if r.err != nil {
 		return
@@ -298,7 +320,7 @@ func (r *splReader) component(o *Item, depth int) {
 	r.take(10)
 }
 
-func (r *splReader) item(depth, implicit int) *Item {
+func (r *splReader) item(depth, implicit int, after splBoundary) *Item {
 	if r.err != nil {
 		return nil
 	}
@@ -324,9 +346,13 @@ func (r *splReader) item(depth, implicit int) *Item {
 	}
 	if o.Kind == 6 || o.Kind == 7 {
 		n := r.count(r.lang.tr(msgGroupItems), 1, splMaxObjects)
-		o.Kids = r.items(n, depth+1)
+		next := after
+		if o.Kind == 7 {
+			next = splDesignator
+		}
+		o.Kids = r.sequence(n, depth+1, next)
 		if o.Kind == 7 && r.err == nil {
-			r.component(o, depth)
+			r.component(o, depth, after)
 		}
 		return o
 	}
@@ -409,7 +435,7 @@ func (r *splReader) item(depth, implicit int) *Item {
 		} else if o.Kind == -1 {
 			txt = r.text()
 		} else if splVariable.MatchString(txt) {
-			txt = r.resolvedOrLiteral(txt)
+			txt = r.resolvedOrLiteral(txt, after, o.Kind == -2)
 		}
 		o.Lines = []string{txt}
 	}
@@ -420,7 +446,7 @@ func (r *splReader) item(depth, implicit int) *Item {
 // have a second, resolved string. Do not consume the following record
 // unless a complete, plausible counted string is present. A component's
 // reference designator is different: its expansion is mandatory.
-func (r *splReader) resolvedOrLiteral(literal string) string {
+func (r *splReader) resolvedOrLiteral(literal string, after splBoundary, value bool) string {
 	if r.err != nil || len(r.data)-r.pos < 4 {
 		return literal
 	}
@@ -428,7 +454,13 @@ func (r *splReader) resolvedOrLiteral(literal string) string {
 	if n < 0 || n > splMaxUnits || n > (len(r.data)-r.pos-4)/2 {
 		return literal
 	}
-	b := r.data[r.pos+4 : r.pos+4+2*n]
+	end := r.pos + 4 + 2*n
+	// If consuming a putative expansion would destroy a valid record
+	// boundary, keep the literal. On a tie retain the previous text check.
+	if !after.matches(r.data[end:], value) && after.matches(r.data[r.pos:], value) {
+		return literal
+	}
+	b := r.data[r.pos+4 : end]
 	for i := 0; i < len(b); i += 2 {
 		c := binary.LittleEndian.Uint16(b[i:])
 		if c < 32 && c != '\t' {
@@ -436,6 +468,73 @@ func (r *splReader) resolvedOrLiteral(literal string) string {
 		}
 	}
 	return r.text()
+}
+
+// These probes read only fixed-size fields and lengths. They never allocate,
+// recursively decode a candidate, or advance the actual reader.
+func skipText(b []byte) []byte {
+	if len(b) < 4 {
+		return nil
+	}
+	n := i32(b, 0)
+	if n < 0 || n > splMaxUnits || n > (len(b)-4)/2 {
+		return nil
+	}
+	return b[4+2*n:]
+}
+
+func (next splBoundary) matches(b []byte, componentValue bool) bool {
+	if componentValue {
+		// Visibility flags, library name, template, numbering data,
+		// four extra caption fields and the final component IDs.
+		if len(b) < 4 {
+			return false
+		}
+		b = skipText(skipText(b[4:]))
+		if len(b) < 17 {
+			return false
+		}
+		b = b[17:]
+		for i := 0; i < 4; i++ {
+			b = skipText(b)
+		}
+		if len(b) < 10 {
+			return false
+		}
+		b = b[10:]
+	}
+	switch next {
+	case splFooter:
+		return len(b) >= 8 && string(b[:8]) == "\xff\xff\xff\xff\xff\xff\xff\xff"
+	case splDesignator:
+		// Implicit label = 23 header bytes, four points, text, font.
+		if len(b) < 55 {
+			return false
+		}
+		b = skipText(b[55:])
+		return len(b) >= 5 && int(b[4]) == i32(b, 0) && len(b) >= 5+int(b[4])
+	default:
+		return plausibleRecord(b)
+	}
+}
+
+func plausibleRecord(b []byte) bool {
+	if len(b) < 5 || b[0] < 1 || b[0] > 12 {
+		return false
+	}
+	switch b[0] {
+	case 6, 7:
+		last := i32(b, 1)
+		return last >= -1 && last < splMaxObjects && last < (len(b)-5)/5
+	case 1, 4, 5, 12:
+		if len(b) < 28 {
+			return false
+		}
+		last := i32(b, 24)
+		return last >= 1 && last < splMaxObjects && last < (len(b)-28)/8
+	default:
+		return len(b) >= 32
+	}
 }
 
 // Поля после имени листа. Одна и та же проверка используется и при выборе
@@ -491,9 +590,14 @@ func (r *splReader) footer(last bool) int {
 			if fallback == 0 {
 				fallback = size
 			}
+			// A shifted empty name may look like a name containing a
+			// single NUL. Prefer a clean candidate if both lengths fit.
+			if units == 1 && binary.LittleEndian.Uint16(r.data[next+4:]) == 0 {
+				continue
+			}
 			first := r.data[probe.pos:]
 			if (n == 0 && string(first[:8]) == "\xff\xff\xff\xff\xff\xff\xff\xff") ||
-				(n > 0 && first[0] >= 1 && first[0] <= 12) {
+				(n > 0 && plausibleRecord(first)) {
 				r.pos = next
 				return size
 			}

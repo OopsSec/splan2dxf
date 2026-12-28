@@ -12,6 +12,9 @@ needed. The app uses Russian on Russian-language Windows and English
 otherwise. For example, type SPlan8ToDXF.exe --lang en in cmd to change
 the language for one run.
 
+To share all sheets and images, run SPlan8ToDXF.exe --zip "Board.spl8"
+in Command Prompt. Extract the entire Board.zip before opening the DXF.
+
 Only supported sPlan 8 files work. Older .spl and .spl7 files are not
 readable. Output uses editable text with Arial substitution and millimetres
 at 1:1. Check lettering, curves, special line styles and masks before use.
@@ -29,6 +32,10 @@ The app does not verify circuit connections. The executable is unsigned.
 работает локально без установки. На русскоязычной Windows она выбирает
 русский язык, на остальных системах — английский. Команда
 SPlan8ToDXF.exe --lang ru в cmd включит русский язык на один запуск.
+
+Чтобы переслать листы вместе с картинками, в командной строке запустите
+SPlan8ToDXF.exe --zip "Плата.spl8". Перед открытием DXF распакуйте
+полученный архив Плата.zip целиком в отдельную папку.
 
 Поддерживаются известные варианты sPlan 8. Старые .spl и .spl7 не читаются.
 Масштаб модели 1:1, единицы — миллиметры. Надписи можно редактировать.

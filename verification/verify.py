@@ -5,11 +5,13 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import zipfile
+import zlib
 
 import ezdxf
 
 sys.dont_write_bytecode = True
-from fixtures import EDGE_TEXT, PIXEL, ROWS, malformed, valid
+from fixtures import EDGE_TEXT, PIXEL, ROWS, bitmap, integer, line, malformed, page, project, valid
 
 
 def check(ok, why):
@@ -97,8 +99,34 @@ def verify(path, source):
         check([v.dxf.linetype for v in (b, d, e)] == ["SP_DASH", "SP_DOT_5", "SP_DOT_6"],
               "Linetypes")
         check(f.dxf.lineweight == 60, "Line weight")
+    elif name == "ends":
+        by_role = {}
+        for e in items:
+            by_role.setdefault(e.get_xdata("SPLAN8")[2].value, []).append(e)
+        check(len(by_role["marker_mask"]) == 2, "Missing hollow marker masks")
+        circle, = by_role["open_circle"]
+        near(circle.dxf.center, (10.5, 190, 0))
+        near([circle.dxf.radius], [.6])
+        square, = by_role["open_square"]
+        check(square.closed and len(square) == 4, "Square outline")
+        filled, = by_role["filled_square"]
+        near(filled.dxf.vtx0, (9.9, 179.4, 0))
+        near(filled.dxf.vtx3, (11.1, 180.6, 0))
+        bar, = by_role["bar"]
+        near(bar.dxf.start, (30.1, 179.4, 0))
+        near(bar.dxf.end, (30.1, 180.6, 0))
+        a, b = by_role["reverse_arrow"]
+        near(a.dxf.vtx0, (12, 170, 0))
+        near(b.dxf.vtx0, (28, 170, 0))
+        wire = items[-1]
+        check(wire.dxf.linetype == "SP_DASH_2" and wire.dxf.flags & 128,
+              "Dashed line continuity")
+        near(doc.linetypes.get("SP_DASH_2").simplified_line_pattern(), (2.7, 1.2))
     elif name == "marks":
-        check(kinds.count("SOLID") == 4 and kinds.count("HATCH") == 4, "Marker count")
+        check(kinds.count("SOLID") == 3 and kinds.count("HATCH") == 4
+              and kinds.count("WIPEOUT") == 1, "Marker count")
+        arrow, = [e for e in items if e.get_xdata("SPLAN8")[2].value == "open_arrow"]
+        check(arrow.closed and len(arrow) == 3, "Hollow arrow outline")
         near(items[2].dxf.vtx0, (10, 180, 0))
         for e, center, radius in zip(items[-2:], ((40, 160), (52, 155)), (.6, 1.5)):
             check(e.dxf.layer == "SP_DOT", "Junction layer")
@@ -143,13 +171,17 @@ def verify(path, source):
     elif name == "literal":
         spans = {}
         for e in texts:
-            check(len(e.dxf.text.encode("utf-8")) <= 2048, "Oversized TEXT")
+            check(max(len(e.dxf.text.encode(k)) for k in ("utf-8", "utf-16-le")) <= 250,
+                  "Oversized TEXT")
             parts = spans.setdefault(e.get_xdata("SPLAN8")[0].value, [])
             if parts:
                 near(parts[-1].dxf.align_point, e.dxf.insert)
             parts.append(e)
         recovered = tuple("".join(e.plain_text() for e in parts) for parts in spans.values())
         check(recovered == EDGE_TEXT and kinds[-1] == "LINE", "Literal or split label changed")
+    elif name == "collapsed":
+        check(kinds == ["HATCH", "LINE"] and items[0].dxf.layer == "SP_MARK",
+              "Zero-length paths or missing round marker")
     elif name == "mirror":
         check(labels == ["ABC"] and texts[0].dxf.text_generation_flag == 4, "Reflected label")
     elif name == "empty":
@@ -186,16 +218,46 @@ def main():
                 verify(out / f"{name}.dxf", data)
             except Exception as exc:
                 raise RuntimeError(f"{name}: {exc}") from exc
+        # Validate the archive produced by the actual executable with a
+        # second ZIP implementation. All images must resolve after a move.
+        bundle = root / "bundles"
+        archive_src = src / "перенос.spl8"
+        raster = bitmap(zlib.compress(integer(len(PIXEL)) + PIXEL))
+        payload = project(page(line(), raster), page(raster, footer=104))
+        archive_src.write_bytes(payload)
+        args = [exe, "--quiet", "--zip", "-o", bundle, archive_src]
+        for _ in range(2):
+            subprocess.run(args, cwd=root, capture_output=True, check=True, timeout=30)
+        check({p.name for p in bundle.iterdir()} == {"перенос.zip", "перенос (2).zip"},
+              "Unexpected output files or missing repeated ZIP")
+        for index, file in enumerate(bundle.iterdir()):
+            moved = root / f"moved-{index}"
+            moved.mkdir()
+            with zipfile.ZipFile(file) as z:
+                check(z.testzip() is None and len(z.namelist()) == 3, "Archive contents or CRC")
+                for name in z.namelist():
+                    check(name and name == Path(name).name and name.endswith((".dxf", ".bmp")),
+                          "Unexpected ZIP entry")
+                    (moved / name).write_bytes(z.read(name))
+            image, = moved.glob("*.bmp")
+            check(image.read_bytes() == PIXEL, "Image content changed in ZIP")
+            for n in (1, 2):
+                _, entities = read_dxf(moved / f"Sheet_{n:03}.dxf", payload)
+                picture, = [e for e in entities if e.dxftype() == "IMAGE"]
+                check(picture.image_def.dxf.filename == image.name, "Broken archive reference")
+        check(archive_src.read_bytes() == payload, "Changed ZIP input")
         for name, data in bad.items():
             folder = root / name
             folder.mkdir()
             target = folder / "broken.spl8"
             target.write_bytes(data)
-            result = subprocess.run([exe, "--quiet", target], capture_output=True, cwd=folder, timeout=15)
-            check(result.returncode == 1, f"{name}: unexpected status {result.returncode}")
-            check(list(folder.iterdir()) == [target] and target.read_bytes() == data,
-                  f"{name}: changed input or left partial output")
-        print(f"PASS: {len(good)} projects, {len(expected)} audited DXFs, {len(bad)} rejected inputs")
+            for flags in ([], ["--zip"]):
+                result = subprocess.run([exe, "--quiet", *flags, target], capture_output=True,
+                                        cwd=folder, timeout=15)
+                check(result.returncode == 1, f"{name}: unexpected status {result.returncode}")
+                check(list(folder.iterdir()) == [target] and target.read_bytes() == data,
+                      f"{name}: changed input or left partial output")
+        print(f"PASS: {len(good)} projects, {len(expected)} audited DXFs, 2 ZIPs with 4 audited DXFs, {len(bad)} rejected inputs in both modes")
 
 
 if __name__ == "__main__":

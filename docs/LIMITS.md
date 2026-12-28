@@ -18,8 +18,9 @@ These limits apply to the converter. A project must meet all of them at once. Th
 | Estimated decoded data | 384 MiB |
 | Generated DXF sections per sheet, excluding the fixed template | 300 MiB |
 
-- Long labels are divided into adjacent editable TEXT entities, each with at most 2,048 encoded bytes of text. Review their spacing and any font substitutions before printing.
+- Long labels are divided into adjacent editable TEXT entities, each with at most 250 bytes of text in each of UTF-8 and UTF-16 after escaping. Review their spacing and any font substitutions before printing.
 - Keep BMP files next to the DXF when moving the drawing. Each sheet gets its own DXF. A failed project does not stop the other projects in the batch.
+- The optional `--zip` applies the same limits per input. It includes all numbered sheets and a single copy of each shared BMP. Extract each project into its own folder.
 - A folder includes its top-level drawings only. Long names may be shortened to leave space for sheet numbers and collision suffixes. The converter tries up to 9,999 sets of names. Operating system, filesystem and free space limits still apply.
 - If a file fails, check the sPlan version and the reported byte offset. For a bug report, please share a small, non-confidential reproduction in [Issues](https://github.com/aleksandrgapeev824/splan2dxf/issues).
 
@@ -41,7 +42,8 @@ These limits apply to the converter. A project must meet all of them at once. Th
 | Расчётный объём декодированных данных | 384 МиБ |
 | Формируемые секции DXF одного листа без постоянного шаблона | 300 МиБ |
 
-- Длинные надписи делятся на соседние редактируемые объекты TEXT. На текст каждого объекта отводится до 2 048 байт после кодирования. Перед печатью проверьте интервалы и замену шрифтов.
+- Длинные надписи делятся на соседние редактируемые объекты TEXT. На текст каждого объекта отводится до 250 байт после экранирования в каждой из кодировок UTF-8 и UTF-16. Перед печатью проверьте интервалы и замену шрифтов.
 - При переносе чертежа держите BMP рядом с DXF. Каждый лист сохраняется отдельно. Если один проект не удалось прочесть, обработка остальных файлов продолжится.
+- В режиме `--zip` действуют те же ограничения. В архив входят все листы проекта, каждое общее изображение хранится один раз. Распаковывайте разные проекты в отдельные папки.
 - При выборе папки обрабатываются файлы только на её верхнем уровне. Для номера листа и суффикса при совпадении имён программа может сократить длинное имя. Она проверяет до 9 999 вариантов. Действуют также ограничения ОС, файловой системы и свободного места.
 - При ошибке проверьте версию sPlan и указанную в сообщении позицию в файле. В [Issues](https://github.com/aleksandrgapeev824/splan2dxf/issues) можно приложить небольшой пример без конфиденциальных данных.

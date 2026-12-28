@@ -5,7 +5,6 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
-	"slices"
 	"strings"
 	"syscall"
 	"unicode/utf16"
@@ -125,15 +124,12 @@ func (l language) pickFiles() ([]string, error) {
 		}
 	}
 
-	// Один путь или каталог и несколько имён. Пробелы входят в имена.
 	var paths []string
-	for len(names) > 0 {
-		end := slices.Index(names, uint16(0))
-		if end <= 0 {
-			break
-		}
-		paths = append(paths, syscall.UTF16ToString(names[:end]))
-		names = names[end+1:]
+	for _, part := range selectionParts(names, int(ofn.fileOffset)) {
+		paths = append(paths, syscall.UTF16ToString(part))
+	}
+	if len(paths) == 0 {
+		return nil, fmt.Errorf("%s", l.tr(msgManyFiles))
 	}
 	if len(paths) > 1 {
 		dir := paths[0]

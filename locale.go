@@ -79,6 +79,7 @@ func (l language) help(exe string) string {
 		"",
 		"--lang en|ru   "+l.tr(msgLangFlag),
 		"--quiet        "+l.tr(msgQuiet),
+		"--zip          "+l.tr(msgZipFlag),
 		fmt.Sprintf("-o %-12s%s", l.tr(msgFolderArg), l.tr(msgOutputFolder)),
 		"--version      "+l.tr(msgVersionFlag),
 		"--help         "+l.tr(msgHelpFlag),
@@ -104,6 +105,9 @@ const (
 	msgEmptyFolder
 	msgMore
 	msgQuiet
+	msgZipFlag
+	msgZipName
+	msgZipSaved
 	msgOutputFolder
 	msgVersionFlag
 	msgAbout
@@ -126,6 +130,7 @@ const (
 	msgTextBox
 	msgMask
 	msgZeroLine
+	msgDegenerateFill
 	msgLineEnd
 	msgBMPDimensions
 	msgImageBox
@@ -153,6 +158,7 @@ const (
 	msgBMPDecode
 	msgBMPStream
 	msgBMPFormat
+	msgBMPLayout
 	msgBMPBounds
 	msgObjects
 	msgDepth
@@ -196,6 +202,9 @@ var messages = [messageCount][2]string{
 	msgSaveError:      {"Could not save %s (%w)", "не удалось сохранить %s (%w)"},
 	msgEmptyFolder:    {"No .spl8 files in “%s”", "В папке «%s» нет файлов .spl8"},
 	msgMore:           {"\r\n… and %d more", "\r\n… и ещё %d"},
+	msgZipFlag:        {"One ZIP per source with all DXF sheets and images", "Один ZIP на проект со всеми листами DXF и изображениями"},
+	msgZipName:        {"Could not find an unused ZIP filename", "Не найдено свободное имя для ZIP"},
+	msgZipSaved:       {"ZIP archives saved: %d. Extract all files before opening a DXF.\r\n", "Создано ZIP-архивов: %d. Перед открытием DXF распакуйте архив целиком.\r\n"},
 	msgQuiet:          {"Run without dialogs", "Работать без диалоговых окон"},
 	msgOutputFolder:   {"Output folder", "Папка для сохранения DXF"},
 	msgVersionFlag:    {"Show version", "Показать версию"},
@@ -218,7 +227,8 @@ var messages = [messageCount][2]string{
 	msgFontSize:       {"0x%X: invalid text size", "0x%X: неверный размер текста"},
 	msgTextBox:        {"0x%X: empty text frame", "0x%X: пустая рамка текста"},
 	msgMask:           {"0x%X: empty mask", "0x%X: пустая маска"},
-	msgZeroLine:       {"Line with a marker has zero length", "Нулевая длина линии с маркером"},
+	msgZeroLine:       {"Zero-length path omitted", "Пропущена линия нулевой длины"},
+	msgDegenerateFill: {"Skipped a fill with fewer than three non-collinear points", "Пропущена заливка без трёх неколлинеарных точек"},
 	msgLineEnd:        {"Unknown line ending %d", "Неизвестное окончание линии %d"},
 	msgBMPDimensions:  {"0x%X: invalid BMP dimensions", "0x%X: некорректный размер BMP"},
 	msgImageBox:       {"0x%X: empty image frame", "0x%X: пустая рамка изображения"},
@@ -245,6 +255,7 @@ var messages = [messageCount][2]string{
 	msgBMPLength:      {"invalid BMP length (%d bytes)", "недопустимая длина BMP (%d байт)"},
 	msgBMPDecode:      {"cannot decompress BMP (%v)", "ошибка распаковки BMP (%v)"},
 	msgBMPStream:      {"incorrect BMP size or damaged zlib stream", "неверный размер BMP или повреждённый поток zlib"},
+	msgBMPLayout:      {"invalid or unsupported BMP header, palette or pixel data", "повреждённые или неподдерживаемые данные BMP (заголовок, палитра или пиксели)"},
 	msgBMPFormat:      {"expected BMP, got an unknown image format", "вместо BMP обнаружено изображение неизвестного формата"},
 	msgBMPBounds:      {"invalid BMP dimensions (%d × %d)", "недопустимый размер BMP (%d × %d)"},
 	msgObjects:        {"cannot read %d objects", "невозможно прочитать %d объектов"},

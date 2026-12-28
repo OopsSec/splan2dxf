@@ -30,10 +30,10 @@ def head(kind, *, width=2, color=0, style=0, fill=0xffffff, clear=1, mode=0):
     return struct.pack("<BBBiiiiiB", kind, mode, clear, width, color, style, fill, 0, 0)
 
 
-def line(*pairs, kind=4, start=0, end=0, **kw):
+def line(*pairs, kind=4, start=0, end=0, size=0, **kw):
     pairs = pairs or ((150, 240), (365, 250))
     return (head(kind, **kw) + integer(len(pairs)-1) + points(*pairs)
-            + bytes(5) + bytes((start, end)) + bytes(14))
+            + bytes(5) + bytes((start, end, size)) + bytes(13))
 
 
 BOX = ((100, 100), (300, 100), (300, 150), (100, 150))
@@ -79,7 +79,8 @@ def bitmap(data):
 
 
 EDGE_TEXT = ("x < y > z", "Шина <1>", "P=I^2·R", "10^-3", "100%%", "%%D %%P",
-             "Щ" * 1023 + "🔧" + "4" * 1024)
+             "Щ" * 1023 + "🔧" + "4" * 1024, "A"*124 + "е\u0308", "Ш"*125,
+             "漢"*84, "A"*255, "Б"*256, "C"*257, "A"*124 + "^2")
 
 
 def valid():
@@ -88,6 +89,8 @@ def valid():
 
     yield "wire", single(line())
     yield "literal", single(*(label(s) for s in EDGE_TEXT), line())
+    yield "collapsed", single(line((100, 100), (100, 100)),
+                              line((150, 100), (150, 100), end=5), line())
     yield "mirror", single(label("ABC", ((100, 150), (300, 150), (300, 100), (100, 100))))
     yield "text", single(
         label("Секция № 2 — ΔU ± 5 мВ"),
@@ -101,6 +104,11 @@ def valid():
         *(label("Плата А1", face=s, color=0x4a6b19) for s in range(4)),
         line(color=0x563412), line(color=255, style=1), line(style=255),
         line(style=5), line(style=6), line(width=6))
+    yield "ends", single(
+        line((100, 200), (300, 200), start=4, end=8, size=2),
+        line((100, 300), (300, 300), start=9, end=10, size=2),
+        line((100, 400), (300, 400), (300, 400), start=11, end=11, size=2),
+        line((100, 500), (300, 500), (300, 600), width=3, style=2))
     yield "marks", single(
         line((0, 0), (100, 0), (100, 300), start=5, end=3),
         line((155, 208), (320, 200), start=1, end=2, width=5),
@@ -153,6 +161,14 @@ def malformed():
     yield "bad_zlib", project(page(bitmap(b"bad stream")))
     bad = PIXEL[:18] + integer(0) + PIXEL[22:]
     yield "bitmap_width", project(page(bitmap(zlib.compress(integer(len(bad)) + bad))))
+    for name, field, value in (("pixels", 18, 100000), ("offset", 10, 6000),
+                               ("planes", 26, 0), ("palette", 28, 8), ("bits", 28, 12)):
+        bmp = PIXEL[:field] + integer(value) + PIXEL[field+4:]
+        yield "bad_" + name, project(page(line()), page(bitmap(zlib.compress(integer(len(bmp)) + bmp))))
+    bmp = PIXEL[:2] + integer(57) + PIXEL[6:34] + integer(0) + PIXEL[38:-1]
+    yield "short_row", project(page(line()), page(bitmap(zlib.compress(integer(len(bmp)) + bmp))))
+    yield "flat_image", project(page(head(9) + points((1, 1), (2, 2), (3, 3), (4, 4))
+                                     + zlib.compress(integer(len(PIXEL)) + PIXEL) + bytes(4)))
     yield "broken_second", project(page(line()), page(head(4) + integer(-8)))
     yield "text_break", project(page(label("A\nB")))
     yield "empty_junction", project(page(head(8, mode=1, style=0) + points((100, 100))))

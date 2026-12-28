@@ -35,6 +35,14 @@ Existing files are preserved. A damaged second sheet stops that drawing before a
 
 **Scope.** The reader supports known uncompressed SPLAN80 layouts. Older `.spl` and `.spl7` files require conversion to sPlan 8 first. Unknown layouts can fail with a location in the file. Review fonts, special line endings, masks, arcs and ellipses before plotting. Some curves use their stored vertices. Electrical connectivity and component intelligence are outside the export. This project creates DXF only. [File and resource limits](docs/LIMITS.md#english).
 
+## Send a drawing to someone else
+
+Use `SPlan8ToDXF.exe --zip "Board.spl8"` in Command Prompt. It creates `Board.zip` with numbered DXF sheets and only the images those sheets need. The recipient should extract the whole archive to a new folder before opening the sheets. The source file stays on your computer.
+
+For drag and drop, make a shortcut to the EXE. In the shortcut's **Target** field, append a space and `--zip` after the closing quote. Drop drawings onto that shortcut for ZIP output or onto the EXE for individual DXFs.
+
+[Compatibility notes and checks before printing](docs/COMPATIBILITY.md#english)
+
 ## Command line
 
 In Windows Command Prompt, use `start /wait` to wait for the GUI executable. Put all options before input paths.
@@ -45,7 +53,8 @@ echo %ERRORLEVEL%
 ```
 
 - `--lang en` and `--lang ru` override language detection for this run. The default is Russian on Russian-language systems and English otherwise. Windows supplies the native button labels.
-- `--quiet` disables dialogs. `-o` selects the output folder. `--help` and `--version` work without input.
+- `--zip` creates one archive per project. Existing archives are kept.
+- `--quiet` disables dialogs and reports every output path and every error. `-o` selects the output folder. `--help` and `--version` work without input.
 - Exit status is 0 for success or cancelling the picker, 1 for a conversion or file error and 2 for invalid arguments.
 
 ## Build and test
@@ -59,7 +68,7 @@ go build -trimpath -o splan2dxf .
 ./splan2dxf --quiet -o output drawing.spl8
 ```
 
-The [optional DXF check](verification/README.md) generates 36 example projects locally and validates the output with ezdxf. It uses no personal drawings.
+The [optional DXF check](verification/README.md) generates 46 example projects locally and validates the output with ezdxf. It uses no personal drawings.
 
 ## Help improve compatibility
 

@@ -1,5 +1,23 @@
 # Changelog · История изменений
 
+## 1.2.0
+
+### English
+
+- Added `--zip` to package all sheets and shared images for transfer. Default drag and drop still writes individual DXFs.
+- Added open circles and squares, filled squares, end bars, reverse arrows and a longer dashed pattern. Hollow arrows now have outlines. Marker sizing remains approximate.
+- Fixed ambiguous component values, literal labels before groups, and unnamed sheet boundaries. Limited individual TEXT spans to 250 bytes in UTF-8 and UTF-16.
+- Fixed viewport layer and DXF class counts. Marked planar splines, filtered collapsed paths and degenerate fills, and validated BMP headers, pixel bounds and compressed rows.
+- Improved Windows multi-select and rollback after a late collision. `--quiet` prints complete lists of results and errors.
+
+### Русский
+
+- Добавлен режим `--zip` для пересылки листов и связанных изображений. При обычном перетаскивании по-прежнему создаются отдельные DXF.
+- Добавлены пустые окружности и квадраты, закрашенные квадраты, поперечные засечки, обратные стрелки и длинный штрих. Исправлены контуры незакрашенных стрелок. Размеры маркеров остаются приблизительными.
+- Исправлено чтение номиналов, подписей перед группами и границ безымянных листов. Текст каждого объекта TEXT ограничен 250 байтами в UTF-8 и UTF-16.
+- Исправлены слой видового экрана, счётчики классов и признаки плоских сплайнов. Добавлены обработка вырожденных фигур и проверка заголовков, пиксельных данных и сжатых строк BMP.
+- Исправлены множественный выбор и откат при конфликте файлов в Windows. Параметр `--quiet` выводит полный список результатов и ошибок.
+
 ## 1.1.1
 
 ### English

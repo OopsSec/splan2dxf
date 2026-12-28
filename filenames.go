@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"runtime"
+	"slices"
 	"strings"
 	"unicode/utf8"
 )
@@ -59,4 +60,33 @@ func extendedMovePath(path string) string {
 		return `\\?\` + path
 	}
 	return path
+}
+
+// In an Explorer-style OPENFILENAMEW selection, nFileOffset points inside
+// the first UTF-16 string for a single path, and past its terminator for
+// multiple filenames. Never interpret trailing buffer space as more paths.
+func selectionParts(buf []uint16, offset int) [][]uint16 {
+	first := slices.Index(buf, uint16(0))
+	if first <= 0 {
+		return nil
+	}
+	parts := [][]uint16{buf[:first]}
+	if offset < first {
+		return parts
+	}
+	if offset != first+1 {
+		return nil
+	}
+	buf = buf[offset:]
+	for {
+		n := slices.Index(buf, uint16(0))
+		if n < 0 || (n == 0 && len(parts) == 1) {
+			return nil
+		}
+		if n == 0 {
+			return parts
+		}
+		parts = append(parts, buf[:n])
+		buf = buf[n+1:]
+	}
 }
