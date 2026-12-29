@@ -29,7 +29,7 @@ def mm(*pairs):
 
 
 def wire(*pairs, ink=BLUE, width=6, end=0):
-    return spl.line(*mm(*pairs), width=width, color=ink, end=end, size=4 if end else 0)
+    return spl.line(*mm(*pairs), width=width, color=ink, end=end, size=2 if end else 0)
 
 
 def contact(x, y, r):
@@ -52,11 +52,11 @@ def group(*items):
 def indicator(value="330", name="Тест"):
     switch = group(
         contact(34, 26, 1.5), contact(54, 26, 1.5),
-        wire((35.3, 25.3), (53, 16), ink=INK, width=8),
+        wire((35.3, 25.3), (52, 15.6), ink=INK, width=8),
         caption("S1", 44, 10, 9, bold=True), caption("Ключ", 44, 37, 16))
     resistor = group(
         spl.head(2, width=7, color=INK, clear=0, fill=color("e5f1ff"))
-        + spl.points(*mm((72, 22), (96, 22), (96, 30), (72, 30), (72, 22)))
+        + spl.points(*mm((74, 22), (94, 22), (94, 30), (74, 30), (74, 22)))
         + bytes(31),
         caption("R1", 84, 10, 9, bold=True), caption(value + " Ω", 84, 37, 18))
     led = group(
@@ -65,11 +65,11 @@ def indicator(value="330", name="Тест"):
         wire((120, 49), (134, 49), ink=INK, width=8),
         wire((135, 40), (144, 31), ink=RED, width=5, end=2),
         wire((139, 45), (148, 36), ink=RED, width=5, end=2),
-        caption("VD1", 105, 41, 13, bold=True),
-        caption("Красный", 105, 50, 26, ink=RED))
+        caption("VD1", 127, 12, 13, bold=True),
+        caption("Красный", 105, 46, 26, ink=RED))
     sheet = spl.page(
-        wire((16, 26), (32.5, 26)), wire((55.5, 26), (72, 26)),
-        wire((96, 26), (127, 26), (127, 37)),
+        wire((16, 26), (32.5, 26)), wire((55.5, 26), (74, 26)),
+        wire((94, 26), (127, 26), (127, 37)),
         wire((127, 49), (127, 60), (16, 60)),
         contact(14, 26, 2), contact(14, 60, 2),
         caption("+5 В", 14, 16, 15, ink=BLUE, bold=True),

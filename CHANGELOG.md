@@ -1,5 +1,12 @@
 # Changelog · История изменений
 
+## 1.7.0
+
+- DXF output now respects the Model paper size, chained cubic Béziers and hidden outlines on filled shapes.
+- Fixed print selection during search, fitting rotated text, wheel zoom and failed file drops. Added a [printable A4 circuit](examples/README.md#english).
+- В DXF исправили размер бумаги на вкладке «Модель», составные кривые Безье и отключённые контуры залитых фигур.
+- В просмотрщике исправили сброс диапазона печати, обрезку надписей, смещение при увеличении и обработку ошибок при перетаскивании файла. Добавили [учебную схему на А4](examples/README.md#русский).
+
 ## 1.6.0
 
 ### English

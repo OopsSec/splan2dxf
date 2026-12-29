@@ -166,10 +166,15 @@ func (e *vectorEntity) render(b *strings.Builder, h float64, images *[]previewIm
 	case "SOLID":
 		path(p(10)+" "+p(11)+" "+p(13)+" "+p(12)+"Z", fill)
 	case "SPLINE":
-		if len(e.x) != 4 {
+		if !cubicChain(len(e.x)) {
 			return false
 		}
-		path(pt(e.x[0], e.y[0])+" C"+pt(e.x[1], e.y[1])+" "+pt(e.x[2], e.y[2])+" "+pt(e.x[3], e.y[3]), stroke)
+		point := func(i int) string { return pt(e.x[i], e.y[i]) }
+		b.WriteString(`<path d="M` + point(0))
+		for i := 1; i < len(e.x); i += 3 {
+			b.WriteString(" C" + point(i) + " " + point(i+1) + " " + point(i+2))
+		}
+		b.WriteString(`"` + stroke + `/>`)
 	case "TEXT":
 		width := math.Hypot(f[11]-f[10], f[21]-f[20])
 		transform := "translate(" + p(10) + ") rotate(" + n(-f[50]) + ")"

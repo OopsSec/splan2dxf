@@ -4,6 +4,9 @@
 *.[dD][wW][gG]
 *.[bB][mM][pP]
 *.[pP][dD][fF]
+!/examples/indicator.spl8
+!/examples/indicator.dxf
+!/examples/indicator.pdf
 .sp8-*/
 *.log
 *.bak

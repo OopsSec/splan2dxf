@@ -159,3 +159,118 @@ func TestDXFCollapsedCircleAndShortArc(t *testing.T) {
 		t.Fatal("collapsed points became a phantom circle, or the short arc acquired a fill")
 	}
 }
+
+// Both plot contexts use the original sheet in millimetres. AutoCAD reserves
+// plot type 5 for layout tabs. Model uses the corresponding drawing limits.
+func TestDXFPlotSettingsMatchSource(t *testing.T) {
+	for _, size := range [][2]int{{210, 297}, {297, 210}, {420, 297}, {841, 594}, {160, 80}, {367, 333}} {
+		w, h := size[0], size[1]
+		d := testDrawing(t, fixtureLine())
+		d.sheet.W, d.sheet.H = w, h
+		var out bytes.Buffer
+		if err := d.emit(&out); err != nil {
+			t.Fatal(err)
+		}
+		data := strings.Split(out.String(), "100\r\nAcDbPlotSettings\r\n")
+		if len(data) != 3 {
+			t.Fatalf("expected Model and Layout1 plot settings, got %d records", len(data)-1)
+		}
+		for i, ctx := range []struct{ name, area string }{{"Model", "2"}, {"Layout1", "5"}} {
+			body, rest, found := strings.Cut(data[i+1], "100\r\nAcDbLayout\r\n")
+			if !found || !strings.HasPrefix(rest, "  1\r\n"+ctx.name+"\r\n") {
+				t.Fatalf("missing %s layout", ctx.name)
+			}
+			lines := strings.Split(strings.TrimSuffix(body, "\r\n"), "\r\n")
+			fields := map[string]string{}
+			for j := 0; j+1 < len(lines); j += 2 {
+				fields[strings.TrimSpace(lines[j])] = lines[j+1]
+			}
+			for code, value := range map[string]string{
+				"4": paper(w, h), "40": "0.0", "41": "0.0", "42": "0.0", "43": "0.0",
+				"44": strconv.Itoa(w), "45": strconv.Itoa(h), "72": "1", "74": ctx.area,
+				"142": "1.0", "143": "1.0",
+			} {
+				if fields[code] != value {
+					t.Errorf("%dx%d %s plot code %s: got %q, want %q", w, h, ctx.name, code, fields[code], value)
+				}
+			}
+			flags, err := strconv.Atoi(fields["70"])
+			if err != nil || (flags&1024 != 0) != (ctx.name == "Model") || flags&128 == 0 {
+				t.Errorf("%s missing model/lineweight plot flags: %d", ctx.name, flags)
+			}
+		}
+	}
+}
+
+func TestDXFBezierChain(t *testing.T) {
+	// The repeated control point at the join is intentional.
+	pts := fixtureFloats(0, 0, 100, 0, 100, 200, 200, 200, 200, 200, 300, 100, 400, 200)
+	d := testDrawing(t, fixtureJoin(fixtureHeader(12), fixtureInt(6), pts, make([]byte, 21)))
+	if err := d.emit(io.Discard); err != nil {
+		t.Fatal(err)
+	}
+	if d.count != 1 || len(d.warnings) > 0 || !strings.Contains(d.ent.String(), "\r\nSPLINE\r\n") {
+		t.Fatalf("expected one spline, got %d entities, warnings %v", d.count, d.warnings)
+	}
+	const counts = " 71\r\n3\r\n 72\r\n11\r\n 73\r\n7\r\n 74\r\n0\r\n"
+	knots := strings.Repeat(" 40\r\n0\r\n", 4) + strings.Repeat(" 40\r\n1\r\n", 3) + strings.Repeat(" 40\r\n2\r\n", 4)
+	if !strings.Contains(d.ent.String(), counts+knots) {
+		t.Fatal("wrong cubic spline degree, control point count or knot vector")
+	}
+	if svg := d.previewSVG(maxPreviewBytes); !strings.Contains(svg, `d="M0 0 C10 0 10 20 20 20 C20 20 30 10 40 20"`) {
+		t.Fatalf("expected two connected cubic paths in preview, got %s", svg)
+	}
+}
+
+func TestDXFBezierKnotCountLimit(t *testing.T) {
+	// The first chain over the signed 16-bit knot limit must split at
+	// a shared endpoint. The extra entity must not introduce new markers.
+	const n = 32764
+	xy := make([]float32, 2*n)
+	for i := range n {
+		xy[i*2] = float32(i)
+	}
+	tail := make([]byte, 21)
+	tail[5], tail[6] = 5, 5
+	d := testDrawing(t, fixtureJoin(fixtureHeader(12), fixtureInt(n-1), fixtureFloats(xy...), tail))
+	if err := d.emit(io.Discard); err != nil {
+		t.Fatal(err)
+	}
+	s := d.ent.String()
+	if strings.Count(s, "\r\nSPLINE\r\n") != 2 || strings.Count(s, "\r\ndot_end\r\n") != 2 ||
+		!strings.Contains(s, " 72\r\n32765\r\n 73\r\n32761\r\n") ||
+		!strings.Contains(s, " 72\r\n8\r\n 73\r\n4\r\n") ||
+		!strings.Contains(s, " 10\r\n3276\r\n 20\r\n210\r\n 30\r\n0\r\n1001\r\nSPLAN8\r\n") ||
+		!strings.Contains(s, " 40\r\n1\r\n 10\r\n3276\r\n 20\r\n210\r\n") {
+		t.Fatal("curve split changed the endpoint, markers or knot count")
+	}
+}
+
+func TestDXFNoOutlinePreservesFill(t *testing.T) {
+	// Explicitly disabled borders can still carry a non-zero saved pen.
+	// The blue contour, red fill and white mask must remain independent.
+	for _, hide := range []byte{0, 1} {
+		header := func(kind byte, color int) []byte {
+			h := fixtureHeader(kind)
+			h[1], h[2] = hide, 0
+			copy(h[7:], fixtureInt(0xff0000))
+			copy(h[15:], fixtureInt(color))
+			return h
+		}
+		rect := fixtureJoin(header(2, 0xffffff), fixtureBox(), fixtureFloats(100, 100), make([]byte, 31))
+		tri := fixtureJoin(header(5, 255), fixtureInt(2), fixtureFloats(0, 0, 0, 40, 40, 0), make([]byte, 27))
+		circle := fixtureJoin(header(1, 255), fixtureInt(3), fixtureFloats(120, 100, 100, 120, 80, 100, 100, 80),
+			fixtureFloats(100, 100, 0, 0), make([]byte, 31))
+		d := testDrawing(t, rect, tri, circle)
+		if err := d.emit(io.Discard); err != nil {
+			t.Fatal(err)
+		}
+		s, svg := d.ent.String(), d.previewSVG(maxPreviewBytes)
+		borders := 3 * (1 - int(hide))
+		if d.count != 3+borders || strings.Count(s, "\r\noutline\r\n") != borders ||
+			strings.Count(s, "\r\nHATCH\r\n") != 2 || strings.Count(s, "\r\nWIPEOUT\r\n") != 1 ||
+			strings.Count(svg, `stroke="#0000ff"`) != borders || strings.Count(svg, `fill="#ff0000"`) != 2 {
+			t.Fatalf("noOutline=%d: fill or border changed, got %d objects: %s", hide, d.count, svg)
+		}
+	}
+}

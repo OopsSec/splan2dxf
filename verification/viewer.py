@@ -29,13 +29,12 @@ def pdf(tab):
     return pymupdf.open(stream=tab.pdf(prefer_css_page_size=True), filetype="pdf")
 
 
-def point(tab, x, y):
-    # Derive terminal positions from the known 160 x 80 demo, independent
-    # of the ruler's own coordinate and snapping code.
+def point(tab, x, y, width=160, height=80):
+    # Map fixture positions to the screen independently of the viewer.
     box = tab.locator("#drawing-image").bounding_box()
-    k = min(box["width"] / 160, box["height"] / 80)
-    return (box["x"] + box["width"] / 2 + (x - 80) * k,
-            box["y"] + box["height"] / 2 + (y - 40) * k)
+    k = min(box["width"] / width, box["height"] / height)
+    return (box["x"] + box["width"] / 2 + (x - width / 2) * k,
+            box["y"] + box["height"] / 2 + (y - height / 2) * k)
 
 
 def check_demo(tab, touch):
@@ -68,6 +67,28 @@ def check_demo(tab, touch):
     expect(tab.locator("#drawing")).to_be_visible()
     tab.click("#fit")
     assert tab.locator("#drawing").evaluate("d => d.scrollWidth <= d.clientWidth + 1")
+
+
+def check_wheel(tab):
+    tab.click("#measure")
+    tab.locator("#paper").scroll_into_view_if_needed()
+    x, y = map(round, point(tab, 14, 26))
+    tab.mouse.move(x, y)
+    image = tab.locator("#drawing-image")
+    start = image.bounding_box()
+    u = (x - start["x"]) / start["width"]
+    v = (y - start["y"]) / start["height"]
+    for step in range(1, 6):
+        tab.mouse.wheel(0, -120)
+        expect(tab.locator("#paper")).to_have_attribute("data-zoom", str(step))
+        box = image.bounding_box()
+        assert abs(box["x"] + u * box["width"] - x) < 1, (step, box)
+        assert abs(box["y"] + v * box["height"] - y) < 1, (step, box)
+        if step == 3:
+            tab.mouse.click(x, y)
+            expect(tab.locator("#start-point.snapped")).to_have_count(1)
+    tab.click("#fit")
+    tab.click("#measure")
 
 
 def check_project(tab):
@@ -120,6 +141,83 @@ def check_project(tab):
     expect(tab.locator("#print-output")).to_have_count(0)
 
 
+def check_search_fit(tab):
+    boxes = {
+        "Horizontal": ((100, 300), (2800, 300), (2800, 400), (100, 400)),
+        "Vertical": ((1300, 100), (1300, 2000), (1200, 2000), (1200, 100)),
+        "Small": ((500, 500), (550, 500), (550, 510), (500, 510)),
+    }
+    open_file(tab, project(*(page(label(s, box=box)) for s, box in boxes.items())))
+    for idx, (name, corners) in enumerate(boxes.items()):
+        tab.fill("#find-label", name)
+        tab.press("#find-label", "Enter")
+        expect(tab.locator("#match")).to_have_text("1 / 1")
+        expect(tab.locator("#sheet")).to_have_value(str(idx))
+        pane = tab.locator("#paper").bounding_box()
+        for u, v in corners:
+            x, y = point(tab, u / 10, v / 10, 297, 210)
+            assert pane["x"] <= x <= pane["x"] + pane["width"], (name, x, pane)
+            assert pane["y"] <= y <= pane["y"] + pane["height"], (name, y, pane)
+    assert tab.get_attribute("#paper", "data-zoom") != "0"
+    tab.click("#close")
+
+
+def check_print_selection(tab):
+    data = project(*(page(label(name)) for name in ("FIRST", "MIDDLE", "LAST")))
+    open_file(tab, data)
+    tab.fill("#print-range", "3,1")
+    tab.fill("#find-label", "MIDDLE")
+    expect(tab.locator("#sheet")).to_have_value("1")
+    expect(tab.locator("#print-range")).to_have_value("3,1")
+    with pdf(tab) as doc:
+        assert [p.get_text().strip() for p in doc] == ["LAST", "FIRST"]
+    tab.click("#compare")
+    tab.click("#diff-back")
+    expect(tab.locator("#print-range")).to_have_value("3,1")
+    tab.fill("#print-range", "*")
+    tab.select_option("#sheet", "2")
+    with pdf(tab) as doc:
+        assert [p.get_text().strip() for p in doc] == ["FIRST", "MIDDLE", "LAST"]
+    tab.fill("#print-range", "1,4")
+    tab.select_option("#sheet", "0")
+    expect(tab.locator("#print-sheet")).to_be_disabled()
+    open_file(tab, data, "other.spl8")
+    expect(tab.locator("#print-range")).to_have_value("")
+    tab.select_option("#sheet", "1")
+    with pdf(tab) as doc:
+        assert [p.get_text().strip() for p in doc] == ["MIDDLE"]
+    tab.click("#close")
+
+
+def check_drop(tab):
+    def drop(name, data):
+        transfer = tab.evaluate_handle("""([name, bytes]) => {
+            const files = new DataTransfer();
+            files.items.add(new File([Uint8Array.from(bytes)], name));
+            return files;
+        }""", [name, list(data)])
+        tab.dispatch_event("#paper", "drop", {"dataTransfer": transfer})
+        transfer.dispose()
+
+    tab.click("#demo")
+    if not tab.get_attribute("body", "data-viewer"):
+        tab.click("#view")
+    tab.wait_for_selector("#drawing[open]")
+    previous = tab.locator("#save-cad").get_attribute("href")
+    drop("bad.spl8", b"")
+    expect(tab.locator("#drawing")).to_be_hidden()
+    expect(tab.locator("#status.error")).to_be_visible()
+    expect(tab.locator("#previous a")).to_have_attribute("href", previous)
+    tab.click("#view")
+    expect(tab.locator("#save-cad")).to_have_attribute("href", previous)
+    drop("new.spl8", project(page(label("REPLACEMENT"))))
+    expect(tab.locator("#drawing[open] #drawing-file")).to_have_text("new.spl8")
+    expect(tab.locator("#save-cad")).not_to_have_attribute("href", previous)
+    with pdf(tab) as doc:
+        assert doc[0].get_text().strip() == "REPLACEMENT"
+    tab.click("#close")
+
+
 def check_label(tab, caption):
     # Read DXF group 1 from the downloaded TEXT, independently of the preview.
     with tab.expect_download() as received:
@@ -168,14 +266,17 @@ def check_offline(browser, root):
         tab.click("#close")
         tab.click("#demo")
         check_demo(tab, touch=False)
+        check_wheel(tab)
         expect(tab.locator("#encoding")).to_be_hidden()
         open_file(tab, project(page(label("Схема"))))
         expect(tab.locator("#drawing-file")).to_have_text("check.spl8")
         expect(tab.locator("#encoding")).to_be_hidden()
         check_label(tab, "Схема")
+        check_print_selection(tab)
+        check_drop(tab)
         tab.close()
         assert not errors, errors
-        print("PASS  Offline SPL7 encoding switch, SPL8 demo and file, DXF and PDF")
+        print("PASS  Offline SPL7 encoding, SPL8, DXF, PDF selections and file replacement")
 
 
 def main():
@@ -187,6 +288,12 @@ def main():
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"), args=["--disable-webgl"])
         try:
             check_offline(browser, root)
+            tab = browser.new_page()
+            tab.set_default_timeout(10000)
+            tab.goto(base)
+            check_drop(tab)
+            tab.close()
+            print("PASS  Converter dialog shows failed drops and opens the next valid file")
             for route, width in [("ru/otkryt-spl8/", 1280), ("de/spl8-oeffnen/", 375), ("spl8-viewer/", 320)]:
                 touch = width < 600
                 tab = browser.new_page(viewport={"width": width, "height": 820}, has_touch=touch)
@@ -195,9 +302,14 @@ def main():
                 tab.on("pageerror", lambda error: errors.append(str(error)))
                 tab.on("request", lambda req: errors.append(req.method) if req.method != "GET" or
                        not req.url.startswith((base, "data:", "blob:")) else None)
-                tab.goto(base + route + "#demo")
+                tab.goto(base + route + "#a4")
+                expect(tab.locator("#drawing[open] #drawing-file")).to_have_text("indicator.spl8")
+                with pdf(tab) as pages:
+                    assert len(pages) == 1 and "Светодиод красный" in pages[0].get_text()
+                tab.goto(base + route + "?test=demo#demo")
                 check_demo(tab, touch)
                 check_project(tab)
+                check_search_fit(tab)
                 tab.goto(base + route + "?test=variants#sheets")
                 tab.wait_for_selector("#drawing[open]")
                 tab.fill("#find-label", "680")

@@ -136,6 +136,7 @@ def build():
                 "site/print.js", "site/ruler.js",
                 "site/check.css", "site/check.js", "site/inspect.mjs",
                 "site/social.png", "site/viewer-card.png", "examples/demo.spl8", "examples/variants.spl8", "examples/demo.dxf",
+                "examples/indicator.spl8", "examples/indicator.dxf", "examples/indicator.pdf", "examples/indicator.svg",
                 "examples/demo.svg", "docs/splan2dxf-ru.png", "docs/splan2dxf-ru.svg", "NOTICES.txt", "LICENSE"):
         shutil.copyfile(src, OUT / Path(src).name)
     css = "\n".join(Path("site/" + name + ".css").read_text(encoding="utf-8") for name in ("site", "folder", "compare"))

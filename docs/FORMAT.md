@@ -22,15 +22,21 @@ Most records start with a 24-byte header including the type. Groups and componen
 
 Each sheet produces one DXF 2010 (`AC1024`). Model coordinates are `(x / 10, sheet_height_mm - y / 10)`. Entity XDATA under `SPLAN8` records the source offset, kind, role and subindex.
 
+Both tabs use the source sheet size in millimetres at 1:1. [Plot settings][plot] select drawing limits for Model and the layout for Layout1. [AutoCAD][area] only allows the latter in paper space. For a custom size, check the selected printer's paper list.
+
 | Type, decimal | Output and limits |
 | --- | --- |
-| 1 | Full circles use `CIRCLE`. Other arcs and ellipses retain sampled vertices. |
+| 1 | Circular outlines use `CIRCLE`. Other arcs and ellipses retain sampled vertices. |
 | 2, 5 | Rectangles and polygons use closed polylines, solid hatches or white-background masks as applicable. |
 | 3, 10, 11 | Editable `TEXT` with Arial substitution. Frame direction controls rotation. Row spacing and character widths are estimates. Blank rows keep their place. |
-| 4, 12 | Lines and polylines. Four-point Bézier curves use cubic splines. Marker sizes and some dash patterns are approximate. |
+| 4, 12 | Lines, polylines and cubic Bézier curves. Marker sizes and some dash patterns are approximate. |
 | 6, 7 | DXF groups. Hidden component labels go on an off, non-plotting layer. |
 | 8 | Filled junction dots. Electrical connectivity is not inferred. |
 | 9 | A length-prefixed BMP inside a zlib stream becomes an external `IMAGE` reference. Keep the BMP beside the DXF. |
+
+For filled shapes (1, 2, 5), the [first two bytes after the type][flags] are independent. With [`noOutline = 1`][pen] and `noFill = 0`, only the fill or mask is visible, even if the saved pen width is positive.
+
+Type 12 follows the [OpenLoch reader][bezier] convention. Each cubic segment adds two controls and an endpoint after the initial point. The converter writes a [`SPLINE`][spline] with triple interior knots. Chains longer than 10,920 segments split at a shared endpoint to keep the knot count within [16 bits][codes]. Incomplete chains fall back to straight segments.
 
 ### Extending support
 
@@ -56,15 +62,21 @@ Create a small synthetic record in [reader_test.go](../reader_test.go). Follow i
 
 Каждый лист сохраняется в отдельный DXF 2010 (`AC1024`). Координаты в пространстве модели вычисляются по формуле `(x / 10, высота_листа_мм - y / 10)`. В расширенных данных XDATA с именем `SPLAN8` сохраняются смещение исходной записи, тип, назначение и индекс элемента.
 
+На обеих вкладках задан исходный размер листа в миллиметрах и масштаб 1:1. В [параметрах печати][plot] для Model выбраны лимиты чертежа, для Layout1 — весь лист. Второй режим [AutoCAD][area] допускает только в пространстве листа. Для нестандартного формата проверьте список размеров бумаги у выбранного принтера.
+
 | Тип в десятичной записи | Результат и ограничения |
 | --- | --- |
-| 1 | Полная окружность становится `CIRCLE`. Для остальных дуг и эллипсов используются сохранённые вершины. |
+| 1 | Контур полной окружности становится `CIRCLE`. Для остальных дуг и эллипсов используются сохранённые вершины. |
 | 2, 5 | Для прямоугольников и многоугольников используются замкнутые полилинии, сплошная заливка или маска белого фона. |
 | 3, 10, 11 | Надписи остаются редактируемыми объектами `TEXT`. Шрифт заменяется на Arial. Поворот задаёт рамка. Ширина символов и межстрочный интервал приблизительны. Пустые строки сохраняют своё место. |
-| 4, 12 | Отрезки и полилинии. Кривые Безье с четырьмя точками становятся кубическими сплайнами. Размеры маркеров и часть штриховых линий воспроизводятся приблизительно. |
+| 4, 12 | Отрезки, полилинии и кубические кривые Безье. Размеры маркеров и часть штриховых линий воспроизводятся приблизительно. |
 | 6, 7 | Группы DXF. Скрытые подписи компонентов попадают на выключенный слой без печати. |
 | 8 | Точки соединения с заливкой. Конвертер не вычисляет электрические связи. |
 | 9 | Поток zlib содержит длину и данные BMP. В DXF создаётся внешняя ссылка `IMAGE`. Файл BMP нужно хранить рядом с чертежом. |
+
+У фигур с заливкой (1, 2, 5) [два байта после типа][flags] отдельно задают видимость контура и заливки. При [`noOutline = 1`][pen] и `noFill = 0` видна только заливка или маска, даже если сохранена ненулевая толщина линии.
+
+Запись типа 12 читается так же, как в [OpenLoch][bezier]. После начальной точки каждый сегмент задают две управляющие точки и конечная точка. В DXF получается [`SPLINE`][spline] с тройными внутренними узлами. Цепочки длиннее 10 920 сегментов делятся в общей точке, чтобы число узлов укладывалось в [16 бит][codes]. Неполные цепочки передаются отрезками.
 
 ### Как добавить поддержку объекта
 
@@ -92,3 +104,11 @@ Bytes 5 and 6 of the path tail specify the start and end shapes. Byte 7 selects 
 | 12 | Reverse hollow triangle / Обратный полый треугольник | WIPEOUT + LWPOLYLINE |
 
 [Geometry / Геометрия](../markers.go) · [Chart checks / Проверки размеров](../marker_test.go)
+
+[plot]: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-DXF/files/GUID-1113675E-AB07-4567-801A-310CDE0D56E9.htm
+[area]: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-ActiveX-Reference/files/GUID-8C7BADF4-C201-4554-9E23-76DC5A60D787.htm
+[flags]: https://github.com/denizkoekden/OpenLoch/blob/302b4239e5268c97eb66c2a51151b0284ec4b8af/src/formats/splan/records.cpp#L154-L156
+[pen]: https://github.com/denizkoekden/OpenLoch/blob/302b4239e5268c97eb66c2a51151b0284ec4b8af/src/formats/splan/splan.cpp#L146-L155
+[bezier]: https://github.com/denizkoekden/OpenLoch/blob/302b4239e5268c97eb66c2a51151b0284ec4b8af/src/formats/splan/splan.cpp#L190-L194
+[spline]: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-DXF/files/GUID-E1F884F8-AA90-4864-A215-3182D47A9C74.htm
+[codes]: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-DXF/files/GUID-2553CF98-44F6-4828-82DD-FE3BC7448113.htm

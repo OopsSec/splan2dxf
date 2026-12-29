@@ -48,6 +48,8 @@ for (const [lang, path] of Object.entries(routes)) {
   const guideEntry = entries.find(item => item.includes('<loc>' + guideURL + '</loc>'));
   assert.ok(guideEntry);
   assert.ok(guide.includes('rel="canonical" href="' + guideURL + '"'));
+  assert.ok(page.includes(views[lang] + '#a4"'));
+  assert.ok(view.includes('id="indicator"'));
   assert.ok(page.includes('href="' + guides[lang].slice(path.length) + '"'));
   assert.match(guide, /SPLAN80/);
   assert.match(guide, /QElectroTech/);
@@ -103,7 +105,7 @@ for (const source of [
   const hash = createHash("sha256").update(source).digest("base64");
   assert.ok(offline.includes("'sha256-" + hash + "'"), "Inline asset blocked by CSP");
 }
-for (const name of ["converter.wasm", "demo.spl8", "variants.spl8"]) {
+for (const name of ["converter.wasm", "demo.spl8", "variants.spl8", "indicator.spl8"]) {
   const id = name === "converter.wasm" ? "wasm" : name;
   const data = offline.split('id="data-' + id + '">')[1].split("</script>")[0];
   assert.ok(Buffer.from(data, "base64").equals(read(name)), "Stale offline asset " + name);
@@ -145,6 +147,16 @@ function checkResult(result, ext, count) {
   assert.equal(result.objects, 26 * count);
   assert.deepEqual(result.warnings, []);
 }
+const indicator = convert(read("indicator.spl8"), "ru");
+assert.ifError(indicator.error);
+assert.deepEqual(indicator.warnings, []);
+assert.equal(indicator.texts, 66);
+assert.equal(indicator.previews.length, 1);
+assert.equal(indicator.previews[0].width, 210);
+assert.equal(indicator.previews[0].height, 297);
+assert.equal(indicator.previews[0].svg, read("indicator.svg").toString());
+assert.equal(entities(indicator.data), entities(read("indicator.dxf")));
+console.log("PASS  A4 indicator, native DXF and browser SVG match");
 const variations = convert(read("variants.spl8"), "en");
 checkResult(variations, "zip", 3);
 for (const [i, value] of ["330", "470", "680"].entries()) {
@@ -323,6 +335,9 @@ console.log("PASS  Sheet comparison, duplicate objects, stacking, image and miss
 
 // The inspector reads the exported DXF itself, not the converter's counters.
 const {inspect} = await import(new URL("inspect.mjs", root));
+assert.deepEqual(inspect(indicator.data), {
+  model:162, text:66, hatches:4, masks:0, solids:6, groups:11, inserts:0, images:0, units:4
+});
 const known = {model:26, text:8, hatches:2, masks:0, solids:2, groups:3, inserts:0, images:0, units:4};
 for (const data of [single.data, read("demo.dxf"), ...drawings.values()]) {
   assert.deepEqual(inspect(data), known);

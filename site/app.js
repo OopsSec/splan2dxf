@@ -9,6 +9,7 @@
   const view = document.getElementById("view");
   const compareDemo = document.getElementById("compare-demo");
   const sampleSheet = document.getElementById("sample-sheet");
+  const indicator = document.getElementById("indicator");
   const variants = document.getElementById("variants");
   const cadMode = document.getElementById("librecad");
   const status = document.getElementById("status");
@@ -161,7 +162,7 @@
     return {pages:result.previews, encoding:result.encoding, warnings:result.warnings};
   };
 
-  async function convert(files, sample = "", encoding = "auto") {
+  async function convert(files, sample = "", encoding = "auto", reopen = false) {
     if (choose.disabled) return;
     if (download && previous.hidden) {
       download.textContent = copy.previous + " " + download.download + " ↓";
@@ -187,6 +188,7 @@
     if (compareDemo) compareDemo.disabled = true;
     if (sampleSheet) sampleSheet.disabled = true;
     if (variants) variants.disabled = true;
+    if (indicator) indicator.disabled = true;
     if (cadMode) cadMode.disabled = true;
     message("");
     status.append(phase, document.createElement("br"), progress, document.createElement("br"), cancel);
@@ -200,7 +202,7 @@
       }
       if (view) view.disabled = false;
       result.libreCAD = libreCAD;
-      showResult(result, sample || source?.name, source, encoding !== "auto");
+      showResult(result, sample || source?.name, source, reopen || encoding !== "auto");
       return Boolean(!result.error && result.previews?.length);
     } finally {
       if (view) view.disabled = false;
@@ -208,6 +210,7 @@
       choose.disabled = demo.disabled = false;
       if (sampleSheet) sampleSheet.disabled = false;
       if (variants) variants.disabled = false;
+      if (indicator) indicator.disabled = false;
       if (cadMode) cadMode.disabled = false;
     }
   }
@@ -221,6 +224,10 @@
     return convert(files);
   };
   demo.onclick = () => convert([], "demo.spl8");
+  if (indicator) {
+    indicator.disabled = false;
+    indicator.onclick = () => convert([], "indicator.spl8");
+  }
   if (variants) {
     variants.disabled = false;
     variants.onclick = () => convert([], "variants.spl8");
@@ -245,11 +252,17 @@
     if (!event.dataTransfer.types.includes("Files")) return;
     event.preventDefault();
     if (window.splanCompare?.active) return window.splanCompare.load(event.dataTransfer.files);
-    return convert(event.dataTransfer.files);
+    // A modal would hide errors and the cancel button behind the old sheet.
+    // Keep the previous result available and reopen only on a successful drop.
+    const dialog = document.getElementById("drawing");
+    const reopen = dialog?.open && !choose.disabled;
+    if (reopen) dialog.close();
+    return convert(event.dataTransfer.files, "", "auto", reopen);
   });
   choose.disabled = demo.disabled = false;
   // Only the bundled public examples can be opened through shared links.
   if (sampleSheet && location.hash === "#demo") demo.click();
+  if (indicator && location.hash === "#a4") indicator.click();
   if (variants && location.hash === "#sheets") variants.click();
   if (compareDemo && location.hash === "#compare") compareDemo.click();
 })();

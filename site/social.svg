@@ -1,105 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <title>splan2dxf · sPlan 8 → DXF · Web and Windows</title>
-  <defs>
-    <linearGradient id="icon" x1="0" y1="0" x2=".8" y2="1">
-      <stop stop-color="#134d7b"/><stop offset="1" stop-color="#082342"/>
-    </linearGradient>
-    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
-      <circle cx="8" cy="8" r=".76" fill="#ccdeef"/>
-    </pattern>
-    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
-      <path d="M0 32V0H32" stroke="#3c667e" fill="none" stroke-width="1.4"/>
-    </pattern>
-    <linearGradient id="fade">
-      <stop stop-color="#102d48"/><stop offset=".3" stop-color="#102d48"/>
-      <stop offset="1" stop-color="#102d48" stop-opacity=".49"/>
-    </linearGradient>
-    <path id="tick" d="M-6 6 6-6"/>
-  </defs>
-  <rect width="1200" height="630" fill="#102d48"/>
-  <rect width="1200" height="630" fill="url(#grid)"/>
-  <rect width="1200" height="630" fill="url(#fade)"/>
-
-  <!-- Project icon, from res/icon.svg -->
-  <g transform="translate(61 45) scale(.2734375)">
-    <rect x="5" y="5" width="246" height="246" rx="50" fill="url(#icon)" stroke="#4b7997" stroke-width="3"/>
-    <g stroke="#61edce" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none">
-      <path d="M44 68h32l20 22h103M125 90l26-33h34"/>
-      <circle cx="202" cy="90" r="11" fill="#113863"/>
-      <circle cx="194" cy="57" r="11" fill="#113863"/>
-      <circle cx="44" cy="68" r="11" fill="#113863"/>
-    </g>
-    <g fill="none" stroke="#fff" stroke-width="14" stroke-linejoin="round">
-      <path d="M43 135h18c35 0 35 65 0 65H43z"/>
-      <path d="M106 131l44 73M150 131l-44 73"/>
-      <path d="M176 207v-72h44M176 165h37"/>
-    </g>
-  </g>
-  <g fill="#fff" font-family="Inter, Arial, sans-serif">
-    <text x="149" y="91" font-size="34" font-weight="700" letter-spacing="-1.2">splan2dxf</text>
-    <g font-size="25" font-weight="500">
-      <text x="905" y="89">Web</text>
-      <text x="1029" y="89">Windows</text>
-    </g>
-    <g transform="translate(879 80)" stroke="#5ef1c8" stroke-width="2" fill="none">
-      <circle r="13"/><ellipse rx="6" ry="13"/><path d="M-13 0H13"/>
-    </g>
-    <path transform="translate(991 68)" d="M0 0h11v11H0zM13 0h11v11H13zM0 13h11v11H0zM13 13h11v11H13z" fill="#5ef1c8"/>
-    <g font-size="110" font-weight="800" letter-spacing="-5">
-      <text x="57" y="301">sPlan 8</text>
-      <text x="183" y="421" fill="#5ef1c8">DXF</text>
-    </g>
-    <path d="M71 381h77m-32-32 32 32-32 32" fill="none" stroke="#5ef1c8" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
-    <g font-size="30" font-weight="500" fill="#deecf9">
-      <text x="64" y="505">AutoCAD</text>
-      <circle cx="218" cy="495" r="3.2" fill="#5ef1c8"/>
-      <text x="242" y="505">1:1 mm</text>
-    </g>
-  </g>
-
-  <!-- Dimension lines at the scale of the 160 × 80 mm demonstration sheet. -->
-  <g fill="none" stroke="#5ef1c8" stroke-width="1.5">
-    <path d="M492 527v45m592-45v45m-606-16h255m110 0h255M1098 211h58m-58 296h58m-16-310v112m0 100v112"/>
-    <g stroke-width="3">
-      <use href="#tick" x="492" y="556"/><use href="#tick" x="1084" y="556"/>
-      <use href="#tick" x="1140" y="211"/><use href="#tick" x="1140" y="507"/>
-    </g>
-  </g>
-  <g fill="#5ef1c8" font-family="DM Mono, monospace" font-size="23" text-anchor="middle">
-    <text x="788" y="564">160 mm</text>
-    <text transform="translate(1148 359) rotate(-90)">80 mm</text>
-  </g>
-  <rect x="492" y="211" width="592" height="296" rx="12" fill="#fff"/>
-  <rect x="492" y="211" width="592" height="296" rx="12" fill="url(#dots)"/>
-  <!-- Converted drawing geometry from examples/demo.svg. -->
-  <g transform="translate(492 211) scale(3.7)">
-    <g stroke-linecap="round" stroke-linejoin="round" font-family="Arial, Liberation Sans, sans-serif">
-      <path d="M16,26 L32.5,26" stroke="#1164bc" stroke-width="0.6" fill="none"/>
-      <path d="M55.5,26 L72,26" stroke="#1164bc" stroke-width="0.6" fill="none"/>
-      <polyline points="96,26 127,26 127,37" stroke="#1164bc" stroke-width="0.6" fill="none"/>
-      <polyline points="127,49 127,60 16,60" stroke="#1164bc" stroke-width="0.6" fill="none"/>
-      <circle cx="14" cy="26" r="2" stroke="#193554" stroke-width="0.7" fill="none"/>
-      <circle cx="14" cy="60" r="2" stroke="#193554" stroke-width="0.7" fill="none"/>
-      <text x="6.98" y="17.6" fill="#1164bc" font-weight="700" font-size="5.94286" textLength="14.04" lengthAdjust="spacingAndGlyphs">+5 В</text>
-      <text x="6.98" y="71.6" fill="#1164bc" font-weight="700" font-size="5.94286" textLength="14.04" lengthAdjust="spacingAndGlyphs">GND</text>
-      <circle cx="34" cy="26" r="1.5" stroke="#193554" stroke-width="0.7" fill="none"/>
-      <circle cx="54" cy="26" r="1.5" stroke="#193554" stroke-width="0.7" fill="none"/>
-      <path d="M35.3,25.3 L53,16" stroke="#193554" stroke-width="0.8" fill="none"/>
-      <text x="39.98" y="11.6" fill="#193554" font-weight="700" font-size="5.94286" textLength="8.04" lengthAdjust="spacingAndGlyphs">S1</text>
-      <text x="36.48" y="38.6" fill="#193554" font-weight="400" font-size="5.94286" textLength="15.04" lengthAdjust="spacingAndGlyphs">Ключ</text>
-      <polygon points="72,22 96,22 96,30 72,30" fill="#e5f1ff"/>
-      <polygon points="72,22 96,22 96,30 72,30" stroke="#193554" stroke-width="0.7" fill="none"/>
-      <text x="79.98" y="11.6" fill="#193554" font-weight="700" font-size="5.94286" textLength="8.04" lengthAdjust="spacingAndGlyphs">R1</text>
-      <text x="75.48" y="38.6" fill="#193554" font-weight="400" font-size="5.94286" textLength="17.04" lengthAdjust="spacingAndGlyphs">330 Ω</text>
-      <polygon points="120,37 134,37 127,49" fill="#d53838"/>
-      <polygon points="120,37 134,37 127,49" stroke="#d53838" stroke-width="0.6" fill="none"/>
-      <path d="M120,49 L134,49" stroke="#193554" stroke-width="0.8" fill="none"/>
-      <path d="M135,40 L144,31" stroke="#d53838" stroke-width="0.5" fill="none"/>
-      <polygon points="144,31 141.921,34.578 140.422,33.0789" fill="#d53838"/>
-      <path d="M139,45 L148,36" stroke="#d53838" stroke-width="0.5" fill="none"/>
-      <polygon points="148,36 145.921,39.578 144.422,38.0789" fill="#d53838"/>
-      <text x="98.98" y="42.6" fill="#193554" font-weight="700" font-size="5.94286" textLength="12.04" lengthAdjust="spacingAndGlyphs">VD1</text>
-      <text x="92.48" y="51.6" fill="#d53838" font-weight="400" font-size="5.94286" textLength="25.04" lengthAdjust="spacingAndGlyphs">Красный</text>
-    </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Liberation Sans,Arial,sans-serif" fill="#142b3a">
+  <title>sPlan to DXF / Схемы sPlan в DXF</title>
+  <rect width="1200" height="630" fill="#fff"/>
+  <path fill="#f5f7f8" d="M24 24H572V606H24Z"/>
+  <path d="M24 24H1176V606H24ZM572 24V606M24 508H1176M807 508V606M1038 508V606" fill="none" stroke="#142b3a" stroke-width="2"/>
+  <path d="M68 100H147" stroke="#006c5a" stroke-width="7"/>
+  <text x="66" y="239" font-size="71" font-weight="700" letter-spacing="-2">sPlan to DXF</text>
+  <text x="68" y="308" font-size="33">Editable AutoCAD drawings</text>
+  <text x="68" y="357" font-size="32" fill="#006c5a">Схемы sPlan в DXF</text>
+  <g transform="translate(596,36) scale(3.36) translate(-26,-22)" font-family="Liberation Sans,Arial,sans-serif" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="36" cy="42" r="1.5" stroke="#000000" stroke-width="0.4" /><text transform="translate(31.5 35.61538) rotate(-0)" font-size="4.86111" textLength="9" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#000000">XT1</text><text transform="translate(31 51.61538) rotate(-0)" font-size="4.86111" textLength="10" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#000000">+5 В</text><circle cx="36" cy="144" r="1.5" stroke="#000000" stroke-width="0.4" /><text transform="translate(31.5 137.61539) rotate(-0)" font-size="4.86111" textLength="9" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#000000">XT2</text><text transform="translate(31 153.61539) rotate(-0)" font-size="4.86111" textLength="10" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#000000">0 В</text><path d="M37.5 42 55 42 55 120" stroke="#000000" stroke-width="0.4" /><path d="M37.5 144 180 144 180 42" stroke="#000000" stroke-width="0.4" /><path d="M55 42 L71 42" stroke="#000000" stroke-width="0.4" /><path d="M71 42 L80 36.80385" stroke="#000000" stroke-width="0.4" /><text transform="translate(71 31.61538) rotate(-0)" font-size="4.86111" textLength="9" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#000000">SA1</text><path d="M80 42 L105 42" stroke="#000000" stroke-width="0.4" /><path d="M105 40 115 40 115 44 105 44 105 40" stroke="#000000" stroke-width="0.4" /><text transform="translate(106.9 31.61538) rotate(-0)" font-size="4.86111" textLength="6.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#000000">R1</text><text transform="translate(106 51.61538) rotate(-0)" font-size="4.86111" textLength="8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#000000">330</text><path d="M115 42 L144 42" stroke="#000000" stroke-width="0.4" /><path d="M144 39 150 42 144 45 144 39" stroke="#000000" stroke-width="0.4" /><path d="M150 39 L150 45" stroke="#000000" stroke-width="0.4" /><path d="M144 42 L150 42" stroke="#000000" stroke-width="0.4" /><path d="M146 38 L150 34" stroke="#000000" stroke-width="0.4" /><path d="M150 34 148.76256 36.12839 147.87161 35.23744 147.87161 35.23744Z" fill="#000000" /><path d="M149 38 L153 34" stroke="#000000" stroke-width="0.4" /><path d="M153 34 151.76256 36.12839 150.87161 35.23744 150.87161 35.23744Z" fill="#000000" /><text transform="translate(142.5 31.61538) rotate(-0)" font-size="4.86111" textLength="9" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#000000">HL1</text><path d="M150 42 L180 42" stroke="#000000" stroke-width="0.4" /><path d="M55 81 L71 81" stroke="#000000" stroke-width="0.4" /><path d="M71 81 L80 75.80385" stroke="#000000" stroke-width="0.4" /><text transform="translate(71 70.61538) rotate(-0)" font-size="4.86111" textLength="9" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#000000">SA2</text><path d="M80 81 L105 81" stroke="#000000" stroke-width="0.4" /><path d="M105 79 115 79 115 83 105 83 105 79" stroke="#000000" stroke-width="0.4" /><text transform="translate(106.9 70.61538) rotate(-0)" font-size="4.86111" textLength="6.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#000000">R2</text><text transform="translate(106 90.61538) rotate(-0)" font-size="4.86111" textLength="8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#000000">330</text><path d="M115 81 L144 81" stroke="#000000" stroke-width="0.4" /><path d="M144 78 150 81 144 84 144 78" stroke="#000000" stroke-width="0.4" /><path d="M150 78 L150 84" stroke="#000000" stroke-width="0.4" /><path d="M144 81 L150 81" stroke="#000000" stroke-width="0.4" /><path d="M146 77 L150 73" stroke="#000000" stroke-width="0.4" /><path d="M150 73 148.76256 75.12839 147.87161 74.23744 147.87161 74.23744Z" fill="#000000" /><path d="M149 77 L153 73" stroke="#000000" stroke-width="0.4" /><path d="M153 73 151.76256 75.12839 150.87161 74.23744 150.87161 74.23744Z" fill="#000000" /><text transform="translate(142.5 70.61538) rotate(-0)" font-size="4.86111" textLength="9" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#000000">HL2</text><path d="M150 81 L180 81" stroke="#000000" stroke-width="0.4" /><path d="M55 120 L71 120" stroke="#000000" stroke-width="0.4" /><path d="M71 120 L80 114.80385" stroke="#000000" stroke-width="0.4" /><text transform="translate(71 109.61539) rotate(-0)" font-size="4.86111" textLength="9" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#000000">SA3</text><path d="M80 120 L105 120" stroke="#000000" stroke-width="0.4" /><path d="M105 118 115 118 115 122 105 122 105 118" stroke="#000000" stroke-width="0.4" /><text transform="translate(106.9 109.61539) rotate(-0)" font-size="4.86111" textLength="6.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#000000">R3</text><text transform="translate(106 129.61539) rotate(-0)" font-size="4.86111" textLength="8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#000000">330</text><path d="M115 120 L144 120" stroke="#000000" stroke-width="0.4" /><path d="M144 117 150 120 144 123 144 117" stroke="#000000" stroke-width="0.4" /><path d="M150 117 L150 123" stroke="#000000" stroke-width="0.4" /><path d="M144 120 L150 120" stroke="#000000" stroke-width="0.4" /><path d="M146 116 L150 112" stroke="#000000" stroke-width="0.4" /><path d="M150 112 148.76256 114.12839 147.87161 113.23744 147.87161 113.23744Z" fill="#000000" /><path d="M149 116 L153 112" stroke="#000000" stroke-width="0.4" /><path d="M153 112 151.76256 114.12839 150.87161 113.23744 150.87161 113.23744Z" fill="#000000" /><text transform="translate(142.5 109.61539) rotate(-0)" font-size="4.86111" textLength="9" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#000000">HL3</text><path d="M150 120 L180 120" stroke="#000000" stroke-width="0.4" /><circle cx="55" cy="42" r="0.75" fill="#000000" /><circle cx="55" cy="81" r="0.75" fill="#000000" /><circle cx="180" cy="81" r="0.75" fill="#000000" /><circle cx="180" cy="120" r="0.75" fill="#000000" /></g>
+  <g font-size="29" font-family="Liberation Mono,monospace">
+    <text x="68" y="568">splan2dxf  /  GitHub</text>
+    <text x="617" y="568">.spl8</text>
+    <text x="830" y="568">.spl7 beta</text>
+    <text x="1079" y="568" font-weight="700">DXF</text>
   </g>
 </svg>

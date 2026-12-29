@@ -32,12 +32,15 @@ def main():
     parser.add_argument("--pythonpath", help="override PYTHONPATH for the two extensions only")
     parser.add_argument("--svg", type=Path, default=EXAMPLES / "demo.svg",
                         help="optional comparison input, such as the demo saved from the viewer")
+    parser.add_argument("--dxf", type=Path, help="matching direct DXF (default: demo.dxf or indicator.dxf)")
     args = parser.parse_args()
+    example = "indicator" if args.svg.resolve() == (EXAMPLES / "indicator.svg").resolve() else "demo"
+    direct = args.dxf or EXAMPLES / (example + ".dxf")
     env = os.environ.copy()
     if args.pythonpath is not None:
         env["PYTHONPATH"] = args.pythonpath
 
-    rows = [("demo.dxf", counts((EXAMPLES / "demo.dxf").read_bytes()))]
+    rows = [(direct.name, counts(direct.read_bytes()))]
     for name in ("dxf12_outlines.py", "dxf_outlines.py"):
         script = args.extensions / name
         if not script.is_file():

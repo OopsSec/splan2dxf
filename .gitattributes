@@ -3,6 +3,6 @@
 *.syso binary
 *.png binary
 *.in text eol=lf
-examples/demo.spl8 binary
-examples/variants.spl8 binary
-examples/demo.dxf binary
+examples/*.spl8 binary
+examples/*.dxf binary
+examples/*.pdf binary

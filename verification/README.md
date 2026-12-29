@@ -56,6 +56,18 @@ python verification/compare_svg.py --python /usr/bin/python3 --extensions /usr/s
 
 Укажите свои пути к Python с зависимостями Inkscape и к каталогу расширений. Параметр `--pythonpath` задаёт каталог модулей только для двух дочерних процессов. До аудита ezdxf насчитал в исходном DXF **8 объектов TEXT в модели и 3 группы GROUP**. После обработки SVG расширениями R12 (`dxf12_outlines.py`) и R14 (`dxf_outlines.py`) оба значения в каждом файле равны **нулю**. Результат относится только к этому примеру и этим настройкам.
 
+## A4 · QElectroTech
+
+With ezdxf installed, pass the directory containing `splan8.py` and `splan_analysis.py` from [QElectroTech, revision 53014f4][qet]. The test reads [indicator.spl8](../examples/indicator.spl8) with QET and checks the matching DXF for geometry, lineweights, labels and groups. The tolerance is 0.00001 mm. The eight nets with terminals are checked in the source schematic only.
+
+Установите ezdxf и укажите каталог с модулями `splan8.py` и `splan_analysis.py` из [QElectroTech, ревизия 53014f4][qet]. Тест читает [indicator.spl8](../examples/indicator.spl8) через QET и сверяет геометрию, толщины линий, надписи и группы с DXF. Допуск составляет 0,00001 мм. Восемь цепей с выводами проверяются только в исходной схеме.
+
+```sh
+python verification/qet.py ../qelectrotech-source-mirror/tools/splan_import
+```
+
+[qet]: https://github.com/qelectrotech/qelectrotech-source-mirror/tree/53014f48c6d0643aa807f856b0c6da5eadcc5363/tools/splan_import
+
 ## Browser
 
 Optional local check of the built site. In a separate Python environment with Playwright and PyMuPDF, run the following from the repository root. If you have Chromium, set the CHROMIUM environment variable to its executable path and skip the browser installation.

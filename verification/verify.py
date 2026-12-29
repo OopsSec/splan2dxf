@@ -44,11 +44,16 @@ def read_dxf(path, source):
             "three_003": (367, 333)}.get(path.stem, (297, 210))
     near(doc.header["$EXTMIN"], (0, 0, 0))
     near(doc.header["$EXTMAX"], (w, h, 0))
+    near(doc.header["$LIMMIN"], (0, 0))
+    near(doc.header["$LIMMAX"], (w, h))
+    model = doc.modelspace()
     layout = doc.layout()
-    near((layout.dxf.paper_width, layout.dxf.paper_height), (w, h))
+    for space, area in ((model, 2), (layout, 5)):
+        near((space.dxf.paper_width, space.dxf.paper_height), (w, h))
+        check(space.dxf.plot_type == area, f"Wrong plot area for {space.name}")
     viewport, = layout.query('VIEWPORT[layer=="SP_VIEW"]')
     near((viewport.dxf.width, viewport.dxf.height, viewport.dxf.view_height), (w, h, h))
-    entities = list(doc.modelspace())
+    entities = list(model)
     for e in entities:
         check(e.dxf.layer in doc.layers, f"Unknown layer {e.dxf.layer}")
         address, kind, role, index, *_ = [tag.value for tag in e.get_xdata("SPLAN8")]

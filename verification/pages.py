@@ -143,7 +143,7 @@ def audit(root):
                         edges[path].add(target)
                     dest = pages[target]
                     # These fragments start the bundled examples via app.js.
-                    command = "drawing" in dest.ids and fragment in {"demo", "sheets", "compare"}
+                    command = "drawing" in dest.ids and fragment in {"demo", "sheets", "compare", "a4"}
                     check(not fragment or fragment in dest.ids or command, f"missing anchor {ref!r}")
         except ValueError as exc:
             raise ValueError(f"{url}: {exc}") from exc

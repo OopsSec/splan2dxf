@@ -125,7 +125,6 @@
     clear();
     button.hidden = !pages;
     group.hidden = !pages || pages.length < 2;
-    range.value = "";
     range.oninput = null;
     if (!pages) return;
     range.oninput = () => {

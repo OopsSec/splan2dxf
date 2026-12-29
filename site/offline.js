@@ -1,4 +1,4 @@
-// Only the bundled templates and the two public examples can be selected.
+// Only the bundled templates and the public examples can be selected.
 "use strict";
 (() => {
   const supported = ["en", "ru", "de"];

@@ -533,6 +533,35 @@ func (d *drawing) poly(o *Item, layer string, pts []Point, closed bool, role str
 	}
 	d.end(o, role, 0)
 }
+
+func cubicChain(n int) bool { return n >= 4 && (n-1)%3 == 0 }
+
+// sPlan stores successive cubic Béziers as one start point followed by
+// two controls and an endpoint per segment. Triple interior knots preserve
+// each segment, including corners. Clamp both ends with four equal knots.
+func (d *drawing) bezier(o *Item, layer string, pts []Point) {
+	// Codes 72 and 73 are signed 16-bit counts. A cubic spline needs
+	// four more knots than control points. Split only at segment joins.
+	const maxSegments = (math.MaxInt16 - 5) / 3
+	for part := 0; len(pts) > 1; part++ {
+		segments := min((len(pts)-1)/3, maxSegments)
+		n := 3*segments + 1
+		d.start("SPLINE", layer, o, false)
+		t := &d.ent
+		t.put(100, "AcDbSpline", 210, 0, 220, 0, 230, 1, 70, 8, 71, 3, 72, n+4, 73, n, 74, 0)
+		t.put(40, 0)
+		for knot := 0; knot <= segments; knot++ {
+			t.put(40, knot, 40, knot, 40, knot)
+		}
+		t.put(40, segments)
+		for _, pt := range pts[:n] {
+			t.xyz(10, pt)
+		}
+		d.end(o, "path", part)
+		pts = pts[n-1:]
+	}
+}
+
 func (d *drawing) ends(o *Item, pts []Point) error {
 	for side, code := range o.Tail[5:7] {
 		if code == 0 {
@@ -635,7 +664,10 @@ func (d *drawing) draw(o *Item, part bool) error {
 	if o.Raw[23] != 0 {
 		layer = "SP_FRAME"
 	}
-	if k != 8 {
+	// Filled shapes retain the saved pen width when the outline is off.
+	// In junction records the same byte controls automatic sizing.
+	fillOnly := (k == 1 || k == 2 || k == 5) && o.Raw[1] == 1 && o.Raw[2] == 0
+	if k != 8 && !fillOnly {
 		style := i32(o.Raw, 11)
 		if style > 0 && style <= 31 && style != 1 && style != 2 && style != 5 && style != 6 {
 			d.warn(d.lang.tr(msgLineStyle))
@@ -672,16 +704,8 @@ func (d *drawing) draw(o *Item, part bool) error {
 			return nil
 		}
 		t := &d.ent
-		if k == 12 && len(pts) == 4 {
-			d.start("SPLINE", layer, o, false)
-			t.put(100, "AcDbSpline", 210, 0, 220, 0, 230, 1, 70, 8, 71, 3, 72, 8, 73, 4, 74, 0)
-			for j := 0; j < 8; j++ {
-				t.put(40, j/4)
-			}
-			for _, pt := range pts {
-				t.xyz(10, pt)
-			}
-			d.end(o, "path", 0)
+		if k == 12 && cubicChain(len(pts)) {
+			d.bezier(o, layer, pts)
 		} else if len(pts) == 2 {
 			d.start("LINE", layer, o, false)
 			t.put(100, "AcDbLine")
@@ -704,7 +728,7 @@ func (d *drawing) draw(o *Item, part bool) error {
 			d.warn(d.lang.tr(msgZeroLine))
 			return nil
 		}
-		if err := d.fill(o, pts, Point{}, 0); err != nil {
+		if err := d.fill(o, pts, Point{}, 0); err != nil || fillOnly {
 			return err
 		}
 		if i32(o.Raw, 3) > 0 || o.Raw[2] != 0 {
@@ -731,7 +755,7 @@ func (d *drawing) draw(o *Item, part bool) error {
 		if !full || hi-lo >= max(.001, radius*.0002) || radius <= 1e-7 || !hasArea(pts) {
 			radius = 0
 		}
-		if err := d.fill(o, pts, center, radius); err != nil {
+		if err := d.fill(o, pts, center, radius); err != nil || fillOnly {
 			return err
 		}
 		if radius > 0 {

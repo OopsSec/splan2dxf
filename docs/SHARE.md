@@ -1,6 +1,6 @@
 # Share splan2dxf · Поделиться · Weitergeben
 
-[GitHub](https://github.com/aleksandrgapeev824/splan2dxf) · [Windows x64](https://github.com/aleksandrgapeev824/splan2dxf/releases/latest) · [demo.spl8](https://aleksandrgapeev824.github.io/splan2dxf/demo.spl8) · [demo.dxf](https://aleksandrgapeev824.github.io/splan2dxf/demo.dxf)
+[GitHub](https://github.com/aleksandrgapeev824/splan2dxf) · [Windows x64](https://github.com/aleksandrgapeev824/splan2dxf/releases/latest) · [indicator.spl8](https://aleksandrgapeev824.github.io/splan2dxf/indicator.spl8) · [indicator.dxf](https://aleksandrgapeev824.github.io/splan2dxf/indicator.dxf)
 
 [Preview image · Иллюстрация · Vorschaubild](../site/social.png) · [PNG 1200 × 630](https://aleksandrgapeev824.github.io/splan2dxf/social.png)
 
@@ -8,13 +8,13 @@
 
 [English](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/) · [Русский](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/) · [Deutsch](https://aleksandrgapeev824.github.io/splan2dxf/de/spl8-oeffnen/) · [PNG 1200 × 630](../site/viewer-card.png)
 
-> Чем открыть .spl8, если sPlan под рукой нет? Выберите файл в браузере, найдите обозначение на листе и увеличьте нужную часть схемы. Попробуйте найти 330 Ω в демонстрационном проекте. Чертёж остаётся на устройстве.
+> Чем открыть .spl8, если sPlan под рукой нет? Выберите файл в браузере, найдите обозначение на листе и увеличьте нужную часть схемы. Попробуйте найти 330 в демонстрационном проекте. Чертёж остаётся на устройстве.
 >
-> https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/#demo
+> https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/#a4
 
-> Open an sPlan 8 drawing in your browser. Try the example and search for 330 Ω, then save the sheet as SVG or get an editable DXF. Your file stays on your device.
+> Open an sPlan 8 drawing in your browser. Try the example and search for 330, then save the sheet as SVG or get an editable DXF. Your file stays on your device.
 >
-> https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#demo
+> https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#a4
 
 ## Русский
 
@@ -25,7 +25,7 @@
 >
 > https://aleksandrgapeev824.github.io/splan2dxf/ru/
 
-Откройте **demo.dxf** в САПР. Между центрами контактов **+5 В** и **GND** должно быть **34 мм**. Получилось изменить надпись **330 Ω**? [Поделитесь результатом](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=compatibility.yml) и укажите название и версию САПР. Прикладывать свой чертёж не нужно. [Предложить идею](https://github.com/aleksandrgapeev824/splan2dxf/discussions/categories/ideas).
+Откройте **indicator.dxf** в САПР. Между центрами контактов **XT1** и **XT2** должно быть **102 мм**. Получилось изменить надпись **330**? [Поделитесь результатом](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=compatibility.yml) и укажите название и версию САПР. Прикладывать свой чертёж не нужно. [Предложить идею](https://github.com/aleksandrgapeev824/splan2dxf/discussions/categories/ideas).
 
 ## English
 
@@ -33,7 +33,7 @@
 >
 > https://aleksandrgapeev824.github.io/splan2dxf/
 
-Open **demo.dxf** in your CAD editor. The **+5 В** and **GND** terminals should measure **34 mm** center to center. Can you edit the **330 Ω** label? [Share your result](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=compatibility.yml) with the name and version of your CAD software. No drawing is needed. [Suggest an idea](https://github.com/aleksandrgapeev824/splan2dxf/discussions/categories/ideas).
+Open **indicator.dxf** in your CAD editor. The **XT1** and **XT2** terminals should measure **102 mm** center to center. Can you edit the **330** label? [Share your result](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=compatibility.yml) with the name and version of your CAD software. No drawing is needed. [Suggest an idea](https://github.com/aleksandrgapeev824/splan2dxf/discussions/categories/ideas).
 
 ## Deutsch
 
@@ -41,13 +41,13 @@ Open **demo.dxf** in your CAD editor. The **+5 В** and **GND** terminals should
 >
 > https://aleksandrgapeev824.github.io/splan2dxf/de/
 
-Öffnen Sie **demo.dxf** in Ihrem CAD-Programm. Der Abstand zwischen den Mittelpunkten der Anschlüsse **+5 В** und **GND** sollte **34 mm** betragen. Lässt sich die Beschriftung **330 Ω** ändern? [Teilen Sie Ihr Ergebnis mit](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=compatibility.yml) und nennen Sie Programm und Version. Eine eigene Zeichnung ist dafür nicht nötig. [Idee vorschlagen](https://github.com/aleksandrgapeev824/splan2dxf/discussions/categories/ideas).
+Öffnen Sie **indicator.dxf** in Ihrem CAD-Programm. Der Abstand zwischen den Mittelpunkten der Anschlüsse **XT1** und **XT2** sollte **102 mm** betragen. Lässt sich die Beschriftung **330** ändern? [Teilen Sie Ihr Ergebnis mit](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=compatibility.yml) und nennen Sie Programm und Version. Eine eigene Zeichnung ist dafür nicht nötig. [Idee vorschlagen](https://github.com/aleksandrgapeev824/splan2dxf/discussions/categories/ideas).
 
 ## DXF quick check · Проверка DXF · DXF-Prüfung
 
 [English](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#inspect) · [Русский](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/#inspect) · [Deutsch](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-in-dxf/#inspect) · [Reader tests / Сравнение](DXF-TOOLS.md#checks)
 
-> Почему в одной программе схема открылась с надписями, а в другой пропали и надписи, и заливка? Мы проверили это на простом индикаторе. Один просмотрщик показал только 14 из 26 объектов. В самом DXF все восемь надписей остались. Нажмите «Проверить demo.dxf» и попробуйте открыть этот же файл в вашей САПР. Напишите, в какой версии можно поменять 330 Ω на 470 Ω и осталось ли между клеммами 34 мм.
+> Почему в одной программе схема открылась с надписями, а в другой пропали и надписи, и заливка? Мы проверили это на простом индикаторе. Один просмотрщик показал только 14 из 26 объектов. В самом DXF все восемь надписей остались. Нажмите «Проверить indicator.dxf» и попробуйте открыть этот же файл в вашей САПР. Напишите, в какой версии можно поменять 330 на 470 Ω и осталось ли между клеммами 34 мм.
 >
 > https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/#inspect
 

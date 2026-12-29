@@ -12,12 +12,12 @@
   <a class="brand" href="./"><img src="{path}icon.svg" alt="" width="39" height="39">splan2dxf</a>
   <div class="menu"><a href="#example">{sample}</a><a href="#support">{help}</a></div>
   <nav aria-label="{language}">{choices}</nav>
-  <a class="github" href="{repo}">GitHub ↗</a>
+  <a class="github" href="{repo}">GitHub</a>
 </div></header>
 <main>
   <div class="hero"><div class="wrap pair">
     <div class="lead">
-      <div class="tag"><i></i>{eyebrow}</div>
+      <div class="tag">{eyebrow}</div>
       <h1>{heading}</h1>
       <p>{intro}</p>
       <a class="win" href="{zip}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path d="M0 0h8v8H0zM10 0h8v8h-8zM0 10h8v8H0zM10 10h8v8h-8z"/></svg>{desktop} ↓</a>
@@ -28,16 +28,22 @@
 {picker}
   </div></div>
   <section id="example" class="wrap pair">
-    <figure><img src="{path}demo.svg" alt="{alt}" width="1200" height="600"><figcaption>160 × 80 mm <span>DXF 2010 · 1:1</span></figcaption></figure>
-    <div><div class="tag"><i></i>{sample}</div><h2>{example_title}</h2>
-      <p>{example_text}</p><p>{measure}</p><div class="links"><a download href="{path}demo.spl8">demo.spl8 ↓</a><a download href="{path}demo.dxf">demo.dxf ↓</a></div>
+    <figure class="paper"><a href="{view_path}#a4"><img src="{path}indicator.svg" alt="{drawing_alt}" width="630" height="891"></a></figure>
+    <div><div class="tag">{sample} &nbsp; / &nbsp; A4 &nbsp; 210 × 297 mm</div><h2>{example_title}</h2>
+      <p>{example_text}</p>
+      <a href="{view_path}#a4">{a4_label} →</a>
+      <div class="links formats">
+        <a download href="{path}indicator.spl8">SPL8</a>
+        <a download href="{path}indicator.dxf">DXF</a>
+        <a download href="{path}indicator.pdf">PDF</a>
+      </div>
       <p class="small">{demo_note}</p>
-      <a href="{guide_path}#inspect">{inspect_link} →</a>
+      <a class="small" href="{repo}/blob/main/examples/README.md#{anchor}">{example_info}</a>
     </div>
   </section>
   <section class="wrap questions"><div><h2>{faq}</h2></div><div>
     <details open><summary>{export_question}</summary><p>{export_summary}</p>
-      <div class="links"><a href="{guide_path}">{guide_label} →</a></div>
+      <div class="links"><a href="{guide_path}">{guide_label} →</a><a href="{guide_path}#inspect">{inspect_link} →</a></div>
     </details>
     {faq_items}
     <div class="links"><a href="{repo}/blob/main/docs/COMPATIBILITY.md#{anchor}">{checks} ↗</a><a href="{repo}/blob/main/SUPPORT.md#{anchor}">{support} ↗</a></div></div>
@@ -53,7 +59,7 @@
   </div></section>
 </main>
 <footer class="wrap"><div class="row">
-  <a href="{repo}">☆ {star}</a><a href="{repo}/tree/main/site">{source}</a>
+  <a href="{repo}">GitHub</a><a href="{repo}/tree/main/site">{source}</a>
   <a href="{repo}/blob/main/LICENSE">MIT</a><a href="{path}NOTICES.txt">Notices</a>
 </div>
 <div class="links sharing">

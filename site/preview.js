@@ -41,15 +41,31 @@
     if (marked) URL.revokeObjectURL(marked);
     blob = marked = parsed = drag = null;
   }
+  // Preserve fractional offsets between zoom steps. Browsers round the
+  // actual scroll position, and doubling that error five times is visible.
+  let left = 0, top = 0;
+  const precise = (target, actual) => Math.abs(target - actual) < 1 ? target : actual;
   function scale(level, x = pane.clientWidth / 2, y = pane.clientHeight / 2) {
-    const cx = (pane.scrollLeft + x) / (pane.scrollWidth || 1);
-    const cy = (pane.scrollTop + y) / (pane.scrollHeight || 1);
+    const before = image.getBoundingClientRect();
+    const cx = (precise(left, pane.scrollLeft) + x) / (before.width || 1);
+    const cy = (precise(top, pane.scrollTop) + y) / (before.height || 1);
     zoom = Math.min(5, Math.max(0, level));
     pane.dataset.zoom = String(zoom);
     less.disabled = !zoom;
     more.disabled = zoom === 5;
-    pane.scrollLeft = zoom ? cx * pane.scrollWidth - x : 0;
-    pane.scrollTop = zoom ? cy * pane.scrollHeight - y : 0;
+    const after = image.getBoundingClientRect();
+    pane.scrollLeft = left = zoom ? cx * after.width - x : 0;
+    pane.scrollTop = top = zoom ? cy * after.height - y : 0;
+  }
+  function fitBox(w, h, cx, cy, width, height, limit = Infinity) {
+    const initial = Math.min(pane.clientWidth / w, pane.clientHeight / h);
+    const ideal = Math.min(pane.clientWidth * .68 / width, pane.clientHeight * .68 / height,
+      Math.max(2 * initial, limit));
+    scale(Math.floor(Math.log2(ideal / initial)));
+    const ratio = Math.min(pane.scrollWidth / w, pane.scrollHeight / h);
+    const x = Math.max(0, Math.min(w, cx)), y = Math.max(0, Math.min(h, cy));
+    pane.scrollLeft = (pane.scrollWidth - pane.clientWidth) / 2 + (x - w/2) * ratio;
+    pane.scrollTop = (pane.scrollHeight - pane.clientHeight) / 2 + (y - h/2) * ratio;
   }
   function show() {
     clearImage();
@@ -101,10 +117,9 @@
     const width = Number(text.getAttribute("textLength"));
     const height = Number(text.getAttribute("font-size"));
     const transform = text.getAttribute("transform");
-    const [x, y, angle] = transform.match(/-?[\d.]+/g).map(Number);
     const rect = parsed.createElementNS("http://www.w3.org/2000/svg", "rect");
-    for (const [k, v] of Object.entries({x:-1, y:-height, width:width + 2, height:height * 1.4,
-      transform, fill:"#ffdf63", stroke:"#b24e00", "stroke-width":.25})) {
+    const box = {x:-1, y:-height, width:width + 2, height:height * 1.4};
+    for (const [k, v] of Object.entries({...box, transform, fill:"#ffdf63", stroke:"#b24e00", "stroke-width":.25})) {
       rect.setAttribute(k, v);
     }
     text.before(rect);
@@ -112,13 +127,14 @@
     rect.remove();
     image.src = marked;
     const page = pages[select.selectedIndex];
-    const initial = Math.min(pane.clientWidth / page.width, pane.clientHeight / page.height);
-    const ideal = Math.min(pane.clientWidth * .7 / (width + 2), 36 / Math.max(.1, height));
-    scale(Math.max(1, Math.floor(Math.log2(ideal / initial))));
-    const ratio = Math.min(pane.scrollWidth / page.width, pane.scrollHeight / page.height);
-    const rad = angle * Math.PI / 180;
-    pane.scrollLeft = (pane.scrollWidth - pane.clientWidth) / 2 + (x + width / 2 * Math.cos(rad) - page.width / 2) * ratio;
-    pane.scrollTop = (pane.scrollHeight - pane.clientHeight) / 2 + (y + width / 2 * Math.sin(rad) - page.height / 2) * ratio;
+    // Fit the whole highlight after rotation or mirroring. A long label
+    // can already span the sheet at the smallest zoom level.
+    const m = rect.transform.baseVal.consolidate().matrix;
+    const center = new DOMPoint(box.x + box.width / 2, box.y + box.height / 2).matrixTransform(m);
+    fitBox(page.width, page.height, center.x, center.y,
+      Math.abs(m.a) * box.width + Math.abs(m.c) * box.height,
+      Math.abs(m.b) * box.width + Math.abs(m.d) * box.height,
+      36 / Math.max(.1, height));
   }
   function find() {
     clearTimeout(timer);
@@ -166,7 +182,8 @@
     if (event.ctrlKey || !event.deltaY) return;
     event.preventDefault();
     const box = pane.getBoundingClientRect();
-    scale(zoom - Math.sign(event.deltaY), event.clientX - box.left, event.clientY - box.top);
+    scale(zoom - Math.sign(event.deltaY),
+      event.clientX - box.left - pane.clientLeft, event.clientY - box.top - pane.clientTop);
   }, {passive: false});
   image.draggable = false;
   pane.onpointerdown = event => {
@@ -221,17 +238,11 @@
     if (fit) scale(0);
     if (!focus) return;
     const [cx,cy,width,height] = focus;
-    const x = Math.max(0,Math.min(w,cx)), y = Math.max(0,Math.min(h,cy));
     frame.setAttribute("viewBox", "0 0 " + w + " " + h);
     for (const [k,v] of Object.entries({x:cx-width/2-2, y:cy-height/2-2, width:width+4, height:height+4})) {
       frame.firstElementChild.setAttribute(k,v);
     }
-    const initial = Math.min(pane.clientWidth / w, pane.clientHeight / h);
-    const ideal = Math.min(pane.clientWidth * .68 / (width + 6), pane.clientHeight * .68 / (height + 6));
-    scale(Math.floor(Math.log2(ideal / initial)));
-    const ratio = Math.min(pane.scrollWidth / w, pane.scrollHeight / h);
-    pane.scrollLeft = (pane.scrollWidth - pane.clientWidth) / 2 + (x - w/2) * ratio;
-    pane.scrollTop = (pane.scrollHeight - pane.clientHeight) / 2 + (y - h/2) * ratio;
+    fitBox(w, h, cx, cy, width + 6, height + 6);
   }
   byId("compare").onclick = () => {
     if (!window.splanCompare || !pages?.length || !dialog.open) return;
@@ -250,6 +261,9 @@
     clearSearch();
     clearImage();
     pages = previews;
+    // Explicit print selections belong to the project. Searching, changing
+    // sheets or returning from comparison must not change the chosen pages.
+    byId("print-range").value = "";
     primary = {pages, name:sourceName, encoding, libreCAD};
     index = [];
     if (!pages?.length || !dialog.showModal) return;

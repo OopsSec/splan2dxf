@@ -1,7 +1,7 @@
 .build {font:500 .85rem ui-monospace,monospace;color:var(--faint)}
 #language {font:inherit;color:var(--ink);background:white;border:1px solid #a9c0c9;border-radius:8px;padding:.55rem}
 .hero .pair {grid-template-columns:1.06fr 1fr;gap:clamp(2rem,6vw,5rem)}
-#variants {border-radius:12px;border:1px solid #adbfcc;display:block;width:100%;overflow:hidden;text-align:left;background:#102d48;color:white;margin:1rem 0}
+#variants {border-radius:3px;border:1px solid #adbfcc;display:block;width:100%;overflow:hidden;text-align:left;background:#102d48;color:white;margin:1rem 0}
 #variants img {display:block;width:100%;height:auto}
 #variants span {display:flex;justify-content:space-between;padding:.8rem 1rem}
 #variants b {color:var(--mint)}

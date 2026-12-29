@@ -6,7 +6,7 @@
 
 **For reviewing a drawing**, use ABACOM Viewer as a visual reference, particularly for older formats. **For editing a circuit**, try a schematic editor. **For moving an existing drawing into CAD**, test whether a label can still be edited, a symbol can be moved as a unit and a known distance still measures correctly.
 
-| Tool | What we checked | Decision for splan2dxf 1.4.0 |
+| Tool | What we checked | What this means here |
 | --- | --- | --- |
 | [ABACOM Viewer][abacom] and [sPlan 8 manual][manual] | The vendor offers viewing and printing from version 4.0. Under Wine 10 we opened the six named tabs of P447A and both [synthetic examples](../examples/). The editor manual covers sheet selection, graphics export and search on pp. 93–100. Its export list includes JPG, PNG, BMP, EMF and SVG. DXF is absent from that list. | Display sheet names and search across sheets. Correct the sample's zoom, scale and circle records. P447A opened on tab 6 in ABACOM and starts on tab 1 here. |
 | [Native CAD Viewer][native] | Its README describes SPL7/8, folders, ZIP input, bitmaps and PDF page ranges. The live site recognized our public sample, then failed to create a WebGL context in our browser. Rendering quality and PDF output there remain unverified. | Keep SVG usable with WebGL disabled. Offer page ranges and PDF via the print dialog. v1.5 adds [SPL7 import](SPLAN7.md#english) and a standalone viewer. ZIP input remains unsupported. |
@@ -23,7 +23,7 @@ The 55-project browser run below includes generated and private samples. A clean
 
 **Для просмотра старых схем** удобен фирменный ABACOM Viewer. **Для изменения электрических связей** подойдёт редактор схем. **Для переноса чертежа в САПР** проверьте три вещи. Можно ли исправить номинал как текст, переместить обозначение вместе с подписями и получить верное расстояние между клеммами?
 
-| Инструмент | Что проверили | Что учли в splan2dxf 1.4.0 |
+| Инструмент | Что проверили | Что учли в splan2dxf |
 | --- | --- | --- |
 | [ABACOM Viewer][abacom] и [руководство sPlan 8][manual] | Производитель предлагает просмотр и печать начиная с версии 4.0. Под Wine 10 открыли P447A с шестью именованными вкладками и оба [наших примера](../examples/). В руководстве редактора на с. 93–100 описаны выбор листов, экспорт и поиск. Среди форматов экспорта указаны JPG, PNG, BMP, EMF и SVG. DXF в этом перечне отсутствует. | Добавили названия листов и сквозной поиск. Исправили масштаб, параметры просмотра и запись окружностей в примерах. P447A у производителя открылся на шестой вкладке, у нас открывается на первой. |
 | [Native CAD Viewer][native] | В описании заявлены SPL7/8, открытие папок и ZIP, растровые вставки и диапазоны листов для PDF. Сайт распознал наш публичный пример, затем браузер не смог создать контекст WebGL. Качество отображения и экспорт PDF у этого сервиса оценить не удалось. | Сохранили просмотр через SVG при отключённом WebGL. Добавили выбор страниц и сохранение PDF через печать. В версии 1.5 добавили [импорт SPL7](SPLAN7.md#русский) и автономный просмотрщик. Входные архивы пока не поддерживаются. |
@@ -38,17 +38,25 @@ The 55-project browser run below includes generated and private samples. A clean
 
 ## Checks
 
-**SPL8 → DXF and SVG → DXF** · [Single sheet / Один лист](../examples/demo.spl8) · 160 × 80 mm
+### A4 indicator / Блок индикации · 1.7.0
+
+[Source](../examples/indicator.spl8) · [DXF](../examples/indicator.dxf) · [Viewer SVG](../examples/indicator.svg) · [PDF](../examples/indicator.pdf)
 
 | Path / Способ | Model entities / Объекты | TEXT | GROUP |
 | --- | ---: | ---: | ---: |
-| splan2dxf direct / напрямую | 26 | 8 | 3 |
-| Viewer SVG → Inkscape 1.4 `dxf12_outlines.py` | 806 | 0 | 0 |
-| Viewer SVG → Inkscape 1.4 `dxf_outlines.py` | 618 | 0 | 0 |
+| splan2dxf | 162 | 66 | 11 |
+| SVG → Inkscape 1.4 `dxf12_outlines.py` | 8,728 | 0 | 0 |
+| SVG → Inkscape 1.4 `dxf_outlines.py` | 7,750 | 0 | 0 |
 
-Counts before audit, using the extension scripts directly. Geometry counts depend on fonts and the extension environment. Save the single-sheet example from the viewer as `indicator.svg` to repeat this test. The repository's illustrated SVG includes a grid.
+We ran both extensions with their defaults on the same viewer SVG. Fonts and extension versions affect segment counts. The input is the generated preview, not ABACOM's own SVG export.
 
-Подсчёт до аудита при прямом запуске расширений. Число сегментов зависит от шрифтов и окружения. Для повтора сохраните однолистовой пример из просмотрщика как `indicator.svg`. В иллюстрации из репозитория есть дополнительная сетка.
+Оба расширения запущены с исходными настройками на одном SVG из просмотрщика. Число сегментов зависит от шрифтов и версии расширения. Штатный экспорт SVG из ABACOM в этом опыте не участвовал.
+
+- [QElectroTech reader](https://github.com/qelectrotech/qelectrotech-source-mirror/tree/53014f48c6d0643aa807f856b0c6da5eadcc5363/tools/splan_import) · [Test / Проверка](../verification/qet.py). 156 source records, 189 line vertices, 66 labels, 11 groups. The analyser found eight nets with terminals in the SPL8 and an extra set of unconnected frame lines. Восемь цепей с выводами восстановлены в исходном SPL8. Линии оформления без выводов исключены из подсчёта. В DXF проверяли только графику, надписи и группы.
+- [OpenLoch](FORMAT.md#english) · [Примечания к формату](FORMAT.md#русский). Type 12 uses a starting point followed by triples of Bézier controls and endpoints. A seven-point case caught a polyline fallback. На кривой из семи точек выявили ошибку построения, на залитых фигурах проверили флаг отключения контура.
+- [Chromium print check](../verification/indicator.py). The one-page PDF has searchable text, vector paths and a 102 mm control distance. Одностраничный PDF проверен по тексту, геометрии рамки и расстоянию между зажимами.
+
+### Earlier tests / Предыдущие проверки
 
 | Test / Проверка | Result / Результат |
 | --- | --- |
@@ -72,7 +80,8 @@ python verification/metadata.py ./splan2dxf
 python verification/verify.py ./splan2dxf
 python site/build.py
 python verification/viewer.py
-python verification/compare_svg.py --svg indicator.svg --python /usr/bin/python3
+python verification/indicator.py
+python verification/compare_svg.py --svg examples/indicator.svg --dxf examples/indicator.dxf --python /usr/bin/python3
 ```
 
 ## Inputs

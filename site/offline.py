@@ -84,6 +84,7 @@ def make_viewer(folder, repo):
 <script type="text/plain" id="embedded-worker">{worker}</script>
 <script type="application/octet-stream" id="data-wasm">{encoded(folder / 'converter.wasm')}</script>
 <script type="application/octet-stream" id="data-demo.spl8">{encoded('examples/demo.spl8')}</script>
+<script type="application/octet-stream" id="data-indicator.spl8">{encoded('examples/indicator.spl8')}</script>
 <script type="application/octet-stream" id="data-variants.spl8">{encoded('examples/variants.spl8')}</script>
 <script>{js}</script>
 </body></html>

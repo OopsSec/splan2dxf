@@ -43,7 +43,7 @@
   #drawing #diff-choose {font-size:.88rem}
 }
 @media(max-width:740px) {
-  #compare-demo {order:3;margin:.3rem 0}
+  #compare-demo {order:3;margin:.3rem 0;text-align:center}
   #drawing.comparing .viewer-heading {display:flex;gap:.45rem}
   .diff-inputs {grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.4rem}
   #diff-actions {grid-column:1/-1;max-width:100%}
