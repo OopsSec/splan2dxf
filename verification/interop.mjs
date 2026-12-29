@@ -84,42 +84,49 @@ console.log("dxf-parser: 24 entities, 2 HATCH skipped. dxf: 26 entities, SVG <te
 
 // verification/interop.py supplies ezdxf model-space handles for the fresh fixtures.
 if (process.argv[3] === "--fixtures") {
-  const fixtures = Object.entries(JSON.parse(readFileSync(0, "utf8")));
+  const {"indicator.dxf": a4, ...others} = JSON.parse(readFileSync(0, "utf8"));
+  const fixtures = Object.entries(others);
+  assert.equal(Object.keys(a4).length, 162);
+  assert.equal(Object.values(a4).filter(([type]) => type === "TEXT").length, 66);
   assert.equal(fixtures.length, 24);
   for (const [name, parse, skipped, trims] of [
     ["autocad-dxf", s => new Entities(s, 1e-5).entities, {}, true],
     ["dxf-parser", s => new DxfParser().parseSync(s).entities, { HATCH: 8, WIPEOUT: 7, IMAGE: 2 }, true],
     ["dxf", s => dxf.parseString(s).entities, { WIPEOUT: 7, IMAGE: 2 }, false],
   ]) {
-    const missing = {};
-    let total = 0, found = 0, trimmed = 0;
-    for (const [file, records] of fixtures) {
-      const entries = parse(readFileSync(resolve(dirname(process.argv[2]), file), "utf8"));
-      const model = entries.filter(e => (e.etype ?? e.type) !== "VIEWPORT");
-      const byHandle = new Map(model.map(e => [String(e.id ?? e.handle), e]));
-      assert.equal(byHandle.size, model.length, file);
-      for (const [handle, [type, layer, label]] of Object.entries(records)) {
-        total++;
-        const e = byHandle.get(handle);
-        if (!e) {
-          missing[type] = (missing[type] ?? 0) + 1;
-          continue;
+    function verify(files, count, expectedMisses, expectedTrims) {
+      const missing = {};
+      let total = 0, found = 0, trimmed = 0;
+      for (const [file, records] of files) {
+        const entries = parse(readFileSync(resolve(dirname(process.argv[2]), file), "utf8"));
+        const model = entries.filter(e => (e.etype ?? e.type) !== "VIEWPORT");
+        const byHandle = new Map(model.map(e => [String(e.id ?? e.handle), e]));
+        assert.equal(byHandle.size, model.length, file);
+        for (const [handle, [type, layer, label]] of Object.entries(records)) {
+          total++;
+          const e = byHandle.get(handle);
+          if (!e) {
+            missing[type] = (missing[type] ?? 0) + 1;
+            continue;
+          }
+          found++;
+          byHandle.delete(handle);
+          assert.equal(e.etype ?? e.type, type, file);
+          assert.equal(e.layer, layer, file);
+          if (type === "TEXT") {
+            const raw = e.raw_text ?? e.text ?? e.string;
+            assert.equal(raw, trims ? label.trim() : label, file);
+            if (raw !== label) trimmed++;
+          }
         }
-        found++;
-        byHandle.delete(handle);
-        assert.equal(e.etype ?? e.type, type, file);
-        assert.equal(e.layer, layer, file);
-        if (type === "TEXT") {
-          const raw = e.raw_text ?? e.text ?? e.string;
-          assert.equal(raw, trims ? label.trim() : label, file);
-          if (raw !== label) trimmed++;
-        }
+        assert.equal(byHandle.size, 0, file);
       }
-      assert.equal(byHandle.size, 0, file);
+      assert.equal(total, count);
+      assert.deepEqual(missing, expectedMisses);
+      assert.equal(trimmed, expectedTrims);
+      console.log(name, found + "/" + total, "records, omitted", missing, "trimmed labels", trimmed);
     }
-    assert.equal(total, 158);
-    assert.deepEqual(missing, skipped);
-    assert.equal(trimmed, trims ? 1 : 0);
-    console.log(name, found + "/" + total, "records, omitted", missing, "trimmed labels", trimmed);
+    verify(fixtures, 158, skipped, trims ? 1 : 0);
+    verify([["indicator.dxf", a4]], 162, skipped.HATCH ? {HATCH: 4} : {}, 0);
   }
 }

@@ -64,7 +64,17 @@ Browse GitHub topics [dxf][topic], [dxf-files][files] and [dxf-editor][editor] f
 
 [Check a DXF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#inspect) · [Проверить DXF](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/#inspect) · [DXF prüfen](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-in-dxf/#inspect)
 
-**splan2dxf 1.6.0.** We generated 24 sheets from [21 synthetic projects](../verification/fixtures.py). We used ezdxf as a reference and compared each reader's model-space entities by handle, type, layer and TEXT content. All 24 files passed `ezdxf.audit()` without errors or fixes. The reference includes 86 TEXT records. Two readers trim surrounding spaces in one label. Counts do not test rendering.
+### A4 · 1.7.0
+
+[Indicator](../examples/indicator.dxf) · [Source](../examples/indicator.spl8) · [Run the check](../verification/interop.py)
+
+All three JavaScript readers returned all 66 labels. `autocad-dxf` and `dxf` read 162 model entities each. `dxf-parser` read 158, omitting the four filled junction dots (`HATCH` on `SP_DOT`). Check the two vertical rails in the [PDF](../examples/indicator.pdf) if your viewer omits these connections.
+
+На листе А4 все три модуля прочитали 66 надписей. Из 162 объектов `dxf-parser` пропустил четыре точки соединения проводников. Если на вертикальных шинах нет точек, сверьте их с PDF и проверьте слой `SP_DOT`. Два других модуля прочитали все объекты.
+
+### Reference set / Контрольная выборка
+
+**splan2dxf 1.7.0.** We generated 24 sheets from [21 synthetic projects](../verification/fixtures.py). We used ezdxf as a reference and compared each reader's model-space entities by handle, type, layer and TEXT content. All 24 files passed `ezdxf.audit()` without errors or fixes. The reference includes 86 TEXT records. Two readers trim surrounding spaces in one label. Counts do not test rendering.
 
 Из 21 синтетического проекта получили 24 листа. Сверяли объекты модели по идентификатору, типу, слою и тексту. Аудит ezdxf прошёл на всех листах без ошибок и исправлений. В выборке 86 надписей. Два модуля обрезали крайние пробелы в одной надписи. Проверку внешнего вида в конкретной САПР нужно проводить отдельно.
 

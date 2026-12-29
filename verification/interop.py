@@ -30,6 +30,7 @@ def main():
     with tempfile.TemporaryDirectory() as folder:
         work = Path(folder)
         shutil.copyfile(repo / "examples/demo.spl8", work / "demo.spl8")
+        shutil.copyfile(repo / "examples/indicator.spl8", work / "indicator.spl8")
         for name, project in valid():
             (work / f"{name}.spl8").write_bytes(project)
         subprocess.run([exe, "--quiet", work], check=True, cwd=work, timeout=60, stdout=subprocess.DEVNULL)
