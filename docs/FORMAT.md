@@ -22,6 +22,8 @@ Most records start with a 24-byte header including the type. Groups and componen
 
 Each sheet produces one DXF 2010 (`AC1024`). Model coordinates are `(x / 10, sheet_height_mm - y / 10)`. Entity XDATA under `SPLAN8` records the source offset, kind, role and subindex.
 
+The frame flag at byte 23 of the object header routes all visible parts of that object to `SP_FRAME`. Hidden component text stays on `SP_HIDDEN`.
+
 Both tabs use the source sheet size in millimetres at 1:1. [Plot settings][plot] select drawing limits for Model and the layout for Layout1. [AutoCAD][area] only allows the latter in paper space. For a custom size, check the selected printer's paper list.
 
 | Type, decimal | Output and limits |
@@ -61,6 +63,8 @@ Create a small synthetic record in [reader_test.go](../reader_test.go). Follow i
 ### Экспорт
 
 Каждый лист сохраняется в отдельный DXF 2010 (`AC1024`). Координаты в пространстве модели вычисляются по формуле `(x / 10, высота_листа_мм - y / 10)`. В расширенных данных XDATA с именем `SPLAN8` сохраняются смещение исходной записи, тип, назначение и индекс элемента.
+
+Если в заголовке объекта установлен флаг рамки (смещение 23), все его видимые части попадают на `SP_FRAME`. Скрытый текст компонента остаётся на `SP_HIDDEN`.
 
 На обеих вкладках задан исходный размер листа в миллиметрах и масштаб 1:1. В [параметрах печати][plot] для Model выбраны лимиты чертежа, для Layout1 — весь лист. Второй режим [AutoCAD][area] допускает только в пространстве листа. Для нестандартного формата проверьте список размеров бумаги у выбранного принтера.
 

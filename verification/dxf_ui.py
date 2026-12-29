@@ -46,8 +46,37 @@ def check(tab, url, width):
     tab.click("#copy-dxf")
     expect(tab.locator("#copy-note")).to_have_text(
         "splan2dxf DXF · model=26 · text=8 · hatches=2 · groups=3 · images=0 · masks=0 · solids=2 · inserts=0 · units=mm")
+    # Re-saving may change units and remove fills. After an invalid
+    # comparison, a retry must still compare against the original DXF.
+    delta = tab.locator("#dxf-comparison")
+    second = tab.locator("#second-dxf")
+    def compare(data):
+        second.set_input_files({"name": "copy.dxf", "mimeType": "application/octet-stream", "buffer": data})
+    compare(demo)
+    expect(delta).to_have_text(delta.get_attribute("data-same"))
+    expect(tab.locator("#dxf-results .changed")).to_have_count(0)
+    edited = b"0\nSECTION\n2\nHEADER\n9\n$INSUNITS\n70\n1\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n0\nWIPEOUT\n0\nENDSEC\n0\nEOF"
+    for run in range(2):
+        compare(edited)
+        expect(delta).to_have_text(delta.get_attribute("data-changed"))
+        expect(stats).to_have_text(["26 → 1", "8 → 0", "2 → 0", "3 → 0", "0", "0 → 1", "2 → 0", "0", "mm → in"])
+        expect(tab.locator("#has-masks")).to_be_visible()
+        assert tab.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        tab.click("#copy-dxf")
+        note = tab.inner_text("#copy-note")
+        assert "masks=0 → 1" in note and ".dxf" not in note
+        compare(b"no")
+        expect(tab.locator("#dxf-status[data-error]")).to_be_visible()
+        expect(delta).to_be_hidden()
+        expect(stats).to_have_text(expected)
+    select(edited)
+    expect(stats.first).to_have_text("1")
+    expect(delta).to_be_hidden()
+    compare(demo)
+    expect(stats.first).to_have_text("1 → 26")
+    expect(tab.locator("#has-masks")).to_be_hidden()
     assert all(method == "GET" and "/inspect.mjs?v=" in path for method, path in requests), requests
-    print("PASS ", width, url, "demo, invalid input, warnings, same file twice, no upload")
+    print("PASS ", width, url, "demo, comparison, retry, same file twice, no upload")
 
 
 if __name__ == "__main__":

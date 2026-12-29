@@ -1,8 +1,8 @@
 1 24 "app.manifest"
 1 ICON "app.ico"
 1 VERSIONINFO
-FILEVERSION 1,7,0,0
-PRODUCTVERSION 1,7,0,0
+FILEVERSION 1,8,0,0
+PRODUCTVERSION 1,8,0,0
 FILEFLAGSMASK 0x3fL
 FILEFLAGS 0x0L
 FILEOS 0x40004L
@@ -14,11 +14,11 @@ BEGIN
   BLOCK "040904B0"
   BEGIN
    VALUE "FileDescription", "sPlan 7 and 8 drawings to AutoCAD DXF\0"
-   VALUE "FileVersion", "1.7.0\0"
+   VALUE "FileVersion", "1.8.0\0"
    VALUE "InternalName", "SPlan8ToDXF\0"
    VALUE "OriginalFilename", "SPlan8ToDXF.exe\0"
    VALUE "ProductName", "sPlan 7 and 8 to DXF\0"
-   VALUE "ProductVersion", "1.7.0\0"
+   VALUE "ProductVersion", "1.8.0\0"
   END
  END
  BLOCK "VarFileInfo"

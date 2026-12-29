@@ -36,13 +36,14 @@
       <p>{inspect_help}</p>
       <div id="dxf-actions" class="links" hidden>
         <input type="file" accept=".dxf" id="dxf-input" hidden>
-        <button class="primary" id="choose-dxf">{local_file}</button>
+        <button class="primary" id="choose-dxf" data-new="{new_original}">{local_file}</button>
         <button id="try-dxf">{run_demo}</button>
       </div>
       <noscript>{noscript}</noscript>
       <div aria-live="polite" aria-atomic="true">
         <p id="dxf-status"></p>
         <div id="dxf-results" hidden>
+          <div id="dxf-comparison" hidden data-same="{dxf_same}" data-changed="{dxf_changed}"></div>
           <dl>
             <div><dt>{model}</dt><dd data-field="model"></dd></div>
             <div><dt>{text_count}</dt><dd data-field="text"></dd></div>
@@ -56,9 +57,12 @@
           </dl>
           <p id="no-labels">{no_labels}</p>
           <p id="has-blocks">{blocks}</p>
+          <p id="has-masks">{wipeouts}</p>
           <p id="has-images">{rasters}</p>
           <p id="check-unit">{unit_warning}</p>
           <div class="links">
+            <input type="file" accept=".dxf" id="second-dxf" hidden>
+            <button id="compare-dxf">{compare_dxf}</button>
             <button id="copy-dxf" data-copied="{copied_stats}">{copy_stats}</button>
             <a href="{repo}/issues/new?template=compatibility.yml">{report} ↗</a>
           </div>
@@ -97,6 +101,7 @@
       <a href="{repo}/issues/new?template=compatibility.yml">{report} ↗</a>
     </div>
     <a href="{view_path}">{view_link} →</a>
+    <a href="{pdf_path}">{pdf_link} →</a>
     <h2 id="legacy">{older}</h2><p>{legacy_answer}</p>
     <a class="win" href="{home}#convert">{convert} →</a>
   </div>

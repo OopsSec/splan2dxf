@@ -4,7 +4,7 @@
 #drawing.comparing #compare,#drawing.comparing #measure,#drawing.comparing #legacy-options,
 #drawing.comparing #dimensions,#drawing.comparing #drawing-file,#drawing.comparing > .small,
 #drawing.comparing #unavailable,#drawing.comparing .sheet-files,#drawing.comparing #review,
-#drawing.comparing #print-note,#drawing.comparing #print-error {display:none!important}
+#drawing.comparing #print-scale,#drawing.comparing #print-note,#drawing.comparing #print-error {display:none!important}
 #drawing.comparing .viewer-heading {justify-content:flex-start}
 #drawing.comparing #close {margin-left:auto}
 .diff-inputs {display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:.8rem;padding-top:.6rem}

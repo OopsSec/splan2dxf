@@ -108,7 +108,13 @@ func (d *drawing) start(kind, layer string, o *Item, fill bool) string {
 		}
 		t.put(102, "}")
 	}
-	t.put(330, "17", 100, "AcDbEntity", 8, layer)
+	// The title-block flag covers the whole object, including masks,
+	// fills and line ends. Keep the original layer for styling below.
+	target := layer
+	if o.Raw[23] != 0 && layer != "SP_HIDDEN" {
+		target = "SP_FRAME"
+	}
+	t.put(330, "17", 100, "AcDbEntity", 8, target)
 	switch kind {
 	case "WIPEOUT":
 		d.nmasks++
@@ -308,10 +314,6 @@ func (d *drawing) text(o *Item) error {
 		layer = "SP_VALUE"
 	case 10, 11:
 		layer = "SP_PIN"
-	case 3:
-		if o.Raw[23] != 0 {
-			layer = "SP_FRAME"
-		}
 	}
 	if o.Hidden {
 		layer = "SP_HIDDEN"
@@ -660,9 +662,6 @@ func (d *drawing) draw(o *Item, part bool) error {
 		layer = "SP_PART"
 	} else if k == 4 || k == 12 {
 		layer = "SP_WIRE"
-	}
-	if o.Raw[23] != 0 {
-		layer = "SP_FRAME"
 	}
 	// Filled shapes retain the saved pen width when the outline is off.
 	// In junction records the same byte controls automatic sizing.

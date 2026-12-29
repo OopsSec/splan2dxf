@@ -202,7 +202,8 @@
       }
       if (view) view.disabled = false;
       result.libreCAD = libreCAD;
-      showResult(result, sample || source?.name, source, reopen || encoding !== "auto");
+      result.recoded = encoding !== "auto";
+      showResult(result, sample || source?.name, source, reopen || result.recoded);
       return Boolean(!result.error && result.previews?.length);
     } finally {
       if (view) view.disabled = false;

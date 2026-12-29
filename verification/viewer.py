@@ -9,7 +9,7 @@ import threading
 import pymupdf
 from playwright.sync_api import expect, sync_playwright
 
-from fixtures import label, legacy7, line, page, project, text
+from fixtures import label, legacy7, legacy7_project, line, page, project, text
 
 
 class Local(http.server.SimpleHTTPRequestHandler):
@@ -162,6 +162,29 @@ def check_search_fit(tab):
     tab.click("#close")
 
 
+def check_recode_selection(tab):
+    # Encoding changes text only. The active sheet and the explicit print
+    # order survive decoding, then reset on a new file with the same name.
+    data = legacy7_project(("A", "A"), ("B", "Ключ"), ("C", "C"))
+    open_file(tab, data, "test.spl7")
+    tab.select_option("#sheet", "1")
+    tab.fill("#print-range", "3,1")
+    tab.select_option("#encoding", "1252")
+    expect(tab.locator("#drawing[open] #encoding")).to_have_value("1252")
+    expect(tab.locator("#sheet")).to_have_value("1")
+    expect(tab.locator("#print-range")).to_have_value("3,1")
+    with pdf(tab) as doc:
+        assert [p.get_text().strip() for p in doc] == ["C", "A"]
+    tab.fill("#print-range", "")
+    with pdf(tab) as doc:
+        assert doc[0].get_text().strip() == "Êëþ÷"
+    tab.fill("#print-range", "3,1")
+    open_file(tab, legacy7_project(("D", "D"), ("E", "E")), "test.spl7")
+    expect(tab.locator("#sheet")).to_have_value("0")
+    expect(tab.locator("#print-range")).to_have_value("")
+    tab.click("#close")
+
+
 def check_print_selection(tab):
     data = project(*(page(label(name)) for name in ("FIRST", "MIDDLE", "LAST")))
     open_file(tab, data)
@@ -273,10 +296,38 @@ def check_offline(browser, root):
         expect(tab.locator("#encoding")).to_be_hidden()
         check_label(tab, "Схема")
         check_print_selection(tab)
+        check_recode_selection(tab)
         check_drop(tab)
         tab.close()
         assert not errors, errors
         print("PASS  Offline SPL7 encoding, SPL8, DXF, PDF selections and file replacement")
+
+
+def check_print_guide(tab, route):
+    tab.goto(route + "#a4")
+    expect(tab.locator("#drawing[open] #drawing-file")).to_have_text("indicator.spl8")
+    tab.select_option("#paper-size", "a4")
+    expect(tab.locator("#print-sheet")).to_be_enabled()
+    assert "95.24" in tab.inner_text("#print-scale").replace(",", ".")
+    with pdf(tab) as doc:
+        assert len(doc) == 1 and "Светодиод красный" in doc[0].get_text()
+    for root in ("#drawing", ".print-tools"):
+        assert tab.locator(root).evaluate("el => el.scrollWidth <= el.clientWidth + 1"), root
+    tab.click("#close")
+    assert tab.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    pitch = tab.locator("#pitch")
+    result = tab.locator("#actual-scale")
+    expect(result).to_contain_text("100")
+    for invalid in ("0", "", "1001", "1.001"):
+        pitch.fill(invalid)
+        expect(result).to_have_text(result.get_attribute("data-error"))
+    pitch.fill("97.14")
+    assert "95.24" in result.inner_text().replace(",", ".")
+    tab.click("#variants")
+    tab.wait_for_selector("#drawing[open]")
+    tab.fill("#print-range", "3,1")
+    with pdf(tab) as doc:
+        assert len(doc) == 2 and "680" in doc[0].get_text() and "330" in doc[1].get_text()
 
 
 def main():
@@ -294,7 +345,9 @@ def main():
             check_drop(tab)
             tab.close()
             print("PASS  Converter dialog shows failed drops and opens the next valid file")
-            for route, width in [("ru/otkryt-spl8/", 1280), ("de/spl8-oeffnen/", 375), ("spl8-viewer/", 320)]:
+            for route, guide, width in [("ru/otkryt-spl8/", "ru/splan-v-pdf/", 1280),
+                                        ("de/spl8-oeffnen/", "de/splan-als-pdf/", 375),
+                                        ("spl8-viewer/", "splan-to-pdf/", 320)]:
                 touch = width < 600
                 tab = browser.new_page(viewport={"width": width, "height": 820}, has_touch=touch)
                 tab.set_default_timeout(10000)
@@ -302,6 +355,7 @@ def main():
                 tab.on("pageerror", lambda error: errors.append(str(error)))
                 tab.on("request", lambda req: errors.append(req.method) if req.method != "GET" or
                        not req.url.startswith((base, "data:", "blob:")) else None)
+                check_print_guide(tab, base + guide)
                 tab.goto(base + route + "#a4")
                 expect(tab.locator("#drawing[open] #drawing-file")).to_have_text("indicator.spl8")
                 with pdf(tab) as pages:

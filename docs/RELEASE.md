@@ -1,19 +1,21 @@
-### A4 schematic and printing fixes / Схема А4 и исправления печати
+### sPlan to PDF · Печать схем · Schaltpläne drucken
 
-[Open the example](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#a4) · [Открыть схему](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/#a4) · [Beispiel öffnen](https://aleksandrgapeev824.github.io/splan2dxf/de/spl8-oeffnen/#a4) · [PDF](https://aleksandrgapeev824.github.io/splan2dxf/indicator.pdf)
+[English](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-pdf/) · [Русский](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-pdf/) · [Deutsch](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-als-pdf/)
 
-Download and extract `SPlan8ToDXF_Win64.zip`. Drop files onto `SPlan8ToDXF.exe` or open `SPlanViewer.html` offline. The Windows executable is unsigned.
+Extract `SPlan8ToDXF_Win64.zip` and drop drawings onto `SPlan8ToDXF.exe`. For offline printing, open `SPlanViewer.html`. The Windows executable is unsigned. SPL7 support is in beta.
 
-- DXF Model uses the sheet size. Multi-segment Bézier curves export as splines. Filled shapes respect hidden outlines.
-- The viewer keeps the print range during searches, fits rotated labels and zooms around the pointer. A failed drop shows an error and preserves the previous download.
-- The A4 example has 66 editable labels. Measure 102 mm between XT1 and XT2.
+- Print at original size or fit sheets to A4, A3 or Letter with a margin. Check the scale before saving as PDF.
+- Changing the SPL7 encoding keeps the selected sheets and print order. Narrow pages print without extra blank sheets.
+- Hiding `SP_FRAME` now hides the frame’s fills, images, line ends and labels too.
+- [Compare DXF counts](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#inspect) before and after saving in CAD.
 
 ### Русский
 
-Распакуйте `SPlan8ToDXF_Win64.zip`. Перетащите схемы на `SPlan8ToDXF.exe` или откройте `SPlanViewer.html` без интернета. EXE без цифровой подписи.
+Распакуйте `SPlan8ToDXF_Win64.zip` и перетащите схемы на `SPlan8ToDXF.exe`. Для печати без интернета откройте `SPlanViewer.html`. EXE без цифровой подписи. Поддержка SPL7 в бета-версии.
 
-- На вкладке «Модель» используется размер исходного листа. Составные кривые Безье сохраняются как сплайны. У фигур с заливкой учитывается отключение контура.
-- Поиск сохраняет диапазон печати и показывает повёрнутые надписи целиком. Колесо мыши меняет масштаб вокруг курсора. При ошибке открытия остаётся доступен предыдущий результат.
-- На учебном листе А4 можно отредактировать 66 надписей. Между центрами зажимов XT1 и XT2 должно быть 102 мм.
+- Печатайте в исходном размере или выберите А4, А3 либо Letter и укажите поля. Перед сохранением PDF проверьте масштаб.
+- При смене кодировки SPL7 сохраняются выбранные листы и порядок печати. Устранили пустые страницы при печати узких листов в Chromium.
+- Вместе со слоем `SP_FRAME` скрываются заливки, изображения, концы линий и надписи рамки.
+- [Сравните состав двух DXF](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/#inspect) до и после сохранения в САПР.
 
-[Tests / Проверки](https://github.com/aleksandrgapeev824/splan2dxf/blob/v1.7.0/docs/COMPARISON.md#checks) · [Support / Помощь](https://github.com/aleksandrgapeev824/splan2dxf/blob/main/SUPPORT.md)
+[Tests / Проверки](https://github.com/aleksandrgapeev824/splan2dxf/tree/v1.8.0/verification) · [Support / Помощь](https://github.com/aleksandrgapeev824/splan2dxf/blob/main/SUPPORT.md)

@@ -1,0 +1,29 @@
+{head}<script defer src="{path}print.js?v={print_js}"></script>
+<script defer src="{path}ruler.js?v={ruler_js}"></script>
+<script defer src="{path}preview.js?v={preview}"></script>
+<script defer src="{path}diff.js?v={diff_js}"></script>
+<script defer src="{path}compare.js?v={compare_js}"></script>
+<script defer src="{path}folder.js?v={folder_js}"></script>
+<script defer src="{path}app.js?v={app}"></script>
+</head>
+<body data-viewer="auto">
+<a class="skip" href="#convert">{skip}</a>
+<header><div class="wrap row">
+  <a class="brand" href="{home}"><img src="{path}icon.svg" alt="" width="39" height="39">splan2dxf</a>
+  <div class="menu"><a href="#steps">{help}</a></div>
+  <nav aria-label="{language}">{choices}</nav>
+  <a class="github" href="{repo}">GitHub</a>
+</div></header>
+<main>
+{content}</main>
+<footer class="wrap"><div class="row">
+  <a href="{repo}">GitHub</a><a href="{repo}/tree/main/site">{source}</a>
+  <a href="{repo}/blob/main/LICENSE">MIT</a><a href="{path}NOTICES.txt">Notices</a>
+</div>
+<div class="links sharing">
+  <button id="share" data-copied="{copied}" hidden>{share}</button>
+  <a href="{path}{card}" download="spl8-viewer.png">{poster} ↓</a>
+  {handout}<span id="share-status" role="status"></span>
+</div>
+<p class="small">{disclaimer}</p></footer>
+</body></html>

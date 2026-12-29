@@ -8,7 +8,7 @@ Open an ABACOM sPlan schematic and save it as an editable AutoCAD DXF. **splan2d
 
 ## Quick start
 
-- **Browser** — choose a file, then download the DXF or ZIP. You can [compare revisions](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#compare), search across sheets, measure distances and print to PDF.
+- **Browser** — choose a file, then download the DXF or ZIP. You can [compare revisions](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#compare), search across sheets, measure distances and [print to PDF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-pdf/) at 1:1 or on A4, A3 or Letter.
 - **Windows** — extract the ZIP. Drop files or a folder onto `SPlan8ToDXF.exe`. Each sheet gets its own DXF next to the source. Existing files are kept. Open `SPlanViewer.html` to view drawings offline.
 
 The viewer accepts up to 16 MiB and 100 sheets per project. The EXE accepts up to 256 MiB and 10,000 sheets. [Other limits](docs/LIMITS.md#english) · [sPlan 7 encodings](docs/SPLAN7.md#english)
@@ -21,7 +21,7 @@ The viewer accepts up to 16 MiB and 100 sheets per project. The EXE accepts up t
 
 Measure between the centres of XT1 and XT2. The distance is **102 mm**. Select R1 to move the symbol with its labels. The DXF contains drawing objects, layers and groups. Electrical connectivity is outside the export.
 
-Before plotting, compare text, fills and line ends with the original. Keep any BMP files beside the DXF. [Check a DXF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#inspect) · [Compatibility](docs/COMPATIBILITY.md#english) · [Other tools](docs/COMPARISON.md#english)
+Before plotting, compare text, fills and line ends with the original. Keep any BMP files beside the DXF. [Compare DXF counts](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#inspect) · [Compatibility](docs/COMPATIBILITY.md#english) · [Other tools](docs/COMPARISON.md#english)
 
 ## Development
 

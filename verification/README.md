@@ -75,10 +75,12 @@ Optional local check of the built site. In a separate Python environment with Pl
 Для дополнительной проверки сайта используйте отдельное окружение Python с Playwright и PyMuPDF. Запустите команды из корня репозитория. Если Chromium уже есть, задайте переменную окружения CHROMIUM с путём к программе и пропустите установку браузера.
 
 ```sh
-python -m pip install playwright pymupdf
+python -m pip install -r verification/requirements.txt playwright pymupdf
 python -m playwright install chromium
 python site/build.py
 python verification/viewer.py
+python verification/indicator.py
+python verification/printing.py
 python verification/compare.py
 python verification/folder.py
 ```

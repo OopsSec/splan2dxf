@@ -1,8 +1,10 @@
-# Comparing sPlan drawings · Сравнение схем sPlan
+# Printing and comparing sPlan drawings · Печать и сравнение схем sPlan
 
 [English](#english) · [Русский](#русский) · [Deutsch](QUICKSTART.de.md) · [Checks / Проверки](#checks)
 
 ## English
+
+**[Print to PDF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-pdf/)** from the single drawing view. Keep the original size or choose paper and a minimum margin of 0–50 mm. The scale applies to the PDF only. For multiple sheets, enter the print order, e.g. `3,1–2`. The viewer keeps these settings when you change the text encoding. Check the scale again in the print dialog.
 
 **[Try the comparison](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#compare)**. The example shows a 330 Ω resistor in A and 470 Ω in B. Press the right arrow twice to see the original label and its replacement in their actual positions. Click **Changes** to return to the overlay.
 
@@ -23,6 +25,8 @@ The comparison pairs identical preview primitives one for one, including positio
 These checks cover the visible preview. They cannot establish electrical equivalence, verify hidden attributes, or rule out changes below rendering precision. Bitmaps use the generated preview, which may be reduced or missing. Inspect originals for critical details, especially where a mask overlaps other graphics. A failed read of B keeps the previous valid pair. Verify both names before printing.
 
 ## Русский
+
+**[Печать в PDF](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-pdf/)** доступна при просмотре чертежа. Оставьте исходный размер или задайте формат бумаги и минимальные поля от 0 до 50 мм. Масштаб DXF сохранится. Для нескольких листов укажите порядок печати, например `3,1–2`. Он сохраняется при смене кодировки. Сверьте масштаб в окне печати.
 
 **[Открыть пример сравнения](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/#compare)**. На схеме A резистор подписан «330 Ω», на схеме B — «470 Ω». Дважды нажмите стрелку вправо. Сначала увидите старую надпись, затем новую на том же месте. Кнопка **Изменения** вернёт совмещённый вид.
 

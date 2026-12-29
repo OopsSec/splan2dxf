@@ -123,14 +123,26 @@
         <a id="save-cad"></a>
         <a id="save-svg" hidden>{save_svg} ↓</a>
         <div class="print-tools">
+          <label id="stock" hidden>{paper}
+            <select id="paper-size">
+              <option value="source">{actual}</option>
+              <option value="a4">A4</option>
+              <option value="a3">A3</option>
+              <option value="letter">Letter</option>
+            </select>
+          </label>
+          <label id="margin-setting" hidden>{margin}
+            <input id="paper-margin" type="number" min="0" max="50" step="0.1" value="5" inputmode="decimal" aria-describedby="print-error">
+          </label>
           <label id="print-pages" hidden>{print_pages}
             <input id="print-range" type="text" spellcheck="false" autocomplete="off" maxlength="400" placeholder="{print_hint}" aria-label="{print_help}" title="{print_help}">
           </label>
           <button type="button" id="print-sheet" hidden>{print_sheet}</button>
         </div>
       </div>
+      <output id="print-scale" data-caption="{scale_caption}" data-count="{selected_count}"></output>
       <span id="print-note" role="status" data-mixed="{print_mixed}" data-images="{print_images}"></span>
-      <span id="print-error" role="status" data-invalid="{print_invalid}" data-missing="{print_missing}"></span>
+      <span id="print-error" role="status" data-margin="{margin_invalid}" data-invalid="{print_invalid}" data-missing="{print_missing}"></span>
       <details id="review" hidden><summary>{review}</summary><ul id="review-list"></ul></details>
       <p class="small">{approx}</p>
     </dialog>

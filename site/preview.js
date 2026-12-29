@@ -90,7 +90,7 @@
       save.download = filename + (pages.length > 1 ? "_" + String(i+1).padStart(3, "0") : "") + ".svg";
     }
     scale(0);
-    window.splanPrintSheet?.(pages, i, blob);
+    window.splanPrintSheet?.(pages, i);
     window.splanRuler?.(page, activeDoc);
   }
 
@@ -254,16 +254,17 @@
     });
   };
   open.onclick = () => { dialog.showModal(); show(); };
-  window.splanPreview = ({previews, warnings = [], sourceName, encoding, libreCAD}, name, href, reopen) => {
+  window.splanPreview = ({previews, warnings = [], sourceName, encoding, libreCAD, recoded}, name, href, reopen) => {
     window.splanCompare?.close();
     if (dialog.open) dialog.close();
     open.hidden = true;
     clearSearch();
     clearImage();
     pages = previews;
-    // Explicit print selections belong to the project. Searching, changing
-    // sheets or returning from comparison must not change the chosen pages.
-    byId("print-range").value = "";
+    // A code page change decodes the same project. A different file,
+    // even with an identical name, must start with a fresh selection.
+    const sheet = recoded ? select.selectedIndex : 0;
+    if (!recoded) byId("print-range").value = "";
     primary = {pages, name:sourceName, encoding, libreCAD};
     index = [];
     if (!pages?.length || !dialog.showModal) return;
@@ -280,6 +281,7 @@
       const title = (i+1) + " / " + pages.length + (page.name ? " · " + page.name : "");
       select.add(new Option(title, String(i)));
     });
+    select.selectedIndex = sheet;
     const review = byId("review");
     review.open = false;
     review.hidden = !warnings.length;

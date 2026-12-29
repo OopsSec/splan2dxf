@@ -3,7 +3,11 @@
 CHECK = {
     "ru": dict(
         inspect_link="Проверить готовый DXF", challenge="Что сохранилось в DXF?",
-        inspect_help="Выберите DXF после конвертации или повторного сохранения в САПР. Подойдёт текстовый DXF. Файл читается на устройстве.",
+        inspect_help="Откройте текстовый DXF. Чтобы проверить повторное сохранение в САПР, выберите «Сравнить с другим DXF» и откройте копию. Оба файла остаются на устройстве.",
+        compare_dxf="Сравнить с другим DXF", new_original="Выбрать другой исходник",
+        dxf_changed="Подсвечены изменения счётчиков и единиц от первого файла ко второму. Предупреждения относятся ко второму файлу.",
+        dxf_same="Счётчики и единицы совпадают. Геометрия и текст могут отличаться.",
+        wipeouts="В файле есть маски WIPEOUT. Если линии просвечивают сквозь обозначения, откройте исходный DXF в другой САПР перед сохранением.",
         local_file="Выбрать DXF", run_demo="Проверить demo.dxf",
         model="Объекты модели", text_count="TEXT и MTEXT", hatch="Заливки HATCH",
         mask="Маски WIPEOUT", solid="Фигуры SOLID", inserts="Блоки INSERT", copy_stats="Скопировать счётчики", copied_stats="Скопировано",
@@ -26,7 +30,11 @@ CHECK = {
     ),
     "en": dict(
         inspect_link="Check a DXF file", challenge="What survived the DXF export?",
-        inspect_help="Choose a DXF after conversion or after saving it again in CAD. Use a text DXF. The file stays on your device.",
+        inspect_help="Open a text DXF. To check a CAD round trip, choose Compare with another DXF and open the resaved copy. Both files stay on your device.",
+        compare_dxf="Compare with another DXF", new_original="Choose a new original",
+        dxf_changed="Highlights show changes in counts and units from the original to the second file. Notes refer to the second file.",
+        dxf_same="Counts and units agree. Geometry and labels may still differ.",
+        wipeouts="This file uses WIPEOUT masks. If lines show through symbols, check the original DXF in another CAD application before saving.",
         local_file="Choose DXF", run_demo="Check demo.dxf",
         model="Model entities", text_count="TEXT and MTEXT", hatch="HATCH fills",
         mask="WIPEOUT masks", solid="SOLID entities", inserts="INSERT blocks", copy_stats="Copy counts", copied_stats="Copied",
@@ -49,7 +57,11 @@ CHECK = {
     ),
     "de": dict(
         inspect_link="DXF-Datei prüfen", challenge="Was ist in der DXF-Datei enthalten?",
-        inspect_help="Wählen Sie eine DXF-Datei nach der Umwandlung oder nach dem Speichern im CAD-Programm. Verwenden Sie Text-DXF. Die Datei bleibt auf Ihrem Gerät.",
+        inspect_help="Öffnen Sie eine Text-DXF. Wählen Sie „Mit zweiter DXF vergleichen“ und öffnen Sie die im CAD-Programm neu gespeicherte Kopie. Beide Dateien bleiben auf Ihrem Gerät.",
+        compare_dxf="Mit zweiter DXF vergleichen", new_original="Neues Original wählen",
+        dxf_changed="Markiert sind Änderungen der Anzahlen und Einheiten vom Original zur zweiten Datei. Die Hinweise gelten für die zweite Datei.",
+        dxf_same="Anzahlen und Einheiten stimmen überein. Geometrie und Texte können sich trotzdem unterscheiden.",
+        wipeouts="Die Datei enthält WIPEOUT-Masken. Scheinen Linien durch Symbole, prüfen Sie die ursprüngliche DXF vor dem Speichern in einem anderen CAD-Programm.",
         local_file="DXF auswählen", run_demo="demo.dxf prüfen",
         model="Modellobjekte", text_count="TEXT und MTEXT", hatch="HATCH-Füllungen",
         mask="WIPEOUT-Masken", solid="SOLID-Objekte", inserts="INSERT-Blöcke", copy_stats="Anzahlen kopieren", copied_stats="Kopiert",

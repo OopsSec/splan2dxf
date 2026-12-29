@@ -64,7 +64,7 @@ Browse GitHub topics [dxf][topic], [dxf-files][files] and [dxf-editor][editor] f
 
 [Check a DXF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#inspect) · [Проверить DXF](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/#inspect) · [DXF prüfen](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-in-dxf/#inspect)
 
-### A4 · 1.7.0
+### A4 · 1.8.0
 
 [Indicator](../examples/indicator.dxf) · [Source](../examples/indicator.spl8) · [Run the check](../verification/interop.py)
 
@@ -74,7 +74,7 @@ All three JavaScript readers returned all 66 labels. `autocad-dxf` and `dxf` rea
 
 ### Reference set / Контрольная выборка
 
-**splan2dxf 1.7.0.** We generated 24 sheets from [21 synthetic projects](../verification/fixtures.py). We used ezdxf as a reference and compared each reader's model-space entities by handle, type, layer and TEXT content. All 24 files passed `ezdxf.audit()` without errors or fixes. The reference includes 86 TEXT records. Two readers trim surrounding spaces in one label. Counts do not test rendering.
+**splan2dxf 1.8.0.** We generated 24 sheets from [21 synthetic projects](../verification/fixtures.py). We used ezdxf as a reference and compared each reader's model-space entities by handle, type, layer and TEXT content. All 24 files passed `ezdxf.audit()` without errors or fixes. The reference includes 86 TEXT records. Two readers trim surrounding spaces in one label. Counts do not test rendering.
 
 Из 21 синтетического проекта получили 24 листа. Сверяли объекты модели по идентификатору, типу, слою и тексту. Аудит ezdxf прошёл на всех листах без ошибок и исправлений. В выборке 86 надписей. Два модуля обрезали крайние пробелы в одной надписи. Проверку внешнего вида в конкретной САПР нужно проводить отдельно.
 

@@ -47,18 +47,26 @@ def label(s, box=BOX, *, kind=3, face=0, color=0, link="QA_LINK_FIELD"):
 
 def legacy7(name, caption):
     """One SPLAN70 sheet with an ANSI title and one visible label."""
+    return legacy7_project((name, caption))
+
+
+def legacy7_project(*sheets):
+    """SPLAN70 sheets, each described by (name, caption)."""
     def string7(value):
         data = value.encode("cp1251")
         return integer(len(data)) + bytes([len(data)]) + data
 
-    title = name.encode("cp1251")
-    assert len(title) <= 30
-    header = b"\x07SPLAN70" + bytes(7) + b"\x00\x01" + integer(0) + integer(0)
-    sheet = (bytes([len(title)]) + title.ljust(30, b"\xec") + integer(210) + integer(297)
-             + b"\x05\x00" + integer(10) + bytes(12) + integer(0))
-    item = (head(3) + points(*BOX) + string7(caption) + FONT + bytes(5) + integer(50)
-            + bytes(5) + string7("") + string7(""))
-    return header + sheet + item + b"\xff" * 8 + bytes(24)
+    def sheet(name, caption):
+        title = name.encode("cp1251")
+        assert len(title) <= 30
+        header = (bytes([len(title)]) + title.ljust(30, b"\xec") + integer(210) + integer(297)
+                  + b"\x05\x00" + integer(10) + bytes(12) + integer(0))
+        item = (head(3) + points(*BOX) + string7(caption) + FONT + bytes(5) + integer(50)
+                + bytes(5) + string7("") + string7(""))
+        return header + item + b"\xff" * 8 + bytes(24)
+
+    header = b"\x07SPLAN70" + bytes(7) + b"\x00\x01" + integer(0) + integer(len(sheets)-1)
+    return header + b"".join(sheet(*entry) for entry in sheets)
 
 
 def part(visible=True):

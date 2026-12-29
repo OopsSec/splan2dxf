@@ -6,7 +6,7 @@ import tempfile
 from playwright.sync_api import expect, sync_playwright
 import pymupdf
 
-from fixtures import label, legacy7, line, page, project
+from fixtures import label, legacy7, legacy7_project, line, page, project
 
 
 def source(data, name="B.spl8"):
@@ -79,6 +79,19 @@ def verify(browser, viewer):
     expect(item("#diff-old")).to_be_disabled()
     expect(item("#diff-note")).to_contain_text("Нет листа")
     tab.click("#diff-pages button:nth-of-type(1)")
+    # A1 and B2 form a deliberately unaligned pair. Decoding B again
+    # must not silently switch to B1 or change the printed report.
+    second(legacy7_project(("One", "A"), ("Two", "Ключ")), "pair.spl7")
+    tab.select_option("#diff-b", "1")
+    expect(item("#diff-text")).to_contain_text("Ключ")
+    tab.select_option("#diff-code", "1252")
+    expect(item("#diff-name-b")).to_contain_text("1252")
+    expect(item("#diff-a")).to_have_value("0")
+    expect(item("#diff-b")).to_have_value("1")
+    expect(item("#diff-text")).to_contain_text("Êëþ÷")
+    ready()
+    with pymupdf.open(stream=tab.pdf(prefer_css_page_size=True), filetype="pdf") as pdf:
+        assert "Êëþ÷" in pdf[0].get_text()
     second(project(page(label(caption), line())), "reversed.spl8")
     check_counts(0, 0)
     expect(item("#diff-note")).to_contain_text("Порядок")

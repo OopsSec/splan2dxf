@@ -1,61 +1,80 @@
 # Share splan2dxf · Поделиться · Weitergeben
 
-[GitHub](https://github.com/aleksandrgapeev824/splan2dxf) · [Windows x64](https://github.com/aleksandrgapeev824/splan2dxf/releases/latest) · [indicator.spl8](https://aleksandrgapeev824.github.io/splan2dxf/indicator.spl8) · [indicator.dxf](https://aleksandrgapeev824.github.io/splan2dxf/indicator.dxf)
+[GitHub](https://github.com/aleksandrgapeev824/splan2dxf) · [Windows x64](https://github.com/aleksandrgapeev824/splan2dxf/releases/latest) · [Examples](https://github.com/aleksandrgapeev824/splan2dxf/tree/main/examples) · [Ideas](https://github.com/aleksandrgapeev824/splan2dxf/discussions/categories/ideas)
 
-[Preview image · Иллюстрация · Vorschaubild](../site/social.png) · [PNG 1200 × 630](https://aleksandrgapeev824.github.io/splan2dxf/social.png)
-
-## SPL8 Viewer
-
-[English](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/) · [Русский](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/) · [Deutsch](https://aleksandrgapeev824.github.io/splan2dxf/de/spl8-oeffnen/) · [PNG 1200 × 630](../site/viewer-card.png)
-
-> Чем открыть .spl8, если sPlan под рукой нет? Выберите файл в браузере, найдите обозначение на листе и увеличьте нужную часть схемы. Попробуйте найти 330 в демонстрационном проекте. Чертёж остаётся на устройстве.
->
-> https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/#a4
-
-> Open an sPlan 8 drawing in your browser. Try the example and search for 330, then save the sheet as SVG or get an editable DXF. Your file stays on your device.
->
-> https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#a4
+| | English | Русский | Deutsch |
+|---|---|---|---|
+| sPlan → DXF | [Convert](https://aleksandrgapeev824.github.io/splan2dxf/) | [Конвертер](https://aleksandrgapeev824.github.io/splan2dxf/ru/) | [Konvertieren](https://aleksandrgapeev824.github.io/splan2dxf/de/) |
+| SPL8 / SPL7 β | [Viewer](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/) · [Example](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#a4) | [Просмотр](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/) · [Пример](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/#a4) | [Ansehen](https://aleksandrgapeev824.github.io/splan2dxf/de/spl8-oeffnen/) · [Beispiel](https://aleksandrgapeev824.github.io/splan2dxf/de/spl8-oeffnen/#a4) |
+| PDF | [Print](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-pdf/) | [Печать](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-pdf/) | [Drucken](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-als-pdf/) |
+| DXF | [Inspect](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#inspect) | [Проверить](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/#inspect) | [Prüfen](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-in-dxf/#inspect) |
 
 ## Русский
 
-[Карточка для занятия с QR-кодом](https://aleksandrgapeev824.github.io/splan2dxf/splan2dxf-ru.png) · [Векторный оригинал для печати на A5](splan2dxf-ru.svg)
-
-
-> Как перевести схему из sPlan в DXF без промежуточного SVG? Откройте .spl8 или .spl7 (бета) в splan2dxf. В Автокаде можно менять подписи и перемещать обозначения вместе с ними. Схема остаётся на вашем устройстве. Для целой папки есть версия для Windows.
+> В splan2dxf можно открыть схему sPlan, распечатать её и скачать редактируемый DXF прямо в браузере. Файл остаётся на устройстве. Попробуйте на примере индикатора. Выберите A4, A3 или Letter, задайте поля и нажмите «Печать / PDF». В окне печати выберите «Сохранить как PDF».
 >
-> https://aleksandrgapeev824.github.io/splan2dxf/ru/
+> https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-pdf/#a4
 
-Откройте **indicator.dxf** в САПР. Между центрами контактов **XT1** и **XT2** должно быть **102 мм**. Получилось изменить надпись **330**? [Поделитесь результатом](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=compatibility.yml) и укажите название и версию САПР. Прикладывать свой чертёж не нужно. [Предложить идею](https://github.com/aleksandrgapeev824/splan2dxf/discussions/categories/ideas).
+[Карточка для занятия с QR-кодом](https://aleksandrgapeev824.github.io/splan2dxf/splan2dxf-ru.png) · [Оригинал для печати на A5](splan2dxf-ru.svg)
 
 ## English
 
-> Need to edit an ABACOM sPlan drawing in AutoCAD? splan2dxf converts .spl8 or .spl7 (beta) directly to DXF in your browser and keeps labels editable. Your drawing stays on your device. The Windows version can convert a whole folder at once.
+> Use splan2dxf to view, print or convert an sPlan schematic to editable DXF in your browser. Your drawing stays on your device. Try the example below. Choose A4, A3 or Letter, set the margin and click Print / PDF. Select Save as PDF in the print dialog.
 >
-> https://aleksandrgapeev824.github.io/splan2dxf/
-
-Open **indicator.dxf** in your CAD editor. The **XT1** and **XT2** terminals should measure **102 mm** center to center. Can you edit the **330** label? [Share your result](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=compatibility.yml) with the name and version of your CAD software. No drawing is needed. [Suggest an idea](https://github.com/aleksandrgapeev824/splan2dxf/discussions/categories/ideas).
+> https://aleksandrgapeev824.github.io/splan2dxf/splan-to-pdf/#a4
 
 ## Deutsch
 
-> Einen Schaltplan aus sPlan in AutoCAD weiterbearbeiten? splan2dxf wandelt .spl8 oder .spl7 (Beta) direkt im Browser in DXF um. Die Beschriftungen bleiben editierbar, die Zeichnung bleibt auf Ihrem Gerät. Die Windows-Version verarbeitet auch ganze Ordner.
+> Mit splan2dxf können Sie Schaltpläne im Browser öffnen, drucken und als bearbeitbare DXF-Datei speichern. Die Zeichnung bleibt auf Ihrem Gerät. Wählen Sie im Beispiel A4, A3 oder Letter und stellen Sie den Rand ein. Klicken Sie auf „Drucken / PDF“ und wählen Sie im Druckdialog „Als PDF speichern“.
 >
-> https://aleksandrgapeev824.github.io/splan2dxf/de/
-
-Öffnen Sie **indicator.dxf** in Ihrem CAD-Programm. Der Abstand zwischen den Mittelpunkten der Anschlüsse **XT1** und **XT2** sollte **102 mm** betragen. Lässt sich die Beschriftung **330** ändern? [Teilen Sie Ihr Ergebnis mit](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=compatibility.yml) und nennen Sie Programm und Version. Eine eigene Zeichnung ist dafür nicht nötig. [Idee vorschlagen](https://github.com/aleksandrgapeev824/splan2dxf/discussions/categories/ideas).
+> https://aleksandrgapeev824.github.io/splan2dxf/de/splan-als-pdf/#a4
 
 ## DXF quick check · Проверка DXF · DXF-Prüfung
 
-[English](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#inspect) · [Русский](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/#inspect) · [Deutsch](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-in-dxf/#inspect) · [Reader tests / Сравнение](DXF-TOOLS.md#checks)
+[indicator.spl8](https://aleksandrgapeev824.github.io/splan2dxf/indicator.spl8) → [indicator.dxf](https://aleksandrgapeev824.github.io/splan2dxf/indicator.dxf) · [Reader tests](DXF-TOOLS.md#checks)
 
-> Почему в одной программе схема открылась с надписями, а в другой пропали и надписи, и заливка? Мы проверили это на простом индикаторе. Один просмотрщик показал только 14 из 26 объектов. В самом DXF все восемь надписей остались. Нажмите «Проверить indicator.dxf» и попробуйте открыть этот же файл в вашей САПР. Напишите, в какой версии можно поменять 330 на 470 Ω и осталось ли между клеммами 34 мм.
->
-> https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/#inspect
+| | indicator.dxf |
+|---|---|
+| EN | Measure **102 mm** between the centres of XT1 and XT2. Can you edit the **330** label? |
+| RU | Между центрами XT1 и XT2 должно быть **102 мм**. Получилось изменить надпись **330**? |
+| DE | Der Abstand zwischen den Mittelpunkten von XT1 und XT2 beträgt **102 mm**. Lässt sich **330** ändern? |
 
-### CAD File Converters & Interoperability
+[Report CAD name, version and result · Указать САПР, версию и результат · Programm, Version und Ergebnis melden](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=compatibility.yml)
 
-**[splan2dxf](https://github.com/aleksandrgapeev824/splan2dxf)** — Converts ABACOM sPlan 8 and supported sPlan 7 electrical schematics to editable DXF 2010 in millimetres. Includes a local browser viewer with sheet comparison and a Windows batch converter.
+[Preview](../site/social.png) · [PNG 1200 × 630](https://aleksandrgapeev824.github.io/splan2dxf/social.png) · [Viewer PNG](../site/viewer-card.png)
 
-- Accepts `.spl8` and `.spl7` (beta) without an installed CAD application.
-- Writes TEXT entities, layers and groups. Image exports include companion BMP files.
-- Runs in the browser via WebAssembly, offline in standalone HTML or as a Windows x64 executable. MIT license.
-- [Test drawing and expected results](https://github.com/aleksandrgapeev824/splan2dxf/tree/main/examples)
+## Directory drafts
+
+### FileInfo
+
+[SPL7 entry](https://fileinfo.com/extension/spl7) · [Update a File Type](https://fileinfo.com/contact?ext=spl7&form=update)
+
+**File Extension** `spl7`
+
+**File Information**
+
+```text
+Please consider adding splan2dxf under “Programs that open SPL7 files” (Web). I maintain this independent open-source viewer. It opens supported sPlan 7 drawings locally in the browser and exports DXF without uploading or modifying the original. SPL7 support is in beta.
+
+Viewer https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/
+Compatibility notes https://github.com/aleksandrgapeev824/splan2dxf/blob/main/docs/SPLAN7.md
+```
+
+### [mlightcad/awesome-cad](https://github.com/mlightcad/awesome-cad#adding-a-project)
+
+**CAD File Converters & Interoperability**
+
+```markdown
+#### splan2dxf [![GitHub Stars](https://img.shields.io/github/stars/aleksandrgapeev824/splan2dxf?style=social)](https://github.com/aleksandrgapeev824/splan2dxf)
+
+<https://github.com/aleksandrgapeev824/splan2dxf>
+
+Converts ABACOM sPlan electrical schematics to editable AutoCAD DXF 2010 without installing sPlan or a CAD application.
+
+**Key Features**
+
+-   Reads `.spl8` and `.spl7` (beta).
+-   Writes millimetre-scale geometry, editable TEXT entities, layers and groups.
+-   Runs locally via WebAssembly in a browser or standalone HTML file.
+-   Converts entire folders on Windows x64.
+```

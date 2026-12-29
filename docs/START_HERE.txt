@@ -5,6 +5,8 @@ English  •  Русский ниже
 2. To view a schematic, open SPlanViewer.html in a modern browser.
    Drop a .spl8 or .spl7 drawing onto the page. Works offline.
    Search across sheets, measure in mm, print to PDF or save a DXF.
+   For a 1:1 PDF keep Original. To fit the frame, select A4, A3 or Letter
+   and a margin. Print at 100% without extra margins, headers or footers.
    Each project can contain up to 100 sheets and use up to 16 MiB.
    To compare two drawings, open the first one and click Compare.
    Drop the second onto the window. Use A and B to inspect the originals.
@@ -43,6 +45,9 @@ Export guide: https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/
 2. Для просмотра откройте SPlanViewer.html в современном браузере.
    Перетащите .spl8 или .spl7 в окно. Интернет не нужен. Доступны
    поиск по листам, линейка, печать в PDF и сохранение DXF.
+   Для PDF в масштабе 1:1 оставьте исходный формат. Если рамка не помещается,
+   выберите А4, А3 или Letter и задайте поля. В окне печати установите 100 %
+   и отключите дополнительные поля и колонтитулы.
    Для каждого проекта действует лимит 16 МиБ и 100 листов.
    Для сравнения откройте первый чертёж, нажмите «Сравнить» и перетащите
    второй в окно. Кнопки A и B показывают исходные виды.

@@ -1,0 +1,40 @@
+  <div class="hero"><div class="wrap pair">
+    <div class="lead">
+      <div class="tag">{eyebrow}</div>
+      <h1>{heading}</h1>
+      <p>{intro}</p>
+      <button id="indicator" type="button" disabled>{a4_label}</button>
+      <button id="variants" type="button" disabled>{variants_label}</button>
+      <div><a class="portable" download="SPlanViewer.html" href="{path}SPlanViewer.html">{portable} ↓</a></div>
+    </div>
+{picker}
+  </div></div>
+  <article class="wrap">
+    <div class="pair" id="example">
+      <figure class="paper"><a href="{path}indicator.pdf"><img src="{path}indicator.svg" alt="{drawing_alt}" width="630" height="891"></a></figure>
+      <div>
+        <h2 id="steps">{steps}</h2>
+        <ol><li>{choose_sheets}</li><li>{choose_stock}</li><li>{check_dialog}</li></ol>
+        <div class="links formats">
+          <a download href="{path}indicator.spl8">SPL8</a>
+          <a download href="{path}indicator.pdf">PDF</a>
+        </div>
+      </div>
+    </div>
+    <div class="guide guide-body">
+      <h2>{check_title}</h2>
+      <p>{reference}</p>
+      <div class="calibration">
+        <label>{measure_label}
+          <input id="pitch" type="number" min="0.01" max="1000" step="0.01" value="102" required inputmode="decimal" aria-describedby="actual-scale">
+        </label>
+        <output for="pitch" id="actual-scale" data-error="{error_length}" data-label="{measured}"></output>
+      </div>
+      <p>{double_fit}</p>
+      <div class="links">
+        <a href="{view_path}">{view_link} →</a>
+        <a href="{guide_path}">{guide_label} →</a>
+        <a href="{repo}/issues/new?template=compatibility.yml">{report} ↗</a>
+      </div>
+    </div>
+  </article>

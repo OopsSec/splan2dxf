@@ -10,8 +10,9 @@ const base = "https://aleksandrgapeev824.github.io/splan2dxf/";
 const routes = { en: "", ru: "ru/", de: "de/" };
 const sitemap = read("sitemap.xml").toString();
 const entries = sitemap.match(/<url>[\s\S]*?<\/url>/g) ?? [];
-assert.equal(entries.length, 9);
+assert.equal(entries.length, 12);
 const views = {en:"spl8-viewer/",ru:"ru/otkryt-spl8/",de:"de/spl8-oeffnen/"};
+const papers = {en:"splan-to-pdf/", ru:"ru/splan-v-pdf/", de:"de/splan-als-pdf/"};
 const guides = {en: "splan-to-dxf/", ru: "ru/splan-v-dxf/", de: "de/splan-in-dxf/"};
 const engine = createHash("sha256").update(read("worker.js")).update(read("wasm_exec.js"))
   .update(read("converter.wasm")).digest("hex").slice(0, 12);
@@ -29,9 +30,22 @@ for (const [lang, path] of Object.entries(routes)) {
     const alt = 'hreflang="' + key + '" href="' + base + target + '"';
     assert.ok(view.includes(alt) && viewEntry.includes(alt));
   }
-  for (const html of [view, page]) {
+  const print = read(papers[lang] + "index.html").toString();
+  const printURL = base + papers[lang];
+  assert.ok(print.includes('rel="canonical" href="' + printURL + '"'));
+  assert.match(print, /<title>[^<]*PDF[^<]*<\/title>/i);
+  assert.ok(print.includes('id="pitch"') && print.includes('id="indicator"') && print.includes('id="variants"'));
+  assert.ok(print.includes('data-viewer="auto"'));
+  const printEntry = entries.find(item => item.includes("<loc>" + printURL + "</loc>"));
+  for (const [key, target] of Object.entries({...papers, "x-default":papers.en})) {
+    const alt = 'hreflang="' + key + '" href="' + base + target + '"';
+    assert.ok(print.includes(alt) && printEntry.includes(alt));
+  }
+  assert.ok(view.includes(papers[lang] + '"') && page.includes(papers[lang] + '"'));
+  for (const html of [view, page, print]) {
     for (const id of ["file","view","drawing","find-label","sheet","drawing-image","paper","save-cad","save-svg","librecad",
-                      "all-sheets","measure","snap","ruler","length","print-sheet","print-pages","print-range","print-note","print-error"]) {
+                      "all-sheets","measure","snap","ruler","length","print-sheet","print-pages","print-range","print-note","print-error",
+                      "paper-size","paper-margin","print-scale"]) {
       assert.equal(html.split('id="' + id + '"').length, 2);
     }
     for (const key of ["reading","loading","cancel","cancelled"]) assert.ok(html.includes("&quot;" + key + "&quot;:"));
@@ -51,6 +65,9 @@ for (const [lang, path] of Object.entries(routes)) {
   assert.ok(page.includes(views[lang] + '#a4"'));
   assert.ok(view.includes('id="indicator"'));
   assert.ok(page.includes('href="' + guides[lang].slice(path.length) + '"'));
+  for (const id of ["compare-dxf", "second-dxf", "dxf-comparison", "has-masks"]) {
+    assert.equal(guide.split('id="' + id + '"').length, 2);
+  }
   assert.match(guide, /SPLAN80/);
   assert.match(guide, /QElectroTech/);
   assert.match(guide, /abacom-online\.de\/PDF\/sPlan80_/);

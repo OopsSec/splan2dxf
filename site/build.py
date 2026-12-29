@@ -14,8 +14,9 @@ from pathlib import Path
 from offline import make_viewer
 from check import CHECK
 from guides import GUIDES
-from routes import GUIDE, HOME, VIEW
+from routes import GUIDE, HOME, PDF, VIEW
 from view import VIEW_TEXT
+from pdf_text import PDF_TEXT
 from translations import PAGES
 
 BASE = "https://aleksandrgapeev824.github.io/splan2dxf/"
@@ -47,8 +48,14 @@ def revision(*files):
 def render(lang, routes, template, schema_type, alternates, assets):
     is_app = routes is not GUIDE
     text = {**VIEW_TEXT[lang], **PAGES[lang], **CHECK[lang]}
-    if routes is VIEW:
+    for key in ("pdf_link", "card_alt"):
+        text[key] = PDF_TEXT[lang][key]
+    if routes in (VIEW, PDF):
         text.update(VIEW_TEXT[lang])
+        shell = Path("site/view-shell.html").read_text(encoding="utf-8")
+        template = shell.replace("{content}", template)
+    if routes is PDF:
+        text.update(PDF_TEXT[lang])
     text["status"] = {**text["status"], **{k: text[k] for k in ("reading","loading","cancel","cancelled")}}
     if not is_app:
         text.update(GUIDES[lang])
@@ -59,7 +66,7 @@ def render(lang, routes, template, schema_type, alternates, assets):
         link = prefix + (route or "./")
         current = ' aria-current="page"' if key == lang else ""
         choices.append(f'<a href="{link}" hreflang="{key}" lang="{key}"{current}>{key.upper()}</a>')
-    card = "viewer-card.png" if routes is VIEW else "social.png"
+    card = "viewer-card.png" if routes in (VIEW, PDF) else "social.png"
     meta = {
         "@context": "https://schema.org", "@type": schema_type,
         "url": canonical, "description": text["description"],
@@ -75,6 +82,8 @@ def render(lang, routes, template, schema_type, alternates, assets):
             "sameAs": REPO if routes is HOME else REPO + "/blob/main/docs/VIEWER.md",
             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
         })
+        if routes is PDF:
+            meta.update(name="splan2dxf · " + text["heading"], softwareHelp=canonical + "#steps")
         if routes is HOME:
             meta.update({"downloadUrl": ZIP, "softwareVersion": Path("VERSION").read_text().strip()})
     else:
@@ -89,7 +98,7 @@ def render(lang, routes, template, schema_type, alternates, assets):
         **assets,
         lang=lang, base=BASE, card=card, canonical=canonical, repo=REPO, zip=ZIP, path=prefix,
         home=prefix + (HOME[lang] or "./"), guide_path=GUIDE[lang].removeprefix(HOME[lang]) if routes is HOME else prefix + GUIDE[lang],
-        view_path=prefix + VIEW[lang],
+        view_path=prefix + VIEW[lang], pdf_path=prefix + PDF[lang],
         vendor_viewer="https://www.electronic-software-shop.com/" + ("support/kostenlose-datei-viewer/" if lang == "de" else "lng/en/support/free-viewer-software/"),
         de_windows=(' <a href="' + REPO + '/blob/main/docs/QUICKSTART.de.md">Windows-Anleitung ↗</a>' if lang == "de" else ""),
         choices="".join(choices), alternates=alternates, schema=schema, digest=digest,
@@ -153,6 +162,7 @@ def build():
     for routes, name, schema_type in (
         (HOME, "page.html", "SoftwareApplication"),
         (VIEW, "view.html", "WebApplication"),
+        (PDF, "pdf.html", "WebApplication"),
         (GUIDE, "guide.html", "TechArticle"),
     ):
         template = (Path("site") / name).read_text(encoding="utf-8")

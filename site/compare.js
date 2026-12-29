@@ -215,7 +215,10 @@
     a.value = b.value = String(i);
     compare();
   }
-  function setup(project) {
+  function setup(project, recoded = false) {
+    // A user can pair sheets out of order, including missing tail sheets.
+    // Decoding B again must not realign them by their numeric index.
+    const selected = recoded && [a.value, b.value];
     id("status").textContent = "";
     id("status").className = "";
     second = project;
@@ -252,6 +255,10 @@
         pairs.append(btn);
       }
     }
+    if (selected) {
+      [a.value, b.value] = selected;
+      return compare();
+    }
     pair(Math.min(a.selectedIndex, length-1));
   }
 
@@ -274,7 +281,7 @@
         status.className = "problem";
         return;
       }
-      setup({...result, source, name:source.name});
+      setup({...result, source, name:source.name}, encoding !== "auto");
     } finally {
       if (request === current) {
         request = null;

@@ -210,7 +210,7 @@ body:has(#sample-sheet) :is(#demo,#area) {display:none}
 #drawing-file {font-size:.85rem;display:block;flex:1;min-width:0;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;color:var(--body)}
 #dimensions {font:500 .84rem ui-monospace,monospace;color:var(--faint)}
 #drawing .viewer-tools {padding-top:.6rem}
-.sheet-picker,#scope,#ruler-tools,#ruler-tools label,.print-tools,#print-pages {display:flex;gap:.5rem;align-items:center;font-size:.87rem}
+.sheet-picker,#scope,#ruler-tools,#ruler-tools label,.print-tools,.print-tools label {display:flex;gap:.5rem;align-items:center;font-size:.87rem}
 #sheet {max-width:min(14rem,60vw);text-overflow:ellipsis}
 #scope,#ruler-tools label {cursor:pointer;min-height:40px}
 #scope input,#ruler-tools input {width:18px;height:18px;accent-color:var(--green);margin:0}
@@ -227,9 +227,11 @@ body:has(#sample-sheet) :is(#demo,#area) {display:none}
 #drawing #print-sheet {background:var(--ink);color:white;border-color:transparent}
 #drawing .sheet-files {align-items:center;gap:.5rem 1rem}
 .print-tools {flex-wrap:wrap;margin-left:auto}
-#print-range {min-height:44px;padding:.35rem .6rem;font:inherit;font-size:1rem;width:9rem;border:1px solid #99b5ba;border-radius:7px}
+#paper-margin,#print-range {min-height:44px;padding:.35rem .6rem;font:inherit;font-size:1rem;width:9rem;border:1px solid #99b5ba;border-radius:7px}
 #print-error {font-size:.86rem;color:#9b241a}
-#print-range[aria-invalid=true] {border-color:#9b241a}
+#drawing #paper-margin {width:4.8rem}
+#print-scale:not(:empty) {display:block;font-size:.83rem;line-height:1.5;margin-top:.3rem;color:var(--body);font-variant-numeric:tabular-nums;text-align:right}
+.print-tools input[aria-invalid=true] {border-color:#9b241a}
 #stage {position:relative;width:100%;height:100%}
 #ruler-tools {flex-wrap:wrap;gap:.25rem 1rem;margin-top:.45rem;padding-inline:.6rem;background:#edf8f5;border-radius:3px}
 #length {font-variant-numeric:tabular-nums;font-weight:600}
@@ -258,6 +260,7 @@ body:has(#sample-sheet) :is(#demo,#area) {display:none}
   #drawing #paper.wide {height:clamp(10rem,52vw,43dvh)}
   #drawing .sheet-files {justify-content:space-between;gap:.2rem .6rem}
   #drawing .print-tools {width:100%;justify-content:space-between;gap:.35rem}
+  #drawing .print-tools label {font-size:.8rem;gap:.3rem}
   #drawing .print-tools input {width:7.25rem;font-size:.88rem}
   #drawing .viewer-heading {padding-bottom:.3rem}
   #drawing .viewer-heading #dimensions {grid-column:2;grid-row:3;text-align:right}
@@ -278,3 +281,11 @@ body:has(#sample-sheet) :is(#demo,#area) {display:none}
 #drawing .small {max-width:none}
 #variants,#indicator {display:block;margin:.7rem 0;font-size:.93rem}
 @media(max-width:740px) {#variants,#indicator,#compare-demo,.lead>div:has(.portable) {order:3;min-height:44px;margin:0}}
+#example ol {padding-left:1.4rem;color:var(--body)}
+#example li {margin-top:.85rem}
+#example li::marker {font-weight:700;color:var(--green)}
+.calibration {display:flex;align-items:center;gap:.75rem 1.5rem;flex-wrap:wrap;padding:1rem;background:#eef7f9}
+.calibration label {display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+#pitch {font:inherit;max-width:7rem;padding:.35rem;border:1px solid var(--faint);border-radius:3px}
+#actual-scale {font-weight:650;font-variant-numeric:tabular-nums}
+.calibration:has(:invalid) output {color:#9b241a}

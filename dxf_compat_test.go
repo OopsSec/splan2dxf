@@ -274,3 +274,52 @@ func TestDXFNoOutlinePreservesFill(t *testing.T) {
 		}
 	}
 }
+
+// Turning off SP_FRAME must hide both the outlines and the auxiliary
+// geometry. A leftover mask can obscure a wire in the circuit below.
+func TestDXFFrameIncludesAuxiliaryEntities(t *testing.T) {
+	line := fixtureLine()
+	line[11] = 1
+	line[len(line)-21+5] = 1 // hollow arrow with mask
+	mask := fixtureJoin(fixtureHeader(2), fixtureBox(), fixtureFloats(100, 100), make([]byte, 31))
+	mask[2] = 0
+	fill := bytes.Clone(mask)
+	copy(fill[15:], fixtureInt(255))
+	dot := fixtureJoin(fixtureHeader(8), fixtureFloats(100, 100))
+	dot[1], dot[11] = 1, 12
+	column := fixtureJoin(fixtureHeader(10), fixtureBox(), []byte{0}, fixtureFont(),
+		make([]byte, 5), fixtureInt(29), fixtureInt(2), fixtureText("A"), fixtureText("B"), make([]byte, 7))
+	records := [][]byte{line, mask, fill, dot, column, previewRaster(t, fixtureBox(), fixturePixel())}
+	for _, record := range records {
+		record[23] = 1
+	}
+	d := testDrawing(t, append(records, fixtureLabel(3, "R1"))...)
+	if err := d.emit(io.Discard); err != nil {
+		t.Fatal(err)
+	}
+	s := d.ent.String()
+	if n := strings.Count(s, "  8\r\nSP_FRAME\r\n"); n != 12 || d.count != 13 ||
+		strings.Count(s, "  8\r\nSP_TEXT\r\n") != 1 {
+		t.Fatalf("got %d frame entities of %d, want 12 of 13", n, d.count)
+	}
+	if d.nmasks != 2 || d.nimages != 1 || strings.Count(s, "  6\r\nSP_DASH\r\n") != 1 {
+		t.Fatal("mask, bitmap or line style changed")
+	}
+}
+
+func TestDXFHiddenFrameText(t *testing.T) {
+	d := testDrawing(t, fixturePart())
+	for _, item := range d.sheet.Items[0].Kids[1:] {
+		item.Raw[23] = 1
+	}
+	if err := d.emit(io.Discard); err != nil {
+		t.Fatal(err)
+	}
+	s := d.ent.String()
+	if !strings.Contains(s, "  8\r\nSP_FRAME\r\n") || !strings.Contains(s, "  8\r\nSP_HIDDEN\r\n") {
+		t.Fatal("expected visible reference on the frame and value on the hidden layer")
+	}
+	if strings.Contains(d.previewSVG(maxPreviewBytes), "24 В") {
+		t.Fatal("a hidden frame value became visible")
+	}
+}

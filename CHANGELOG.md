@@ -1,5 +1,12 @@
 # Changelog · История изменений
 
+## 1.8.0
+
+- Print at 1:1 or fit sheets to A4, A3 or Letter. Fixed blank pages on narrow sheets and kept sheet selections across SPL7 encoding changes.
+- Frame parts now share `SP_FRAME`. The web guide can compare entity counts and units in two DXFs.
+- Печать в исходном размере или на А4, А3 и Letter с заданными полями. Исправлены пустые страницы на узких листах и сброс выбора листов при смене кодировки SPL7.
+- Элементы рамки перенесены на общий слой `SP_FRAME`. На сайте можно сравнить число объектов и единицы измерения двух DXF.
+
 ## 1.7.0
 
 - DXF output now respects the Model paper size, chained cubic Béziers and hidden outlines on filled shapes.
