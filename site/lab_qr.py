@@ -4,8 +4,7 @@ from pathlib import Path
 
 import qrcode
 
-from build import BASE
-from routes import LAB
+from routes import BASE, LAB
 
 
 def code(url):

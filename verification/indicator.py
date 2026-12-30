@@ -10,6 +10,7 @@ import ezdxf
 from playwright.sync_api import sync_playwright
 import pymupdf
 
+from eskd import check_dxf, check_pdf
 from terminal_spacing import MM, check_spacing
 
 
@@ -18,9 +19,8 @@ VIEWER = EXAMPLES.parent / "build/pages/SPlanViewer.html"
 
 
 def check_print(doc, labels):
-    assert len(doc) == 1
+    check_pdf(doc)
     page = doc[0]
-    assert abs(page.rect.width * MM - 210) < .25 and abs(page.rect.height * MM - 297) < .25
     assert not page.get_images()
     # A PDF reader may join labels from two adjacent table cells into one line.
     assert Counter(w[4] for w in page.get_text("words")) == Counter(w for s in labels for w in s.split())
@@ -30,7 +30,6 @@ def check_print(doc, labels):
     paths = [p for p in page.get_drawings() if p["type"] == "s"]
     boxes = [p["rect"] for p in paths]
     assert all(page.rect.contains(r) for r in boxes if not r.is_empty)
-    assert any(abs(r.width * MM - 185) < .2 and abs(r.height * MM - 287) < .2 for r in boxes)
     return check_spacing(paths)
 
 
@@ -38,7 +37,7 @@ def check_cad():
     doc = ezdxf.readfile(EXAMPLES / "indicator.dxf")
     audit = doc.audit()
     assert not audit.fixes and not audit.errors
-    assert doc.units == 4 and doc.header["$LIMMAX"] == (210, 297)
+    check_dxf(doc)
     m = doc.modelspace()
     assert len(doc.groups) == 11 and len(m) == 162
     terminals = m.query("CIRCLE")

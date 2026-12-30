@@ -1,0 +1,192 @@
+"""Regression checks for selected ESKD dimensions of the public A4 exercise."""
+from collections import Counter
+from itertools import pairwise
+import math
+from pathlib import Path
+
+
+EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
+# Regression thresholds in mm, allowing for Chromium's print rounding.
+DXF_EPS = 1e-6
+TEXT_EPS = 1e-5  # Height is recovered from single-precision SPL8 text corners.
+PDF_EPS = .2
+DOCUMENT_CODE = "УЧ.001 Э3"
+
+
+def _check_layout(segments, codes, eps):
+    # Independent of the generator. All points are in mm from the top left.
+    def edge(name, x1, y1, x2, y2):
+        target = (x1, y1, x2, y2)
+        # A reader may return either end of a stroke first.
+        for pair in segments:
+            for start, end in (pair, pair[::-1]):
+                if all(abs(a - b) <= eps for a, b in zip(start + end, target)):
+                    return
+        raise ValueError(f"Missing or shifted {name} edge from ({x1}, {y1}) to ({x2}, {y2}) mm")
+
+    # GOST R 2.104-2023, form 1 and its placement on portrait A4.
+    for y in (5, 292):
+        edge("frame", 20, y, 205, y)
+    for x in (20, 205):
+        edge("frame", x, 5, x, 292)
+    edge("title block", 20, 237, 205, 237)
+    edge("field 26", 20, 19, 90, 19)
+    edge("field 26", 90, 19, 90, 5)
+    # The exercise uses a 14 mm field. Test the two copies in their own cells.
+    if sorted(codes) != ["field 26", "title block"]:
+        raise ValueError("Expected one upright and one inverted document code in their cells")
+
+    # GOST 2.701-2008, 5.7. This example uses six rows and the minimum 12 mm gap.
+    for x in (40, 150, 160):
+        edge("parts column", x, 162, x, 225)
+    for y in (162, 177, 185, 193, 201, 209, 217, 225):
+        edge("parts row", 20, y, 205, y)
+
+
+def _cell(x, y, direction):
+    if 20 < x < 90 and 5 < y < 19 and direction == -1:
+        return "field 26"
+    if 85 < x < 195 and 237 < y < 252 and direction == 1:
+        return "title block"
+    raise ValueError("Misplaced or rotated document code")
+
+
+def _check_parts(doc):
+    # GOST 2.701-2008, 5.7.6. Check this fixture's six rows independently of
+    # entity order, including the two different ways it groups references.
+    rows = (
+        ("HL1", "Светодиод красный", ("HL1",)),
+        ("HL2", "Светодиод жёлтый", ("HL2",)),
+        ("HL3", "Светодиод зелёный", ("HL3",)),
+        ("R1-R3", "Резистор 330 Ом", ("R1", "R2", "R3")),
+        ("SA1-SA3", "Выключатель однополюсный", ("SA1", "SA2", "SA3")),
+        ("XT1, XT2", "Зажим винтовой", ("XT1", "XT2")),
+    )
+    cells = {}
+    for label in doc.modelspace().query('TEXT[layer=="SP_FRAME"]'):
+        d = label.dxf
+        y = 297 - d.insert.y
+        if not (177 < y < 225 and d.insert.x >= 20):
+            continue
+        row = int((y - 177) // 8)
+        if d.halign != 5 or not d.hasattr("align_point") or d.align_point.y != d.insert.y:
+            raise ValueError(f"Expected horizontal FIT text on row {row + 1}")
+        for col, (left, right) in enumerate(pairwise((20, 40, 150, 160, 205))):
+            if left < d.insert.x < d.align_point.x < right:
+                break
+        else:
+            raise ValueError(f"Parts label outside its column on row {row + 1}")
+        if (row, col) in cells:
+            raise ValueError(f"Two labels in the same parts cell on row {row + 1}")
+        cells[row, col] = d.text
+    expected = {(i, j): text for i, (ref, name, refs) in enumerate(rows)
+                for j, text in enumerate((ref, name, str(len(refs))))}
+    if cells != expected:
+        raise ValueError("Parts references, names or quantities differ from the six expected rows")
+
+    references = Counter(ref for _, _, refs in rows for ref in refs)
+    grouped = []
+    for _, group in doc.groups:
+        group_refs = [e.dxf.text for e in group if e.dxftype() == "TEXT" and e.dxf.text in references]
+        if len(group_refs) != 1:
+            raise ValueError("Expected one listed reference per symbol group")
+        grouped.extend(group_refs)
+    if Counter(grouped) != references:
+        raise ValueError("Symbol groups do not match the parts list")
+
+
+def check_dxf(doc):
+    if doc.units != 4 or doc.header["$LIMMIN"] != (0, 0) or doc.header["$LIMMAX"] != (210, 297):
+        raise ValueError("Expected a 210 × 297 mm drawing at the origin")
+
+    def point(p):
+        return float(p[0]), 297 - float(p[1])
+
+    segments, codes = [], []
+    for entity in doc.modelspace().query('*[layer=="SP_FRAME"]'):
+        d = entity.dxf
+        if entity.dxftype() == "LINE":
+            segments.append((point(d.start), point(d.end)))
+        elif entity.dxftype() == "LWPOLYLINE" and not entity.has_arc:
+            segments.extend(pairwise(map(point, entity.get_points("xy"))))
+        elif entity.dxftype() == "TEXT" and d.text == DOCUMENT_CODE:
+            # FIT text also gets its direction from the two alignment points.
+            if d.halign != 5 or not d.hasattr("align_point"):
+                raise ValueError("Expected a FIT document code")
+            start, end = point(d.insert), point(d.align_point)
+            direction = {0: 1, 180: -1}.get(d.rotation % 360)
+            if start[1] != end[1] or direction is None or (end[0] - start[0]) * direction <= 0:
+                raise ValueError("Unexpected document code direction")
+            codes.append(_cell(*start, direction))
+            _cell(*end, direction)
+    _check_layout(segments, codes, DXF_EPS)
+    _check_parts(doc)
+    # DXF 370 records lineweight in hundredths of a millimetre.
+    model = doc.modelspace()
+    frame_weights = Counter()
+    for e in model.query('LINE LWPOLYLINE CIRCLE'):
+        d = e.dxf
+        if d.layer == "SP_FRAME":
+            frame_weights[d.lineweight] += 1
+            if e.dxftype() == "LWPOLYLINE" and d.lineweight != 70:
+                raise ValueError("Expected 0.7 mm outlines for the frame and field 26")
+        elif d.lineweight != 40:
+            raise ValueError(f"Unexpected lineweight on {d.layer}")
+    # A permitted size can still be wrong for this particular drawing.
+    if frame_weights != {30: 23, 70: 26}:
+        raise ValueError(f"Frame lineweights changed: {frame_weights}")
+    sizes = {2.5: 28, 3.5: 35, 5: 2, 7: 1}
+    heights = Counter()
+    for e in model.query("TEXT"):
+        h = e.dxf.height
+        nominal = min(sizes, key=lambda size: abs(h - size))
+        if not math.isclose(h, nominal, abs_tol=TEXT_EPS):
+            raise ValueError(f"Unexpected text height of {h} mm")
+        heights[nominal] += 1
+    if heights != sizes:
+        raise ValueError(f"Distribution of text heights changed: {heights}")
+
+
+def check_pdf(doc):
+    from terminal_spacing import MM
+
+    if len(doc) != 1 or doc[0].rotation:
+        raise ValueError("Expected one unrotated page")
+    page = doc[0]
+    if abs(page.rect.width * MM - 210) > PDF_EPS or abs(page.rect.height * MM - 297) > PDF_EPS:
+        raise ValueError("Expected a 210 × 297 mm page")
+
+    def point(p):
+        return p[0] * MM, p[1] * MM
+
+    segments, codes = [], []
+    for path in page.get_drawings():
+        if path["type"] != "s":
+            continue
+        for kind, *args in path["items"]:
+            if kind == "l":
+                segments.append((point(args[0]), point(args[1])))
+            elif kind in ("re", "qu"):
+                shape = args[0]
+                if kind == "re":
+                    shape = shape.quad
+                corners = shape.ul, shape.ur, shape.lr, shape.ll
+                segments.extend(pairwise(map(point, (*corners, corners[0]))))
+    for block in page.get_text("dict")["blocks"]:
+        for line in block.get("lines", []):
+            if "".join(s["text"] for s in line["spans"]).strip() == DOCUMENT_CODE:
+                direction = line["dir"][0]
+                x0, y0, x1, y1 = line["bbox"]
+                codes.append(_cell(x0 * MM, y0 * MM, direction))
+                _cell(x1 * MM, y1 * MM, direction)
+    _check_layout(segments, codes, PDF_EPS)
+
+
+if __name__ == "__main__":
+    import ezdxf
+    import pymupdf
+
+    check_dxf(ezdxf.readfile(EXAMPLES / "indicator.dxf"))
+    with pymupdf.open(EXAMPLES / "indicator.pdf") as pdf:
+        check_pdf(pdf)
+    print("PASS  A4 DXF and PDF frame, title block outline, document codes and parts grid")

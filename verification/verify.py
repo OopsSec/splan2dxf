@@ -12,6 +12,7 @@ import zlib
 import ezdxf
 
 sys.dont_write_bytecode = True
+from eskd import check_dxf
 from fixtures import EDGE_TEXT, PIXEL, ROWS, bitmap, integer, line, malformed, page, part, project, text, valid
 
 
@@ -315,7 +316,7 @@ def verify_cad_samples(exe, root):
     a4 = ezdxf.readfile(out / "indicator.dxf")
     model = a4.modelspace()
     check(a4.units == 4 and len(model) == 162 and len(a4.groups) == 11, "Unexpected A4 inventory")
-    near(a4.header["$LIMMAX"], (210, 297))
+    check_dxf(a4)
     terminals = {c.dxf.handle: c.dxf.center for c in model.query("CIRCLE")}
     near(terminals["164"], (36, 255, 0))
     near(terminals["168"], (36, 153, 0))

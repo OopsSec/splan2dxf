@@ -8,7 +8,7 @@
 >
 > https://aleksandrgapeev824.github.io/splan2dxf/ru/praktikum-splan/
 
-[QR · SVG](https://aleksandrgapeev824.github.io/splan2dxf/lab-ru.svg) · [Рассказать о проверке](https://github.com/aleksandrgapeev824/splan2dxf/issues/17)
+[Задание для печати](https://aleksandrgapeev824.github.io/splan2dxf/ru/praktikum-splan/#worksheet) · [Размеры по ЕСКД](https://aleksandrgapeev824.github.io/splan2dxf/ru/praktikum-splan/#eskd) · [Карточка для публикации · 1200 × 630](https://aleksandrgapeev824.github.io/splan2dxf/lab-card.png) · [QR · SVG](https://aleksandrgapeev824.github.io/splan2dxf/lab-ru.svg) · [Рассказать о проверке](https://github.com/aleksandrgapeev824/splan2dxf/issues/17)
 
 > В схеме sPlan три листа, и на каждом свой R1. Какой номинал у второго? Откройте перечень и нажмите R1 на листе 2. Проверьте ответ на схеме и сохраните таблицу в Excel.
 >
@@ -40,7 +40,7 @@ splan2dxf открывает `.spl8` и `.spl7` (бета) на вашем ус�
 >
 > https://aleksandrgapeev824.github.io/splan2dxf/splan-lab/
 
-[QR · SVG](https://aleksandrgapeev824.github.io/splan2dxf/lab-en.svg) · [Report your result](https://github.com/aleksandrgapeev824/splan2dxf/issues/17)
+[Print the worksheet](https://aleksandrgapeev824.github.io/splan2dxf/splan-lab/#worksheet) · [A4 dimensions](https://aleksandrgapeev824.github.io/splan2dxf/splan-lab/#eskd) · [Sharing image · 1200 × 630](https://aleksandrgapeev824.github.io/splan2dxf/lab-card.png) · [QR · SVG](https://aleksandrgapeev824.github.io/splan2dxf/lab-en.svg) · [Report your result](https://github.com/aleksandrgapeev824/splan2dxf/issues/17)
 
 > Three sheets, three different values for R1. Which one is on sheet 2? Open the sPlan parts list, click R1 on that sheet and check the drawing. You can save the list as an Excel file.
 >
@@ -70,7 +70,7 @@ splan2dxf opens `.spl8` and `.spl7` (beta) on your device and exports editable D
 >
 > https://aleksandrgapeev824.github.io/splan2dxf/de/splan-uebung/
 
-[QR · SVG](https://aleksandrgapeev824.github.io/splan2dxf/lab-de.svg) · [Ergebnis melden](https://github.com/aleksandrgapeev824/splan2dxf/issues/17)
+[Arbeitsblatt drucken](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-uebung/#worksheet) · [A4-Maße](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-uebung/#eskd) · [Bild zum Teilen · 1200 × 630](https://aleksandrgapeev824.github.io/splan2dxf/lab-card.png) · [QR · SVG](https://aleksandrgapeev824.github.io/splan2dxf/lab-de.svg) · [Ergebnis melden](https://github.com/aleksandrgapeev824/splan2dxf/issues/17)
 
 > Drei Blätter, drei verschiedene Werte für R1. Welchen Wert hat R1 auf Blatt 2? Öffnen Sie die sPlan-Stückliste, klicken Sie auf R1 von Blatt 2 und prüfen Sie den Wert im Schaltplan. Sie können die Liste als Excel-Datei speichern.
 >

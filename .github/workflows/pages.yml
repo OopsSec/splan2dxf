@@ -58,6 +58,8 @@ jobs:
           python -m pip install -r verification/browser.txt
           python -m pip install --only-binary=:all: -r verification/requirements-pdf.txt
           python -m playwright install --with-deps --only-shell chromium
+          python verification/test_eskd.py
+          python verification/indicator.py
           python verification/viewer.py
           python verification/lab.py
           python verification/listing.py --runs 1

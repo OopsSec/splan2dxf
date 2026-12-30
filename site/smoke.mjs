@@ -8,8 +8,10 @@ const root = new URL("../build/pages/", import.meta.url);
 const read = name => readFileSync(new URL(name, root));
 const base = "https://aleksandrgapeev824.github.io/splan2dxf/";
 const routes = { en: "", ru: "ru/", de: "de/" };
-const partsCard = read("parts-card.png");
-assert.deepEqual([partsCard.readUInt32BE(16), partsCard.readUInt32BE(20)], [1200, 630]);
+for (const file of ["parts-card.png", "lab-card.png", "compare-card.png", "viewer-card.png", "social.png"]) {
+  const png = read(file);
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630], file);
+}
 const sitemap = read("sitemap.xml").toString();
 const entries = sitemap.match(/<url>[\s\S]*?<\/url>/g) ?? [];
 assert.equal(entries.length, 21);
@@ -29,6 +31,7 @@ for (const [lang, path] of Object.entries(routes)) {
   const lesson = JSON.parse(lab.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   assert.equal(lesson["@type"], "LearningResource");
   assert.equal(lesson.url, base + labs[lang]);
+  assert.equal(lesson.image, base + "lab-card.png");
   assert.ok(page.includes(labs[lang] + '"') && lab.includes('id="lab-report"'));
   const view = read(views[lang] + "index.html").toString();
   const viewURL = base + views[lang];

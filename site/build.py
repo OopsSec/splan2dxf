@@ -18,13 +18,12 @@ from guides import GUIDES
 from lab_text import LAB_TEXT
 from parts_text import PARTS_TEXT
 from counts_text import COUNTS_TEXT
-from routes import COMPARE, GUIDE, HOME, LAB, PARTS, PDF, VIEW
+from routes import BASE, COMPARE, GUIDE, HOME, LAB, PARTS, PDF, PUBLIC_PAGES, VIEW
 from view import VIEW_TEXT
 from pdf_text import PDF_TEXT
 from translations import PAGES
 from public_text import REVIEW, SHARE
 
-BASE = "https://aleksandrgapeev824.github.io/splan2dxf/"
 REPO = "https://github.com/aleksandrgapeev824/splan2dxf"
 ZIP = REPO + "/releases/latest/download/SPlan8ToDXF_Win64.zip"
 OUT = Path("build/pages")
@@ -62,18 +61,21 @@ def public_links(lang, routes, text):
         (PDF, "#search", "pdf_search"),
         (GUIDE, "#inspect", "share_check"),
     )
-    if routes is not LAB:
+    if routes is LAB:
+        links += ((LAB, "#worksheet", "lab_class"), (LAB, "#eskd", "eskd_title"))
+    else:
         links += ((LAB, "", "lab_link"),)
     return "".join(f'<option value="{BASE}{path[lang]}{fragment}">{escape(text[key])}</option>'
                    for path, fragment, key in links)
 
 
-def render(lang, routes, template, schema_type, alternates, assets):
+def render(lang, page, template, alternates, assets):
+    routes = page.routes
     is_app = routes is not GUIDE
     text = {**VIEW_TEXT[lang], **PAGES[lang], **CHECK[lang]}
     for key in ("pdf_link", "card_alt"):
         text[key] = PDF_TEXT[lang][key]
-    for key in ("lab_link", "lab_volunteer"):
+    for key in ("lab_link", "lab_volunteer", "eskd_title"):
         text[key] = LAB_TEXT[lang][key]
     if routes in (VIEW, PDF, COMPARE, PARTS, LAB):
         text.update(VIEW_TEXT[lang])
@@ -106,15 +108,10 @@ def render(lang, routes, template, schema_type, alternates, assets):
         href = prefix + (pages[lang] or "./") + ("#inspect" if pages is GUIDE else "")
         current = ' aria-current="page"' if pages is routes else ""
         tabs.append(f'<a href="{href}"{current}>{escape(text[label])}</a>')
-    card = "viewer-card.png" if routes in (VIEW, PDF, LAB) else "social.png"
-    if routes is PARTS:
-        card = "parts-card.png"
-    if routes is COMPARE:
-        card = "compare-card.png"
     meta = {
-        "@context": "https://schema.org", "@type": schema_type,
+        "@context": "https://schema.org", "@type": page.schema,
         "url": canonical, "description": text["description"],
-        "inLanguage": lang, "image": BASE + card,
+        "inLanguage": lang, "image": BASE + page.card,
     }
     if routes is LAB:
         meta.update(name=text["heading"], learningResourceType="Exercise",
@@ -143,7 +140,7 @@ def render(lang, routes, template, schema_type, alternates, assets):
     params = dict(
         **{k: escape(v) for k, v in text.items() if isinstance(v, str)},
         **assets,
-        lang=lang, base=BASE, card=card, canonical=canonical, repo=REPO, zip=ZIP, path=prefix,
+        lang=lang, base=BASE, card=page.card, canonical=canonical, repo=REPO, zip=ZIP, path=prefix,
         parts_path=prefix + PARTS[lang], compare_path=prefix + COMPARE[lang], destinations=public_links(lang, routes, text),
         home=prefix + (HOME[lang] or "./"), guide_path=GUIDE[lang].removeprefix(HOME[lang]) if routes is HOME else prefix + GUIDE[lang],
         skip_target="steps" if routes is LAB else "convert",
@@ -180,7 +177,11 @@ def render(lang, routes, template, schema_type, alternates, assets):
     # Keep the external-link mark visible on systems without diagonal arrows.
     arrow = ('<svg width="0.8em" height="0.8em" viewBox="0 0 16 16" aria-hidden="true">'
              '<path d="M3 13 13 3M4 3h9v9" fill="none" stroke="currentColor" stroke-width="2"/></svg>')
-    return template.format(head=HEAD.format(**params), **params).replace("↗", arrow)
+    head = HEAD.format(**params)
+    if routes is LAB:
+        head += ('<link rel="stylesheet" href="{path}lab.css?v={lab_css}">\n'
+                 '<script defer src="{path}lab.js?v={lab_js}"></script>\n').format(**params)
+    return template.format(head=head, **params).replace("↗", arrow)
 
 
 def compile_engine(folder):
@@ -199,11 +200,14 @@ def build():
     OUT.mkdir(parents=True)
     for src in ("res/icon.svg", "site/diff.js", "site/compare.js", "site/folder.js", "site/app.js", "site/worker.js", "site/preview.js",
                 "site/counts.js", "site/print.js", "site/ruler.js",
+                "site/lab.css", "site/lab.js",
                 "site/check.css", "site/check.js", "site/inspect.mjs",
-                "site/share.js", "site/parts-card.png", "site/compare-card.png", "site/social.png", "site/viewer-card.png", "examples/demo.spl8", "examples/variants.spl8", "examples/demo.dxf",
+                "site/share.js", "examples/demo.spl8", "examples/variants.spl8", "examples/demo.dxf",
                 "examples/indicator.spl8", "examples/indicator.dxf", "examples/indicator.pdf", "examples/indicator.svg",
                 "examples/demo.svg", "docs/splan2dxf-ru.png", "docs/splan2dxf-ru.svg", "docs/NOTICES.txt", "LICENSE"):
         shutil.copyfile(src, OUT / Path(src).name)
+    for card in sorted({page.card for page in PUBLIC_PAGES}):
+        shutil.copyfile(Path("site", card), OUT / card)
     for lang, route in LAB.items():
         code = Path(f"site/lab-{lang}.svg")
         if f"<title>{BASE}{route}</title>" not in code.read_text(encoding="utf-8"):
@@ -216,28 +220,22 @@ def build():
     assets = dict(share_js=revision("share.js"), inspector=revision("inspect.mjs"), check_js=revision("check.js"), check_css=revision("check.css"),
                   diff_js=revision("diff.js"), compare_js=revision("compare.js"), folder_js=revision("folder.js"),
                   counts_js=revision("counts.js"), print_js=revision("print.js"), ruler_js=revision("ruler.js"),
+                  lab_css=revision("lab.css"), lab_js=revision("lab.js"),
                   preview=revision("preview.js"), css=revision("site.css"), app=revision("app.js"),
                   engine=revision("worker.js", "wasm_exec.js", "converter.wasm"))
     sitemap = ['<?xml version="1.0" encoding="UTF-8"?>',
                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
                'xmlns:xhtml="http://www.w3.org/1999/xhtml">']
-    for routes, name, schema_type in (
-        (HOME, "page.html", "SoftwareApplication"),
-        (VIEW, "view.html", "WebApplication"),
-        (PDF, "pdf.html", "WebApplication"),
-        (PARTS, "parts.html", "WebApplication"),
-        (COMPARE, "review.html", "WebApplication"),
-        (LAB, "lab.html", "LearningResource"),
-        (GUIDE, "guide.html", "TechArticle"),
-    ):
-        template = (Path("site") / name).read_text(encoding="utf-8")
+    for spec in PUBLIC_PAGES:
+        routes = spec.routes
+        template = Path("site", spec.template).read_text(encoding="utf-8")
         alternates = [f'rel="alternate" hreflang="{key}" href="{BASE}{path}"'
                       for key, path in {**routes, "x-default": routes["en"]}.items()]
         links = "\n".join(f"<link {tag}/>" for tag in alternates)
         for lang, route in routes.items():
             page = OUT / route / "index.html"
             page.parent.mkdir(parents=True, exist_ok=True)
-            html = render(lang, routes, template, schema_type, links, assets)
+            html = render(lang, spec, template, links, assets)
             page.write_text(html, encoding="utf-8", newline="\n")
             sitemap.append(f'<url><loc>{BASE}{route}</loc>')
             sitemap.extend(f"<xhtml:link {tag}/>" for tag in alternates)
