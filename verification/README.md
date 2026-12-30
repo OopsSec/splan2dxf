@@ -116,7 +116,7 @@ python verification/xlsx.py --downloads build/SPlanViewer.html
 ### Additional checks / Дополнительные проверки
 
 ```sh
-python -m pip install pymupdf
+python -m pip install -r verification/requirements-pdf.txt
 python verification/layout.py
 python verification/sharing.py
 python verification/viewer.py
@@ -148,19 +148,19 @@ The viewer check serves the generated pages on loopback. It exercises touch and 
 
 ## XT1-XT2
 
-Measure the two terminal centres in a local 1:1 vector plot of [indicator.dxf](../examples/indicator.dxf). Use a single unrotated A4 portrait page. These commands use only Python and PyMuPDF. The first example reads our Chromium PDF. To check another plot of this drawing, substitute its path.
+Measure the two terminal centres in a local 1:1 vector plot of [indicator.dxf](../examples/indicator.dxf). Use a single unrotated A4 portrait page. These commands use only Python and PyMuPDF. Linux CI checks the saved Chromium PDF and synthetic controls. To check another plot of this drawing, substitute its path.
 
-Проверить расстояние между центрами клемм можно на своём компьютере. Нужен векторный PDF из [indicator.dxf](../examples/indicator.dxf) в масштабе 1:1, одна страница А4 в книжной ориентации без поворота. Достаточно Python и PyMuPDF. Для проверки другого вывода этой же схемы замените путь к нашему PDF из Chromium.
+Проверить расстояние между центрами клемм можно на своём компьютере. Нужен векторный PDF из [indicator.dxf](../examples/indicator.dxf) в масштабе 1:1, одна страница А4 в книжной ориентации без поворота. Достаточно Python и PyMuPDF. В Linux CI проверяются сохранённый PDF из Chromium и синтетические примеры. Для проверки другого вывода этой же схемы замените путь к PDF.
 
 ```sh
-python -m pip install pymupdf
+python -m pip install -r verification/requirements-pdf.txt
 python verification/terminal_spacing.py examples/indicator.pdf
 python verification/test_terminal_spacing.py
 ```
 
-The [AutoCAD report](../docs/AUTOCAD.md#english) describes four cubic segments per circle. Chromium used 32 in the saved example. The script looks for exactly two vertically aligned paths with at least three cubic segments and both dimensions within 0.2 mm of 3 mm. It prints the distance between their box centres. The browser tests use a tighter 0.02 mm size tolerance and check the expected spacing within 0.1 mm at each scale. These tolerances apply only to this fixture.
+The [AutoCAD report](https://github.com/aleksandrgapeev824/splan2dxf/pull/4#issuecomment-8211926914) describes four cubic segments per circle. Chromium used 32 in the saved example. The script looks for exactly two vertically aligned paths with at least three cubic segments and both dimensions within 0.2 mm of 3 mm. It prints the distance between their box centres. The browser tests use a tighter 0.02 mm size tolerance and check the expected spacing within 0.1 mm at each scale. These tolerances apply only to this fixture.
 
-В [отчёте по AutoCAD](../docs/AUTOCAD.md#русский) у каждой окружности четыре кубических сегмента, в сохранённом примере Chromium их 32. Скрипт ищет ровно два контура на одной вертикали, каждый минимум из трёх кубических сегментов, шириной и высотой 3 ± 0,2 мм. Расстояние измеряется между центрами описывающих прямоугольников. В тестах браузера допуск на размер контура строже, 0,02 мм. Для каждого масштаба расстояние сверяется с расчётом с допуском 0,1 мм. Эти допуски относятся только к данному примеру.
+В [отчёте по AutoCAD](https://github.com/aleksandrgapeev824/splan2dxf/pull/4#issuecomment-8211926914) у каждой окружности четыре кубических сегмента, в сохранённом примере Chromium их 32. Скрипт ищет ровно два контура на одной вертикали, каждый минимум из трёх кубических сегментов, шириной и высотой 3 ± 0,2 мм. Расстояние измеряется между центрами описывающих прямоугольников. В тестах браузера допуск на размер контура строже, 0,02 мм. Для каждого масштаба расстояние сверяется с расчётом с допуском 0,1 мм. Эти допуски относятся только к данному примеру.
 
 ## Interop
 
