@@ -121,7 +121,11 @@ def check_frame_project(tab):
 
 
 def check_a4(tab, touch):
+    from terminal_spacing import MM, terminal_centres
+
     expect(tab.locator("#drawing[open] #drawing-file")).to_have_text("indicator.spl8")
+    binding = tab.locator("#paper-binding")
+    expect(binding).to_be_hidden()
     with pdf(tab) as doc:
         clean = doc[0].get_pixmap().samples
     tab.click("#frame-check summary")
@@ -147,6 +151,8 @@ def check_a4(tab, touch):
         assert len(doc) == 1 and doc[0].search_for("Светодиод красный")
         assert doc[0].get_pixmap().samples == clean
     tab.select_option("#paper-size", "a4")
+    expect(binding).to_be_visible()
+    expect(binding).to_have_value("0")
     actual = tab.locator("#paper-length")
     expect(actual).to_be_visible()
     assert "97.14" in actual.inner_text().replace(",", ".")
@@ -164,8 +170,84 @@ def check_a4(tab, touch):
     expect(tab.locator("#print-sheet")).to_be_enabled()
     expect(actual).to_be_hidden()
     tab.fill("#paper-margin", "5")
+    error = tab.locator("#print-error")
+    for invalid in ("", "-1", "50.1", "0.01"):
+        binding.fill(invalid)
+        expect(binding).to_have_attribute("aria-invalid", "true")
+        expect(error).to_have_text(error.get_attribute("data-binding"))
+        expect(tab.locator("#print-sheet")).to_be_disabled()
+        expect(tab.locator("#print-output")).to_have_count(0)
+        expect(actual).to_be_hidden()
+    tab.press("#paper-size", "Control+p")
+    expect(binding).to_be_focused()
+    binding.fill("15")
+    expect(error).to_be_empty()
+    expect(actual).to_be_visible()
+    assert "89.86" in actual.inner_text().replace(",", ".")
+    # Fit A4 by width, centre it unscaled on A3 and fit it by height on Letter.
+    for stock, width, scale in (("a4", 210, 185 / 210), ("a3", 297, 1), ("letter", 215.9, 269.4 / 297)):
+        tab.select_option("#paper-size", stock)
+        with pdf(tab) as doc:
+            top, bottom = terminal_centres([p for p in doc[0].get_drawings() if p["type"] == "s"], scale)
+            assert abs(math.dist(top, bottom) * MM - 102 * scale) < .1
+            expected_x = (width + 15) / 2 + (36 - 105) * scale
+            assert abs(top.x * MM - expected_x) < .4, (stock, top.x * MM, expected_x)
+    tab.click("#parts-toggle")
+    expect(binding).to_be_hidden()
+    tab.click("#parts-toggle")
+    expect(binding).to_be_visible()
     tab.select_option("#paper-size", "source")
+    expect(binding).to_be_hidden()
     expect(actual).to_be_hidden()
+    with pdf(tab) as doc:
+        assert doc[0].get_pixmap().samples == clean
+
+
+def check_frame_copy(tab):
+    expect(tab.locator("#frame-copy")).to_be_visible()
+    tab.click("#frame-copy summary")
+    expect(tab.locator("#frame-count")).to_have_text("99")
+    expect(tab.locator("#copy-limit")).to_contain_text("SP_FRAME")
+    assert tab.locator("#drawing").evaluate("e => e.scrollWidth <= e.clientWidth + 1")
+    with tab.expect_download() as saved:
+        tab.click("#save-unframed")
+    assert saved.value.suggested_filename == "indicator_001_no_frame.dxf"
+    clean = saved.value.path().read_text(encoding="utf-8").split("\nENTITIES\n")[1].split("\nENDSEC\n")[0]
+    assert "SP_FRAME" not in clean and "Светодиод жёлтый" not in clean
+    assert "XT1" in clean and "XT2" in clean and clean.count("\nTEXT\n") == 16
+    with tab.expect_download() as full:
+        tab.click("#save-cad")
+    assert full.value.suggested_filename == "indicator.dxf"
+    assert "Светодиод жёлтый" in full.value.path().read_text(encoding="utf-8")
+    tab.click("#frame-copy summary")
+
+
+def check_kompas(tab, url):
+    tab.goto(url + "?local=private.spl8#trial")
+    expect(tab.locator("#trial-title")).to_be_in_viewport()
+    for value, kind in (("99", "rims"), ("100,5", "rims"), ("102", "centres"), ("102.0", "centres"),
+                        ("2590,8", "inch"), ("4.0157", "inch"), ("97,14", "other"),
+                        ("0", "invalid"), ("1,2.3", "invalid"), ("", "empty")):
+        tab.fill("#terminal-reading", value)
+        expect(tab.locator("#terminal-hint")).to_have_attribute("data-kind", kind)
+        assert tab.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    tab.click("#share-open")
+    canonical = tab.locator('link[rel="canonical"]').get_attribute("href")
+    expect(tab.locator("#share-url")).to_have_value(canonical + "#trial")
+    tab.click("#share-close")
+    tab.click("#indicator")
+    tab.wait_for_selector("#drawing[open]")
+    check_frame_copy(tab)
+    tab.click("#share-example")
+    expect(tab.locator("#share-url")).to_have_value(canonical + "#a4")
+    tab.click("#share-close")
+    tab.click("#close")
+    tab.click("#demo")
+    tab.wait_for_selector("#drawing[open]")
+    expect(tab.locator("#frame-copy")).to_be_hidden()
+    expect(tab.locator("#export-status")).to_be_hidden()
+    tab.click("#close")
+    print("PASS  KOMPAS reference, local frame export and original DXF", url)
 
 
 def check_demo(tab, touch):
@@ -434,6 +516,7 @@ def check_offline(browser, root):
         check_recode_selection(tab)
         check_drop(tab)
         tab.click("#indicator")
+        check_frame_copy(tab)
         tab.click("#frame-check summary")
         check_frame(tab)
         check_frame_project(tab)
@@ -501,6 +584,9 @@ def main():
                 tab.on("pageerror", lambda error: errors.append(str(error)))
                 tab.on("request", lambda req: errors.append(req.method) if req.method != "GET" or
                        not req.url.startswith((base, "data:", "blob:")) else None)
+                transfer = {"ru/otkryt-spl8/": "ru/splan-v-kompas/", "de/spl8-oeffnen/": "de/splan-in-kompas/",
+                            "spl8-viewer/": "splan-to-kompas/"}
+                check_kompas(tab, base + transfer[route])
                 check_print_guide(tab, base + guide)
                 tab.goto(base + route + "?local=private.spl8#frame")
                 tab.wait_for_selector("#frame-check[open]")

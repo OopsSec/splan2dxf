@@ -16,10 +16,11 @@ from offline_check import make_check
 from check import CHECK, sample_buttons
 from classroom import make_kits
 from guides import GUIDES
+from kompas_text import KOMPAS_TEXT
 from lab_text import LAB_TEXT
 from parts_text import PARTS_TEXT
 from counts_text import COUNTS_TEXT
-from routes import BASE, COMPARE, GUIDE, HOME, LAB, PARTS, PDF, PUBLIC_PAGES, REPO, VIEW
+from routes import BASE, COMPARE, GUIDE, HOME, KOMPAS, LAB, PARTS, PDF, PUBLIC_PAGES, REPO, VIEW
 from view import VIEW_TEXT
 from viewer_assets import SCRIPTS, styles
 from pdf_text import PDF_TEXT
@@ -63,6 +64,10 @@ def public_links(lang, routes, text):
         (GUIDE, "#inspect", "share_check"),
         (GUIDE, "#autocad", "cad_link"),
     )
+    if routes is KOMPAS:
+        links += ((KOMPAS, "#a4", "a4_label"), (KOMPAS, "#trial", "try_import"))
+    else:
+        links += ((KOMPAS, "", "kompas_link"),)
     if routes is GUIDE:
         links += ((GUIDE, "#dist", "measure_title"),)
     if routes is VIEW:
@@ -83,12 +88,14 @@ def render(lang, page, template, alternates, assets):
         text[key] = PDF_TEXT[lang][key]
     for key in ("lab_link", "lab_volunteer", "eskd_title", "lab_class"):
         text[key] = LAB_TEXT[lang][key]
-    if routes in (VIEW, PDF, COMPARE, PARTS, LAB):
+    if routes in (VIEW, PDF, COMPARE, PARTS, LAB, KOMPAS):
         text.update(VIEW_TEXT[lang])
         shell = Path("site/view-shell.html").read_text(encoding="utf-8")
         template = shell.replace("{content}", template)
     if routes is LAB:
         text.update(LAB_TEXT[lang])
+    if routes is KOMPAS:
+        text.update(KOMPAS_TEXT[lang])
     if routes is PARTS:
         text.update(PARTS_TEXT[lang])
         text["trydemo"] = text["variants_label"]
@@ -134,7 +141,7 @@ def render(lang, page, template, alternates, assets):
             "sameAs": REPO if routes is HOME else REPO + "/blob/main/docs/VIEWER.md",
             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
         })
-        if routes in (PDF, COMPARE, PARTS):
+        if routes in (PDF, COMPARE, PARTS, KOMPAS):
             meta.update(name="splan2dxf · " + text["heading"], softwareHelp=canonical + "#steps")
         if routes is HOME:
             meta.update({"downloadUrl": ZIP, "softwareVersion": Path("VERSION").read_text().strip()})
@@ -149,6 +156,7 @@ def render(lang, page, template, alternates, assets):
         **{k: escape(v) for k, v in text.items() if isinstance(v, str)},
         **assets,
         lang=lang, base=BASE, card=page.card, canonical=canonical, repo=REPO, zip=ZIP, path=prefix,
+        kompas_path=prefix + KOMPAS[lang], ascon_help="https://help.ascon.ru/KOMPAS/24/ru-RU/",
         parts_path=prefix + PARTS[lang], compare_path=prefix + COMPARE[lang], destinations=public_links(lang, routes, text),
         home=prefix + (HOME[lang] or "./"), guide_path=GUIDE[lang].removeprefix(HOME[lang]) if routes is HOME else prefix + GUIDE[lang],
         skip_target="steps" if routes is LAB else "convert",
@@ -179,6 +187,7 @@ def render(lang, page, template, alternates, assets):
         )
         params["cad_help"] = (
             '<a id="cad-help" href="{guide_path}#autocad" target="_blank" rel="noopener noreferrer">{cad_link} ↗</a>'
+            '<a id="kompas-help" href="{kompas_path}#steps" target="_blank" rel="noopener noreferrer">{kompas_link} ↗</a>'
             .format(**params) if routes in (HOME, VIEW) else ""
         )
         picker = Path("site/picker.html").read_text(encoding="utf-8").format(**params)
@@ -193,6 +202,8 @@ def render(lang, page, template, alternates, assets):
     if routes is LAB:
         head += ('<link rel="stylesheet" href="{path}lab.css?v={lab_css}">\n'
                  '<script defer src="{path}lab.js?v={lab_js}"></script>\n').format(**params)
+    if routes is KOMPAS:
+        head += '<script defer src="{path}kompas.js?v={kompas_js}"></script>\n'.format(**params)
     if is_app:
         head += "".join(f'<script defer src="{prefix}{name}?v={rev}"></script>\n'
                         for name, rev in assets["viewer_scripts"].items())
@@ -215,7 +226,7 @@ def build():
     OUT.mkdir(parents=True)
     for src in ("res/icon.svg", "site/worker.js", *("site/" + name for name in SCRIPTS),
                 "site/lab.css", "site/lab.js",
-                "site/check.css", "site/check.js", "site/cad.js", "site/inspect.mjs",
+                "site/check.css", "site/check.js", "site/cad.js", "site/kompas.js", "site/inspect.mjs",
                 "site/share.js", "examples/demo.spl8", "examples/variants.spl8", "examples/demo.dxf",
                 "examples/indicator.spl8", "examples/indicator.dxf", "examples/indicator.pdf", "examples/indicator.svg",
                 "examples/demo.svg", "docs/splan2dxf-ru.png", "docs/splan2dxf-ru.svg", "docs/NOTICES.txt", "LICENSE"):
@@ -234,7 +245,7 @@ def build():
     make_kits(OUT)
     assets = dict(share_js=revision("share.js"), inspector=revision("inspect.mjs"), check_js=revision("check.js"), check_css=revision("check.css"),
                   viewer_scripts={name: revision(name) for name in SCRIPTS},
-                  cad_js=revision("cad.js"), lab_css=revision("lab.css"), lab_js=revision("lab.js"),
+                  kompas_js=revision("kompas.js"), cad_js=revision("cad.js"), lab_css=revision("lab.css"), lab_js=revision("lab.js"),
                   css=revision("site.css"),
                   engine=revision("worker.js", "wasm_exec.js", "converter.wasm"))
     sitemap = ['<?xml version="1.0" encoding="UTF-8"?>',

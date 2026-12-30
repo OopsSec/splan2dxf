@@ -101,6 +101,30 @@ FreeCAD reported unsupported HATCH, SOLID, VIEWPORT and hidden layers. The test 
 
 FreeCAD предупредил об ограничениях для HATCH, SOLID, VIEWPORT и скрытых слоёв. Проверяются строки с учётом повторов и координаты клемм. Расположение надписей, заливки, группы, внешний вид и масштаб печати нужно проверить отдельно.
 
+## FCStd
+
+**Experimental · Debian 13 and FreeCAD 1.0.0 only.** The optional [local importer](splan_freecad.py) reads a trusted, unmodified text DXF from splan2dxf (AC1024, mm, up to 8 MiB). From the repository root, choose an unused output name. The script creates a new FreeCAD document in a temporary profile. It never edits the DXF or replaces the target. This tool runs separately from the browser and Windows releases.
+
+**Эксперимент для Debian 13 и FreeCAD 1.0.0.** [Локальный импорт](splan_freecad.py) принимает исходный текстовый DXF из splan2dxf (AC1024, мм, до 8 МиБ). Используйте свой экспорт без правок в других САПР. Из корня репозитория укажите свободное имя для нового документа. Скрипт работает во временном профиле, сохраняет исходный DXF и отказывается заменять существующий файл. Это отдельный инструмент для Linux.
+
+```sh
+/usr/bin/python3 -I verification/splan_freecad.py examples/indicator.dxf indicator.FCStd
+/usr/bin/python3 -I verification/test_splan_freecad.py examples
+```
+
+The second command creates and reopens both examples. With the standard importer the A4 sheet had 60 of 66 expected label directions, no matching junction faces and no matching arrowhead faces. With the helper, the reopened documents matched these reference measurements.
+
+Вторая команда создаёт и заново открывает оба примера. При обычном импорте А4 совпали углы 60 из 66 надписей. Совпадающих граней точек и наконечников не нашли. После дополнительной обработки и повторного открытия документов проверка дала следующие результаты.
+
+| DXF | mm | Text and angle / Текст и угол | Junctions / Узлы | Arrowheads / Стрелки | Polygon fills / Заливки многоугольников |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| demo | 34 | 8/8 | — | 2/2 | 2/2 |
+| indicator | 102 | 66/66 | 4/4 | 6/6 | — |
+
+The script checks text and anchor positions before correcting the known degrees/radians mismatch. It builds marker faces and simple polygon fills from the converter’s tagged entities. It rejects ambiguous labels, splines, images, masks and mirrored text. Hidden items are skipped with a warning. Groups, layouts and electrical connectivity are not transferred. This is a geometry check without rendering. Compare line styles, colour, label spacing and printed output before use.
+
+Скрипт сверяет текст и координаты привязки, затем исправляет поворот только при подтверждённой путанице градусов и радиан. Из объектов с метками конвертера строит грани узлов, стрелок и простых многоугольных заливок. При неоднозначных надписях, сплайнах, картинках, масках или зеркальном тексте останавливается. Скрытые элементы пропускает с предупреждением. Группы, компоновки и электрические связи не переносит. Проверялась геометрия без отрисовки. Перед использованием сверьте типы линий, цвета, интервалы надписей и печать.
+
 ## A4 · QElectroTech
 
 With ezdxf installed, pass the directory containing `splan8.py` and `splan_analysis.py` from [QElectroTech, revision 53014f4][qet]. The test reads [indicator.spl8](../examples/indicator.spl8) with QET and checks the matching DXF for geometry, lineweights, labels and groups. The tolerance is 0.00001 mm. The eight nets with terminals are checked in the source schematic only.

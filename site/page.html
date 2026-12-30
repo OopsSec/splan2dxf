@@ -6,7 +6,9 @@
   <div class="hero"><div class="wrap pair">
     <div class="lead">
       <h1>{heading}</h1>
-      <p>{intro} <a href="{guide_path}#autocad">{cad_link} →</a></p>
+      <p>{intro}</p>
+      <div class="links cad-guides"><a href="{guide_path}#autocad">{cad_link} →</a>
+        <a href="{kompas_path}">{kompas_link} →</a></div>
       <a class="model" href="{view_path}#demo">
         <svg viewBox="0 0 176 80" width="528" height="240" role="img" aria-label="{alt}">
           <image href="{path}demo.svg" x="16" width="160" height="80"/>
@@ -20,6 +22,8 @@
     </div>
 {picker}
   </div></div>
+  <aside class="wrap test-note"><strong>{test_badge}</strong> {test_help}
+    <a href="{kompas_path}#trial">{test_link} →</a></aside>
   <div class="wrap downloads">
     <div>
       <a class="win" href="{zip}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path d="M0 0h8v8H0zM10 0h8v8h-8zM0 10h8v8H0zM10 10h8v8h-8z"/></svg>{desktop}</a>
@@ -42,7 +46,7 @@
         <a download href="{path}indicator.dxf">DXF</a>
         <a download href="{path}indicator.pdf">PDF</a>
       </div>
-      <div class="links lessons"><a href="{lab_path}">{lab_link}</a>
+      <div class="links lessons"><a href="{kompas_path}#trial">{kompas_link} · FRW / CDW</a><a href="{lab_path}">{lab_link}</a>
         <a href="{lab_path}#worksheet">{lab_class}</a>
         <a href="{parts_path}">{parts_label}</a>
         <a href="{compare_path}">{compare_link}</a>

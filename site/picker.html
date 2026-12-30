@@ -162,6 +162,12 @@
       <div class="sheet-files">
         <a id="save-cad" data-all="{save_all}"></a>
         <a id="save-svg" hidden>{save_svg} ↓</a>
+        <details id="frame-copy" hidden>
+          <summary>{copy_label}</summary>
+          <p id="copy-limit">{copy_warning} <strong>{copy_omits} <span id="frame-count"></span></strong></p>
+          <button type="button" id="save-unframed" aria-describedby="copy-limit">{copy_download} ↓</button>
+          <p id="frame-only" hidden>{copy_empty}</p>
+        </details>
         <div class="print-tools">
           <div id="print-pages" hidden>
             <label>{print_pages}
@@ -183,13 +189,16 @@
           <label id="margin-setting" hidden>{margin}
             <input id="paper-margin" type="number" min="0" max="50" step="0.1" value="5" inputmode="decimal" aria-describedby="print-error">
           </label>
+          <label id="binding-setting" hidden>{binding_label}
+            <input id="paper-binding" type="number" min="0" max="50" step="0.1" value="0" inputmode="decimal" title="{binding_hint}" aria-describedby="print-error">
+          </label>
           <button type="button" id="print-sheet" hidden>{print_sheet}</button>
         </div>
       </div>
       <div id="export-status" role="status" hidden data-empty="{parts_empty}" data-limit="{parts_limit}" data-count="{parts_count}"></div>
       <output id="print-scale" data-caption="{scale_caption}" data-count="{selected_count}"></output>
       <span id="print-note" role="status" data-mixed="{print_mixed}" data-images="{print_images}"></span>
-      <span id="print-error" role="status" data-margin="{margin_invalid}" data-invalid="{print_invalid}" data-missing="{print_missing}"></span>
+      <span id="print-error" role="status" data-margin="{margin_invalid}" data-binding="{binding_invalid}" data-invalid="{print_invalid}" data-missing="{print_missing}"></span>
       <section id="parts-panel" hidden aria-label="{table_title}">
         <p id="drawing-error" role="status" tabindex="-1" hidden></p>
         <div id="count-message" role="status" data-wait="{table_wait}" data-print="{table_print}"></div>

@@ -293,17 +293,28 @@ func TestDXFFrameIncludesAuxiliaryEntities(t *testing.T) {
 	for _, record := range records {
 		record[23] = 1
 	}
-	d := testDrawing(t, append(records, fixtureLabel(3, "R1"))...)
+	records = append(records, fixtureLabel(3, "R1"))
+	d := testDrawing(t, records...)
 	if err := d.emit(io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	s := d.ent.String()
-	if n := strings.Count(s, "  8\r\nSP_FRAME\r\n"); n != 12 || d.count != 13 ||
+	if n := strings.Count(s, "  8\r\nSP_FRAME\r\n"); n != 12 || d.count != 13 || d.nframe != n || d.nvisible != 13 ||
 		strings.Count(s, "  8\r\nSP_TEXT\r\n") != 1 {
 		t.Fatalf("got %d frame entities of %d, want 12 of 13", n, d.count)
 	}
 	if d.nmasks != 2 || d.nimages != 1 || strings.Count(s, "  6\r\nSP_DASH\r\n") != 1 {
 		t.Fatal("mask, bitmap or line style changed")
+	}
+	clean := testDrawing(t, records...)
+	clean.omitFrame = true
+	if err := clean.emit(io.Discard); err != nil {
+		t.Fatal(err)
+	}
+	if clean.count != 1 || clean.nvisible != d.nvisible-d.nframe || clean.nframe != 0 ||
+		!strings.Contains(clean.ent.String(), "  1\r\nR1\r\n") || clean.nmasks != 0 ||
+		clean.nimages != 0 || len(clean.defs) != 0 || len(clean.bitmaps) != 0 || clean.images.Len() != 0 {
+		t.Fatal("filtered DXF must contain only R1 and no bitmap assets")
 	}
 }
 
@@ -321,5 +332,42 @@ func TestDXFHiddenFrameText(t *testing.T) {
 	}
 	if strings.Contains(d.previewSVG(maxPreviewBytes), "24 В") {
 		t.Fatal("a hidden frame value became visible")
+	}
+	if d.nframe != 1 || d.nvisible != d.count-1 {
+		t.Fatal("hidden value counted in the frame or visible geometry")
+	}
+}
+
+func TestDXFOmitFrameNestedGroups(t *testing.T) {
+	d := testDrawing(t, fixturePart())
+	part := d.sheet.Items[0]
+	part.Kids[0].Kids[0].Raw[23] = 1 // line with two ends, inside a nested group
+	part.Kids[1].Raw[23] = 1         // reference
+	part.Kids[2].Raw[23] = 1         // hidden value
+	d.omitFrame = true
+	if err := d.emit(io.Discard); err != nil {
+		t.Fatal(err)
+	}
+	s := d.ent.String()
+	// The inner group contains A1, the outer group contains A1 and the value.
+	if d.count != 2 || d.nvisible != 1 || d.nframe != 0 || d.ngroups != 2 ||
+		strings.Count(d.objects.String(), "340\r\n") != 3 ||
+		!strings.Contains(s, "  8\r\nSP_HIDDEN\r\n") || !strings.Contains(s, "  1\r\n24 В\r\n") ||
+		!strings.Contains(s, "  1\r\nA1\r\n") || strings.Contains(s, "  8\r\nSP_FRAME\r\n") {
+		t.Fatal("filtered group lost a member or kept frame geometry")
+	}
+}
+
+func TestDXFOmitFrameRejectsEmptySheet(t *testing.T) {
+	line := fixtureLine()
+	line[23] = 1
+	hidden := testDrawing(t, fixturePart())
+	hidden.sheet.Items = hidden.sheet.Items[0].Kids[2:]
+	for _, d := range []*drawing{testDrawing(t), testDrawing(t, line), hidden} {
+		d.omitFrame = true
+		var out bytes.Buffer
+		if err := d.emit(&out); err == nil || out.Len() != 0 {
+			t.Fatal("unframed copy must fail before writing a sheet without visible geometry")
+		}
 	}
 }

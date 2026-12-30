@@ -12,6 +12,10 @@ Unpack the Windows ZIP and drop a file or folder onto `SPlan8ToDXF.exe`. Each sh
 
 **[How do I move a drawing from sPlan to AutoCAD?](https://oopssec.github.io/splan2dxf/splan-to-dxf/#autocad)** Open the DXF, then use `_DIST` in model space. The centres of XT1 and XT2 in the [A4 sample](https://oopssec.github.io/splan2dxf/indicator.dxf) should be 102 mm apart. For DWG, choose Save As in AutoCAD. [Check your measurement](https://oopssec.github.io/splan2dxf/splan-to-dxf/#dist).
 
+**[How do I transfer a drawing from sPlan to KOMPAS-3D?](https://oopssec.github.io/splan2dxf/splan-to-kompas/)** Import the DXF as a graphic document in KOMPAS to create an FRW fragment or work in a CDW drawing. If the drawing already has a title block, the web viewer can save a separate copy without SP_FRAME. Check whether that layer also contains your parts list.
+
+**Help test KOMPAS import.** Lines, fills and labels may vary. [Use our A4 example](https://oopssec.github.io/splan2dxf/splan-to-kompas/#trial) and report your version, XT1 to XT2 distance and differences from the reference PDF.
+
 <a href="https://oopssec.github.io/splan2dxf/compare-splan/#compare"><img src="docs/overview.svg" width="840" alt="Sheet 2 is selected. R1 is 470 Ω in both the circuit and the parts list. Compare sheets 1 and 2."></a>
 
 Click the diagram to compare sheets 1 and 2. In the [parts list](https://oopssec.github.io/splan2dxf/splan-to-excel/#sheets), click **R1** on sheet 2 to locate the **470 Ω** resistor.

@@ -2,6 +2,8 @@
 
 Funktioniert ein älterer Link nicht mehr? Speichern Sie die [neue Adresse des Viewers](https://oopssec.github.io/splan2dxf/de/spl8-oeffnen/) und drucken Sie das [Arbeitsblatt mit dem neuen QR-Code](https://oopssec.github.io/splan2dxf/de/splan-uebung/#worksheet) aus. Wenn Sie den Scoop-Bucket schon vor dem Umzug hinzugefügt haben, [prüfen Sie die Paketquelle](SCOOP.md#existing-bucket).
 
+**[Von sPlan zu KOMPAS-3D](https://oopssec.github.io/splan2dxf/de/splan-in-kompas/)** · Erstellen Sie in KOMPAS ein FRW-Fragment oder lesen Sie die DXF-Datei in eine CDW-Zeichnung ein. Wir suchen Rückmeldungen zum [A4-Test](https://oopssec.github.io/splan2dxf/de/splan-in-kompas/#trial).
+
 **Offline ansehen** · Entpacken Sie das ZIP-Archiv, öffnen Sie `SPlanViewer.html` in einem aktuellen Browser und ziehen Sie eine `.spl8`- oder `.spl7`-Datei auf die Seite. Die HTML-Datei funktioniert auch ohne EXE. Das Limit beträgt 16 MiB und 100 Blätter.
 
 **[ESKD-Rahmen prüfen](https://oopssec.github.io/splan2dxf/de/spl8-oeffnen/#frame)** · Öffnen Sie unter der Zeichnung **ESKD-Rahmen** und wählen Sie Form 1 oder für Folgeblätter Form 2a. Der Viewer prüft ausgewählte Linien auf A0–A4. Klicken Sie auf eine Angabe in mm, um die erste Lücke zu sehen. Bei Verkleinerung zeigt das Lineal auch die geschätzte Länge auf dem Papier. Prüfen Sie Schriften, Einträge und Ausdruck separat.

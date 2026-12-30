@@ -34,16 +34,16 @@ func webLimit(l language) error {
 // The writer assembles one sheet's DXF sections before calling Write. Guard
 // high-expansion cases (many vertices, nested groups or long text columns)
 // ahead of that step. The output writer separately enforces the exact byte cap.
-func webInspect(items []*Item, depth int, remaining *int, images *bool) bool {
+func webInspect(items []*Item, depth int, remaining *int, images *bool, omitFrame bool) bool {
 	for _, item := range items {
-		if item.Kind == 9 {
+		if item.Kind == 9 && (!omitFrame || !item.onFrame()) {
 			*images = true
 		}
 		*remaining -= 450 + depth*40 + len(item.Points)*100
 		for _, line := range item.Lines {
 			*remaining -= (1 + len(line)/200) * (500 + depth*20)
 		}
-		if *remaining < 0 || (len(item.Kids) != 0 && !webInspect(item.Kids, depth+1, remaining, images)) {
+		if *remaining < 0 || (len(item.Kids) != 0 && !webInspect(item.Kids, depth+1, remaining, images, omitFrame)) {
 			return false
 		}
 	}
@@ -132,7 +132,13 @@ func webConvert(l language, data []byte, libreCAD bool, encoding string, request
 	if err != nil {
 		return nil, err
 	}
-	if partsLang != "" {
+	// An unframed copy is a separate download for explicitly chosen sheets.
+	// Never apply the filter to the full preview or a component list.
+	omitFrame := format == "unframed"
+	if omitFrame && request.IsUndefined() {
+		return nil, errors.New("Invalid sheet selection.")
+	}
+	if partsLang != "" && !omitFrame {
 		reply := make(map[string]any)
 		var table []byte
 		var rows int
@@ -203,7 +209,7 @@ func webConvert(l language, data []byte, libreCAD bool, encoding string, request
 	for _, i := range indices {
 		sheet := sheets[i]
 		remaining := webOutput
-		if !webInspect(sheet.Items, 0, &remaining, &hasImages) {
+		if !webInspect(sheet.Items, 0, &remaining, &hasImages, omitFrame) {
 			return nil, webLimit(l)
 		}
 	}
@@ -230,7 +236,7 @@ func webConvert(l language, data []byte, libreCAD bool, encoding string, request
 				return nil, err
 			}
 		}
-		d := drawing{lang: l, libreCAD: libreCAD, sheet: sheet, next: 255, bitmaps: images, warnings: notes}
+		d := drawing{lang: l, libreCAD: libreCAD, omitFrame: omitFrame, sheet: sheet, next: 255, bitmaps: images, warnings: notes}
 		if request.IsUndefined() && left > 0 {
 			d.previewLabels = &previewLabels{}
 		}
@@ -242,6 +248,7 @@ func webConvert(l language, data []byte, libreCAD bool, encoding string, request
 			left -= len(svg)
 			page := webSheetInfo(sheet)
 			page["images"], page["skipped"], page["svg"] = d.nimages, skipped, svg
+			page["frame"], page["unframed"] = d.nframe, d.nvisible-d.nframe
 			if svg != "" && d.previewLabels != nil && len(d.previewLabels.refs) != 0 {
 				// Each sheet maps source field positions to SVG text nodes.
 				refs, err := json.Marshal(d.previewLabels.refs)
@@ -289,8 +296,12 @@ func webConvert(l language, data []byte, libreCAD bool, encoding string, request
 	}
 	result := js.Global().Get("Uint8Array").New(out.Len())
 	js.CopyBytesToJS(result, out.Bytes())
-	return map[string]any{"previews": previews, "data": result, "ext": ext, "sheets": len(indices),
-		"texts": texts, "objects": objects, "warnings": list, "encoding": sheets[0].LegacyEncoding}, nil
+	reply := map[string]any{"previews": previews, "data": result, "ext": ext, "sheets": len(indices),
+		"texts": texts, "objects": objects, "warnings": list, "encoding": sheets[0].LegacyEncoding}
+	if omitFrame {
+		reply["unframed"] = true
+	}
+	return reply, nil
 }
 
 func webCall(_ js.Value, args []js.Value) (result any) {

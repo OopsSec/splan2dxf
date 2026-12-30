@@ -4,6 +4,12 @@
 
 ## Русский
 
+**sPlan → KOMPAS-3D · FRW / CDW**
+
+> Проверяете схемы в КОМПАС-3D? Попробуйте открыть наш учебный DXF как фрагмент FRW или вставить его в чертёж CDW. Получилось 102 мм между центрами XT1 и XT2? Напишите версию программы и что изменилось при переносе. Свои файлы выкладывать не нужно.
+>
+> https://oopssec.github.io/splan2dxf/ru/splan-v-kompas/#trial
+
 **Из sPlan в Автокад**
 
 > Откройте исходную схему SPL8 или SPL7 (бета) в браузере и скачайте DXF. В AutoCAD можно править надписи и сохранять копию в DWG. На странице есть два примера и проверка масштаба по расстоянию между клеммами.
@@ -50,6 +56,12 @@ splan2dxf открывает `.spl8` и `.spl7` (бета) на вашем ус�
 
 ## English
 
+**sPlan → KOMPAS-3D · FRW / CDW**
+
+> Can you open our sample DXF as an FRW fragment or in a CDW drawing in KOMPAS-3D? Check for 102 mm between the centres of XT1 and XT2 and tell us your version and any differences. No personal files needed.
+>
+> https://oopssec.github.io/splan2dxf/splan-to-kompas/#trial
+
 **From sPlan to AutoCAD**
 
 > Convert an SPL8 or supported SPL7 file to DXF in your browser. Edit the text in AutoCAD and use Save As for DWG. Try the two sample drawings and check the scale with DIST.
@@ -93,6 +105,12 @@ splan2dxf opens `.spl8` and `.spl7` (beta) on your device and exports editable D
 [Viewer](https://oopssec.github.io/splan2dxf/spl8-viewer/) · [Convert to DXF](https://oopssec.github.io/splan2dxf/) · [Parts list in Excel](https://oopssec.github.io/splan2dxf/splan-to-excel/#sheets) · [Select sheets for CSV and DXF](https://oopssec.github.io/splan2dxf/spl8-viewer/#sheets) · [Check DXF](https://oopssec.github.io/splan2dxf/splan-to-dxf/#inspect) · [Quick lab](PRACTICE.md#english)
 
 ## Deutsch
+
+**sPlan → KOMPAS-3D · FRW / CDW**
+
+> Nutzen Sie KOMPAS-3D? Testen Sie den DXF-Import als FRW-Fragment oder in einer CDW-Zeichnung. Messen Sie 102 mm zwischen den Mittelpunkten von XT1 und XT2? Nennen Sie bitte die Version und Abweichungen. Eigene Dateien sind nicht erforderlich.
+>
+> https://oopssec.github.io/splan2dxf/de/splan-in-kompas/#trial
 
 **Von sPlan zu AutoCAD**
 

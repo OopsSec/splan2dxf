@@ -208,7 +208,13 @@ def audit(root):
             check(links.get(page.one("lang")) == url, "missing self-referencing hreflang")
             check(all(sitemap.get(v) == links for v in links.values()), "non-reciprocal alternate")
             lab = "lab-report" in page.ids
-            count = 10 if lab or "frame-demo" in page.ids or "autocad" in page.ids else 9
+            kompas = "terminal-reading" in page.ids
+            count = 11 if lab or "frame-demo" in page.ids or "autocad" in page.ids or kompas else 10
+            if kompas:
+                check({"trial", "kompas-note", "indicator", "save-unframed", "formats"} <= page.ids, "missing CAD checks")
+                check(url + "#trial" in page.destinations and url + "#a4" in page.destinations, "missing KOMPAS examples")
+            else:
+                check(any("kompas/" in ref for ref in page.destinations), "missing KOMPAS link")
             check(any(ref.endswith("#autocad") for ref in page.destinations), "missing AutoCAD link")
             check(len(set(page.destinations)) == len(page.destinations) == count, "missing or duplicate share links")
             if lab:

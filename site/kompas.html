@@ -1,0 +1,79 @@
+  <div class="hero"><div class="wrap pair kompas-hero">
+    <div class="lead">
+      <h1>{heading}</h1>
+      <p>{intro}</p>
+      <aside class="test-note" id="kompas-note">
+        <strong>{needs_test}</strong> {risk} <a href="#trial">{try_import} ↓</a>
+      </aside>
+      <div class="links"><a href="#steps">{guide_short} ↓</a><a href="#formats">FRW / CDW ↓</a></div>
+    </div>
+{picker}
+  </div></div>
+  <article class="wrap guide guide-body kompas-guide">
+    <h2 id="steps">{steps_title}</h2>
+    <ol>
+      <li>{step1}</li>
+      <li>{step2}</li>
+      <li id="formats"><b>FRW</b> · {fragment}<br><b>CDW</b> · {drawing_file}</li>
+      <li>{step4}</li>
+    </ol>
+    <details><summary>{double}</summary><p>{layer}</p></details>
+    <details><summary>{missing}</summary><p>{raster}</p></details>
+    <details><summary>{electrical}</summary><p>{netlist}</p></details>
+    <div class="links small">
+      <span>{ascon} · v24</span>
+      <a href="{ascon_help}41_glava2_import_chtenie_gruppy_failov.html">{reading} ↗</a>
+      <a href="{ascon_help}41_glava2_import_vibor_polozheniy_importirov_izobrazh.html">FRW / CDW ↗</a>
+      <a href="{ascon_help}idd_dialog_par_readdxf.html">{settings} ↗</a>
+      <a href="{ascon_help}cm_measure_distance_2curves.html">{measure} ↗</a>
+    </div>
+    <section id="trial" aria-labelledby="trial-title">
+      <h2 id="trial-title">{test_title}</h2>
+      <p>{test_intro}</p>
+      <div class="links">
+        <a class="primary" download href="{path}indicator.dxf">indicator.dxf ↓</a>
+        <a href="{path}indicator.pdf" target="_blank" rel="noopener">{reference} ↗</a>
+        <button id="indicator" type="button" disabled>{test_sample} →</button>
+      </div>
+      <div class="terminal-check">
+        <figure>
+          <svg viewBox="0 0 216 157" role="img" aria-label="{dimension_alt}">
+            <image href="{path}indicator.svg" width="210" height="297"/>
+            <g fill="none" stroke="#006c5a" stroke-width=".55">
+              <path d="M36 42H5m31 102H5M9 42v102"/>
+              <path d="M8 47l1-5 1 5m-2 92 1 5 1-5"/>
+              <circle cx="36" cy="42" r="3.5"/><circle cx="36" cy="144" r="3.5"/>
+            </g>
+            <text transform="translate(7 93) rotate(-90)" fill="#005647" font-size="5" text-anchor="middle">102 {mm}</text>
+          </svg>
+          <figcaption>XT1 ↔ XT2 · 102 {mm}</figcaption>
+        </figure>
+        <div>
+          <h3>{measure_title}</h3>
+          <p>{measure_points}</p>
+          <div id="terminal-form" hidden>
+            <label for="terminal-reading">{measured_mm}</label>
+            <input id="terminal-reading" type="text" maxlength="24" inputmode="decimal" autocomplete="off" placeholder="102">
+            <output id="terminal-hint" for="terminal-reading" aria-live="polite"
+              data-invalid="{bad}" data-centres="{centres}" data-rims="{rims}" data-inch="{inch}"
+              data-other="{other}">{initial_hint}</output>
+          </div>
+        </div>
+      </div>
+      <p>{extra_checks}</p>
+      <p class="small">{how_report}</p>
+      <div class="links"><a href="{repo}/issues/new?template=compatibility.yml" target="_blank" rel="noopener">{report} ↗</a>
+        <a href="{guide_path}#indicator">{inspect_link} →</a>
+      </div>
+    </section>
+    <h2 id="other-cad">{other_title}</h2>
+    <p><b>LibreCAD.</b> {libre}</p>
+    <p><b>FreeCAD 1.0.0.</b> {free}</p>
+    <div class="links">
+      <a href="{repo}/blob/main/verification/README.md#fcstd">{bridge} ↗</a>
+      <a href="{guide_path}#autocad">{cad_link} →</a>
+      <a href="{guide_path}#compare">{guide_label} →</a>
+      <a href="{repo}/blob/main/docs/COMPATIBILITY.md#{anchor}">{checks} ↗</a>
+      <a href="#convert">{area} ↑</a>
+    </div>
+  </article>
