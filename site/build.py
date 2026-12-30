@@ -25,7 +25,7 @@ from pdf_text import PDF_TEXT
 from translations import PAGES
 from public_text import REVIEW, SHARE
 
-REPO = "https://github.com/aleksandrgapeev824/splan2dxf"
+REPO = "https://github.com/OopsSec/splan2dxf"
 ZIP = REPO + "/releases/latest/download/SPlan8ToDXF_Win64.zip"
 OUT = Path("build/pages")
 HEAD = Path("site/head.html").read_text(encoding="utf-8")

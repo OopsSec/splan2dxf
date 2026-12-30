@@ -2,46 +2,57 @@
 <body>
 <a class="skip" href="#convert">{skip}</a>
 {header}
-<main>
+<main class="converter">
   <div class="hero"><div class="wrap pair">
     <div class="lead">
-      <div class="tag">{eyebrow}</div>
       <h1>{heading}</h1>
       <p>{intro}</p>
-      <div class="downloads">
-        <a class="win" href="{zip}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path d="M0 0h8v8H0zM10 0h8v8h-8zM0 10h8v8H0zM10 10h8v8h-8z"/></svg>{desktop} ↓</a>
-        <div class="release-meta">
-          <a href="{repo}/releases/latest">v{version} · ZIP</a>
-          <a href="{repo}/releases/latest/download/SHA256SUMS.txt">SHA-256</a>
-          <span>{unsigned}</span>
-        </div>
-        <p class="small">{offline}{de_windows}</p>
-      </div>
-      <div id="preview-link"><a class="portable" download="SPlanViewer.html" href="{path}SPlanViewer.html">{portable} ↓</a></div>
+      <a class="model" href="{view_path}#demo">
+        <svg viewBox="0 0 176 80" width="528" height="240" role="img" aria-label="{alt}">
+          <image href="{path}demo.svg" x="16" width="160" height="80"/>
+          <!-- Terminal centres in the demo are at (14,26) and (14,60). -->
+          <path d="M27 26H7M27 60H7M10 26V60" fill="none" stroke="currentColor" stroke-width=".35"/>
+          <path d="M10 26l-1 5h2zM10 60l-1-5h2z" fill="currentColor"/>
+          <text transform="translate(8 43) rotate(-90)" text-anchor="middle" font-size="5.5" fill="currentColor">34</text>
+        </svg>
+        <span><b>{demo_view}</b> <span>{pitch}</span></span>
+      </a>
     </div>
 {picker}
   </div></div>
+  <div class="wrap downloads">
+    <div>
+      <a class="win" href="{zip}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path d="M0 0h8v8H0zM10 0h8v8h-8zM0 10h8v8H0zM10 10h8v8h-8z"/></svg>{desktop}</a>
+      <div class="release-meta">
+        <a href="{repo}/releases/latest">v{version} · ZIP</a>
+        <a href="{repo}/releases/latest/download/SHA256SUMS.txt">SHA-256</a>
+        <span>{unsigned}</span>
+      </div>
+    </div>
+    <p>{offline}{de_windows}</p>
+    <div id="preview-link"><a class="portable" download="SPlanViewer.html" href="{path}SPlanViewer.html">{portable} ↓</a></div>
+  </div>
   <section id="example" class="wrap pair">
     <figure class="paper"><a href="{view_path}#a4"><img src="{path}indicator.svg" alt="{drawing_alt}" width="630" height="891"></a></figure>
-    <div><div class="tag">{sample} &nbsp; / &nbsp; A4 &nbsp; 210 × 297 mm</div><h2>{example_title}</h2>
+    <div><div class="tag">{sample} · A4 · 210 × 297 {mm}</div><h2>{example_title}</h2>
       <p>{example_text}</p>
-      <a href="{view_path}#a4">{a4_label} →</a>
+      <a href="{view_path}#a4">{a4_label}</a>
       <div class="links formats">
         <a download href="{path}indicator.spl8">SPL8</a>
         <a download href="{path}indicator.dxf">DXF</a>
         <a download href="{path}indicator.pdf">PDF</a>
       </div>
-      <div class="links lessons"><a href="{lab_path}">{lab_link} →</a>
-        <a href="{parts_path}">{parts_label} →</a>
-        <a href="{compare_path}">{compare_link} →</a>
-        <a href="{pdf_path}#search">{pdf_search} →</a></div>
+      <div class="links lessons"><a href="{lab_path}">{lab_link}</a>
+        <a href="{parts_path}">{parts_label}</a>
+        <a href="{compare_path}">{compare_link}</a>
+        <a href="{pdf_path}#search">{pdf_search}</a></div>
       <p class="small">{demo_note}</p>
-      <a class="small" href="{lab_path}#eskd">{eskd_title} →</a>
+      <a class="small" href="{lab_path}#eskd">{eskd_title}</a>
     </div>
   </section>
   <section class="wrap questions"><div><h2>{faq}</h2></div><div>
     <details open><summary>{export_question}</summary><p>{export_summary}</p>
-      <div class="links"><a href="{guide_path}">{guide_label} →</a><a href="{guide_path}#inspect">{inspect_link} →</a></div>
+      <div class="links"><a href="{guide_path}">{guide_label}</a><a href="{guide_path}#inspect">{inspect_link}</a></div>
     </details>
     {faq_items}
     <div class="links"><a href="{repo}/blob/main/docs/COMPATIBILITY.md#{anchor}">{checks} ↗</a><a href="{repo}/blob/main/SUPPORT.md#{anchor}">{support} ↗</a></div></div>

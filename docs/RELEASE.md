@@ -1,19 +1,19 @@
-### Check an sPlan drawing before printing
+### A circuit you can measure
 
-[Try the A4 example](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#frame) or extract the ZIP and open `SPlanViewer.html`. No installation required.
+[Open the 5 V example](https://oopssec.github.io/splan2dxf/spl8-viewer/#demo) and measure between the terminal centres. They are 34 mm apart. The updated home page shows the dimension beside the converter. The A4 sample now has additional tests for title block geometry, text heights and PDF stroke widths.
 
-- Expand **ESKD frame** below an A0–A4 drawing. The viewer compares the frame, title block outline and designation box with a paper template. Click a missing length to zoom to the first gap.
-- Use **Measure** to see how fitting the sheet to paper affects a distance. On the sample, 102 mm becomes about 97.14 mm with 5 mm margins on A4.
-- Open a specific part from a grouped row or choose between repeated references in the offline parts list.
+Extract the new ZIP into its own folder. The guide in the Windows package now points to the current website. The offline viewer still works without an internet connection. If you use printed QR codes, replace them with the [new worksheet](https://oopssec.github.io/splan2dxf/splan-lab/#worksheet). The DXF conversion logic is unchanged.
 
-Windows x64, unsigned EXE. SPL7 support is in beta. [Scope of checks](https://github.com/aleksandrgapeev824/splan2dxf/blob/v1.13.0/docs/VIEWER.md#english) · [Verify the download](https://github.com/aleksandrgapeev824/splan2dxf/blob/v1.13.0/docs/SIGNING.md#english)
+[Try the A4 drawing](https://oopssec.github.io/splan2dxf/spl8-viewer/#a4) · [FreeCAD import test](https://github.com/OopsSec/splan2dxf/blob/v1.13.1/verification/README.md#freecad) · [Verify the download](https://github.com/OopsSec/splan2dxf/blob/v1.13.1/docs/SIGNING.md#english)
 
-### Проверка схемы sPlan перед печатью
+Windows x64. The executable is unsigned. SPL7 support is in beta.
 
-[Откройте пример А4](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/#frame) или распакуйте архив и запустите `SPlanViewer.html`. Установка не требуется.
+### Схема для проверки масштаба
 
-- Откройте «Рамка ЕСКД» под схемой А0–А4. Просмотрщик сверяет с бумажным шаблоном рамку, контур основной надписи и графу обозначения. Нажмите на длину разрыва, чтобы приблизить его на схеме.
-- При подгонке листа линейка рассчитывает длину на бумаге. В примере 102 мм превращаются примерно в 97,14 мм при печати на А4 с полями 5 мм.
-- В автономном перечне можно выбрать деталь внутри группы и различить повторяющиеся обозначения.
+[Откройте пример на 5 В](https://oopssec.github.io/splan2dxf/ru/otkryt-spl8/#demo) и измерьте расстояние между центрами клемм. Должно получиться 34 мм. Этот размер теперь виден на главной странице рядом с конвертером. Для учебного листа А4 добавили тесты границ основной надписи, высот текста и толщины штрихов в PDF.
 
-Windows x64, EXE без цифровой подписи. Поддержка SPL7 пока в бета-версии. [Границы проверки](https://github.com/aleksandrgapeev824/splan2dxf/blob/v1.13.0/docs/VIEWER.md#русский) · [Проверить архив](https://github.com/aleksandrgapeev824/splan2dxf/blob/v1.13.0/docs/SIGNING.md#русский)
+Распакуйте архив в отдельную папку. В инструкции обновили ссылки на сайт. Автономный просмотрщик по-прежнему работает без интернета. Для занятий распечатайте [новый лист с QR-кодом](https://oopssec.github.io/splan2dxf/ru/praktikum-splan/#worksheet). Логика конвертации в DXF осталась прежней.
+
+[Пример А4](https://oopssec.github.io/splan2dxf/ru/otkryt-spl8/#a4) · [Проверка импорта в FreeCAD](https://github.com/OopsSec/splan2dxf/blob/v1.13.1/verification/README.md#freecad) · [Проверка архива](https://github.com/OopsSec/splan2dxf/blob/v1.13.1/docs/SIGNING.md#русский)
+
+Windows x64. EXE без цифровой подписи. Поддержка SPL7 пока в бета-версии.

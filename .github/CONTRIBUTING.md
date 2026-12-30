@@ -8,13 +8,13 @@ Issues, small test cases, documentation improvements and pull requests are welco
 
 ### Help without writing code
 
-See [support and feedback](../SUPPORT.md#english) for quick checks, community discussions and bug reports. You can also use the forms for [questions](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=question.yml) and [specific feature requests](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=feature.yml).
+See [support and feedback](../SUPPORT.md#english) for quick checks, community discussions and bug reports. You can also use the forms for [questions](https://github.com/OopsSec/splan2dxf/issues/new?template=question.yml) and [specific feature requests](https://github.com/OopsSec/splan2dxf/issues/new?template=feature.yml).
 
-A [CAD compatibility report](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=compatibility.yml) is useful even when the DXF opens correctly. Tell us which viewer you used and what you checked.
+A [CAD compatibility report](https://github.com/OopsSec/splan2dxf/issues/new?template=compatibility.yml) is useful even when the DXF opens correctly. Tell us which viewer you used and what you checked.
 
 When reporting a bug, explain how to reproduce it. Include the converter version, error message, sheet number and byte offset if available. A short description is enough. If an example would help, make a new drawing with a single element and check that you can publish it. Remove author details, paths, hidden labels and embedded images. Issues are public. Follow [SECURITY.md](SECURITY.md#english) for sensitive findings.
 
-[Starter tasks](https://github.com/aleksandrgapeev824/splan2dxf/contribute) · [Build and test the browser app](../site/README.md#english)
+[Starter tasks](https://github.com/OopsSec/splan2dxf/contribute) · [Build and test the browser app](../site/README.md#english)
 
 ### Send a patch
 
@@ -32,13 +32,13 @@ Good first contributions include a small synthetic regression case, a correction
 
 ### Как помочь без программирования
 
-В [разделе помощи](../SUPPORT.md#русский) есть быстрые проверки, ссылки на обсуждения и форма для ошибок. Также можно заполнить форму [вопроса](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=question.yml) или [предложения конкретной функции](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=feature.yml).
+В [разделе помощи](../SUPPORT.md#русский) есть быстрые проверки, ссылки на обсуждения и форма для ошибок. Также можно заполнить форму [вопроса](https://github.com/OopsSec/splan2dxf/issues/new?template=question.yml) или [предложения конкретной функции](https://github.com/OopsSec/splan2dxf/issues/new?template=feature.yml).
 
-[Отчёт о совместимости](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=compatibility.yml) полезен и при успешном открытии DXF. Напишите, какую программу использовали и что проверили.
+[Отчёт о совместимости](https://github.com/OopsSec/splan2dxf/issues/new?template=compatibility.yml) полезен и при успешном открытии DXF. Напишите, какую программу использовали и что проверили.
 
 Объясните, как повторить ошибку. Укажите версию конвертера, текст сообщения, номер листа и позицию в файле, если они известны. Достаточно описания. Если хотите показать пример, создайте свою схему с одним элементом. Удалите данные автора, пути, скрытые подписи и встроенные изображения. Обращения видны всем. О проблемах безопасности сообщайте [по отдельной инструкции](SECURITY.md#русский).
 
-[Задачи для начала](https://github.com/aleksandrgapeev824/splan2dxf/contribute) · [Сборка и проверка сайта](../site/README.md#русский)
+[Задачи для начала](https://github.com/OopsSec/splan2dxf/contribute) · [Сборка и проверка сайта](../site/README.md#русский)
 
 ### Как предложить исправление
 

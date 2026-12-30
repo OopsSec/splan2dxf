@@ -4,7 +4,7 @@
 
 ## English
 
-**Beta since v1.5.0.** Drop one `.spl7` into [the viewer](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/) or the offline `SPlanViewer.html`. For batches, the Windows app accepts folders containing both `.spl7` and `.spl8`. A failed input does not cancel the other projects. The original EXE name is unchanged so existing shortcuts still work.
+**Beta since v1.5.0.** Drop one `.spl7` into [the viewer](https://oopssec.github.io/splan2dxf/spl8-viewer/) or the offline `SPlanViewer.html`. For batches, the Windows app accepts folders containing both `.spl7` and `.spl8`. A failed input does not cancel the other projects. The original EXE name is unchanged so existing shortcuts still work.
 
 **Text.** These drawings use single-byte strings. The reader picks one encoding per project. It checks for bytes unique to one supported encoding, then looks for runs of three likely Cyrillic letters. Sheet names can help with short labels. Hidden text can break a tie when everything visible is ASCII. Short units, mixed languages and accented words can still be ambiguous. Check a known word, the sheet title and a component value. Change the encoding in the viewer to regenerate the DXF. Desktop examples follow.
 
@@ -20,7 +20,7 @@ Check line ends, arcs, masks, fonts and junctions against the original before pr
 
 ## Русский
 
-**Бета-версия с 1.5.0.** Перетащите один `.spl7` в [просмотрщик](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/) или откройте автономный `SPlanViewer.html`. Для массовой конвертации в Windows можно перетащить на EXE папку, где лежат и `.spl7`, и `.spl8`. Ошибка в одном проекте не остановит остальные. Имя EXE сохранено для совместимости с ярлыками.
+**Бета-версия с 1.5.0.** Перетащите один `.spl7` в [просмотрщик](https://oopssec.github.io/splan2dxf/ru/otkryt-spl8/) или откройте автономный `SPlanViewer.html`. Для массовой конвертации в Windows можно перетащить на EXE папку, где лежат и `.spl7`, и `.spl8`. Ошибка в одном проекте не остановит остальные. Имя EXE сохранено для совместимости с ярлыками.
 
 **Кодировка.** Строки в этих файлах однобайтовые. Программа выбирает одну кодировку на проект. Сначала ищет байты, допустимые лишь в одной из двух кодировок, затем последовательности из трёх предполагаемых кириллических букв. При коротких надписях помогает имя листа. Если весь видимый текст состоит из ASCII, учитываются скрытые подписи. В смешанных надписях, коротких единицах и словах с диакритикой возможны ошибки. Сверьте знакомое слово, имя листа и номинал. При смене кодировки над схемой DXF создаётся заново.
 

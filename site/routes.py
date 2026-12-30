@@ -1,7 +1,7 @@
 """Public routes shared by static generation and deployment notifications."""
 from dataclasses import dataclass
 
-HOST = "aleksandrgapeev824.github.io"
+HOST = "oopssec.github.io"
 BASE = f"https://{HOST}/splan2dxf/"
 
 VIEW = {"en": "spl8-viewer/", "ru": "ru/otkryt-spl8/", "de": "de/spl8-oeffnen/"}

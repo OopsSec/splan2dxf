@@ -90,3 +90,49 @@
   #parts-example button {display:none}
   #parts-example th,#parts-example td {padding:.3rem .42rem}
 }
+
+/* A dimensioned view of the bundled model, separate from the file drop area. */
+.converter .hero {background:white;border:0}
+.converter .hero .pair {gap:clamp(2rem,5vw,4.5rem);padding-block:clamp(1.4rem,3vw,2.8rem)}
+.converter h1 {font-size:clamp(2rem,4vw,3.1rem);letter-spacing:-.035em;margin:0}
+.converter .lead>p:first-of-type {font-size:1rem;margin:.65rem 0 1.25rem;max-width:49ch}
+.model {display:block;background:#f8fbff;border:1px solid #bad0df;color:#344f64}
+.model svg {display:block;width:100%;height:auto}
+.model>span {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.2rem .75rem;border-top:1px solid #bad0df;background:white;padding:.5rem .85rem;font-size:.87rem;font-weight:400;font-variant-numeric:tabular-nums}
+.model b {color:var(--green);text-decoration:underline;text-underline-offset:.2em;font-weight:650}
+.model:hover {border-color:var(--green);text-decoration:none}
+.model:hover b {color:#03443b;text-decoration-thickness:2px}
+.converter #convert {border:0;border-radius:0;padding:0}
+.converter #area {font-size:1.25rem;margin:0 0 .85rem;letter-spacing:-.02em;text-align:left}
+.converter .zone {border:1.5px dashed #418279;border-radius:0;padding:1.65rem .65rem .75rem}
+.converter .zone .sheet {display:none}
+.converter .zone .primary {width:min(100%,15rem)}
+.converter .notice {border-top:1px solid var(--line);margin-top:.4rem;padding-top:.8rem}
+.converter .cad-mode {margin-top:.45rem}
+.downloads {display:grid;grid-template-columns:auto 1fr auto;gap:1.75rem;align-items:center;padding-block:1.15rem;border-block:1px solid #9cb6c4}
+.downloads p {margin:0;font-size:.91rem;max-width:44ch}
+.downloads .release-meta {margin-top:.35rem}
+.downloads .win {font-size:.94rem;min-height:46px}
+.downloads .portable {display:inline-flex;align-items:center;margin:0;min-height:44px;text-decoration:underline}
+.converter #example {grid-template-columns:1fr 1fr;gap:clamp(2rem,5vw,4.5rem)}
+.converter .paper {width:min(100%,380px);border-radius:0}
+.converter .paper:focus-within {outline:3px solid #1883d8;outline-offset:4px}
+.converter .lessons {display:grid;gap:0;font-size:.94rem}
+.converter .lessons a {padding:.5rem 0;border-bottom:1px solid var(--line)}
+.converter .questions h2,.converter #support h2,.converter #example h2 {font-size:clamp(1.5rem,2.5vw,2rem);letter-spacing:-.025em}
+@media(max-width:1000px) {
+  .downloads {grid-template-columns:auto 1fr;gap:.3rem 1.25rem}
+  .downloads p {grid-row:span 2}
+}
+@media(max-width:740px) {
+  .converter .hero .pair,.converter #example {grid-template-columns:minmax(0,1fr);gap:0}
+  .converter h1 {font-size:clamp(1.5rem,8.4vw,2.5rem)}
+  .converter .lead>p:first-of-type {font-size:.93rem;margin:.5rem 0 1rem}
+  .converter #area {font-size:1.04rem;margin-bottom:.55rem}
+  .converter .zone {padding-top:1rem}
+  .converter .model {display:none}
+  .downloads {grid-template-columns:minmax(0,1fr);gap:.4rem}
+  .downloads p {grid-row:auto}
+  .downloads .win {width:100%}
+  .converter .paper {margin-top:1.4rem}
+}

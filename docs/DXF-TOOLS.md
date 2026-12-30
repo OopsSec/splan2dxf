@@ -62,7 +62,7 @@ Browse GitHub topics [dxf][topic], [dxf-files][files] and [dxf-editor][editor] f
 
 ## Checks
 
-[Check a DXF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#inspect) · [Проверить DXF](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/#inspect) · [DXF prüfen](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-in-dxf/#inspect)
+[Check a DXF](https://oopssec.github.io/splan2dxf/splan-to-dxf/#inspect) · [Проверить DXF](https://oopssec.github.io/splan2dxf/ru/splan-v-dxf/#inspect) · [DXF prüfen](https://oopssec.github.io/splan2dxf/de/splan-in-dxf/#inspect)
 
 ### A4 · 1.8.0
 

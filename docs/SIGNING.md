@@ -4,14 +4,14 @@
 
 ## English
 
-The Windows executable in [v1.13.0](https://github.com/aleksandrgapeev824/splan2dxf/releases/tag/v1.13.0) is **unsigned**. To check a download, compare the first command’s result with `SHA256SUMS.txt` from the same release. Run the second command in the extracted folder. Expect `NotSigned` for this release.
+The Windows executable in [v1.13.1](https://github.com/OopsSec/splan2dxf/releases/tag/v1.13.1) is **unsigned**. To check a download, compare the first command’s result with `SHA256SUMS.txt` from the same release. Run the second command in the extracted folder. Expect `NotSigned` for this release.
 
 ```powershell
 Get-FileHash .\SPlan8ToDXF_Win64.zip -Algorithm SHA256
 Get-AuthenticodeSignature .\SPlan8ToDXF.exe | Format-List Status, StatusMessage, SignerCertificate, TimeStamperCertificate
 ```
 
-A matching checksum confirms that the bytes match the reference. A trusted signature also identifies the publisher. [SmartScreen](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation) may still warn about new downloads. The [browser converter](https://aleksandrgapeev824.github.io/splan2dxf/) works without the EXE.
+A matching checksum confirms that the bytes match the reference. A trusted signature also identifies the publisher. [SmartScreen](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation) may still warn about new downloads. The [browser converter](https://oopssec.github.io/splan2dxf/) works without the EXE.
 
 ### For maintainers
 
@@ -24,14 +24,14 @@ The optional build signs and verifies the new EXE before packing it in `dist\sig
 
 ## Русский
 
-В [версии 1.13.0](https://github.com/aleksandrgapeev824/splan2dxf/releases/tag/v1.13.0) **EXE без цифровой подписи**. Сравните результат первой команды с `SHA256SUMS.txt` из той же версии. Вторую команду выполните в распакованной папке. Для этой версии ожидается `NotSigned`.
+В [версии 1.13.1](https://github.com/OopsSec/splan2dxf/releases/tag/v1.13.1) **EXE без цифровой подписи**. Сравните результат первой команды с `SHA256SUMS.txt` из той же версии. Вторую команду выполните в распакованной папке. Для этой версии ожидается `NotSigned`.
 
 ```powershell
 Get-FileHash .\SPlan8ToDXF_Win64.zip -Algorithm SHA256
 Get-AuthenticodeSignature .\SPlan8ToDXF.exe | Format-List Status, StatusMessage, SignerCertificate, TimeStamperCertificate
 ```
 
-Контрольная сумма позволяет сверить содержимое файла. Доверенная подпись также подтверждает издателя. [SmartScreen](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation) может предупреждать и о новых подписанных программах. [Конвертер в браузере](https://aleksandrgapeev824.github.io/splan2dxf/ru/) работает без EXE.
+Контрольная сумма позволяет сверить содержимое файла. Доверенная подпись также подтверждает издателя. [SmartScreen](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation) может предупреждать и о новых подписанных программах. [Конвертер в браузере](https://oopssec.github.io/splan2dxf/ru/) работает без EXE.
 
 ### Для разработчиков
 

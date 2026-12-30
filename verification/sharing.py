@@ -8,7 +8,7 @@ import threading
 
 from playwright.sync_api import expect, sync_playwright
 
-BASE = "https://aleksandrgapeev824.github.io/splan2dxf/"
+BASE = "https://oopssec.github.io/splan2dxf/"
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
