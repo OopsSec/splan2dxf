@@ -34,6 +34,9 @@ for (const [lang, path] of Object.entries(routes)) {
   assert.equal(lesson.image, base + "lab-card.png");
   assert.ok(page.includes(labs[lang] + '"') && lab.includes('id="lab-report"'));
   const view = read(views[lang] + "index.html").toString();
+  assert.equal(lesson.encoding.contentUrl, base + "splan-lab-" + lang + ".zip");
+  assert.equal(lesson.encoding.encodingFormat, "application/zip");
+  for (const entry of [page, view]) assert.ok(entry.includes(labs[lang] + '#worksheet"'));
   const viewURL = base + views[lang];
   assert.ok(view.includes('rel="canonical" href="' + viewURL + '"'));
   assert.ok(view.includes('data-viewer="auto"'));

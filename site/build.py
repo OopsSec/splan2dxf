@@ -14,6 +14,7 @@ from pathlib import Path
 from offline import make_viewer
 from offline_check import make_check
 from check import CHECK, sample_buttons
+from classroom import make_kits
 from guides import GUIDES
 from lab_text import LAB_TEXT
 from parts_text import PARTS_TEXT
@@ -77,7 +78,7 @@ def render(lang, page, template, alternates, assets):
     text = {**VIEW_TEXT[lang], **PAGES[lang], **CHECK[lang]}
     for key in ("pdf_link", "card_alt"):
         text[key] = PDF_TEXT[lang][key]
-    for key in ("lab_link", "lab_volunteer", "eskd_title"):
+    for key in ("lab_link", "lab_volunteer", "eskd_title", "lab_class"):
         text[key] = LAB_TEXT[lang][key]
     if routes in (VIEW, PDF, COMPARE, PARTS, LAB):
         text.update(VIEW_TEXT[lang])
@@ -117,7 +118,9 @@ def render(lang, page, template, alternates, assets):
     }
     if routes is LAB:
         meta.update(name=text["heading"], learningResourceType="Exercise",
-                    isAccessibleForFree=True, about="sPlan", timeRequired="PT3M")
+                    isAccessibleForFree=True, about="sPlan", timeRequired="PT3M",
+                    encoding={"@type": "MediaObject", "encodingFormat": "application/zip",
+                              "contentUrl": BASE + f"splan-lab-{lang}.zip"})
     elif is_app:
         meta.update({
             "name": "splan2dxf" if routes is HOME else "splan2dxf · SPL7 / SPL8 Viewer", "applicationCategory": "DesignApplication",
@@ -221,6 +224,7 @@ def build():
     (OUT / "site.css").write_text(css, encoding="utf-8", newline="\n")
     compile_engine(OUT)
     make_check(OUT / "DXFCheck.html")
+    make_kits(OUT)
     assets = dict(share_js=revision("share.js"), inspector=revision("inspect.mjs"), check_js=revision("check.js"), check_css=revision("check.css"),
                   viewer_scripts={name: revision(name) for name in SCRIPTS},
                   lab_css=revision("lab.css"), lab_js=revision("lab.js"),

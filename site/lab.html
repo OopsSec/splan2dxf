@@ -42,15 +42,23 @@
     </section>
     <details class="lab-class" id="worksheet">
       <summary>{lab_class}</summary>
-      <div>
-        <a href="{path}lab-{lang}.svg" download="splan-lab-{lang}.svg">
-          <img id="lab-qr" src="{path}lab-{lang}.svg" alt="{lab_code}" width="294" height="294">
-          {lab_code} ↓
-        </a>
-        <div><p>{lab_send}</p>
-          <a href="{canonical}">{canonical}</a>
-          <p><button type="button" class="win" id="lab-print" hidden>{lab_print}</button></p>
-          <p><a href="{repo}/blob/main/docs/PRACTICE.md#{lab_anchor}">{lab_more} ↗</a></p>
+      <div class="lab-materials">
+        <div>
+          <a id="lab-kit" class="win" href="{path}splan-lab-{lang}.zip" download>{lab_kit} ↓</a>
+          <p class="small">{lab_unpack} <strong>START.html</strong>. {lab_contents}</p>
+          <label for="lab-task">{lab_send}</label>
+          <textarea id="lab-task" rows="6" readonly spellcheck="false">{lab_task}
+{canonical}</textarea>
+          <button type="button" class="primary" id="lab-copy" data-copied="{lab_copied}" data-manual="{lab_manual}" hidden>{lab_copy}</button>
+          <span id="lab-copy-status" role="status"></span>
+        </div>
+        <div class="lab-paper">
+          <a href="{path}lab-{lang}.svg" download="splan-lab-{lang}.svg">
+            <img id="lab-qr" src="{path}lab-{lang}.svg" alt="" width="294" height="294">
+            {lab_code} ↓
+          </a>
+          <button type="button" class="win" id="lab-print" hidden>{lab_print}</button>
+          <a href="{repo}/blob/main/docs/PRACTICE.md#{lab_anchor}">{lab_more} ↗</a>
         </div>
       </div>
     </details>
