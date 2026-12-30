@@ -1,0 +1,65 @@
+name: Install the published Scoop package
+
+on:
+  pull_request:
+    paths:
+      - 'bucket/splan2dxf.json'
+      - '.github/workflows/scoop.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ScoopInstaller/Scoop
+          ref: fdd8f6a77e42e9650a53b0a6f033b92f263e6dc5
+          path: .scoop-ci/apps/scoop/current
+          persist-credentials: false
+      - name: Install from the manifest and check the cached ZIP against the published checksum
+        shell: pwsh
+        run: |
+          $env:SCOOP = "$PWD\.scoop-ci"
+          $env:SCOOP_CACHE = "$env:SCOOP\cache"
+          $env:XDG_CONFIG_HOME = "$env:SCOOP\config"
+          $manifest = Get-Content -Raw bucket/splan2dxf.json | ConvertFrom-Json
+          $version = $manifest.version
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid version' }
+          $base = "https://github.com/OopsSec/splan2dxf/releases/download/v$version"
+          $file = 'SPlan8ToDXF_Win64.zip'
+          $pkg = $manifest.architecture.'64bit'
+          if ($pkg.url -cne "$base/$file") { throw 'Unexpected download URL' }
+          $sums = (Invoke-WebRequest "$base/SHA256SUMS.txt").Content
+          if ($sums -is [byte[]]) { $sums = [Text.Encoding]::ASCII.GetString($sums) }
+          if (($sums -split '\r?\n') -cnotcontains "$($pkg.hash)  $file") { throw 'Release hash mismatch' }
+          pwsh -NoProfile -File "$env:SCOOP\apps\scoop\current\bin\scoop.ps1" install --no-update-scoop .\bucket\splan2dxf.json
+          if ($LASTEXITCODE) { throw 'Scoop install failed' }
+          $archives = @(Get-ChildItem "$env:SCOOP\cache" -Filter 'splan2dxf#*.zip')
+          if ($archives.Count -ne 1) { throw 'Expected one cached archive' }
+          $digest = (Get-FileHash $archives[0].FullName -Algorithm SHA256).Hash
+          if ($digest -ne $pkg.hash) { throw 'Cached ZIP hash mismatch' }
+          Write-Host "Verified $file $digest"
+      - name: Check the Start menu, command, offline viewer and five DXF sheets
+        shell: pwsh
+        run: |
+          $root = "$PWD\.scoop-ci"
+          $app = "$root\apps\splan2dxf\current"
+          $shortcut = Join-Path ([Environment]::GetFolderPath('StartMenu')) 'Programs\Scoop Apps\sPlan 8 to DXF.lnk'
+          if (!(Test-Path $shortcut)) { throw 'Missing shortcut' }
+          $target = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut).TargetPath
+          if (!(Test-Path $target) -or (Get-FileHash $target).Hash -ne (Get-FileHash "$app\SPlan8ToDXF.exe").Hash) { throw 'Wrong shortcut target' }
+          if (!(Test-Path "$app\SPlanViewer.html")) { throw 'Missing offline viewer' }
+          $env:PATH = "$root\shims;$env:PATH"
+          $version = (Get-Content -Raw bucket/splan2dxf.json | ConvertFrom-Json).version
+          $report = splan2dxf --quiet --lang en --version | Out-String
+          if ($LASTEXITCODE -or $report -notmatch ('(?<![\d.])' + [regex]::Escape($version) + '(?![\d.])')) { throw "Unexpected version output $report" }
+          Write-Host "Shortcut, viewer and command verified for $version"
+          python verification/dxf_regression.py "$root\shims\splan2dxf.exe"
