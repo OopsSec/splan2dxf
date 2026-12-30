@@ -10,7 +10,7 @@ The site also builds `DXFCheck.html`. Run `python verification/offline_check.py 
 
 `python3 site/build.py --offline dist/SPlanViewer.html` builds just the portable viewer. The normal site build and the Windows package also include it. It embeds the same WebAssembly, worker and demo files. No HTTP server is required to open this file. Check it via `file://` with networking disabled. The Node smoke test verifies the embedded binaries and script/style hashes.
 
-From the project root, use Go 1.25.5, Python 3.12 and Node 24. No package installation is needed.
+From the project root, use Go 1.27.5, Python 3.12 and Node 24. No package installation is needed.
 
 ~~~sh
 python3 site/build.py
@@ -41,7 +41,7 @@ Use translations.py for the converter and guides.py for the export guides. Detai
 
 `python3 site/build.py --offline dist/SPlanViewer.html` собирает автономный просмотрщик. Этот же файл входит в обычную сборку сайта и в архив Windows. Внутри находятся WebAssembly, обработчик и примеры. Откройте файл через `file://` без сети и веб-сервера. Тест Node сверяет встроенные данные и контрольные суммы сценария и стилей.
 
-Запустите команды выше из корня проекта с Go 1.25.5, Python 3.12 и Node 24. На [локальном сайте](http://127.0.0.1:8000/ru/) проверьте пример, скачивание DXF, ошибочный файл, повторную конвертацию и переключение языка. Автотест сверяет метаданные страниц, объекты DXF, архив двух листов и обработку ошибок.
+Запустите команды выше из корня проекта с Go 1.27.5, Python 3.12 и Node 24. На [локальном сайте](http://127.0.0.1:8000/ru/) проверьте пример, скачивание DXF, ошибочный файл, повторную конвертацию и переключение языка. Автотест сверяет метаданные страниц, объекты DXF, архив двух листов и обработку ошибок.
 
 Модуль WebAssembly загружается при первом запуске. Для каждой схемы создаётся отдельный обработчик в браузере. На сервере размещены статические файлы. У конвертера нет функции отправки схем и встроенной аналитики. Лимиты для одного файла составляют 16 МиБ и 100 листов. Для оценки распакованных данных и размера результата действуют отдельные ограничения по 32 МиБ. Есть дополнительная проверка сложности листа. Несколько листов и связанные BMP упаковываются в ZIP.
 

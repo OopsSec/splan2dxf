@@ -22,6 +22,7 @@ jobs:
       changed: ${{ steps.indexnow.outputs.changed }}
       key: ${{ steps.indexnow.outputs.key }}
     env:
+      GOTOOLCHAIN: local
       PUBLISH: >-
         ${{ github.repository == 'aleksandrgapeev824/splan2dxf' && github.ref == 'refs/heads/main' &&
         (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
@@ -31,7 +32,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
-          go-version: '1.25.5'
+          go-version-file: .github/go-version
           cache: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -45,6 +46,8 @@ jobs:
           GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
         run: |
           python3 site/build.py
+          cmp "$(go env GOROOT)/lib/wasm/wasm_exec.js" build/pages/wasm_exec.js
+          wc -c build/pages/converter.wasm build/pages/SPlanViewer.html
           python3 verification/pages.py
       - name: Test the browser converter
         run: |
