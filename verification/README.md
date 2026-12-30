@@ -78,6 +78,7 @@ Optional local check of the built site. In a separate Python environment with Pl
 python -m pip install -r verification/requirements.txt playwright pymupdf
 python -m playwright install chromium
 python site/build.py
+python verification/layout.py
 python verification/viewer.py
 python verification/workspace.py
 python verification/dxf_ui.py

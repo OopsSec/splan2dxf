@@ -12,6 +12,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"sort"
 	"strconv"
@@ -19,7 +20,7 @@ import (
 )
 
 const title = "sPlan 7 / 8 → DXF"
-const version = "1.9.0"
+const version = "1.9.1"
 
 type result struct {
 	files        []string
@@ -436,13 +437,21 @@ func (l language) expand(paths []string) ([]string, []string) {
 	}
 	return list, problems
 }
-func compact(s string) string {
+
+// A Windows message box has no scrollbar. Reserve more space for the
+// filename or error at the end of each line than for its directory.
+func compact(s string, dialog bool) string {
+	limit, start, end := 600, 280, 280 // Existing console summary.
+	if dialog {
+		limit, start, end = 144, 48, 95
+	}
 	r := []rune(s)
-	if len(r) > 600 {
-		return string(r[:280]) + "…" + string(r[len(r)-280:])
+	if len(r) > limit {
+		return string(r[:start]) + "…" + string(r[len(r)-end:])
 	}
 	return s
 }
+
 func run(args []string) int {
 	return runWithStreams(args, os.Stdout, os.Stderr)
 }
@@ -618,7 +627,7 @@ func runWithStreams(args []string, stdout, stderr io.Writer) int {
 		}
 		shown := make([]string, min(limit, len(lines)))
 		for i := range shown {
-			shown[i] = compact(lines[i])
+			shown[i] = compact(lines[i], runtime.GOOS == "windows")
 		}
 		if len(shown) < len(lines) {
 			return strings.Join(shown, "\r\n") + fmt.Sprintf(l.tr(msgMore), len(lines)-len(shown))

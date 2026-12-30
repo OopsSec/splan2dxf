@@ -3,22 +3,19 @@
 </head>
 <body>
 <a class="skip" href="#steps">{how}</a>
-<header><div class="wrap row">
-  <a class="brand" href="{home}"><img src="{path}icon.svg" alt="" width="39" height="39">splan2dxf</a>
-  <nav aria-label="{language}">{choices}</nav>
-  <a class="github" href="{repo}">GitHub ↗</a>
-</div></header>
+{header}
 <main><article>
   <div class="guide-cover"><div class="wrap guide">
     <div class="tag"><i></i>{guide_label}</div>
     <h1>{title}</h1>
     <p class="answer">{answer}</p>
+    <details class="references"><summary>{references_label}</summary>
     <div class="links">
       <a href="{manual}">{manual_label} ↗</a>
       <a href="https://forum.abacom-online.de/phpBB3/viewtopic.php?t=5773">{support8} ↗</a>
       <a href="https://forum.abacom-online.de/phpBB3/viewtopic.php?t=954">{support7} ↗</a>
       <a href="https://www.electronic-software-shop.com/support/service-updates-fuer-aktuelle-programme/service-update-fuer-splan-80.html">{updates} ↗</a>
-    </div>
+    </div></details>
     <div class="links"><a class="primary" href="{home}#convert">{convert} →</a>
       <a href="#inspect">{inspect_link} ↓</a>
     </div>
@@ -102,8 +99,8 @@
       <a href="{repo}/blob/main/verification/compare_svg.py">{reproduce} ↗</a>
       <a href="{repo}/issues/new?template=compatibility.yml">{report} ↗</a>
     </div>
-    <a href="{view_path}">{view_link} →</a>
-    <a href="{pdf_path}">{pdf_link} →</a>
+    <div class="links"><a href="{view_path}">{view_link} →</a>
+      <a href="{pdf_path}">{pdf_link} →</a></div>
     <h2 id="legacy">{older}</h2><p>{legacy_answer}</p>
     <a class="win" href="{home}#convert">{convert} →</a>
   </div>

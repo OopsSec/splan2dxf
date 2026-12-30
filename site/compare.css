@@ -88,3 +88,13 @@
   #diff-report span,#diff-report bdi {font-size:10pt;padding:.02rem .4rem 0 0}
   #diff-report small {color:#375266}
 }
+
+@media screen and (max-width:740px) {
+  #drawing.comparing .viewer-heading button {white-space:nowrap}
+  #drawing.comparing #drawing-label {text-align:center;flex:1}
+  #drawing.comparing #diff-actions button {flex:auto}
+  #drawing.comparing #diff-switch button {flex:auto}
+  #drawing.comparing #diff-counts {gap:.35rem}
+  #drawing.comparing #diff-counts span {flex:1;text-align:center}
+  #drawing.comparing #diff-print {width:100%}
+}

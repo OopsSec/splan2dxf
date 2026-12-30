@@ -67,6 +67,11 @@ def render(lang, routes, template, schema_type, alternates, assets):
         link = prefix + (route or "./")
         current = ' aria-current="page"' if key == lang else ""
         choices.append(f'<a href="{link}" hreflang="{key}" lang="{key}"{current}>{key.upper()}</a>')
+    tabs = []
+    for pages, label in ((HOME, "nav_home"), (VIEW, "nav_view"), (PDF, "nav_pdf"), (GUIDE, "nav_dxf")):
+        href = prefix + (pages[lang] or "./") + ("#inspect" if pages is GUIDE else "")
+        current = ' aria-current="page"' if pages is routes else ""
+        tabs.append(f'<a href="{href}"{current}>{escape(text[label])}</a>')
     card = "viewer-card.png" if routes in (VIEW, PDF) else "social.png"
     meta = {
         "@context": "https://schema.org", "@type": schema_type,
@@ -102,6 +107,7 @@ def render(lang, routes, template, schema_type, alternates, assets):
         view_path=prefix + VIEW[lang], pdf_path=prefix + PDF[lang],
         vendor_viewer="https://www.electronic-software-shop.com/" + ("support/kostenlose-datei-viewer/" if lang == "de" else "lng/en/support/free-viewer-software/"),
         de_windows=(' <a href="' + REPO + '/blob/main/docs/QUICKSTART.de.md">Windows-Anleitung ↗</a>' if lang == "de" else ""),
+        tabs="".join(tabs), version=Path("VERSION").read_text().strip(),
         choices="".join(choices), alternates=alternates, schema=schema, digest=digest,
         anchor="русский" if lang == "ru" else "english",
         lab_anchor={"en":"english", "ru":"русский", "de":"deutsch"}[lang],
@@ -112,6 +118,7 @@ def render(lang, routes, template, schema_type, alternates, assets):
         og_type="website" if is_app else "article",
         manual="https://www.abacom-online.de/PDF/sPlan80_" + ("DE.pdf#page=97" if lang == "de" else "UK.pdf#page=94"),
     )
+    params["header"] = Path("site/header.html").read_text(encoding="utf-8").format(**params)
     if is_app:
         params.update(
             handout=('<a href="' + prefix + 'splan2dxf-ru.png" download>Практикум с QR-кодом ↓</a>' if lang == "ru" else ""),

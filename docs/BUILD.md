@@ -25,6 +25,8 @@ python verification/verify.py ./splan2dxf
 
 ### Windows x64 package
 
+[Local Authenticode signing](SIGNING.md#english) is optional. The default package is unsigned.
+
 Run `python scripts/package.py` on Windows or Linux. The script sets `GOOS=windows`, `GOARCH=amd64`, `GOAMD64=v1`, `CGO_ENABLED=0`, clears `GOFLAGS` and runs the equivalent of this command.
 
 ```sh
@@ -82,6 +84,8 @@ python verification/verify.py ./splan2dxf
 ```
 
 ### Архив для Windows x64
+
+[Локальная подпись EXE](SIGNING.md#русский) доступна отдельно. По умолчанию сборка выпускается без подписи.
 
 В Windows или Linux выполните `python scripts/package.py`. Скрипт задаёт `GOOS=windows`, `GOARCH=amd64`, `GOAMD64=v1`, `CGO_ENABLED=0`, очищает `GOFLAGS` и собирает графическую версию со следующими параметрами.
 

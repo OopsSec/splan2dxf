@@ -1,17 +1,21 @@
-### Selected sheets, component CSV and offline DXF checks
+### Smaller screens and clearer DXF checks
 
-Extract `SPlan8ToDXF_Win64.zip`. Drop files or a folder onto `SPlan8ToDXF.exe` to convert all sheets. The executable is unsigned. SPL7 support is in beta.
+Extract the Windows x64 ZIP and drop a drawing or folder onto `SPlan8ToDXF.exe`. The EXE is **unsigned**. SPL7 support is in beta.
 
-- In `SPlanViewer.html`, enter `3,1` to export those sheets in that order as DXF, CSV or PDF. [Try it on three sheets](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#sheets). For the command line, use `SPlan8ToDXF.exe --sheets 3,1 --zip "Board.spl8"`.
-- CSV lists each recorded component separately. Check repeated designators and blank values before ordering parts.
-- Open `DXFCheck.html` and drop two text DXFs to compare units and object counts by type. Check geometry separately.
+- The [converter](https://aleksandrgapeev824.github.io/splan2dxf/) makes room for the download when a drawing is ready. Use the top bar to switch between tools.
+- [Try the three-sheet viewer](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#sheets). The offline viewer also has more room for drawings and a compact comparison toolbar.
+- [Check a DXF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#inspect) or open `DXFCheck.html` offline. A compact table shows the units and object counts side by side.
+- Windows dialogs shorten long paths in the middle. The `--quiet` output keeps full paths.
 
-### Выбор листов, перечень компонентов и проверка DXF без интернета
+[Verify the download or sign a local build](https://github.com/aleksandrgapeev824/splan2dxf/blob/v1.9.1/docs/SIGNING.md#english)
 
-Распакуйте `SPlan8ToDXF_Win64.zip`. Для конвертации всех листов перетащите файлы или папку на `SPlan8ToDXF.exe`. У EXE нет цифровой подписи. Поддержка SPL7 пока в бета-версии.
+### Просмотр на телефоне и проверка DXF
 
-- В `SPlanViewer.html` введите `3,1`, чтобы выгрузить третий и первый листы в DXF, CSV или PDF. [Открыть пример](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/#sheets). В командной строке выполните `SPlan8ToDXF.exe --sheets 3,1 --zip "Плата.spl8"`.
-- В CSV каждое вхождение компонента занимает отдельную строку. Перед закупкой проверьте повторные обозначения и пустые значения.
-- Откройте `DXFCheck.html` и перетащите два текстовых DXF. Программа сравнит единицы измерения и число объектов каждого типа. Геометрию сверьте отдельно.
+Распакуйте архив для Windows x64 и перетащите схему или папку на `SPlan8ToDXF.exe`. **EXE без цифровой подписи.** Поддержка SPL7 пока в бета-версии.
 
-[Практикум · Quick lab · Kurzübung](https://github.com/aleksandrgapeev824/splan2dxf/blob/v1.9.0/docs/PRACTICE.md) · [Tests / Проверки](https://github.com/aleksandrgapeev824/splan2dxf/tree/v1.9.0/verification) · [Help / Помощь](https://github.com/aleksandrgapeev824/splan2dxf/blob/main/SUPPORT.md)
+- Когда DXF готов, [конвертер](https://aleksandrgapeev824.github.io/splan2dxf/ru/) освобождает место для кнопки скачивания. Переключаться между инструментами можно в верхнем меню.
+- В [просмотрщике](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/#sheets) стало больше места для схемы. Панель сравнения компактнее и в автономной версии.
+- [Проверка DXF](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/#inspect) и автономный `DXFCheck.html` показывают единицы измерения и число объектов обоих файлов в одной таблице.
+- Диалоги Windows сокращают длинные пути посередине. Режим `--quiet` сохраняет пути целиком.
+
+[Как проверить загрузку или подписать свою сборку](https://github.com/aleksandrgapeev824/splan2dxf/blob/v1.9.1/docs/SIGNING.md#русский)

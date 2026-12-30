@@ -1,6 +1,8 @@
-"""Human-readable copy for three independently linkable pages."""
+"""Human-readable copy for the converter and shared controls."""
 
 EN = dict(
+    nav_title="Tools", nav_home="Convert", nav_view="View", nav_pdf="PDF", nav_dxf="Check DXF",
+    unsigned="Unsigned EXE", parts_label="Component list (CSV)", formats=".spl8 or .spl7 (beta)",
     export_question="Can sPlan 8 export DXF directly?",
     export_summary="The sPlan 8 manual lists JPG, PNG, BMP, EMF and SVG. DXF is missing from that list.",
     guide_label="Compare DXF export methods",
@@ -8,11 +10,11 @@ EN = dict(
     description="Convert ABACOM sPlan 8 (.spl8) or sPlan 7 (.spl7, beta) directly to editable DXF. Free in your browser or offline on Windows. No uploads or SVG step.",
     language="Language", sample="Example", help="Support", skip="Skip to converter",
     heading="sPlan 7 & 8 to DXF", eyebrow="ABACOM schematics",
-    intro="Edit labels and move grouped symbols in AutoCAD. The drawing uses millimetres.",
+    intro="Edit text and move grouped symbols in AutoCAD. The DXF uses millimetres.",
     desktop="Download for Windows x64", offline="Extract the ZIP and drop a file or folder onto SPlan8ToDXF.exe.",
     share="Copy converter link", copied="Link copied", poster="Share image", reaction="How did the DXF open?",
-    area="Convert in your browser", drop="Drop a .spl8 or .spl7 (beta) file", choose="Choose file", trydemo="Convert a sample circuit",
-    limit="1 file · 16 MiB · up to 100 sheets", private="Your drawing stays on this device.",
+    area="Convert in your browser", drop="Drop your drawing here", choose="Choose file", trydemo="Convert a sample circuit",
+    limit="Up to 16 MiB · 100 sheets", private="Your drawing stays on this device.",
     noscript="Enable JavaScript to convert here, or use the Windows download.",
     example_title="Three indicator lights",
     example_text="Open the DXF and measure between the centres of XT1 and XT2. The distance on paper is 102 mm. Try editing the label next to R1.",
@@ -45,6 +47,8 @@ EN = dict(
 )
 
 RU = dict(
+    nav_title="Инструменты", nav_home="В DXF", nav_view="Просмотр", nav_pdf="PDF", nav_dxf="Проверка DXF",
+    unsigned="EXE без подписи", parts_label="Компоненты в CSV", formats=".spl8 или .spl7 (бета)",
     export_question="Можно ли сохранить DXF прямо из sPlan 8?",
     export_summary="В руководстве sPlan 8 перечислены JPG, PNG, BMP, EMF и SVG. DXF в этом списке нет.",
     guide_label="Сравнить способы перевода в DXF",
@@ -52,11 +56,11 @@ RU = dict(
     description="Переведите электрическую схему ABACOM sPlan 8 (.spl8) или sPlan 7 (.spl7, бета) в редактируемый DXF. Бесплатно в браузере или на Windows, без загрузки на сервер.",
     language="Язык", sample="Пример", help="Помощь", skip="К конвертеру",
     heading="sPlan 7 и 8 в DXF", eyebrow="Электрические схемы ABACOM",
-    intro="В AutoCAD можно менять надписи и перемещать элементы вместе с обозначениями. Размеры сохраняются в миллиметрах.",
+    intro="Редактируйте надписи и перемещайте группы в AutoCAD. Размеры в миллиметрах.",
     desktop="Скачать для Windows x64", offline="Распакуйте архив и перетащите файл или папку на SPlan8ToDXF.exe.",
     share="Скопировать ссылку на конвертер", copied="Ссылка скопирована", poster="Картинка для публикации", reaction="Как открылся DXF?",
-    area="Конвертация в браузере", drop="Перетащите .spl8 или .spl7 (бета)", choose="Выбрать файл", trydemo="Преобразовать пример",
-    limit="1 файл · до 16 МиБ · до 100 листов", private="Схема остаётся на вашем устройстве.",
+    area="Конвертация в браузере", drop="Перетащите файл сюда", choose="Выбрать файл", trydemo="Преобразовать пример",
+    limit="До 16 МиБ · 100 листов", private="Схема остаётся на вашем устройстве.",
     noscript="Включите JavaScript для конвертации в браузере или скачайте версию для Windows.",
     example_title="Блок индикации",
     example_text="Откройте DXF в САПР и измерьте расстояние между центрами зажимов XT1 и XT2. На листе должно получиться 102 мм. Попробуйте изменить номинал R1.",
@@ -89,6 +93,8 @@ RU = dict(
 )
 
 DE = dict(
+    nav_title="Werkzeuge", nav_home="In DXF", nav_view="Ansehen", nav_pdf="PDF", nav_dxf="DXF prüfen",
+    unsigned="EXE ohne Signatur", parts_label="Bauteile als CSV", formats=".spl8 oder .spl7 (Beta)",
     export_question="Kann sPlan 8 direkt als DXF speichern?",
     export_summary="Das Handbuch zu sPlan 8 nennt JPG, PNG, BMP, EMF und SVG. DXF fehlt in der Liste.",
     guide_label="Wege zum DXF-Export vergleichen",
@@ -96,11 +102,11 @@ DE = dict(
     description="ABACOM sPlan 8 (.spl8) und sPlan 7 (.spl7, Beta) direkt in DXF mit editierbaren Texten umwandeln. Kostenlos im Browser oder offline unter Windows.",
     language="Sprache", sample="Beispiel", help="Hilfe", skip="Zum Konverter",
     heading="sPlan 7 und 8 in DXF", eyebrow="ABACOM-Schaltpläne",
-    intro="Schaltpläne von ABACOM in AutoCAD öffnen, Texte ändern und Bauteilgruppen verschieben.",
+    intro="Texte in AutoCAD ändern und Bauteile als Gruppe verschieben. Maße in Millimetern.",
     desktop="Für Windows x64 laden", offline="ZIP entpacken und Datei oder Ordner auf SPlan8ToDXF.exe ziehen.",
     share="Link zum Konverter kopieren", copied="Link kopiert", poster="Bild zum Teilen", reaction="Wie ließ sich die DXF-Datei öffnen?",
-    area="Im Browser umwandeln", drop=".spl8 oder .spl7 (Beta) ablegen", choose="Datei auswählen", trydemo="Beispiel umwandeln",
-    limit="1 Datei · 16 MiB · bis zu 100 Blätter", private="Ihr Schaltplan bleibt auf Ihrem Gerät.",
+    area="Im Browser umwandeln", drop="Datei hier ablegen", choose="Datei auswählen", trydemo="Beispiel umwandeln",
+    limit="Bis 16 MiB · 100 Blätter", private="Ihr Schaltplan bleibt auf Ihrem Gerät.",
     noscript="Aktivieren Sie JavaScript oder laden Sie die Windows-Version herunter.",
     example_title="Drei Meldeleuchten",
     example_text="Öffnen Sie die DXF-Datei im CAD-Programm. Messen Sie zwischen den Mittelpunkten der Klemmen XT1 und XT2. Auf dem Blatt sind es 102 mm. Ändern Sie den Wert von R1.",

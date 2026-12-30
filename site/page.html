@@ -8,22 +8,23 @@
 </head>
 <body>
 <a class="skip" href="#convert">{skip}</a>
-<header><div class="wrap row">
-  <a class="brand" href="./"><img src="{path}icon.svg" alt="" width="39" height="39">splan2dxf</a>
-  <div class="menu"><a href="#example">{sample}</a><a href="#support">{help}</a></div>
-  <nav aria-label="{language}">{choices}</nav>
-  <a class="github" href="{repo}">GitHub</a>
-</div></header>
+{header}
 <main>
   <div class="hero"><div class="wrap pair">
     <div class="lead">
       <div class="tag">{eyebrow}</div>
       <h1>{heading}</h1>
       <p>{intro}</p>
-      <a class="win" href="{zip}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path d="M0 0h8v8H0zM10 0h8v8h-8zM0 10h8v8H0zM10 10h8v8h-8z"/></svg>{desktop} ↓</a>
-      <p class="small">{offline}{de_windows}</p>
-      <div id="preview-link" class="links"><a href="{view_path}">{view_link} →</a><a href="{pdf_path}">{pdf_link} →</a><a href="{view_path}#sheets">{csv_link} →</a></div>
-      <div><a class="portable" download="SPlanViewer.html" href="{path}SPlanViewer.html">{portable} ↓</a></div>
+      <div class="downloads">
+        <a class="win" href="{zip}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path d="M0 0h8v8H0zM10 0h8v8h-8zM0 10h8v8H0zM10 10h8v8h-8z"/></svg>{desktop} ↓</a>
+        <div class="release-meta">
+          <a href="{repo}/releases/latest">v{version} · ZIP</a>
+          <a href="{repo}/releases/latest/download/SHA256SUMS.txt">SHA-256</a>
+          <span>{unsigned}</span>
+        </div>
+        <p class="small">{offline}{de_windows}</p>
+      </div>
+      <div id="preview-link"><a class="portable" download="SPlanViewer.html" href="{path}SPlanViewer.html">{portable} ↓</a></div>
     </div>
 {picker}
   </div></div>
@@ -37,7 +38,8 @@
         <a download href="{path}indicator.dxf">DXF</a>
         <a download href="{path}indicator.pdf">PDF</a>
       </div>
-      <a href="{repo}/blob/main/docs/PRACTICE.md#{lab_anchor}">{practice} ↗</a>
+      <div class="links lessons"><a href="{repo}/blob/main/docs/PRACTICE.md#{lab_anchor}">{practice} ↗</a>
+        <a href="{view_path}#sheets">{parts_label} →</a></div>
       <p class="small">{demo_note}</p>
       <a class="small" href="{repo}/blob/main/examples/README.md#{anchor}">{example_info}</a>
     </div>

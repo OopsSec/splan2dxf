@@ -1,12 +1,19 @@
     <section id="convert" aria-labelledby="area" data-engine="{engine}" data-messages="{messages}">
       <h2 id="area">{area}</h2>
       <div class="zone">
-        <svg class="sheet" width="54" height="54" viewBox="0 0 54 54" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true">
-          <path d="M9 4h25l11 11v35H9zM34 4v12h11"/>
-          <path d="M16 38h22m-19-8h7l6-7h6" stroke-linecap="round"/>
-          <circle cx="17" cy="30" r="2.5" fill="currentColor"/><circle cx="38" cy="23" r="2.5" fill="currentColor"/>
+        <svg class="sheet" width="224" height="62" viewBox="0 0 224 62" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+            <circle cx="6" cy="40" r="4"/><circle cx="218" cy="40" r="4"/>
+            <path d="M10 40H43m0 0 24-13m0 13h29m30 0h39m16 0h33M96 34h30v12H96zM165 32l16 8-16 8zM181 32v16m-9-18 9-9m-2 12 9-9"/>
+          </g>
+          <path fill="currentColor" d="M182 20l-7 3 4 4zM189 23l-7 3 4 4z"/>
+          <g fill="currentColor" font-family="ui-monospace,monospace" text-anchor="middle" font-size="12">
+            <text x="55" y="15">S1</text><text x="111" y="15">R1</text><text x="173" y="15">VD1</text>
+          </g>
         </svg>
-        <strong>{drop}</strong><span class="small">{limit}</span>
+        <strong class="drop-instruction">{drop}</strong>
+        <span class="file-formats">{formats}</span>
+        <span class="small">{limit}</span>
         <input id="file" type="file" accept=".spl7,.spl8" hidden>
         <button class="primary" id="choose" disabled>{choose}</button>
         <button class="demo" id="demo" disabled>{trydemo}</button>

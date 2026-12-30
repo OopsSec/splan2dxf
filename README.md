@@ -1,23 +1,22 @@
 # sPlan to DXF
 
-[**Open a drawing**](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/) · [**Download for Windows x64**](https://github.com/aleksandrgapeev824/splan2dxf/releases/latest/download/SPlan8ToDXF_Win64.zip) · [Русский](README.ru.md) · [Deutsch](docs/QUICKSTART.de.md)
+[**Open a drawing**](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/) · [**Windows x64 ZIP**](https://github.com/aleksandrgapeev824/splan2dxf/releases/latest/download/SPlan8ToDXF_Win64.zip)
 
-**splan2dxf** converts ABACOM sPlan 8 (`.spl8`) and supported sPlan 7 (`.spl7`, beta) schematics directly to editable AutoCAD DXF. Drawings stay on your device.
+[Русский](README.ru.md) · [Deutsch](docs/QUICKSTART.de.md) · [Help](SUPPORT.md#english)
+
+**splan2dxf** converts ABACOM sPlan 8 (`.spl8`) and sPlan 7 (`.spl7`, beta) schematics to editable AutoCAD DXF. Files stay on your device.
 
 <a href="https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#sheets"><img src="docs/overview.svg" width="840" alt="Open the three-sheet example. Compare the 330, 470 and 680 ohm versions of the same circuit."></a>
 
 ## Quick start
 
-| I want to… | How |
-| --- | --- |
-| [Convert a drawing](https://aleksandrgapeev824.github.io/splan2dxf/) | Choose a file. Extract the entire ZIP if the drawing has multiple sheets or BMP images. |
-| [Export a selection](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#sheets) | Enter `3,1` in **Sheets**. Save the selected DXFs, a component CSV or a [PDF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-pdf/). |
-| Work offline | Extract the Windows ZIP. Drop files or folders on `SPlan8ToDXF.exe`, or open `SPlanViewer.html` in a browser. |
-| [Check a DXF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#inspect) | Compare object counts before and after a CAD save. `DXFCheck.html` does this offline. Check geometry separately. |
+**[In your browser](https://aleksandrgapeev824.github.io/splan2dxf/)**, choose a drawing and download the DXF. If you get a ZIP, extract the entire archive.
 
-**Try the [two-minute lab](docs/PRACTICE.md#english).** Measure XT1 to XT2 on the [A4 circuit](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#a4). Expect **102 mm**. In CAD, check that the labels are editable and move with their symbols.
+**On Windows**, extract the ZIP and drop files or folders onto `SPlan8ToDXF.exe`. Look for the DXF beside the original. Open `SPlanViewer.html` to view drawings offline.
 
-[Limits](docs/LIMITS.md#english) · [SPL7 encodings](docs/SPLAN7.md#english) · [CLI](docs/CLI.md#english) · [CAD compatibility](docs/COMPATIBILITY.md#english) · [Other tools](docs/COMPARISON.md#english)
+**[Select sheets](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#sheets)** by entering `3,1` in **Sheets**. Save the DXFs, a component CSV or a [PDF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-pdf/).
+
+[Check a DXF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#inspect) · [Two-minute lab](docs/PRACTICE.md#english) · [Limits](docs/LIMITS.md#english)
 
 <details>
 <summary><strong>Build, test and contribute</strong></summary>
@@ -30,6 +29,8 @@ go build -trimpath -o splan2dxf .
 
 [Build](docs/BUILD.md#english) · [Tests](verification/README.md) · [Format notes](docs/FORMAT.md#english) · [Contributing](.github/CONTRIBUTING.md#english) · [Changes](docs/CHANGELOG.md) · [MIT](LICENSE) · [Notices](docs/NOTICES.txt)
 
+[SPL7 encodings](docs/SPLAN7.md#english) · [CLI](docs/CLI.md#english) · [CAD compatibility](docs/COMPATIBILITY.md#english) · [Other tools](docs/COMPARISON.md#english) · [EXE signing](docs/SIGNING.md#english)
+
 </details>
 
-[Report a CAD result](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=compatibility.yml) · [Suggest a feature](https://github.com/aleksandrgapeev824/splan2dxf/discussions/categories/ideas) · [Get help](SUPPORT.md#english)
+[Report a CAD result](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=compatibility.yml) · [Suggest a feature](https://github.com/aleksandrgapeev824/splan2dxf/discussions/categories/ideas)

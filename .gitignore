@@ -15,6 +15,9 @@
 .env.*
 *.pem
 *.key
+*.[pP][fF][xX]
+*.[pP]12
+*.[pP][vV][kK]
 
 # Generated files
 *.exe

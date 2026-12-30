@@ -74,6 +74,35 @@ func TestIORollbackRespectsInterveningEdits(t *testing.T) {
 	}
 }
 
+func TestDialogSummaryLongPaths(t *testing.T) {
+	prefix := "C:\\Схемы\\" + strings.Repeat("文", 38) + "🧰"
+	suffix := "🔧" + strings.Repeat("и", 80) + "\\Плата_003.dxf"
+	if len([]rune(prefix)) != 48 || len([]rune(suffix)) != 95 {
+		t.Fatal("fixture does not reach the truncation boundaries")
+	}
+	short := prefix + "Я" + suffix
+	if got := compact(short, true); got != short {
+		t.Fatalf("changed an exact-fit line: %q", got)
+	}
+	for _, middle := range []string{"ЯЯ", strings.Repeat("Папка\\", 200)} {
+		if got := compact(prefix+middle+suffix, true); got != prefix+"…"+suffix {
+			t.Fatalf("lost part of the path: %q", got)
+		}
+	}
+	if got := compact(short+"a", false); got != short+"a" {
+		t.Fatalf("console summary was shortened: %q", got)
+	}
+}
+
+func TestQuietKeepsLongDiagnostic(t *testing.T) {
+	missing := filepath.Join(t.TempDir(), strings.Repeat("nested/", 88), "Плата.spl8")
+	var out, diag bytes.Buffer
+	code := runWithStreams([]string{"--quiet", "--lang", "ru", missing}, &out, &diag)
+	if code != 1 || !strings.Contains(diag.String(), missing) {
+		t.Fatalf("exit %d, missing path in %q", code, diag.String())
+	}
+}
+
 func TestIOQuietReportsFullBatch(t *testing.T) {
 	dir := t.TempDir()
 	args := []string{"--quiet", "--lang", "en"}

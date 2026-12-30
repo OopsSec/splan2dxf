@@ -1,19 +1,20 @@
 body {background:#f3f6f7}
 header {background:white;border-bottom:1px solid var(--line)}
-header .row {max-width:850px;min-height:4.25rem}
+header .row {max-width:850px;min-height:3.75rem}
 #language {font:inherit;font-size:.92rem;background:white;color:var(--ink);padding:.55rem;border:1px solid #a9c0c9;border-radius:4px}
-.guide {padding-block:clamp(1rem,4vw,2rem)}
+.guide {padding-block:clamp(.75rem,3vw,1.5rem)}
 #inspect {margin:0 0 .5rem;border:1px solid #a9c0c9;background:white;border-radius:5px}
 #inspect h1 {font-size:clamp(1.65rem,4vw,2.2rem)}
 #inspect.drag {outline:3px solid var(--green)}
-#drop-note {padding:.7rem 1rem;color:var(--green);background:#eef7f9;border:1px dashed #77989e;text-align:center}
+#drop-note {max-width:none;padding:.7rem 1rem;color:var(--green);background:#eef7f9;border:1px dashed #77989e;text-align:center}
 #drop-note[data-error] {color:#922520;background:#fff1ed}
 #dxf-status {white-space:pre-wrap}
 #dxf-results dl div:not(.changed) {background:#f5f8fa}
 pre {white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem}
 @media(max-width:600px) {
-  #dxf-actions {gap:.25rem}
-  #language {font-size:.82rem}
-  #dxf-results dl div {padding:.55rem}
-  #dxf-results dd {font-size:1.2rem}
+  #language {font-size:.82rem;min-height:44px}
+}
+/* Hide the mouse hint on touch screens, but keep real drops and errors visible. */
+@media (pointer:coarse) and (hover:none) {
+  #inspect:not(.drag) #drop-note:not([data-error]) {display:none}
 }

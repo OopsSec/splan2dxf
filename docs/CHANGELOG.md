@@ -1,5 +1,12 @@
 # Changelog · История изменений
 
+## 1.9.1
+
+- Improved mobile downloads, viewer controls and DXF comparisons. Windows dialogs keep the beginning and end of long paths.
+- Added optional [Authenticode signing](SIGNING.md#english) for local Windows builds. The published EXE is unsigned.
+- На телефоне стало проще скачать DXF, просмотреть схему и сравнить файлы. В диалогах Windows видно начало и конец длинных путей.
+- Добавили [подпись локальной сборки](SIGNING.md#русский) через SignTool. Опубликованный EXE пока без подписи.
+
 ## 1.9.0
 
 - Select DXF sheets in the viewer or with `--sheets`. The viewer also exports a component CSV. Compare DXF units and per-type counts offline with `DXFCheck.html`.
