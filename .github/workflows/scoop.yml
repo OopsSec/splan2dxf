@@ -30,6 +30,8 @@ jobs:
           $env:SCOOP = "$PWD\.scoop-ci"
           $env:SCOOP_CACHE = "$env:SCOOP\cache"
           $env:XDG_CONFIG_HOME = "$env:SCOOP\config"
+          # The checkout supplies Scoop itself. Prepare the empty folders normally made by its installer.
+          New-Item -ItemType Directory -Path "$env:SCOOP\buckets", "$env:SCOOP\shims" | Out-Null
           $manifest = Get-Content -Raw bucket/splan2dxf.json | ConvertFrom-Json
           $version = $manifest.version
           if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid version' }
