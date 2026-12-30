@@ -86,10 +86,9 @@
     const code = output.encoding || "auto";
     // Export a selection from this snapshot, not a changed file or the
     // current state of the LibreCAD checkbox on the landing page.
-    window.splanSubset = bytes ? (indices, csv, phase, controller) => {
+    window.splanSubset = bytes ? (indices, format, phase, controller) => {
       const original = {name:inputName, size:bytes.byteLength, arrayBuffer:() => bytes.slice(0)};
-      return run([original], "", code, mode, phase, controller, indices,
-        csv ? document.documentElement.lang : "");
+      return run([original], "", code, mode, phase, controller, indices, format);
     } : null;
     const encoding = document.getElementById("encoding");
     if (encoding) {
@@ -121,7 +120,7 @@
   }
 
   // Use a fresh worker per drawing to release the Go heap and all file data.
-  async function run(files, sample, encoding, libreCAD, phase, controller, indices, csvLang) {
+  async function run(files, sample, encoding, libreCAD, phase, controller, indices, format) {
     const source = files[0];
     const fail = error => ({error});
     if (!sample) {
@@ -154,7 +153,7 @@
         };
         worker.onerror = worker.onmessageerror = reject;
         const wasm = local?.read("wasm");
-        worker.postMessage({buffer, lang, libreCAD, encoding, wasm, indices, csvLang}, wasm ? [buffer, wasm] : [buffer]);
+        worker.postMessage({buffer, lang, libreCAD, encoding, wasm, indices, format, partsLang:format ? document.documentElement.lang : ""}, wasm ? [buffer, wasm] : [buffer]);
       });
       return await Promise.race([result, stopped]);
     } catch {

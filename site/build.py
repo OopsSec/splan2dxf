@@ -15,7 +15,8 @@ from offline import make_viewer
 from offline_check import make_check
 from check import CHECK
 from guides import GUIDES
-from routes import COMPARE, GUIDE, HOME, PDF, VIEW
+from parts_text import PARTS_TEXT
+from routes import COMPARE, GUIDE, HOME, PARTS, PDF, VIEW
 from view import VIEW_TEXT
 from pdf_text import PDF_TEXT
 from translations import PAGES
@@ -55,7 +56,7 @@ def public_links(lang, routes, text):
         (VIEW if routes is VIEW else COMPARE, "#compare", "compare_example"),
         (VIEW, "#demo", "simple_example"),
         (VIEW if routes is VIEW else PDF, "#a4", "print_example"),
-        (routes if routes in (PDF, VIEW) else VIEW, "#sheets", "sheets_example"),
+        (routes if routes in (PDF, VIEW, PARTS) else VIEW, "#sheets", "sheets_example"),
         (PDF, "#search", "pdf_search"),
         (GUIDE, "#inspect", "share_check"),
     )
@@ -68,10 +69,13 @@ def render(lang, routes, template, schema_type, alternates, assets):
     text = {**VIEW_TEXT[lang], **PAGES[lang], **CHECK[lang]}
     for key in ("pdf_link", "card_alt"):
         text[key] = PDF_TEXT[lang][key]
-    if routes in (VIEW, PDF, COMPARE):
+    if routes in (VIEW, PDF, COMPARE, PARTS):
         text.update(VIEW_TEXT[lang])
         shell = Path("site/view-shell.html").read_text(encoding="utf-8")
         template = shell.replace("{content}", template)
+    if routes is PARTS:
+        text.update(PARTS_TEXT[lang])
+        text["trydemo"] = text["variants_label"]
     if routes is PDF:
         text.update(PDF_TEXT[lang])
     if routes is COMPARE:
@@ -93,7 +97,7 @@ def render(lang, routes, template, schema_type, alternates, assets):
         href = prefix + (pages[lang] or "./") + ("#inspect" if pages is GUIDE else "")
         current = ' aria-current="page"' if pages is routes else ""
         tabs.append(f'<a href="{href}"{current}>{escape(text[label])}</a>')
-    card = "viewer-card.png" if routes in (VIEW, PDF) else "social.png"
+    card = "viewer-card.png" if routes in (VIEW, PDF, PARTS) else "social.png"
     if routes is COMPARE:
         card = "compare-card.png"
     meta = {
@@ -111,7 +115,7 @@ def render(lang, routes, template, schema_type, alternates, assets):
             "sameAs": REPO if routes is HOME else REPO + "/blob/main/docs/VIEWER.md",
             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
         })
-        if routes in (PDF, COMPARE):
+        if routes in (PDF, COMPARE, PARTS):
             meta.update(name="splan2dxf · " + text["heading"], softwareHelp=canonical + "#steps")
         if routes is HOME:
             meta.update({"downloadUrl": ZIP, "softwareVersion": Path("VERSION").read_text().strip()})
@@ -126,7 +130,7 @@ def render(lang, routes, template, schema_type, alternates, assets):
         **{k: escape(v) for k, v in text.items() if isinstance(v, str)},
         **assets,
         lang=lang, base=BASE, card=card, canonical=canonical, repo=REPO, zip=ZIP, path=prefix,
-        compare_path=prefix + COMPARE[lang], destinations=public_links(lang, routes, text),
+        parts_path=prefix + PARTS[lang], compare_path=prefix + COMPARE[lang], destinations=public_links(lang, routes, text),
         home=prefix + (HOME[lang] or "./"), guide_path=GUIDE[lang].removeprefix(HOME[lang]) if routes is HOME else prefix + GUIDE[lang],
         view_path=prefix + VIEW[lang], pdf_path=prefix + PDF[lang],
         vendor_viewer="https://www.electronic-software-shop.com/" + ("support/kostenlose-datei-viewer/" if lang == "de" else "lng/en/support/free-viewer-software/"),
@@ -199,6 +203,7 @@ def build():
         (HOME, "page.html", "SoftwareApplication"),
         (VIEW, "view.html", "WebApplication"),
         (PDF, "pdf.html", "WebApplication"),
+        (PARTS, "parts.html", "WebApplication"),
         (COMPARE, "review.html", "WebApplication"),
         (GUIDE, "guide.html", "TechArticle"),
     ):

@@ -17,6 +17,7 @@
   if (!button || !group || !range || !error) return;
   const canPrint = Boolean(css && window.print);
   const subset = document.getElementById("save-selection");
+  const excel = document.getElementById("save-xlsx");
   const parts = document.getElementById("save-parts");
   const status = document.getElementById("export-status");
   const copy = JSON.parse(document.getElementById("convert").dataset.messages);
@@ -36,9 +37,9 @@
     resetExport();
     const enabled = Boolean(pages && window.splanSubset);
     subset.hidden = !enabled || pages.length < 2;
-    parts.hidden = !enabled;
-    subset.disabled = parts.disabled = !selected;
-    subset.onclick = parts.onclick = null;
+    parts.hidden = excel.hidden = !enabled;
+    subset.disabled = parts.disabled = excel.disabled = !selected;
+    subset.onclick = parts.onclick = excel.onclick = null;
     if (!enabled) return;
     if (!selected) {
       subset.textContent = subset.dataset.many;
@@ -49,11 +50,11 @@
     const label = one ? subset.dataset.one + " " + number : subset.dataset.many + " (" + selected.length + ")";
     const zip = !one || pages[selected[0]].images > 0;
     subset.textContent = label + (zip ? " · ZIP ↓" : " · DXF ↓");
-    async function download(csv) {
+    async function download(format) {
       if (pending) return;
       resetExport();
       const controller = pending = new AbortController();
-      subset.disabled = parts.disabled = true;
+      subset.disabled = parts.disabled = excel.disabled = true;
       status.hidden = false;
       const phase = document.createElement("span");
       const cancel = document.createElement("button");
@@ -62,26 +63,36 @@
       cancel.onclick = () => controller.abort();
       status.append(phase, " ", cancel);
       try {
-        const result = await window.splanSubset(selected, csv, phase, controller);
+        const result = await window.splanSubset(selected, format, phase, controller);
         if (pending !== controller || !document.getElementById("drawing").open) return;
         if (result.cancelled || controller.signal.aborted) { status.textContent = copy.cancelled; return; }
-        if (result.partsLimit) { status.textContent = status.dataset.limit; return; }
-        if (csv && result.rows === 0) { status.textContent = status.dataset.empty; return; }
+        if (result.cellLimit) { status.textContent = excel.dataset.cell; return; }
+        if (result.partsLimit) {
+          status.textContent = format === "xlsx" ? excel.dataset.limit : status.dataset.limit;
+          return;
+        }
+        if (format && result.rows === 0) { status.textContent = status.dataset.empty; return; }
         const {data, ext, sheets} = result;
         if (sheets !== selected.length || !data?.byteLength ||
-            (csv ? ext !== "csv" : !["dxf", "zip"].includes(ext))) {
+            (format ? ext !== format : !["dxf", "zip"].includes(ext))) {
           status.textContent = result.error || copy.failed;
           return;
         }
         const original = document.getElementById("save-cad").download.slice(0, -4);
         const suffix = one ? "_" + String(number).padStart(3, "0") : "_selected";
         const link = document.createElement("a");
-        const type = {csv:"text/csv;charset=utf-8", dxf:"image/vnd.dxf", zip:"application/zip"}[ext];
+        const type = {
+          xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          csv:"text/csv;charset=utf-8", dxf:"image/vnd.dxf", zip:"application/zip"
+        }[ext];
         link.href = lastDownload = URL.createObjectURL(new Blob([data], {type}));
-        link.download = original + suffix + (csv ? "_parts" : "") + "." + ext;
+        link.download = original + suffix + (format ? "_parts" : "") + "." + ext;
         link.textContent = link.download + " ↓";
         status.replaceChildren(link);
-        if (csv) status.append(" · " + status.dataset.count + " " + result.rows + ". " + parts.title);
+        if (format) {
+          const hint = format === "xlsx" ? excel.title : parts.title;
+          status.append(" · " + status.dataset.count + " " + result.rows + ". " + hint);
+        }
         if (ext === "zip") status.append(" " + copy.zip);
         link.click();
       } catch {
@@ -89,12 +100,13 @@
       } finally {
         if (pending === controller) {
           pending = null;
-          subset.disabled = parts.disabled = false;
+          subset.disabled = parts.disabled = excel.disabled = false;
         }
       }
     }
-    subset.onclick = () => download(false);
-    parts.onclick = () => download(true);
+    subset.onclick = () => download();
+    excel.onclick = () => download("xlsx");
+    parts.onclick = () => download("csv");
   }
 
   const output = document.createElement("div");

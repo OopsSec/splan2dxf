@@ -118,7 +118,7 @@ func webIndices(request js.Value, count int) ([]int, error) {
 	return selected, nil
 }
 
-func webConvert(l language, data []byte, libreCAD bool, encoding string, request js.Value, csvLang string) (map[string]any, error) {
+func webConvert(l language, data []byte, libreCAD bool, encoding string, request js.Value, partsLang, format string) (map[string]any, error) {
 	sheets, err := l.parseWithEncoding(data, webInput, webSheets, webDecoded, encoding)
 	if err != nil {
 		return nil, err
@@ -127,14 +127,25 @@ func webConvert(l language, data []byte, libreCAD bool, encoding string, request
 	if err != nil {
 		return nil, err
 	}
-	if csvLang != "" {
-		csv, rows, err := partsCSV(sheets, indices, csvLang)
-		if err != nil {
-			return map[string]any{"partsLimit": true}, nil
+	if partsLang != "" {
+		export := partsCSV
+		if format == "xlsx" {
+			export = partsXLSX
+		} else if format != "csv" {
+			return nil, errors.New("unknown component format")
 		}
-		result := js.Global().Get("Uint8Array").New(len(csv))
-		js.CopyBytesToJS(result, csv)
-		return map[string]any{"data": result, "ext": "csv", "rows": rows, "sheets": len(indices)}, nil
+		table, rows, err := export(sheets, indices, partsLang)
+		switch {
+		case errors.Is(err, errPartsXLSXCell):
+			return map[string]any{"cellLimit": true}, nil
+		case errors.Is(err, errPartsXLSXLimit), errors.Is(err, errPartsCSVLimit):
+			return map[string]any{"partsLimit": true}, nil
+		case err != nil:
+			return map[string]any{"failed": true}, nil
+		}
+		result := js.Global().Get("Uint8Array").New(len(table))
+		js.CopyBytesToJS(result, table)
+		return map[string]any{"data": result, "ext": format, "rows": rows, "sheets": len(indices)}, nil
 	}
 	hasImages := false
 	for _, i := range indices {
@@ -249,11 +260,14 @@ func webCall(_ js.Value, args []js.Value) (result any) {
 	if len(args) > 4 {
 		request = args[4]
 	}
-	csvLang := ""
+	partsLang, format := "", "csv"
 	if len(args) > 5 && args[5].Type() == js.TypeString {
-		csvLang = args[5].String()
+		partsLang = args[5].String()
 	}
-	res, err := webConvert(l, data, libreCAD, encoding, request, csvLang)
+	if len(args) > 6 && args[6].Type() == js.TypeString {
+		format = args[6].String()
+	}
+	res, err := webConvert(l, data, libreCAD, encoding, request, partsLang, format)
 	if err != nil {
 		return map[string]any{"error": err.Error()}
 	}

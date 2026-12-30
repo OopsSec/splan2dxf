@@ -26,6 +26,14 @@ start "" /wait SPlan8ToDXF.exe --quiet --sheets "3,1-2" --zip "Board.spl8"
 
 Numbers start at 1. Use `"5-3"` for descending order or `"*"` for all sheets (the default). Repeated numbers and invalid ranges stop the command with exit code 2. The converter reads each whole project before exporting. If a sheet is missing, it skips that project, processes the remaining files and returns 1.
 
+### Export an Excel workbook
+
+```bat
+start "" /wait SPlan8ToDXF.exe --quiet --xlsx --sheets "3,1" -o out "Board.spl8"
+```
+
+The command writes `out\Board_parts.xlsx` with sheet 3 first. Omit `--sheets` for the entire project. A folder produces one workbook per project with component records. Projects without records have no output and set the final exit code to 1. Existing files are kept. Combining `--xlsx` with `--zip` or `--librecad` returns 2. The workbook uses the CLI language. [Workbook limits](LIMITS.md#viewer)
+
 ## Русский
 
 В командной строке Windows используйте `start /wait`, чтобы дождаться завершения графической программы. Указывайте параметры перед путями.
@@ -51,3 +59,11 @@ start "" /wait SPlan8ToDXF.exe --quiet --sheets "3,1-2" --zip "Плата.spl8"
 В архиве `Плата.zip` будут файлы `Sheet_003.dxf`, `Sheet_001.dxf`, `Sheet_002.dxf` в указанном порядке и изображения с этих листов. При выборе только третьего листа из трёх без `--zip` получится `Плата_003.dxf`.
 
 Нумерация начинается с 1. Для обратного порядка укажите `"5-3"`, для всех листов — `"*"` или опустите параметр. Повтор номера и ошибка в записи диапазона останавливают команду с кодом 2. Перед экспортом программа читает каждый проект целиком. Если нужного листа нет, программа пропустит этот проект, обработает остальные файлы и вернёт код 1.
+
+### Как получить таблицу Excel
+
+```bat
+start "" /wait SPlan8ToDXF.exe --quiet --xlsx --sheets "3,1" -o out "Плата.spl8"
+```
+
+Команда запишет `out\Плата_parts.xlsx`, начиная с третьего листа. Для всего проекта опустите `--sheets`. Если передать папку, программа создаст по книге на каждый проект с компонентами. Проекты без записей компонентов пропускаются с итоговым кодом 1. Существующие файлы сохраняются. Сочетание `--xlsx` с `--zip` или `--librecad` даёт код 2. Язык таблицы совпадает с языком программы. [Ограничения](LIMITS.md#viewer)

@@ -7,7 +7,7 @@ SHARE = {
         share_help="По ссылке откроется инструмент или учебный пример. Ваши файлы останутся на устройстве.",
         share_manual="Выделили ссылку для ручного копирования.", share_close="Закрыть",
         compare_link="Сравнить две схемы sPlan", compare_example="Сравнение 330 и 470 Ом",
-        simple_example="Простая схема", print_example="Печать на А4", sheets_example="Три листа и CSV",
+        simple_example="Простая схема", print_example="Печать на А4", sheets_example="Три листа и Excel",
         pdf_search="Поиск по тексту в PDF", share_check="Проверка DXF", share_materials="Материалы для занятия",
     ),
     "en": dict(
@@ -16,7 +16,7 @@ SHARE = {
         share_help="Links open a tool or a sample drawing. Your own files stay on this device.",
         share_manual="Link selected. Copy it manually.", share_close="Close",
         compare_link="Compare two sPlan drawings", compare_example="Compare 330 Ω and 470 Ω",
-        simple_example="Sample circuit", print_example="Print on A4", sheets_example="Three sheets and CSV",
+        simple_example="Sample circuit", print_example="Print on A4", sheets_example="Three sheets and Excel",
         pdf_search="Find text in a PDF", share_check="Check DXF", share_materials="Teaching materials",
     ),
     "de": dict(
@@ -25,7 +25,7 @@ SHARE = {
         share_help="Der Link öffnet ein Werkzeug oder ein Beispiel. Ihre eigenen Dateien bleiben auf diesem Gerät.",
         share_manual="Link markiert. Bitte manuell kopieren.", share_close="Schließen",
         compare_link="Zwei sPlan-Schaltpläne vergleichen", compare_example="Vergleich 330 / 470 Ω",
-        simple_example="Beispielschaltung", print_example="Auf A4 drucken", sheets_example="Drei Blätter und CSV",
+        simple_example="Beispielschaltung", print_example="Auf A4 drucken", sheets_example="Drei Blätter und Excel",
         pdf_search="Text im PDF suchen", share_check="DXF prüfen", share_materials="Unterrichtsmaterial",
     ),
 }

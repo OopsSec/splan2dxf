@@ -158,9 +158,9 @@ func TestSheetSelectionSourceNumbers(t *testing.T) {
 	if err := os.WriteFile(src, raw, 0600); err != nil {
 		t.Fatal(err)
 	}
-	for _, archive := range []bool{false, true} {
+	for _, mode := range []exportMode{exportDXF, exportZIP} {
 		dir := t.TempDir()
-		_, err := english.exportEncoded(src, dir, archive, false, "auto", []int{2, 1})
+		_, err := english.exportEncoded(src, dir, mode, false, "auto", []int{2, 1})
 		if err == nil || !strings.Contains(err.Error(), "Sheet 2") {
 			t.Fatalf("wrong source sheet number: %v", err)
 		}
@@ -168,7 +168,7 @@ func TestSheetSelectionSourceNumbers(t *testing.T) {
 			t.Fatalf("unexpected partial export: %v %v", entries, err)
 		}
 	}
-	r, err := english.exportEncoded(src, root, false, false, "auto", []int{3})
+	r, err := english.exportEncoded(src, root, exportDXF, false, "auto", []int{3})
 	if err != nil || len(r.files) != 1 || filepath.Base(r.files[0]) != "Panel_003.dxf" {
 		t.Fatalf("unselected DXF error affected sheet 3: %v %v", r.files, err)
 	}

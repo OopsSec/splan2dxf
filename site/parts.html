@@ -1,0 +1,37 @@
+  <div class="hero"><div class="wrap pair parts-hero">
+    <div class="lead">
+      <div class="tag">{eyebrow}</div>
+      <h1>{heading}</h1>
+      <p>{intro}</p>
+      <div id="parts-example">
+        <table>
+          <caption>{preview_caption}</caption>
+          <thead><tr><th>{sheet_col}</th><th>{ref_col}</th><th>{value_col}</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>R1</td><td>330 Ω</td></tr>
+            <tr><td>2</td><td>R1</td><td>470 Ω</td></tr>
+            <tr><td>3</td><td>R1</td><td>680 Ω</td></tr>
+          </tbody>
+        </table>
+        <button type="button" id="variants" disabled>{variants_label} →</button>
+      </div>
+    </div>
+{picker}
+  </div></div>
+  <article class="wrap guide guide-body parts-guide">
+    <h2 id="steps">{steps_title}</h2>
+    <ol><li>{step_open}</li><li>{step_select}</li><li>{step_filter}</li></ol>
+    <div class="links"><a href="#sheets">{variants_label} →</a><a href="{path}variants.spl8" download>variants.spl8 ↓</a></div>
+    <h2>{example_heading}</h2><p>{example_check}</p>
+    <h2>{columns_title}</h2><p>{columns}</p><p>{caution}</p>
+    <h2>{batch_title}</h2>
+    <p>{batch_hint}</p>
+    <pre><code>.\SPlan8ToDXF.exe --xlsx --quiet -o out .\projects</code></pre>
+    <p class="small">{table_limits}</p>
+    <div class="links">
+      <a href="{zip}">{desktop} ↓</a>
+      <a href="{path}SPlanViewer.html" download>{portable} ↓</a>
+      <a href="{compare_path}">{compare_link} →</a>
+      <a href="{repo}/discussions/categories/ideas">{idea} ↗</a>
+    </div>
+  </article>

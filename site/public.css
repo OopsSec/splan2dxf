@@ -69,3 +69,24 @@
   #drawing.comparing .viewer-tools {grid-template-columns:minmax(0,1fr)}
   #drawing.comparing #zoom {grid-row:auto;grid-column:1}
 }
+
+/* Resistor values from variants.spl8. */
+.parts-hero h1 {font-size:clamp(2rem,4vw,3.35rem);overflow-wrap:anywhere}
+#parts-example {width:min(100%,25rem);font-size:.96rem}
+#parts-example table {width:100%;border-collapse:collapse;background:white}
+#parts-example caption {text-align:left;padding-bottom:.5rem;font-size:.9rem}
+#parts-example th,#parts-example td {padding:.32rem .7rem;border:1px solid var(--line);text-align:left}
+#parts-example th {background:#153c50;color:white;font-size:.88rem}
+#parts-example td {font-variant-numeric:tabular-nums}
+#parts-example tr:nth-child(2) {background:#eff9f6}
+#parts-example button {min-height:44px;color:var(--green);text-align:left}
+.parts-hero #drawing #save-xlsx {background:var(--green);color:white;border-color:var(--green)}
+.parts-hero #drawing #save-xlsx:hover:enabled {background:#005343}
+.parts-hero .cad-mode {display:none}
+.parts-guide pre {overflow-x:auto;padding:.8rem;background:#f1f6f7;font-size:.9rem}
+@media(min-width:741px) {.parts-hero #demo {display:none}}
+@media(max-width:740px) {
+  #parts-example {order:3;margin-top:1.3rem}
+  #parts-example button {display:none}
+  #parts-example th,#parts-example td {padding:.3rem .42rem}
+}

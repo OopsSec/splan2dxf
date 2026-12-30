@@ -80,6 +80,7 @@ func (l language) help(exe string) string {
 		"--lang en|ru   "+l.tr(msgLangFlag),
 		"--quiet        "+l.tr(msgQuiet),
 		"--zip          "+l.tr(msgZipFlag),
+		"--xlsx         "+l.tr(msgXLSXFlag),
 		"--sheets 3,1-2 "+l.tr(msgSheetFlag),
 		"--encoding     "+l.tr(msgEncoding),
 		"--librecad     "+l.tr(msgLibreCAD),
@@ -111,6 +112,14 @@ const (
 	msgMore
 	msgQuiet
 	msgZipFlag
+	msgXLSXFlag
+	msgXLSXConflict
+	msgXLSXName
+	msgXLSXSaved
+	msgXLSXLimit
+	msgXLSXCell
+	msgXLSXEmpty
+	msgXLSXEncoding
 	msgSheetFlag
 	msgSheetList
 	msgSheetRepeat
@@ -225,6 +234,14 @@ var messages = [messageCount][2]string{
 	msgCheckEncoding:  {"sPlan 7 (beta) · Windows-%s. Check labels and line ends.", "sPlan 7 (бета) · Windows-%s. Проверьте надписи и окончания линий."},
 	msgLibreCAD:       {"Use LibreCAD text and line styles", "Текст и линии для LibreCAD"},
 	msgZipFlag:        {"One ZIP per project with DXF sheets and their images", "Один ZIP на проект с листами DXF и их изображениями"},
+	msgXLSXFlag:       {"Save one component list per project as *_parts.xlsx instead of DXF", "Сохранить перечень компонентов каждого проекта в *_parts.xlsx вместо DXF"},
+	msgXLSXConflict:   {"--xlsx cannot be combined with --zip or --librecad.", "Нельзя сочетать --xlsx с --zip или --librecad."},
+	msgXLSXName:       {"Could not find an unused XLSX filename", "Не найдено свободное имя для XLSX"},
+	msgXLSXSaved:      {"XLSX files saved: %d. Component rows: %d.\r\n", "Создано файлов XLSX: %d. Строк с компонентами: %d.\r\n"},
+	msgXLSXLimit:      {"XLSX exceeds 20,000 components or 16 MiB of uncompressed workbook XML. Select fewer sheets with --sheets.", "Превышен лимит XLSX в 20 000 компонентов или 16 МиБ несжатого XML для книги. Выберите меньше листов с помощью --sheets."},
+	msgXLSXCell:       {"An XLSX cell exceeds 32,767 UTF-16 code units. Shorten the source field or use CSV in the viewer.", "В ячейке XLSX больше 32 767 единиц UTF-16. Сократите исходное поле или сохраните CSV в просмотрщике."},
+	msgXLSXEmpty:      {"No components on the selected sheets. No XLSX file created.", "На выбранных листах нет компонентов. Файл XLSX не создан."},
+	msgXLSXEncoding:   {"sPlan 7 (beta) · Windows-%s. Check the component text.", "sPlan 7 (бета) · Windows-%s. Проверьте текст в таблице."},
 	msgSheetFlag:      {"Select sheets by number, starting at 1. Default is all sheets.", "Номера листов с единицы. По умолчанию выбраны все листы."},
 	msgSheetList:      {"Invalid --sheets list. Use numbers from 1 to 10000, e.g. 3,1-2 or 5-3. Use * for all sheets.", "Неверный список --sheets. Укажите номера от 1 до 10000, например 3,1-2 или 5-3. Для всех листов укажите *."},
 	msgSheetRepeat:    {"Sheet %d occurs more than once in --sheets.", "Лист %d указан в --sheets несколько раз."},
@@ -232,7 +249,7 @@ var messages = [messageCount][2]string{
 	msgZipName:        {"Could not find an unused ZIP filename", "Не найдено свободное имя для ZIP"},
 	msgZipSaved:       {"ZIP archives saved: %d. Extract all files before opening a DXF.\r\n", "Создано ZIP-архивов: %d. Перед открытием DXF распакуйте архив целиком.\r\n"},
 	msgQuiet:          {"Run without dialogs", "Работать без диалоговых окон"},
-	msgOutputFolder:   {"Output folder", "Папка для сохранения DXF"},
+	msgOutputFolder:   {"Output folder", "Папка для сохранения"},
 	msgVersionFlag:    {"Show version", "Показать версию"},
 	msgAbout:          {"\r\nDXF 2010  ·  millimetres  ·  1:1", "\r\nDXF 2010  ·  миллиметры  ·  1:1"},
 	msgMissingFile:    {"No .spl8 or .spl7 file specified", "Не указан файл .spl8 или .spl7"},
@@ -311,7 +328,7 @@ var messages = [messageCount][2]string{
 	msgHelpFlag:       {"Show this help", "Показать справку"},
 	msgWinUsage:       {"Drop .spl8 or .spl7 files onto the application icon or double-click it to choose drawings.", "Перетащите файлы .spl8 или .spl7 на значок программы или запустите её двойным щелчком."},
 	msgUsage:          {"%s [options] <file.spl8 | file.spl7 | folder> …", "%s [параметры] <файл.spl8 | файл.spl7 | папка> …"},
-	msgUsageHint:      {"Put options before paths. By default, each DXF is saved beside its source file.", "Указывайте параметры перед путями. По умолчанию DXF сохраняется рядом с исходным файлом."},
+	msgUsageHint:      {"Put options before paths. By default, output goes next to each source file.", "Указывайте параметры перед путями. По умолчанию результат сохраняется рядом с исходным файлом."},
 	msgFolderArg:      {"folder", "папка"},
 	msgNoPath:         {"File or folder not found: %s", "Файл или папка не найдены: %s"},
 	msgDenied:         {"Access denied: %s", "Нет доступа: %s"},

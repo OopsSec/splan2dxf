@@ -36,16 +36,20 @@ func absolutePath(path string) (string, error) {
 
 // Keep one prefix for every sheet in a batch. Reserve enough space for
 // the largest sheet number, the collision suffix and the extension.
-func outputPrefix(base string, trial, sheets int) string {
+func outputPrefix(base, ext string, trial, sheets int) string {
 	retry := ""
 	if trial > 1 {
 		retry = fmt.Sprintf(" (%d)", trial)
 	}
-	room := 255 - len(".dxf") - len(retry)
+	tag := ""
+	if ext == ".xlsx" {
+		tag = "_parts"
+	}
+	room := 255 - len(ext) - len(tag) - len(retry)
 	if sheets > 1 {
 		room -= len(fmt.Sprintf("_%03d", sheets))
 	}
-	return fitFilenameStem(base, room, runtime.GOOS == "windows") + retry
+	return fitFilenameStem(base, room, runtime.GOOS == "windows") + tag + retry
 }
 
 // Common Unix filesystems count component bytes. Windows counts UTF-16

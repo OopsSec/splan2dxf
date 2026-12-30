@@ -14,7 +14,7 @@
 
 **В Windows** распакуйте архив и перетащите файл или папку на `SPlan8ToDXF.exe`. DXF появится рядом с исходником. Для просмотра без интернета откройте `SPlanViewer.html`.
 
-Для выгрузки **[отдельных листов](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/#sheets)** введите `3,1` в поле «Листы». Скачайте DXF, перечень компонентов в CSV или [сохраните PDF](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-pdf/).
+Для выгрузки **[отдельных листов](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/#sheets)** введите `3,1` в поле «Листы». Скачайте DXF, [перечень элементов в Excel или CSV](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-excel/) или [сохраните PDF](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-pdf/).
 
 [Сравнить схемы](https://aleksandrgapeev824.github.io/splan2dxf/ru/sravnit-shemy-splan/) · [Проверить DXF](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/#inspect) · [Для занятия](docs/SHARE.md#русский) · [Ограничения](docs/LIMITS.md#русский)
 

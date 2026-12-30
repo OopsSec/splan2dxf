@@ -41,27 +41,52 @@ func partsCell(s string) string {
 	return s
 }
 
-// partsCSV lists stored component occurrences in the requested sheet order.
-// It never infers components from drawing text or merges repeated references.
-// Sheet indices are zero-based. A selection with no components has no file.
+func partsHeader(lang string) []string {
+	switch lang {
+	case "ru":
+		return []string{"№ листа", "Имя листа", "Обозначение", "Значение", "Название", "Скрытые поля"}
+	case "de":
+		return []string{"Blatt", "Blattname", "Kennzeichen", "Wert", "Name", "Ausgeblendete Felder"}
+	}
+	return []string{"Sheet", "Sheet name", "Reference", "Value", "Name", "Hidden fields"}
+}
+
 func partsCSV(sheets []Sheet, indices []int, lang string) ([]byte, int, error) {
 	var out partsBuffer
 	out.buf.WriteString("\xef\xbb\xbf")
 	w := csv.NewWriter(&out)
 	w.UseCRLF = true
-	header := []string{"Sheet", "Sheet name", "Reference", "Value", "Name", "Hidden fields"}
-	switch lang {
-	case "ru":
+	header := partsHeader(lang)
+	if lang == "ru" || lang == "de" {
 		w.Comma = ';'
-		header = []string{"№ листа", "Имя листа", "Обозначение", "Значение", "Название", "Скрытые поля"}
-	case "de":
-		w.Comma = ';'
-		header = []string{"Blatt", "Blattname", "Kennzeichen", "Wert", "Name", "Ausgeblendete Felder"}
 	}
 	if err := w.Write(header); err != nil {
 		return nil, 0, err
 	}
 	count := 0
+	err := walkComponents(sheets, indices, header, func(row []string, _ bool) error {
+		for i, s := range row {
+			if len(s) > partsCSVLimit {
+				return errPartsCSVLimit
+			}
+			row[i] = partsCell(s)
+		}
+		count++
+		return w.Write(row)
+	})
+	if err != nil || count == 0 {
+		return nil, 0, err
+	}
+	w.Flush()
+	if err := w.Error(); err != nil {
+		return nil, 0, err
+	}
+	return out.buf.Bytes(), count, nil
+}
+
+// Visit stored components in the requested sheet order without inferring
+// items from text. Hand both exporters raw fields with hidden data removed.
+func walkComponents(sheets []Sheet, indices []int, header []string, visit func([]string, bool) error) error {
 	var walk func([]*Item, bool, string, string) error
 	walk = func(items []*Item, hidden bool, number, name string) error {
 		for _, o := range items {
@@ -70,14 +95,13 @@ func partsCSV(sheets []Sheet, indices []int, lang string) ([]byte, int, error) {
 			}
 			hide := hidden || o.Hidden
 			if o.Kind == 7 {
-				row, err := componentRow(o, hide, number, name, header)
+				row, hiddenRef, err := componentRow(o, hide, number, name, header)
 				if err != nil {
 					return err
 				}
-				if err := w.Write(row); err != nil {
+				if err := visit(row, hiddenRef); err != nil {
 					return err
 				}
-				count++
 			}
 			if err := walk(o.Kids, hide, number, name); err != nil {
 				return err
@@ -87,30 +111,23 @@ func partsCSV(sheets []Sheet, indices []int, lang string) ([]byte, int, error) {
 	}
 	for _, index := range indices {
 		if index < 0 || index >= len(sheets) {
-			return nil, 0, errors.New("invalid component sheet index")
+			return errors.New("invalid component sheet index")
 		}
 		sheet := sheets[index]
 		if err := walk(sheet.Items, false, strconv.Itoa(index+1), sheet.Name); err != nil {
-			return nil, 0, err
+			return err
 		}
 	}
-	if count == 0 {
-		return nil, 0, nil
-	}
-	w.Flush()
-	if err := w.Error(); err != nil {
-		return nil, 0, err
-	}
-	return out.buf.Bytes(), count, nil
+	return nil
 }
 
 // Both readers append the reference and value after the drawing children.
 // Title may repeat a hidden reference. Only use its fallback name when the
 // reference is known to be visible and empty.
-func componentRow(o *Item, hidden bool, number, name string, header []string) ([]string, error) {
+func componentRow(o *Item, hidden bool, number, name string, header []string) ([]string, bool, error) {
 	n := len(o.Kids)
 	if n < 2 || o.Kids[n-2].Kind != -1 || o.Kids[n-1].Kind != -2 {
-		return nil, errors.New("missing component fields")
+		return nil, false, errors.New("missing component fields")
 	}
 	row := []string{number, name, "", "", "", ""}
 	var omitted []string
@@ -125,11 +142,5 @@ func componentRow(o *Item, hidden bool, number, name string, header []string) ([
 		}
 	}
 	row[5] = strings.Join(omitted, ", ")
-	for i, s := range row {
-		if len(s) > partsCSVLimit {
-			return nil, errPartsCSVLimit
-		}
-		row[i] = partsCell(s)
-	}
-	return row, nil
+	return row, hidden || o.Kids[n-2].Hidden, nil
 }

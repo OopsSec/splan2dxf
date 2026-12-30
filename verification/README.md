@@ -82,6 +82,7 @@ python verification/layout.py
 python verification/sharing.py
 python verification/viewer.py
 python verification/workspace.py
+python verification/xlsx.py
 python verification/dxf_ui.py
 python verification/offline_check.py build/pages/DXFCheck.html
 python verification/indicator.py
@@ -93,6 +94,10 @@ python verification/folder.py
 The workspace check runs offline at 320, 390 and 1366 px. It checks zoom, keyboard navigation, the ruler and print range validation. Pass a path to test a standalone HTML build.
 
 Для проверки автономной сборки передайте путь к HTML-файлу в `verification/workspace.py`. Тест сверяет положение чертежа при смене масштаба, работу клавиш, линейки и выбор листов для печати.
+
+The XLSX check opens the site and the offline viewer in all three languages. It reads the exported workbook to check sheet order, duplicate references, hidden values and literal text.
+
+Тест XLSX открывает сайт и автономный просмотрщик на трёх языках. В выгруженной книге он проверяет порядок листов, повторные обозначения, скрытые значения и текстовые поля.
 
 The comparison and folder checks exercise a single copied HTML file offline. They cover preserving A after an invalid B, object multiplicity, page count, drawing order, code pages, PDF and filtered navigation across result pages. The Node smoke test separately verifies the matcher against WebAssembly output.
 

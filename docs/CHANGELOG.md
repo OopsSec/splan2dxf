@@ -1,5 +1,10 @@
 # Changelog · История изменений
 
+## 1.10.0
+
+- Export component records to XLSX from the viewer or with `--xlsx`. Filter by sheet, missing references or duplicates. Labels stay text, including leading zeros.
+- Выгружайте перечень элементов в Excel из просмотрщика или через `--xlsx`. Фильтры помогают найти пропуски и повторы обозначений на одном листе. Начальные нули сохраняются.
+
 ## 1.9.1
 
 - Improved mobile downloads, viewer controls and DXF comparisons. Windows dialogs keep the beginning and end of long paths.

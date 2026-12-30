@@ -44,11 +44,11 @@ func TestFilenamePrefixReservation(t *testing.T) {
 		{1, 1000, 246, ""}, {9999, 10000, 238, " (9999)"},
 	} {
 		base := strings.Repeat("x", 250)
-		got := outputPrefix(base, tc.trial, tc.sheets)
+		got := outputPrefix(base, ".dxf", tc.trial, tc.sheets)
 		if want := base[:tc.stemLen] + tc.suffix; got != want {
 			t.Errorf("trial %d, sheets %d: got length %d, want %d", tc.trial, tc.sheets, len(got), len(want))
 		}
-		if got := outputPrefix("Модуль 🔧", tc.trial, tc.sheets); got != "Модуль 🔧"+tc.suffix {
+		if got := outputPrefix("Модуль 🔧", ".dxf", tc.trial, tc.sheets); got != "Модуль 🔧"+tc.suffix {
 			t.Errorf("ordinary stem changed: %q", got)
 		}
 	}
@@ -56,7 +56,7 @@ func TestFilenamePrefixReservation(t *testing.T) {
 
 func TestFilenameUnicodeBoundary(t *testing.T) {
 	base := strings.Repeat("Щ🔧", 90)
-	name := outputPrefix(base, 2, 10000) + "_10000.dxf"
+	name := outputPrefix(base, ".dxf", 2, 10000) + "_10000.dxf"
 	units := len(name)
 	if runtime.GOOS == "windows" {
 		units = len(utf16.Encode([]rune(name)))
@@ -82,7 +82,7 @@ func TestFilenameCollisionAtLimit(t *testing.T) {
 					t.Fatalf("got %d names instead of %d", len(files), sheets)
 				}
 				for i, path := range files {
-					want := outputPrefix(base, trial, sheets)
+					want := outputPrefix(base, ".dxf", trial, sheets)
 					if sheets > 1 {
 						want += fmt.Sprintf("_%03d", i+1)
 					}

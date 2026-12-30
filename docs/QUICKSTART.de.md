@@ -2,7 +2,7 @@
 
 **Offline ansehen** · Entpacken Sie das ZIP-Archiv, öffnen Sie `SPlanViewer.html` in einem aktuellen Browser und ziehen Sie eine `.spl8`- oder `.spl7`-Datei auf die Seite. Die HTML-Datei funktioniert auch ohne EXE. Das Limit beträgt 16 MiB und 100 Blätter.
 
-**[Blätter auswählen](PRACTICE.md#deutsch)** · Mit `3,1` exportieren Sie Blatt 3 und dann Blatt 1 als DXF, CSV oder PDF. Prüfen Sie doppelte Bezeichnungen und leere Werte in der Bauteilliste. Mit `DXFCheck.html` können Sie Einheiten und Objektzahlen zweier Text-DXF-Dateien offline vergleichen.
+**[Blätter auswählen](PRACTICE.md#deutsch)** · Mit `3,1` exportieren Sie Blatt 3 und dann Blatt 1 als DXF, [Excel oder CSV](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-stueckliste/) oder PDF. Prüfen Sie doppelte Bezeichnungen und leere Werte in der Bauteilliste. Mit `DXFCheck.html` können Sie Einheiten und Objektzahlen zweier Text-DXF-Dateien offline vergleichen.
 
 **[Zwei Versionen vergleichen](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-vergleichen/#compare)** · Öffnen Sie die erste Zeichnung, wählen Sie **Vergleichen** und ziehen Sie die zweite Datei ins Fenster. Die Pfeile springen zu entfernten und hinzugefügten Objekten. Mit A und B sehen Sie die Originalansichten. Der PDF-Bericht ist nicht maßstäblich. Mit **Ordner öffnen** können Sie in unterstützten Browsern nach Dateinamen und Unterordnern suchen.
 

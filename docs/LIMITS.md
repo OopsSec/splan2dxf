@@ -72,6 +72,9 @@ The ruler measures paper coordinates. It can snap to the nearest line vertex or 
 | DXF entity records and SVG per sheet / Записи объектов DXF и SVG на лист | 4 MiB each |
 | SVG per project / SVG на проект | 8 MiB |
 | Component CSV per selection / CSV компонентов для выбранных листов | 8 MiB |
+| XLSX rows per workbook, viewer and CLI / Строк с компонентами в книге, просмотрщик и CLI | 20,000 |
+| Uncompressed XLSX XML including styles / Несжатый XML всей книги со стилями | 16 MiB |
+| UTF-16 code units per cell / Единиц UTF-16 на ячейку | 32,767 |
 | Bitmap placements / Растровых вставок | 256 |
 | Embedded bitmap data before Base64 / Данные картинок до Base64 | 3 MiB |
 | Displayed bitmap pixels / Пикселей растров в просмотре | 4,194,304 |

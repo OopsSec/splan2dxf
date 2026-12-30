@@ -4,7 +4,9 @@
 
 ## English
 
-**[Export selected sheets](PRACTICE.md#english)**. Use the same range for DXF, PDF and CSV. Leave it blank for the current sheet or enter `*` for all sheets. The viewer keeps the first occurrence of each sheet number. The full-project download is separate. CSV contains one row per recorded component, including repeated designators. Hidden fields stay blank. Drawn symbols made from plain lines and text have no component record. If no records are present, the viewer explains why there is no CSV.
+**[Export selected sheets](PRACTICE.md#english)**. Use the same range for DXF, PDF, XLSX and CSV. Leave it blank for the current sheet or enter `*` for all sheets. The viewer keeps the first occurrence of each sheet number. The full-project download is separate. Both spreadsheets contain one row per recorded component, including repeated designators. Hidden fields stay blank. Drawn symbols made from plain lines and text have no component record. If no records are present, the viewer explains why the table is empty.
+
+**[Export to Excel](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-excel/)**. On the dedicated export page, `*` is preselected for multi-sheet projects. Use **Review** to filter missing references and duplicates within a sheet. Case and surrounding spaces are ignored for matching. Text, including leading zeros, is preserved.
 
 **[Print to PDF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-pdf/)** from the single drawing view. Keep the original size or choose paper and a minimum margin of 0–50 mm. The scale applies to the PDF only. For multiple sheets, enter the print order, e.g. `3,1–2`. The viewer keeps these settings when you change the text encoding. Check the scale again in the print dialog.
 
@@ -28,7 +30,9 @@ These checks cover the visible preview. They cannot establish electrical equival
 
 ## Русский
 
-**[Выгрузка выбранных листов](PRACTICE.md#русский)**. Для DXF, PDF и CSV действует общий выбор. Пустое поле означает текущий лист, `*` выбирает все. Если номер листа встречается дважды, просмотрщик учитывает его один раз, на первой позиции. Весь проект можно скачать отдельно. В CSV каждая запись компонента занимает свою строку, даже если обозначения совпадают. Скрытые поля остаются пустыми. Обозначения из отдельных линий и текста в перечень не попадают. Если записей нет, просмотрщик объяснит, почему CSV не создан.
+**[Выгрузка выбранных листов](PRACTICE.md#русский)**. Для DXF, PDF, XLSX и CSV действует общий выбор. Пустое поле означает текущий лист, `*` выбирает все. Если номер листа встречается дважды, просмотрщик учитывает его один раз, на первой позиции. Весь проект можно скачать отдельно. В обеих таблицах каждая запись компонента занимает свою строку, даже если обозначения совпадают. Скрытые поля остаются пустыми. Обозначения из отдельных линий и текста в перечень не попадают. Если записей нет, просмотрщик объяснит, почему таблица пуста.
+
+**[Выгрузка в Excel](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-excel/)**. На странице экспорта для многостраничных проектов сразу выбраны все листы (`*`). В столбце «Проверка» можно отфильтровать пустые и повторяющиеся на листе обозначения. Регистр и пробелы по краям при сравнении не учитываются. Исходный текст сохраняется вместе с начальными нулями.
 
 **[Печать в PDF](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-pdf/)** доступна при просмотре чертежа. Оставьте исходный размер или задайте формат бумаги и минимальные поля от 0 до 50 мм. Масштаб DXF сохранится. Для нескольких листов укажите порядок печати, например `3,1–2`. Он сохраняется при смене кодировки. Сверьте масштаб в окне печати.
 

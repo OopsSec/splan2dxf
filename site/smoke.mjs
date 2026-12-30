@@ -10,7 +10,8 @@ const base = "https://aleksandrgapeev824.github.io/splan2dxf/";
 const routes = { en: "", ru: "ru/", de: "de/" };
 const sitemap = read("sitemap.xml").toString();
 const entries = sitemap.match(/<url>[\s\S]*?<\/url>/g) ?? [];
-assert.equal(entries.length, 15);
+assert.equal(entries.length, 18);
+const parts = {en:"splan-to-excel/", ru:"ru/splan-v-excel/", de:"de/splan-stueckliste/"};
 const reviews = {en:"compare-splan/", ru:"ru/sravnit-shemy-splan/", de:"de/splan-vergleichen/"};
 const views = {en:"spl8-viewer/",ru:"ru/otkryt-spl8/",de:"de/spl8-oeffnen/"};
 const papers = {en:"splan-to-pdf/", ru:"ru/splan-v-pdf/", de:"de/splan-als-pdf/"};
@@ -43,18 +44,22 @@ for (const [lang, path] of Object.entries(routes)) {
     assert.ok(print.includes(alt) && printEntry.includes(alt));
   }
   assert.ok(view.includes(papers[lang] + '"') && page.includes(papers[lang] + '"'));
+  const table = read(parts[lang] + "index.html").toString();
+  assert.ok(table.includes('rel="canonical" href="' + base + parts[lang] + '"'));
+  assert.ok(table.includes('id="variants"') && table.includes('data-viewer="auto"'));
+  assert.ok(page.includes(parts[lang] + '"') && view.includes(parts[lang] + '"'));
   const review = read(reviews[lang] + "index.html").toString();
   assert.ok(review.includes('rel="canonical" href="' + base + reviews[lang] + '"'));
   assert.ok(review.includes('property="og:image" content="' + base + 'compare-card.png"'));
   assert.ok(review.includes('id="compare-demo"') && review.includes('data-viewer="auto"'));
   assert.ok(page.includes(reviews[lang] + '"') && view.includes(reviews[lang] + '"'));
   assert.ok(print.includes('id="search"'));
-  for (const html of [view, page, print, review]) {
+  for (const html of [view, page, print, table, review]) {
     assert.match(html, /id="expand"[^>]*aria-pressed="false"/);
     assert.match(html, /id="view" data-previous="[^"]+"/);
     for (const id of ["file","view","drawing","find-label","sheet","drawing-image","paper","save-cad","save-svg","librecad",
                       "all-sheets","measure","snap","ruler","length","print-sheet","print-pages","print-range","print-note","print-error",
-                      "paper-size","paper-margin","print-scale"]) {
+                      "paper-size","paper-margin","print-scale","save-parts","save-xlsx"]) {
       assert.equal(html.split('id="' + id + '"').length, 2);
     }
     for (const key of ["reading","loading","cancel","cancelled"]) assert.ok(html.includes("&quot;" + key + "&quot;:"));
@@ -67,7 +72,7 @@ for (const [lang, path] of Object.entries(routes)) {
   assert.ok(page.includes('data-engine="' + engine + '"'));
   assert.ok(page.includes('id="previous" hidden'));
   const guide = read(guides[lang] + "index.html").toString();
-  for (const html of [page, view, print, review, guide]) {
+  for (const html of [page, view, print, table, review, guide]) {
     for (const id of ["public-links", "share", "share-open", "share-target", "share-url", "share-status"]) {
       assert.equal(html.split('id="' + id + '"').length, 2);
     }
@@ -321,7 +326,7 @@ assert.deepEqual(Array.from(refs, match => match[1]).sort(), names);
 assert.equal(entities(rasterDXF).split("\nIMAGE\n").length - 1, raster.objects);
 console.log("PASS  Single raster sheet with sorted, deduplicated BMP assets");
 
-// Selected DXF, PDF and CSV use the same page order. A file with an
+// Selected DXF, PDF, XLSX and CSV use the same page order. A file with an
 // unselected bitmap must not silently include it in the exported archive.
 const subset = (data, indices, csv) => convert(data, "en", false, "auto", indices, csv);
 const chosen = subset(read("variants.spl8"), [2,0]);
@@ -349,6 +354,14 @@ for (const invalid of [[], [-1], [0, 0], [3], [2.5], [NaN], ["0"], [2**32], null
   assert.deepEqual(Object.keys(subset(mixed, invalid)), ["error"]);
 }
 for (const lang of ["en", "ru", "de"]) {
+  const workbook = convert(read("variants.spl8"), "en", false, "auto", [2,0], lang, "xlsx");
+  assert.equal(workbook.ext, "xlsx");
+  assert.equal(workbook.rows, 6);
+  const parts = readZip(workbook.data);
+  const xml = parts.get("xl/worksheets/sheet1.xml").toString();
+  assert.ok(xml.includes({en:"Reference", ru:"Обозначение", de:"Kennzeichen"}[lang]));
+  assert.match(xml, /680 Ω[\s\S]*330 Ω/);
+  assert.doesNotMatch(xml, /470 Ω|<f[ >]/);
   const csv = subset(read("variants.spl8"), [2,0], lang);
   assert.equal(csv.ext, "csv");
   assert.equal(csv.rows, 6);
@@ -360,7 +373,7 @@ for (const lang of ["en", "ru", "de"]) {
   assert.ok(!text.includes("470 Ω"));
 }
 assert.equal(subset(input, [0], "en").rows, 0);
-console.log("PASS  Ordered DXF, selected BMP assets, component CSV in three languages, invalid selections");
+console.log("PASS  Ordered DXF, selected BMP assets, component CSV and XLSX in three languages, invalid selections");
 
 function rejected(data, lang, pattern) {
   const result = convert(data, lang);

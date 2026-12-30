@@ -309,7 +309,7 @@
     // A code page change decodes the same project. A different file,
     // even with an identical name, must start with a fresh selection.
     const sheet = recoded ? select.selectedIndex : 0;
-    if (!recoded) byId("print-range").value = "";
+    if (!recoded) byId("print-range").value = pages?.length > 1 && byId("parts-example") ? "*" : "";
     primary = {pages, name:sourceName, encoding, libreCAD};
     index = [];
     if (!pages?.length || !dialog.showModal) return;

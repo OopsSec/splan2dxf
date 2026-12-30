@@ -409,7 +409,7 @@ body:has(#sample-sheet) #demo {display:none}
   #drawing .print-tools > * {min-width:0}
   #drawing #margin-setting input {padding-inline:.2rem}
   #drawing .print-tools button {font-size:.84rem;text-wrap:balance}
-  #drawing #print-pages,#drawing #save-selection[hidden]+#save-parts,
+  #drawing #print-pages,#drawing #save-selection,
   #drawing #margin-setting:not([hidden])+#print-sheet {grid-column:1/-1}
   #drawing .print-tools :is(input,select) {flex:1;min-width:0;font-size:1rem}
   #drawing #stock select {padding-inline:.25rem}

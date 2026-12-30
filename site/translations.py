@@ -2,7 +2,7 @@
 
 EN = dict(
     nav_title="Tools", nav_home="Convert", nav_view="View", nav_pdf="PDF", nav_dxf="Check DXF",
-    unsigned="Unsigned EXE", parts_label="Component list (CSV)", formats=".spl8 or .spl7 (beta)",
+    unsigned="Unsigned EXE", parts_label="Component list in Excel or CSV", formats=".spl8 or .spl7 (beta)",
     export_question="Can sPlan 8 export DXF directly?",
     export_summary="The sPlan 8 manual lists JPG, PNG, BMP, EMF and SVG. DXF is missing from that list.",
     guide_label="Compare DXF export methods",
@@ -48,7 +48,7 @@ EN = dict(
 
 RU = dict(
     nav_title="Инструменты", nav_home="В DXF", nav_view="Просмотр", nav_pdf="PDF", nav_dxf="Проверка DXF",
-    unsigned="EXE без подписи", parts_label="Компоненты в CSV", formats=".spl8 или .spl7 (бета)",
+    unsigned="EXE без подписи", parts_label="Перечень элементов в Excel и CSV", formats=".spl8 или .spl7 (бета)",
     export_question="Можно ли сохранить DXF прямо из sPlan 8?",
     export_summary="В руководстве sPlan 8 перечислены JPG, PNG, BMP, EMF и SVG. DXF в этом списке нет.",
     guide_label="Сравнить способы перевода в DXF",
@@ -94,7 +94,7 @@ RU = dict(
 
 DE = dict(
     nav_title="Werkzeuge", nav_home="In DXF", nav_view="Ansehen", nav_pdf="PDF", nav_dxf="DXF prüfen",
-    unsigned="EXE ohne Signatur", parts_label="Bauteile als CSV", formats=".spl8 oder .spl7 (Beta)",
+    unsigned="EXE ohne Signatur", parts_label="Stückliste in Excel oder CSV", formats=".spl8 oder .spl7 (Beta)",
     export_question="Kann sPlan 8 direkt als DXF speichern?",
     export_summary="Das Handbuch zu sPlan 8 nennt JPG, PNG, BMP, EMF und SVG. DXF fehlt in der Liste.",
     guide_label="Wege zum DXF-Export vergleichen",

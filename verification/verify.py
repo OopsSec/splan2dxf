@@ -5,13 +5,14 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
 import zipfile
 import zlib
 
 import ezdxf
 
 sys.dont_write_bytecode = True
-from fixtures import EDGE_TEXT, PIXEL, ROWS, bitmap, integer, line, malformed, page, project, valid
+from fixtures import EDGE_TEXT, PIXEL, ROWS, bitmap, integer, line, malformed, page, part, project, text, valid
 
 
 def check(ok, why):
@@ -297,18 +298,32 @@ def main():
                 picture, = [e for e in entities if e.dxftype() == "IMAGE"]
                 check(picture.image_def.dxf.filename == image.name, "Broken archive reference")
         check(archive_src.read_bytes() == payload, "Changed ZIP input")
+        # Open the actual CLI workbook, including the Windows build in CI.
+        asset = root / "схема.spl8"
+        literal = part().replace(text("K8"), text("0012")).replace(text("24 В"), text("=1+1"))
+        asset.write_bytes(project(page(part()), page(line()), page(literal, literal)))
+        subprocess.run([exe, "--quiet", "--lang", "ru", "--xlsx", "--sheets", "3,1", asset],
+                       cwd=root, capture_output=True, check=True, timeout=30)
+        with zipfile.ZipFile(root / "схема_parts.xlsx") as book:
+            check(book.testzip() is None, "Workbook CRC")
+            sheet = ET.fromstring(book.read("xl/worksheets/sheet1.xml"))
+        check(sheet.find(".//{*}f") is None, "Formula in component text")
+        cells = {c.get("r"): "".join(c.itertext()) for c in sheet.findall(".//{*}c")}
+        check([cells[k] for k in ("A2", "A3", "A4")] == ["3", "3", "1"], "Workbook sheet order")
+        check(cells["C2"] == "0012" and cells["D2"] == "=1+1", "Literal component fields changed")
+        check(cells["G2"] == cells["G3"] == "Повтор обозначения" and not cells["G4"], "Review flags")
         for name, data in bad.items():
             folder = root / name
             folder.mkdir()
             target = folder / "broken.spl8"
             target.write_bytes(data)
-            for flags in ([], ["--zip"]):
+            for flags in ([], ["--zip"], ["--xlsx"]):
                 result = subprocess.run([exe, "--quiet", *flags, target], capture_output=True,
                                         cwd=folder, timeout=15)
                 check(result.returncode == 1, f"{name}: unexpected status {result.returncode}")
                 check(list(folder.iterdir()) == [target] and target.read_bytes() == data,
                       f"{name}: changed input or left partial output")
-        print(f"PASS: {len(good)} projects, {len(expected)} audited DXFs, 2 ZIPs with 4 audited DXFs, {len(bad)} rejected inputs in both modes")
+        print(f"PASS: {len(good)} projects, {len(expected)} audited DXFs, 2 ZIPs with 4 audited DXFs, 1 XLSX, {len(bad)} rejected inputs in all three modes")
 
 
 if __name__ == "__main__":

@@ -1,21 +1,19 @@
-### Smaller screens and clearer DXF checks
+### Export a component list to Excel
 
-Extract the Windows x64 ZIP and drop a drawing or folder onto `SPlan8ToDXF.exe`. The EXE is **unsigned**. SPL7 support is in beta.
+Open the [three-sheet example](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-excel/#sheets) or drop a drawing into `SPlanViewer.html` offline. Click **Excel · XLSX** below the drawing. Leave `*` in **Sheets** for all sheets or enter `3,1` for six rows from this example.
 
-- The [converter](https://aleksandrgapeev824.github.io/splan2dxf/) makes room for the download when a drawing is ready. Use the top bar to switch between tools.
-- [Try the three-sheet viewer](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#sheets). The offline viewer also has more room for drawings and a compact comparison toolbar.
-- [Check a DXF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#inspect) or open `DXFCheck.html` offline. A compact table shows the units and object counts side by side.
-- Windows dialogs shorten long paths in the middle. The `--quiet` output keeps full paths.
+- Filter **Review** to find blank or repeated references within a sheet. Check assembly variants and quantities before ordering.
+- References and values stay text, including leading zeros. Hidden fields stay blank.
+- For a folder, run `SPlan8ToDXF.exe --xlsx -o out projects`. Drag and drop onto the EXE still produces DXF.
 
-[Verify the download or sign a local build](https://github.com/aleksandrgapeev824/splan2dxf/blob/v1.9.1/docs/SIGNING.md#english)
+Windows x64, unsigned EXE. SPL7 support is in beta. [Limits](https://github.com/aleksandrgapeev824/splan2dxf/blob/v1.10.0/docs/LIMITS.md#viewer) · [Verify the ZIP](https://github.com/aleksandrgapeev824/splan2dxf/blob/v1.10.0/docs/SIGNING.md#english)
 
-### Просмотр на телефоне и проверка DXF
+### Перечень элементов в Excel
 
-Распакуйте архив для Windows x64 и перетащите схему или папку на `SPlan8ToDXF.exe`. **EXE без цифровой подписи.** Поддержка SPL7 пока в бета-версии.
+Откройте [пример на трёх листах](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-excel/#sheets) или перетащите свою схему в автономный `SPlanViewer.html`. Под схемой нажмите **Excel · XLSX**. Для всех листов укажите `*` в поле «Листы». Введите `3,1`, чтобы получить шесть строк из примера.
 
-- Когда DXF готов, [конвертер](https://aleksandrgapeev824.github.io/splan2dxf/ru/) освобождает место для кнопки скачивания. Переключаться между инструментами можно в верхнем меню.
-- В [просмотрщике](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/#sheets) стало больше места для схемы. Панель сравнения компактнее и в автономной версии.
-- [Проверка DXF](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/#inspect) и автономный `DXFCheck.html` показывают единицы измерения и число объектов обоих файлов в одной таблице.
-- Диалоги Windows сокращают длинные пути посередине. Режим `--quiet` сохраняет пути целиком.
+- В столбце «Проверка» отфильтруйте пустые и повторяющиеся на одном листе обозначения. Перед закупкой сверьте варианты сборки и количество деталей.
+- Обозначения и номиналы сохраняются как текст, включая начальные нули. Скрытые поля остаются пустыми.
+- Для обработки папки запустите `SPlan8ToDXF.exe --xlsx -o out projects`. При перетаскивании на EXE по-прежнему создаётся DXF.
 
-[Как проверить загрузку или подписать свою сборку](https://github.com/aleksandrgapeev824/splan2dxf/blob/v1.9.1/docs/SIGNING.md#русский)
+Windows x64, EXE без цифровой подписи. Поддержка SPL7 пока в бета-версии. [Ограничения](https://github.com/aleksandrgapeev824/splan2dxf/blob/v1.10.0/docs/LIMITS.md#viewer) · [Проверка архива](https://github.com/aleksandrgapeev824/splan2dxf/blob/v1.10.0/docs/SIGNING.md#русский)

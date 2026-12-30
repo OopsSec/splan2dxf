@@ -20,7 +20,7 @@ import (
 )
 
 const title = "sPlan 7 / 8 → DXF"
-const version = "1.9.1"
+const version = "1.10.0"
 
 type result struct {
 	files        []string
@@ -120,15 +120,15 @@ func allSheetNumbers(count int) []int {
 	return numbers
 }
 
-// A ZIP has one output. DXF exports need the same available prefix for
-// all sheets. Return the next trial so concurrent retries stay bounded.
+// ZIP and XLSX have one output per project. DXF exports need a common
+// prefix for all sheets. Return the next trial to bound concurrent retries.
 func (l language) names(root, base, ext string, n, trial int, selected ...int) ([]string, int, error) {
 	if len(selected) == 0 {
 		selected = allSheetNumbers(n)
 	}
 	digits := max(3, len(fmt.Sprint(n)))
 	for ; trial < 10000; trial++ {
-		prefix := outputPrefix(base, trial, n)
+		prefix := outputPrefix(base, ext, trial, n)
 		files := make([]string, 0, len(selected))
 		for _, i := range selected {
 			suffix := ""
@@ -149,8 +149,11 @@ func (l language) names(root, base, ext string, n, trial int, selected ...int) (
 			return files, trial + 1, nil
 		}
 	}
-	if ext == ".zip" {
+	switch ext {
+	case ".zip":
 		return nil, trial, errors.New(l.tr(msgZipName))
+	case ".xlsx":
+		return nil, trial, errors.New(l.tr(msgXLSXName))
 	}
 	return nil, trial, errors.New(l.tr(msgNoName))
 }
@@ -280,6 +283,14 @@ func (l language) publishAll(queue []staged) (int, error) {
 	return len(saved), nil
 }
 
+type exportMode uint8
+
+const (
+	exportDXF exportMode = iota
+	exportZIP
+	exportXLSX
+)
+
 func convert(path, dir string) (result, error) {
 	return systemLanguage().convert(path, dir)
 }
@@ -287,14 +298,18 @@ func (l language) convert(path, dir string) (result, error) {
 	return l.export(path, dir, false, false)
 }
 func (l language) export(path, dir string, archive, libreCAD bool) (res result, err error) {
-	return l.exportEncoded(path, dir, archive, libreCAD, "auto", nil)
+	mode := exportDXF
+	if archive {
+		mode = exportZIP
+	}
+	return l.exportEncoded(path, dir, mode, libreCAD, "auto", nil)
 }
 
 func isDrawing(ext string) bool {
 	return strings.EqualFold(ext, ".spl8") || strings.EqualFold(ext, ".spl7")
 }
 
-func (l language) exportEncoded(path, dir string, archive, libreCAD bool, encoding string, selected []int) (res result, err error) {
+func (l language) exportEncoded(path, dir string, mode exportMode, libreCAD bool, encoding string, selected []int) (res result, err error) {
 	ext := filepath.Ext(path)
 	if strings.EqualFold(ext, ".spl") {
 		return res, errors.New(l.tr(msgLegacyFile))
@@ -320,6 +335,13 @@ func (l language) exportEncoded(path, dir string, archive, libreCAD bool, encodi
 			return res, fmt.Errorf(l.tr(msgSheetOutside), n, len(pages))
 		}
 	}
+	var workbook []byte
+	if mode == exportXLSX {
+		workbook, res.count, err = l.componentWorkbook(pages, selected)
+		if err != nil {
+			return result{}, err
+		}
+	}
 	if dir == "" {
 		dir = filepath.Dir(path)
 	}
@@ -335,8 +357,22 @@ func (l language) exportEncoded(path, dir string, archive, libreCAD bool, encodi
 		return res, fmt.Errorf(l.tr(msgNoWrite), err)
 	}
 	defer os.RemoveAll(tmp)
-	if archive {
+	switch mode {
+	case exportZIP:
 		return l.bundle(dir, tmp, base, pages, selected, libreCAD)
+	case exportXLSX:
+		file, e := stageFile(filepath.Join(tmp, "parts.tmp"), "", func(w io.Writer) error {
+			_, err := w.Write(workbook)
+			return err
+		})
+		if e != nil {
+			return result{}, fmt.Errorf(l.tr(msgSaveError), filepath.Join(dir, base+"_parts.xlsx"), e)
+		}
+		res.files, err = l.saveOutputs([]staged{file}, dir, base, ".xlsx", 1, nil)
+		if enc := pages[0].LegacyEncoding; enc != "" {
+			res.notes = map[string]int{fmt.Sprintf(l.tr(msgXLSXEncoding), enc): 1}
+		}
+		return res, err
 	}
 	bitmaps := map[string][]byte{}
 	res.notes = map[string]int{}
@@ -383,6 +419,32 @@ func (l language) exportEncoded(path, dir string, archive, libreCAD bool, encodi
 	res.bitmaps = len(bitmaps)
 	return res, nil
 }
+
+// Convert a copy of the selection to zero-based indices. The same CLI
+// selection is reused for every subsequent project in the batch.
+func (l language) componentWorkbook(pages []Sheet, selected []int) ([]byte, int, error) {
+	indices := make([]int, len(selected))
+	for i, n := range selected {
+		indices[i] = n - 1
+	}
+	lang := "en"
+	if l == russian {
+		lang = "ru"
+	}
+	b, rows, err := partsXLSX(pages, indices, lang)
+	switch {
+	case errors.Is(err, errPartsXLSXLimit):
+		return nil, 0, errors.New(l.tr(msgXLSXLimit))
+	case errors.Is(err, errPartsXLSXCell):
+		return nil, 0, errors.New(l.tr(msgXLSXCell))
+	case err != nil:
+		return nil, 0, err
+	case rows == 0:
+		return nil, 0, errors.New(l.tr(msgXLSXEmpty))
+	}
+	return b, rows, nil
+}
+
 func (l language) expand(paths []string) ([]string, []string) {
 	var list, problems []string
 	seen := map[string][]string{}
@@ -530,6 +592,7 @@ func runWithStreams(args []string, stdout, stderr io.Writer) int {
 	encoding := opts.String("encoding", "auto", l.tr(msgEncoding))
 	libreCAD := opts.Bool("librecad", false, l.tr(msgLibreCAD))
 	archive := opts.Bool("zip", false, l.tr(msgZipFlag))
+	xlsx := opts.Bool("xlsx", false, l.tr(msgXLSXFlag))
 	ver := opts.Bool("version", false, l.tr(msgVersionFlag))
 	requested := opts.String("lang", "auto", l.tr(msgLangFlag))
 	help := opts.Bool("help", false, l.tr(msgHelpFlag))
@@ -542,7 +605,11 @@ func runWithStreams(args []string, stdout, stderr io.Writer) int {
 				fmt.Fprintln(stdout, s)
 			}
 		} else {
-			l.notify(title, s, bad)
+			caption := title
+			if *xlsx && !*ver {
+				caption = "sPlan 7 / 8 → XLSX"
+			}
+			l.notify(caption, s, bad)
 		}
 	}
 	parseErr := opts.Parse(optionArgs(args))
@@ -576,6 +643,16 @@ func runWithStreams(args []string, stdout, stderr io.Writer) int {
 	if *encoding != "auto" && *encoding != "1251" && *encoding != "1252" {
 		message(l.tr(msgBadEncoding), true)
 		return 2
+	}
+	mode := exportDXF
+	switch {
+	case *xlsx && (*archive || *libreCAD):
+		message(l.tr(msgXLSXConflict), true)
+		return 2
+	case *xlsx:
+		mode = exportXLSX
+	case *archive:
+		mode = exportZIP
 	}
 	var selected []int
 	if sheetSpec != "" {
@@ -638,7 +715,7 @@ func runWithStreams(args []string, stdout, stderr io.Writer) int {
 	warn := map[string]int{}
 	nimg, nfiles, total, labels := 0, 0, 0, 0
 	for _, file := range files {
-		r, e := l.exportEncoded(file, dest, *archive, *libreCAD, *encoding, selected)
+		r, e := l.exportEncoded(file, dest, mode, *libreCAD, *encoding, selected)
 		if e != nil {
 			label := filepath.Base(file)
 			if *quiet {
@@ -657,14 +734,16 @@ func runWithStreams(args []string, stdout, stderr io.Writer) int {
 		}
 	}
 	var parts []string
-	if *archive && len(created) > 0 {
+	if *xlsx && len(created) > 0 {
+		parts = append(parts, fmt.Sprintf(l.tr(msgXLSXSaved), len(created), total)+list(created, 5))
+	} else if *archive && len(created) > 0 {
 		parts = append(parts, fmt.Sprintf(l.tr(msgZipSaved), len(created))+list(created, 5))
 	} else if len(created) == 1 {
 		parts = append(parts, l.tr(msgSaved)+list(created, 1))
 	} else if len(created) > 1 {
 		parts = append(parts, fmt.Sprintf(l.tr(msgBatchSummary), nfiles, len(created))+list(created, 5))
 	}
-	if len(created) > 0 {
+	if len(created) > 0 && !*xlsx {
 		parts = append(parts, fmt.Sprintf(l.tr(msgCounts), total, labels))
 	}
 	if nimg > 0 && !*archive {
@@ -676,7 +755,11 @@ func runWithStreams(args []string, stdout, stderr io.Writer) int {
 			lines = append(lines, fmt.Sprintf("%s (%d)", why, n))
 		}
 		sort.Strings(lines)
-		parts = append(parts, l.tr(msgReview)+list(lines, 5))
+		if *xlsx {
+			parts = append(parts, list(lines, 5))
+		} else {
+			parts = append(parts, l.tr(msgReview)+list(lines, 5))
+		}
 	}
 	if len(problems) > 0 {
 		parts = append(parts, l.tr(msgProblems)+list(problems, 4))

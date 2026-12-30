@@ -39,6 +39,7 @@
     note.textContent = copy.dataset.manual;
   }
   selectPublicLink(location.hash);
+  const parts = !!document.querySelector(".parts-hero");
   const review = !!document.querySelector(".review-hero");
   window.addEventListener("hashchange", () => {
     selectPublicLink(location.hash);
@@ -46,7 +47,7 @@
     const button = {"#compare":"compare-demo", "#demo":"sample-sheet", "#sheets":"variants", "#a4":"indicator"}[location.hash];
     if (selected && button) byId(button)?.click();
   });
-  const buttons = { "compare-demo": "#compare", variants: "#sheets", indicator: "#a4", "sample-sheet": "#demo", demo: review ? "#compare" : "#demo" };
+  const buttons = { "compare-demo": "#compare", variants: "#sheets", indicator: "#a4", "sample-sheet": "#demo", demo: review ? "#compare" : parts ? "#sheets" : "#demo" };
   for (const [id, hash] of Object.entries(buttons)) {
     byId(id)?.addEventListener("click", () => selectPublicLink(hash));
   }
@@ -80,6 +81,7 @@
   // The converter supplies a basic canonical-link handler. Replace it once
   // the deferred scripts have loaded and the destination picker is ready.
   document.addEventListener("DOMContentLoaded", () => {
+    if (parts) byId("demo").onclick = () => byId("variants").click();
     if (review) byId("demo").onclick = () => byId("compare-demo").click();
     copy.onclick = async () => {
       const url = destinations[target.selectedIndex];

@@ -16,7 +16,7 @@
 
 splan2dxf открывает `.spl8` и `.spl7` (бета) на вашем устройстве и сохраняет редактируемый DXF.
 
-[Открыть схему](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/) · [В DXF](https://aleksandrgapeev824.github.io/splan2dxf/ru/) · [Выбрать листы для CSV и DXF](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/#sheets) · [Проверить DXF](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/#inspect)
+[Открыть схему](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/) · [В DXF](https://aleksandrgapeev824.github.io/splan2dxf/ru/) · [Перечень элементов в Excel](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-excel/#sheets) · [Выбрать листы для CSV и DXF](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/#sheets) · [Проверить DXF](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/#inspect)
 
 [Практикум](PRACTICE.md#русский) · [Карточка с QR-кодом](https://aleksandrgapeev824.github.io/splan2dxf/splan2dxf-ru.png) · [Оригинал для печати на A5](splan2dxf-ru.svg)
 
@@ -34,7 +34,7 @@ splan2dxf открывает `.spl8` и `.spl7` (бета) на вашем ус�
 
 splan2dxf opens `.spl8` and `.spl7` (beta) on your device and exports editable DXF.
 
-[Viewer](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/) · [Convert to DXF](https://aleksandrgapeev824.github.io/splan2dxf/) · [Select sheets for CSV and DXF](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#sheets) · [Check DXF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#inspect) · [Quick lab](PRACTICE.md#english)
+[Viewer](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/) · [Convert to DXF](https://aleksandrgapeev824.github.io/splan2dxf/) · [Parts list in Excel](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-excel/#sheets) · [Select sheets for CSV and DXF](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#sheets) · [Check DXF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#inspect) · [Quick lab](PRACTICE.md#english)
 
 ## Deutsch
 
@@ -50,7 +50,7 @@ splan2dxf opens `.spl8` and `.spl7` (beta) on your device and exports editable D
 
 splan2dxf öffnet `.spl8` und `.spl7` (Beta) lokal auf Ihrem Gerät und exportiert bearbeitbare DXF-Dateien.
 
-[Schaltplan öffnen](https://aleksandrgapeev824.github.io/splan2dxf/de/spl8-oeffnen/) · [In DXF umwandeln](https://aleksandrgapeev824.github.io/splan2dxf/de/) · [Blätter für CSV und DXF auswählen](https://aleksandrgapeev824.github.io/splan2dxf/de/spl8-oeffnen/#sheets) · [DXF prüfen](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-in-dxf/#inspect) · [Kurzübung](PRACTICE.md#deutsch)
+[Schaltplan öffnen](https://aleksandrgapeev824.github.io/splan2dxf/de/spl8-oeffnen/) · [In DXF umwandeln](https://aleksandrgapeev824.github.io/splan2dxf/de/) · [Stückliste in Excel](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-stueckliste/#sheets) · [Blätter für CSV und DXF auswählen](https://aleksandrgapeev824.github.io/splan2dxf/de/spl8-oeffnen/#sheets) · [DXF prüfen](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-in-dxf/#inspect) · [Kurzübung](PRACTICE.md#deutsch)
 
 ## DXF · Проверка · Quick check · Prüfung
 

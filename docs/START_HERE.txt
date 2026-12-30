@@ -13,9 +13,10 @@ English  •  Русский ниже
    Drop the second onto the window. Use A and B to inspect the originals.
    To browse a folder, click Open folder and choose a drawing from the list.
    Folder selection depends on browser support.
-   Enter 3,1 in Sheets to export sheets 3 and 1 as DXF, CSV or PDF.
+   Enter 3,1 in Sheets to export sheets 3 and 1 as DXF, XLSX, CSV or PDF.
    Leave it blank for the current sheet or enter * for all sheets.
-   CSV keeps repeated components. Check blanks and duplicates before ordering.
+   Click Excel · XLSX and filter Review for blank or repeated references.
+   To export a folder, run SPlan8ToDXF.exe --xlsx -o out projects
 3. To convert directly, drop a file onto SPlan8ToDXF.exe, or double-click the program
    and select one or more drawings. You can also drop a folder.
 4. Open the DXF next to your input. Existing files are kept.
@@ -65,8 +66,10 @@ Export guide: https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/
    Для просмотра каталога нажмите «Открыть папку» и выберите чертёж
    из списка. Выбор папки доступен в поддерживающих его браузерах.
    В поле «Листы» введите 3,1 для выгрузки третьего и первого листов
-   в DXF, CSV или PDF. Пустое поле означает текущий лист, * выбирает все.
-   Перед закупкой проверьте пропуски и повторные обозначения в CSV.
+   в DXF, XLSX, CSV или PDF. Пустое поле означает текущий лист, * выбирает все.
+   Нажмите «Excel · XLSX». Столбец «Проверка» покажет пропуски и повторы
+   обозначений на одном листе. Для выгрузки папки с проектами используйте
+   SPlan8ToDXF.exe --xlsx -o out projects
 3. Для конвертации перетащите файл на SPlan8ToDXF.exe или запустите его
    двойным щелчком и выберите чертежи. Можно перетащить целую папку.
 4. Откройте DXF рядом с исходником. При повторном запуске к имени добавится
