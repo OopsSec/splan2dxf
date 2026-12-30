@@ -136,11 +136,16 @@ func webConvert(l language, data []byte, libreCAD bool, encoding string, request
 		case "listing":
 			// The preview and download must refer to exactly the same rows.
 			var detail, counts [][]string
-			detail, counts, err = componentTables(sheets, indices, partsLang)
+			extra := make(map[int][]string)
+			detail, counts, err = componentTables(sheets, indices, partsLang, extra)
 			if err == nil && len(detail) > 1 {
 				rows = len(detail) - 1
 				table, err = encodePartsWorkbook(detail, counts, partsLang)
 				if err == nil {
+					// Append secondary reasons to the preview only, after writing XLSX.
+					for i, reasons := range extra {
+						counts[i] = append(counts[i], reasons...)
+					}
 					encoder := json.NewEncoder(&preview)
 					encoder.SetEscapeHTML(false)
 					err = encoder.Encode(counts[1:])

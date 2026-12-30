@@ -177,8 +177,12 @@
           <div class="count-queries">
             <input id="count-find" type="search" aria-label="{table_search}" placeholder="{table_search}" maxlength="120" autocomplete="off" spellcheck="false">
             <label><input type="checkbox" id="count-flag"> {only_review}</label>
+            <select id="count-reason" aria-label="{review_reason}" aria-describedby="count-reason-note" hidden>
+              <option value="">{all_reasons}</option>
+            </select>
             <button type="button" id="count-reset" hidden>{table_reset}</button>
           </div>
+          <p id="count-reason-note" hidden>{reason_note}</p>
           <p id="count-filter-note" hidden>{table_filter_note}</p>
           <div id="count-scroll" role="region" aria-label="{table_title}" tabindex="0">
             <table>

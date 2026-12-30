@@ -134,9 +134,9 @@ The workspace check runs offline at 320, 390 and 1366 px. It checks zoom, keyboa
 
 Для проверки автономной сборки передайте путь к HTML-файлу в `verification/workspace.py`. Тест сверяет положение чертежа при смене масштаба, работу клавиш, линейки и выбор листов для печати.
 
-The XLSX check opens the site and the offline viewer in all three languages. It reads the exported workbook to check sheet order, duplicate references, hidden values and literal text.
+The XLSX check opens the site and the offline viewer in all three languages. It checks sheet order, duplicate references, hidden values and literal text. A row with three warnings must count once. Searching for DNP under duplicate references leaves one visible row and all six records in both XLSX and CSV. Switching sheets clears the filter even if the same warning appears on both sheets.
 
-Тест XLSX открывает сайт и автономный просмотрщик на трёх языках. В выгруженной книге он проверяет порядок листов, повторные обозначения, скрытые значения и текстовые поля.
+Тест XLSX открывает сайт и автономный просмотрщик на трёх языках. Он проверяет порядок листов, повторные обозначения, скрытые значения и текстовые поля. Строка с тремя замечаниями должна учитываться один раз. При поиске DNP среди повторов видна одна строка, а в XLSX и CSV остаются все шесть записей. При смене листа фильтр сбрасывается, даже если на обоих листах есть одинаковое замечание.
 
 The comparison and folder checks exercise a single copied HTML file offline. They cover preserving A after an invalid B, object multiplicity, page count, drawing order, code pages, PDF and filtered navigation across result pages. The Node smoke test separately verifies the matcher against WebAssembly output.
 

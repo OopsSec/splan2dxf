@@ -41,6 +41,7 @@
 #count-issues {color:#924c03}
 #count-find {min-width:0;width:100%;max-width:22rem;min-height:44px;border:1px solid #99b5ba;border-radius:6px;padding:.35rem .55rem;font:inherit;font-size:1rem}
 .count-queries label {display:flex;align-items:center;gap:.36rem;min-height:44px;cursor:pointer}
+#drawing #count-reason {min-width:0;max-width:100%;font:inherit}
 #drawing #count-reset {border:0;padding:0;font-size:.87rem}
 #parts-panel p {margin:.55rem 0;font-size:.84rem}
 #count-scroll {margin-top:.55rem;overflow:auto;max-height:min(48dvh,30rem);border:1px solid var(--line);border-radius:6px}
@@ -53,7 +54,6 @@
 #count-scroll :is(th,td):is(:first-child,:nth-child(4)) {text-align:center;font-variant-numeric:tabular-nums}
 #count-scroll tr:nth-child(even) {background:#f4f8fa}
 #count-scroll .check td:last-child {color:#803500;background:#fff0d4;font-size:.85rem}
-#count-scroll small {display:none}
 #drawing #count-body button {border:0;text-decoration:underline;width:100%}
 #drawing #count-body button:focus-visible {outline-offset:-3px}
 #count-nav {justify-content:center;margin-top:.52rem}
@@ -76,15 +76,18 @@
   .count-stats {gap:.15rem .62rem;font-size:.8rem;padding:.25rem 0 .48rem}
   #count-find {max-width:none}
   .count-queries {gap:0 .65rem;font-size:.83rem}
+  #drawing #count-reason {flex:1 1 auto}
   #count-scroll {margin-top:.05rem;max-height:45dvh}
   #count-scroll table {font-size:.83rem}
-  #count-scroll th {font-size:.77rem;padding:.43rem .12rem;overflow-wrap:anywhere}
-  #count-scroll th:first-child {width:2.72rem}
-  #count-scroll th:nth-child(4) {width:3.25rem}
-  #count-scroll td {padding:.26rem .18rem}
-  #count-scroll small {display:block;color:#803500;margin-top:.22rem;font-size:.74rem}
-  #count-scroll .check td:nth-child(2) {background:#fff0d4}
-  #count-scroll tr > :last-child {display:none}
+  #count-scroll :is(table,thead,tbody) {display:block}
+  #count-scroll thead {position:sticky;top:0;z-index:1}
+  #count-scroll tr {display:grid;grid-template-columns:2.72rem minmax(0,1.15fr) minmax(0,1fr) 3.25rem}
+  #count-scroll th {position:static;font-size:.77rem;padding:.43rem .1rem;overflow-wrap:anywhere}
+  #count-scroll th:is(:first-child,:nth-child(4)) {width:auto}
+  #count-scroll td {padding:.26rem .18rem;align-content:center}
+  #count-scroll th:last-child {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #count-scroll td:last-child:empty {display:none}
+  #count-scroll .check td:last-child {grid-column:1/-1;font-size:.78rem;padding:.32rem .5rem}
   #parts-panel .count-help {font-size:.78rem}
   #count-nav {gap:.4rem}
   #drawing #count-nav button {font-size:.82rem}
