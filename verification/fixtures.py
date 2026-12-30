@@ -50,14 +50,14 @@ def legacy7(name, caption):
     return legacy7_project((name, caption))
 
 
-def legacy7_project(*sheets):
-    """SPLAN70 sheets, each described by (name, caption)."""
+def legacy7_project(*sheets, encoding="cp1251"):
+    """SPLAN70 sheets with (name, caption) pairs in one Windows code page."""
     def string7(value):
-        data = value.encode("cp1251")
+        data = value.encode(encoding)
         return integer(len(data)) + bytes([len(data)]) + data
 
     def sheet(name, caption):
-        title = name.encode("cp1251")
+        title = name.encode(encoding)
         assert len(title) <= 30
         header = (bytes([len(title)]) + title.ljust(30, b"\xec") + integer(210) + integer(297)
                   + b"\x05\x00" + integer(10) + bytes(12) + integer(0))
