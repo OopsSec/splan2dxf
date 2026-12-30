@@ -1,13 +1,13 @@
 {
     "$schema": "https://raw.githubusercontent.com/ScoopInstaller/Scoop/master/schema.json",
-    "version": "1.9.0",
+    "version": "1.9.1",
     "description": "Offline viewer and editable DXF export for sPlan 8 and supported sPlan 7 schematics.",
     "homepage": "https://github.com/aleksandrgapeev824/splan2dxf",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/aleksandrgapeev824/splan2dxf/releases/download/v1.9.0/SPlan8ToDXF_Win64.zip",
-            "hash": "be7a94f098f70b92fc714b3c189c2464eda24737b2d513a1c20cddc9ac767de0"
+            "url": "https://github.com/aleksandrgapeev824/splan2dxf/releases/download/v1.9.1/SPlan8ToDXF_Win64.zip",
+            "hash": "aed1e8302e564c7b1a27ae9c65b10fcab73355d80429063199491aee3a1c8e61"
         }
     },
     "bin": [
