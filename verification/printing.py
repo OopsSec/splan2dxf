@@ -6,10 +6,10 @@ import re
 from playwright.sync_api import expect, sync_playwright
 
 from fixtures import line, page, project
+from terminal_spacing import MM, check_spacing
 from viewer import open_file, pdf
 
 
-MM = 25.4 / 72
 VIEWER = Path(__file__).resolve().parents[1] / "build/pages/SPlanViewer.html"
 
 
@@ -32,13 +32,7 @@ def check_terminals(tab, scale):
         sheet = doc[0]
         check_size(sheet, 210, 297)
         assert not sheet.get_images()
-        paths = [p["rect"] for p in sheet.get_drawings() if p["type"] == "s"]
-        circles = [r for r in paths if abs(r.width * MM - 3 * scale) < .02
-                   and abs(r.height * MM - 3 * scale) < .02]
-        assert len(circles) == 2, circles
-        pitch = abs(circles[1].y0 - circles[0].y0) * MM
-        assert abs(pitch - 102 * scale) < .1, (pitch, 102 * scale)
-        return pitch
+        return check_spacing([p for p in sheet.get_drawings() if p["type"] == "s"], scale)
 
 
 def check_indicator(tab):

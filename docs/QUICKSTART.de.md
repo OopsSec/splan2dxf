@@ -4,7 +4,7 @@
 
 **[Blätter auswählen](PRACTICE.md#deutsch)** · Klicken Sie auf **Blätter wählen**, dann auf **Leeren**. Markieren Sie die Blätter in der gewünschten Reihenfolge und klicken Sie auf **Übernehmen**. Die Auswahl gilt für DXF, Excel, CSV und PDF. Mit `DXFCheck.html` können Sie Einheiten und Objektzahlen zweier Text-DXF-Dateien offline vergleichen.
 
-**[Stückliste als Excel oder CSV](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-stueckliste/)** · Klicken Sie im Viewer auf **Stückliste**. Über die Blattnummer gelangen Sie zum Schaltplan. Die Suche ändert nur die Vorschau. Das Excel-Tabellenblatt **Bauteile** und die CSV-Datei enthalten alle Einträge der gewählten Blätter. Unter **Anzahl** sind Bauteile mit gleichem Buchstabenpräfix und identischem Wert pro Blatt zusammengefasst. Prüfen Sie leere Mengenfelder, Gehäuse und Bestückungsvarianten vor der Bestellung.
+**[Stückliste als Excel oder CSV](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-stueckliste/)** · Klicken Sie im Viewer auf **Stückliste**. Klicken Sie im [Beispiel](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-stueckliste/#sheets) auf R1 von Blatt 2. Der Viewer markiert R1 über dem Widerstand mit 470 Ω. Mit **Stückliste** kehren Sie zur Zeile zurück. Über die Blattnummer sehen Sie den ganzen Schaltplan. Die Suche ändert nur die Vorschau. Das Excel-Tabellenblatt **Bauteile** und die CSV-Datei enthalten alle Einträge der gewählten Blätter. Unter **Anzahl** sind Bauteile mit gleichem Buchstabenpräfix und identischem Wert pro Blatt zusammengefasst. Prüfen Sie leere Mengenfelder, Gehäuse und Bestückungsvarianten vor der Bestellung.
 
 **[Zwei Versionen vergleichen](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-vergleichen/#compare)** · Öffnen Sie die erste Zeichnung, wählen Sie **Vergleichen** und ziehen Sie die zweite Datei ins Fenster. Die Pfeile springen zu entfernten und hinzugefügten Objekten. Mit A und B sehen Sie die Originalansichten. Der PDF-Bericht ist nicht maßstäblich. Mit **Ordner öffnen** können Sie in unterstützten Browsern nach Dateinamen und Unterordnern suchen.
 
@@ -17,6 +17,8 @@ Sie möchten eine Zeichnung nur ansehen? [SPL7 oder SPL8 im Browser öffnen](htt
 [Unterrichtsmaterial](SHARE.md#deutsch) · [Text im PDF suchen](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-als-pdf/#search)
 
 ## Windows-Version herunterladen und prüfen
+
+Wer Scoop verwendet, kann das [Paket aus dem Projekt-Repository installieren](SCOOP.md#english).
 
 1. Laden Sie [SPlan8ToDXF_Win64.zip](https://github.com/aleksandrgapeev824/splan2dxf/releases/latest/download/SPlan8ToDXF_Win64.zip) und [SHA256SUMS.txt](https://github.com/aleksandrgapeev824/splan2dxf/releases/latest/download/SHA256SUMS.txt) aus derselben Veröffentlichung herunter. Die EXE für Windows x64 ist **nicht digital signiert**.
 2. Öffnen Sie PowerShell im Downloadordner und berechnen Sie die Prüfsumme.

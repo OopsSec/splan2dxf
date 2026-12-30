@@ -6,7 +6,7 @@
 
 ### Install
 
-For a manual installation, see [Quick start](../README.md#quick-start). If you already use [Scoop](https://scoop.sh/) and have Git installed, run these commands in PowerShell. The first command adds this project's repository as a package source. The second installs the version pinned in [the manifest](../bucket/splan2dxf.json).
+For the portable ZIP, see [Quick start](../README.md#quick-start). If you already use [Scoop](https://scoop.sh/) and have Git installed, run these commands in PowerShell. The first command adds this project's repository as a package source. The second installs the version pinned in [the manifest](../bucket/splan2dxf.json).
 
 ```powershell
 scoop bucket add splan2dxf https://github.com/aleksandrgapeev824/splan2dxf.git
@@ -29,7 +29,7 @@ The Windows executable is unsigned. Scoop checks the archive against the SHA-256
 
 ### Установка
 
-Установка вручную описана в разделе [«Быстрый старт»](../README.ru.md#быстрый-старт). Если у вас уже установлены [Scoop](https://scoop.sh/) и Git, выполните команды в PowerShell. Первая добавляет репозиторий проекта как источник пакетов. Вторая устанавливает версию из [манифеста](../bucket/splan2dxf.json).
+Запуск из ZIP описан в разделе [«Быстрый старт»](../README.ru.md#быстрый-старт). Если у вас уже установлены [Scoop](https://scoop.sh/) и Git, выполните команды в PowerShell. Первая добавляет репозиторий проекта как источник пакетов. Вторая устанавливает версию из [манифеста](../bucket/splan2dxf.json).
 
 ```powershell
 scoop bucket add splan2dxf https://github.com/aleksandrgapeev824/splan2dxf.git

@@ -8,6 +8,8 @@ const root = new URL("../build/pages/", import.meta.url);
 const read = name => readFileSync(new URL(name, root));
 const base = "https://aleksandrgapeev824.github.io/splan2dxf/";
 const routes = { en: "", ru: "ru/", de: "de/" };
+const partsCard = read("parts-card.png");
+assert.deepEqual([partsCard.readUInt32BE(16), partsCard.readUInt32BE(20)], [1200, 630]);
 const sitemap = read("sitemap.xml").toString();
 const entries = sitemap.match(/<url>[\s\S]*?<\/url>/g) ?? [];
 assert.equal(entries.length, 18);
@@ -46,6 +48,8 @@ for (const [lang, path] of Object.entries(routes)) {
   assert.ok(view.includes(papers[lang] + '"') && page.includes(papers[lang] + '"'));
   const table = read(parts[lang] + "index.html").toString();
   assert.ok(table.includes('rel="canonical" href="' + base + parts[lang] + '"'));
+  assert.ok(table.includes('property="og:image" content="' + base + 'parts-card.png"'));
+  assert.ok(page.includes('value="' + base + parts[lang] + '#sheets"'));
   assert.ok(table.includes('id="variants"') && table.includes('data-viewer="auto"'));
   assert.ok(page.includes(parts[lang] + '"') && view.includes(parts[lang] + '"'));
   const review = read(reviews[lang] + "index.html").toString();
@@ -201,6 +205,10 @@ checkResult(variations, "zip", 3);
 for (const [i, value] of ["330", "470", "680"].entries()) {
   assert.equal(variations.previews[i].name, "R1 · " + value + " Ω");
   assert.ok(variations.previews[i].svg.includes(value + " Ω"));
+  const refs = JSON.parse(variations.previews[i].references);
+  const labels = [...variations.previews[i].svg.matchAll(/<text [^>]*>(.*?)<\/text>/g)];
+  assert.deepEqual(Object.keys(refs).sort(), ["R1", "S1", "VD1"]);
+  for (const [name, index] of Object.entries(refs)) assert.equal(labels[index][1], name);
 }
 const single = convert(input, "en");
 checkResult(single, "dxf", 1);

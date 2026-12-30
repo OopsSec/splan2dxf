@@ -280,6 +280,53 @@ def verify_workbook(exe, root):
     check(rows[0][2] == rows[1][2] == "=1+1" and not flagged[2][2], "Changed text or hidden value")
 
 
+def verify_cad_samples(exe, root):
+    """Replay the geometry from the two Core Console reports in an independent DXF reader."""
+    examples = Path(__file__).resolve().parents[1] / "examples"
+    out = root / "cad"
+    subprocess.run([exe, "--quiet", "-o", out, examples / "demo.spl8", examples / "indicator.spl8"],
+                   cwd=root, check=True, timeout=30, stdout=subprocess.DEVNULL)
+    demo = ezdxf.readfile(out / "demo.dxf")
+    model = demo.modelspace()
+    check(demo.units == 4 and len(model) == 26 and len(model.query("TEXT")) == 8
+          and len(demo.groups) == 3, "Unexpected demo inventory")
+    near((demo.entitydb["104"].dxf.center.distance(demo.entitydb["105"].dxf.center),), (34,))
+
+    # Save and reopen a working copy. A GROUP moves the symbol, not its wires.
+    resistor = demo.groups.get("GROUP_0008E5")
+    check({e.dxf.handle for e in resistor} == {"10F", "110", "111", "112"}, "R1 group changed")
+    value = demo.entitydb["112"]
+    check(value.dxf.text == "330 Ω", "Unexpected R1 value")
+    before = value.dxf.insert
+    value.dxf.text = "220 Ω"
+    for entity in resistor:
+        entity.translate(5, 0, 0)
+    moved = out / "moved.dxf"
+    demo.saveas(moved)
+    demo = ezdxf.readfile(moved)
+    value = demo.entitydb["112"]
+    check(value.dxf.text == "220 Ω", "R1 edit lost after reopening")
+    near(value.dxf.insert, before + (5, 0, 0))
+    wire_end = demo.entitydb["101"].dxf.end
+    left = min(x for x, _ in demo.entitydb["110"].vertices())
+    near(wire_end, (74, 54, 0))
+    near((left, left - wire_end.x), (79, 5))
+
+    a4 = ezdxf.readfile(out / "indicator.dxf")
+    model = a4.modelspace()
+    check(a4.units == 4 and len(model) == 162 and len(a4.groups) == 11, "Unexpected A4 inventory")
+    near(a4.header["$LIMMAX"], (210, 297))
+    terminals = {c.dxf.handle: c.dxf.center for c in model.query("CIRCLE")}
+    near(terminals["164"], (36, 255, 0))
+    near(terminals["168"], (36, 153, 0))
+    near((terminals["164"].distance(terminals["168"]),), (102,))
+    labels = [e.dxf.text for e in model.query("TEXT")]
+    svg = ET.parse(examples / "indicator.svg")
+    check(len(labels) == 66 and labels == [n.text for n in svg.findall(".//{*}text")],
+          "A4 labels differ from the reference SVG")
+    print("PASS  DXF terminals 34 and 102 mm, R1 gap 5 mm, A4 groups and 66 SVG labels")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("converter", type=Path)
@@ -356,6 +403,7 @@ def main():
                 check(picture.image_def.dxf.filename == image.name, "Broken archive reference")
         check(archive_src.read_bytes() == payload, "Changed ZIP input")
         verify_workbook(exe, root)
+        verify_cad_samples(exe, root)
         for name, data in bad.items():
             folder = root / name
             folder.mkdir()

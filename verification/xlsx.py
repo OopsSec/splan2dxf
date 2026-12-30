@@ -1,6 +1,7 @@
 """Export workbooks in Chromium from the generated website and standalone viewer."""
 import argparse
 from contextlib import contextmanager
+import csv
 import functools
 import http.server
 import io
@@ -14,11 +15,11 @@ import ezdxf
 from playwright.sync_api import expect, sync_playwright
 
 from dxf_regression import check_reference
-from fixtures import line, page, part, project, text
+from fixtures import BOX, label, line, page, part, points, project, text
 from viewer import Local, open_file
 
 
-def workbook(tab):
+def workbook(tab, expected_reviews=None):
     with tab.expect_download() as result:
         tab.click("#save-xlsx")
     assert result.value.suggested_filename.endswith(".xlsx")
@@ -30,6 +31,8 @@ def workbook(tab):
     groups = counts.findall("{*}sheetData/{*}row")[1:]
     assert sum(int(r.find("{*}c[4]/{*}v").text) if r.find("{*}c[4]/{*}v") is not None
                else 1 for r in groups) == len(sheet.findall("{*}sheetData/{*}row")) - 1
+    if expected_reviews is not None:
+        assert ["".join(row.findall("{*}c")[5].itertext()) for row in groups] == expected_reviews
     assert sheet.find(".//{*}f") is None
     rows = []
     for row in sheet.findall("{*}sheetData/{*}row"):
@@ -124,14 +127,109 @@ def check_downloads(tab, query="R1"):
         for number, rating in [("3", "680 Ω"), ("1", "330 Ω")]
         for ref, value in [("S1", "Ключ"), ("R1", rating), ("VD1", "Красный")]
     ], rows
-    tab.locator("#count-body tr button").first.click()
+    references = tab.locator("#count-body td:nth-child(2) button")
+    expect(references).to_have_text(["R1", "R1"])
+    references.first.click()
     expect(tab.locator("#sheet")).to_have_value("2")
     expect(tab.locator("#print-range")).to_have_value("3,1")
+    expect(tab.locator("#match")).to_have_text("1 / 1")
     check_archive(tab)
     tab.click("#parts-toggle")
     expect(tab.locator("#count-body tr")).to_have_count(2)
+    expect(references.first).to_be_focused()
+    expect(tab.locator("#count-find")).to_have_value(query)
     tab.click("#count-reset")
     expect(tab.locator("#count-body tr")).to_have_count(6)
+
+
+def check_reasons(tab, lang):
+    # A numeric duplicate with DNP has three warnings but contributes to just one filter.
+    duplicate, unusual, missing, hidden, uncertain = {
+        "en": ("Duplicate reference", "Check reference", "Missing value", "Hidden fields", "Check value"),
+        "de": ("Kennzeichen doppelt", "Kennzeichen prüfen", "Wert fehlt", "Ausgeblendete Felder", "Wert prüfen"),
+        "ru": ("Повтор обозначения", "Уточните обозначение", "Нет значения", "Скрытые поля", "Уточните значение"),
+    }[lang]
+
+    def item(ref, value, visible=True):
+        return part(visible).replace(text("K8"), text(ref)).replace(text("24 В"), text(value))
+
+    first = page(item("0008", "DNP"), item("0008", "TBD"), item("0099", ""), item("V1", ""),
+                 item("SECRET1", "SECRET2", False), part())
+    second = page(item("K2", "12 V"), part(visible=False))
+    open_file(tab, project(first, second, page(item("K3", "15 V"))))
+    if not tab.locator("#parts-panel").is_visible():
+        tab.click("#parts-toggle")
+    tab.fill("#print-range", "1")
+    expect(tab.locator("#count-total")).to_have_text("6")
+    expect(tab.locator("#count-good")).to_have_text("1")
+    expect(tab.locator("#count-issues")).to_have_text("5")
+    reason = tab.locator("#count-reason")
+    expect(reason).to_be_visible()
+    options = reason.locator("option").evaluate_all("opts => opts.filter(o => o.value).map(o => [o.value, o.text])")
+    assert sorted(options) == sorted([[name, f"{name} ({n})"] for name, n in
+                                     [(duplicate, 2), (unusual, 1), (missing, 1), (hidden, 1)]]), options
+    assert "SECRET" not in tab.locator("#count-view").text_content()
+    expect(tab.locator("#count-reason-note")).to_be_visible()
+    visible_warning = tab.locator("#count-body td:last-child:visible")
+    reason.select_option(unusual)
+    expect(tab.locator("#count-flag")).to_be_checked()
+    expect(tab.locator("#count-body tr")).to_have_count(1)
+    expect(tab.locator("#count-body tr")).to_contain_text("0099")
+    expect(visible_warning).to_have_text(unusual + " · " + missing)
+    reason.select_option(duplicate)
+    expect(tab.locator("#count-body tr")).to_have_count(2)
+    tab.fill("#count-find", "dnp")
+    expect(tab.locator("#count-body tr")).to_have_count(1)
+    expect(tab.locator("#count-body td:nth-child(3)")).to_have_text("DNP")
+    expect(visible_warning).to_have_text(" · ".join([duplicate, unusual, uncertain]))
+    expect(tab.locator("#count-filter-note")).to_be_visible()
+    assert tab.locator("#drawing").evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+    if tab.viewport_size["width"] <= 650:
+        assert visible_warning.evaluate("el => el.offsetWidth >= el.parentElement.clientWidth - 1")
+        assert tab.locator("#count-scroll").evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+    # Inspecting the drawing and returning to the same selection preserves both filters.
+    expect(tab.locator("#count-body td:nth-child(2) button")).to_have_count(0)
+    tab.click("#count-body td:first-child button")
+    expect(tab.locator("#parts-panel")).to_be_hidden()
+    tab.click("#parts-toggle")
+    expect(visible_warning).to_be_visible()
+    expect(reason).to_have_value(duplicate)
+    expect(tab.locator("#count-find")).to_have_value("dnp")
+    expect(tab.locator("#count-body tr")).to_have_count(1)
+
+    # Both exports include the six records on sheet 1 only, without hidden data.
+    _, rows = workbook(tab, [duplicate, duplicate, unusual, missing, hidden, ""])
+    assert [r[2:4] for r in rows] == [["0008", "DNP"], ["0008", "TBD"], ["0099", ""], ["V1", ""],
+                                      ["", ""], ["K8", "24 В"]], rows
+    assert all("SECRET" not in cell for row in rows for cell in row)
+    with tab.expect_download() as result:
+        tab.click("#save-parts")
+    with result.value.path().open(encoding="utf-8-sig", newline="") as stream:
+        reader = csv.reader(stream, delimiter="," if lang == "en" else ";")
+        next(reader)
+        assert list(reader) == [r[:6] for r in rows]
+    tab.uncheck("#count-flag")
+    expect(reason).to_have_value("")
+    tab.click("#count-reset")
+    expect(tab.locator("#count-body tr")).to_have_count(6)
+    reason.select_option(hidden)
+    expect(tab.locator("#count-body tr")).to_have_count(1)
+    # Changing sheets resets even a reason present on both sheets.
+    tab.fill("#print-range", "2")
+    expect(tab.locator("#count-total")).to_have_text("2")
+    expect(reason).to_be_visible()
+    expect(reason).to_have_value("")
+    expect(tab.locator("#count-flag")).not_to_be_checked()
+    expect(tab.locator("#count-reason-note")).to_be_hidden()
+    expect(tab.locator("#count-body tr")).to_have_count(2)
+    reason.select_option(hidden)
+    expect(tab.locator("#count-body tr")).to_have_count(1)
+    expect(tab.locator("#count-body td:nth-child(2) button")).to_have_count(0)
+    tab.fill("#print-range", "3")
+    expect(tab.locator("#count-good")).to_have_text("1")
+    expect(tab.locator("#count-issues")).to_have_text("0")
+    expect(reason).to_be_hidden()
+    expect(tab.locator("#count-body tr")).to_contain_text("K3")
 
 
 def check_pages(tab):
@@ -145,6 +243,7 @@ def check_pages(tab):
     expect(tab.locator("#count-issues")).to_have_text("1")
     expect(tab.locator("#count-body tr")).to_have_count(40)
     expect(tab.locator("#count-body tr:first-child td:nth-child(4)")).to_have_text("2")
+    expect(tab.locator("#count-body tr:first-child td:nth-child(2) button")).to_have_count(0)
     _, rows = workbook(tab)
     assert len(rows) == 43
     tab.click("#count-next")
@@ -156,6 +255,75 @@ def check_pages(tab):
     expect(tab.locator("#count-empty")).to_be_visible()
     tab.click("#count-reset")
     expect(tab.locator("#count-body tr")).to_have_count(40)
+
+
+def check_highlight(tab, ref, occurrence=0):
+    # Read the displayed blob independently of the SVG download.
+    expect(tab.locator("#match")).to_have_text("1 / 1")
+    with tab.expect_download() as marked:
+        tab.locator("#drawing-image").evaluate("""img => {
+            const a = document.createElement("a");
+            a.href = img.src;
+            a.download = "preview.svg";
+            a.click();
+        }""")
+    svg = ET.parse(marked.value.path()).getroot()
+    target = [e for e in svg.findall("{*}text") if e.text == ref][occurrence]
+    assert [svg[i + 1] for i, e in enumerate(svg) if e.get("fill") == "#ffdf63"] == [target]
+
+
+def check_navigation(tab):
+    def resistor(n):
+        # Use distinct positions so the highlighted reference is unambiguous.
+        box = points(*[(x + n % 10 * 250, y + n // 10 * 200) for x, y in BOX])
+        return (part().replace(points(*BOX), box).replace(text("K8"), text(f"R{n}"))
+                .replace(text("24 В"), text(f"{n} Ω")))
+
+    first = page(resistor(1))
+    second = page(label("R7"), resistor(7), resistor(10), resistor(11), part(),
+                  *(resistor(n) for n in range(20, 75)), resistor(1))
+    open_file(tab, project(first, second))
+    if not tab.locator("#parts-panel").is_visible():
+        tab.click("#parts-toggle")
+    tab.fill("#print-range", "2,1")
+    expect(tab.locator("#count-total")).to_have_text("61")
+    # A free-standing R7 caption comes before the real part.
+    part_links = tab.locator("#count-body td:nth-child(2)")
+    part_links.get_by_text("R7", exact=True).click()
+    check_highlight(tab, "R7", occurrence=1)
+    tab.click("#parts-toggle")
+    expect(tab.locator("#count-view")).to_be_visible()
+    tab.fill("#count-find", "r")
+    expect(tab.locator("#count-position")).to_have_text("1–40 / 60")
+    tab.click("#count-next")
+    position = tab.locator("#count-position")
+    expect(position).to_have_text("41–60 / 60")
+    target = part_links.get_by_text("R1", exact=True).first
+    target.scroll_into_view_if_needed()
+    target.focus()
+    scroll = tab.locator("#count-scroll")
+    offset = scroll.evaluate("el => el.scrollTop")
+    assert offset > 0
+    tab.keyboard.press("Enter")
+    expect(tab.locator("#sheet")).to_have_value("1")
+    expect(tab.locator("#print-range")).to_have_value("2,1")
+    check_highlight(tab, "R1")
+    expect(tab.locator("#paper")).not_to_have_attribute("data-zoom", "0")
+
+    with tab.expect_download() as clean:
+        tab.click("#save-svg")
+    raw = clean.value.path().read_bytes()
+    assert b"#ffdf63" not in raw
+    assert [e.text for e in ET.fromstring(raw).findall("{*}text") if e.text.startswith("R1")] == ["R10", "R11", "R1"]
+    tab.uncheck("#all-sheets")
+    tab.fill("#find-label", "r1")
+    expect(tab.locator("#match")).to_have_text("1 / 3")
+    tab.click("#parts-toggle")
+    expect(target).to_be_focused()
+    expect(position).to_have_text("41–60 / 60")
+    expect(tab.locator("#count-find")).to_have_value("r")
+    expect(tab.locator("#print-range")).to_have_value("2,1")
+    assert abs(scroll.evaluate("el => el.scrollTop") - offset) <= 1
 
 
 def check_full(tab, lang, base):
@@ -182,6 +350,7 @@ def check_full(tab, lang, base):
     check_downloads(tab, "r1")
     tab.click("#share-example")
     assert tab.input_value("#share-url").endswith(parts_route[lang] + "#sheets")
+    tab.click("#share-close")
 
 
 @contextmanager
@@ -235,10 +404,12 @@ def main():
                         check_downloads(tab)
                     else:
                         check_full(tab, lang, origin)
+                        check_navigation(tab)
+                    check_reasons(tab, lang)
                     tab.close()
                     assert not errors, errors
                     print("PASS", lang, "website" if origin else viewer.name, width, "px",
-                          "R1, XLSX and selected DXFs (3,1)" if args.downloads else "XLSX", flush=True)
+                          "R1, review reasons, XLSX, CSV", "and selected DXFs (3,1)" if args.downloads else "", flush=True)
         finally:
             browser.close()
 

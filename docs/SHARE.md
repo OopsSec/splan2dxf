@@ -4,6 +4,14 @@
 
 ## Русский
 
+> В схеме sPlan три листа, и на каждом свой R1. Какой номинал у второго? Откройте перечень и нажмите R1 на листе 2. Проверьте ответ на схеме и сохраните таблицу в Excel.
+>
+> https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-excel/#sheets
+
+[Картинка для публикации · 1200 × 630](https://aleksandrgapeev824.github.io/splan2dxf/parts-card.png)
+
+**Сравнение схем**
+
 > На втором листе схемы sPlan номинал R1 изменили с 330 до 470 Ом. Откройте пример в splan2dxf и переключайтесь между A и B, чтобы увидеть разницу. Всё работает в браузере без установки.
 >
 > https://aleksandrgapeev824.github.io/splan2dxf/ru/sravnit-shemy-splan/#compare
@@ -22,6 +30,14 @@ splan2dxf открывает `.spl8` и `.spl7` (бета) на вашем ус�
 
 ## English
 
+> Three sheets, three different values for R1. Which one is on sheet 2? Open the sPlan parts list, click R1 on that sheet and check the drawing. You can save the list as an Excel file.
+>
+> https://aleksandrgapeev824.github.io/splan2dxf/splan-to-excel/#sheets
+
+[Sharing image · 1200 × 630](https://aleksandrgapeev824.github.io/splan2dxf/parts-card.png)
+
+**Compare sheets**
+
 > R1 changed from 330 Ω to 470 Ω in this sPlan circuit. Open the example in splan2dxf and switch between A and B to see what changed. It runs in your browser without installation.
 >
 > https://aleksandrgapeev824.github.io/splan2dxf/compare-splan/#compare
@@ -37,6 +53,14 @@ splan2dxf opens `.spl8` and `.spl7` (beta) on your device and exports editable D
 [Viewer](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/) · [Convert to DXF](https://aleksandrgapeev824.github.io/splan2dxf/) · [Parts list in Excel](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-excel/#sheets) · [Select sheets for CSV and DXF](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#sheets) · [Check DXF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#inspect) · [Quick lab](PRACTICE.md#english)
 
 ## Deutsch
+
+> Drei Blätter, drei verschiedene Werte für R1. Welchen Wert hat R1 auf Blatt 2? Öffnen Sie die sPlan-Stückliste, klicken Sie auf R1 von Blatt 2 und prüfen Sie den Wert im Schaltplan. Sie können die Liste als Excel-Datei speichern.
+>
+> https://aleksandrgapeev824.github.io/splan2dxf/de/splan-stueckliste/#sheets
+
+[Bild zum Teilen · 1200 × 630](https://aleksandrgapeev824.github.io/splan2dxf/parts-card.png)
+
+**Blätter vergleichen**
 
 > In diesem sPlan-Schaltplan wurde der Wert von R1 von 330 Ω auf 470 Ω geändert. Öffnen Sie das Beispiel in splan2dxf und wechseln Sie zwischen A und B. Der Vergleich läuft ohne Installation im Browser.
 >

@@ -57,7 +57,7 @@ def public_links(lang, routes, text):
         (VIEW if routes is VIEW else COMPARE, "#compare", "compare_example"),
         (GUIDE, "#demo", "sample_demo") if routes is GUIDE else (VIEW, "#demo", "simple_example"),
         (GUIDE, "#indicator", "sample_indicator") if routes is GUIDE else (VIEW if routes is VIEW else PDF, "#a4", "print_example"),
-        (routes if routes in (PDF, VIEW, PARTS) else VIEW, "#sheets", "sheets_example"),
+        (routes, "#sheets", "sheets_example") if routes in (PDF, VIEW) else (PARTS, "#sheets", "parts_example"),
         (PDF, "#search", "pdf_search"),
         (GUIDE, "#inspect", "share_check"),
     )
@@ -99,7 +99,9 @@ def render(lang, routes, template, schema_type, alternates, assets):
         href = prefix + (pages[lang] or "./") + ("#inspect" if pages is GUIDE else "")
         current = ' aria-current="page"' if pages is routes else ""
         tabs.append(f'<a href="{href}"{current}>{escape(text[label])}</a>')
-    card = "viewer-card.png" if routes in (VIEW, PDF, PARTS) else "social.png"
+    card = "viewer-card.png" if routes in (VIEW, PDF) else "social.png"
+    if routes is PARTS:
+        card = "parts-card.png"
     if routes is COMPARE:
         card = "compare-card.png"
     meta = {
@@ -187,7 +189,7 @@ def build():
     for src in ("res/icon.svg", "site/diff.js", "site/compare.js", "site/folder.js", "site/app.js", "site/worker.js", "site/preview.js",
                 "site/counts.js", "site/print.js", "site/ruler.js",
                 "site/check.css", "site/check.js", "site/inspect.mjs",
-                "site/share.js", "site/compare-card.png", "site/social.png", "site/viewer-card.png", "examples/demo.spl8", "examples/variants.spl8", "examples/demo.dxf",
+                "site/share.js", "site/parts-card.png", "site/compare-card.png", "site/social.png", "site/viewer-card.png", "examples/demo.spl8", "examples/variants.spl8", "examples/demo.dxf",
                 "examples/indicator.spl8", "examples/indicator.dxf", "examples/indicator.pdf", "examples/indicator.svg",
                 "examples/demo.svg", "docs/splan2dxf-ru.png", "docs/splan2dxf-ru.svg", "docs/NOTICES.txt", "LICENSE"):
         shutil.copyfile(src, OUT / Path(src).name)

@@ -94,9 +94,9 @@ python verification/qet.py ../qelectrotech-source-mirror/tools/splan_import
 
 ### Downloads / Выгрузки
 
-The [Pages build](../.github/workflows/pages.yml) checks the Excel page and the standalone HTML. The [Windows build](../.github/workflows/ci.yml) checks the viewer extracted from its ZIP. A failure stops that publication. Chromium opens `variants.spl8` at 390 px and selects sheets 3 and 1. The R1 filter must show 680 Ω then 330 Ω. The workbook must keep all six records. ezdxf checks the two drawings in order, including their labels.
+The [Pages build](../.github/workflows/pages.yml) checks the Excel page and the standalone HTML. The [Windows build](../.github/workflows/ci.yml) checks the viewer extracted from its ZIP. A failure stops that publication. Chromium opens `variants.spl8` at 390 px and selects sheets 3 and 1. The R1 filter must show 680 Ω then 330 Ω. The workbook must keep all six records. ezdxf checks the two drawings in order, including their labels. The full browser test also distinguishes R1 from R10 and R11, skips a matching caption and checks keyboard focus, scrolling and the downloaded SVG.
 
-Перед публикацией сайта проверяются страница Excel и автономный HTML. В Windows проверяется просмотрщик из собранного ZIP. Сбой останавливает соответствующую публикацию. В Chromium при ширине 390 пикселей выбираем листы 3 и 1 в примере `variants.spl8`. Поиск R1 должен показать 680 и 330 Ом. В XLSX должны остаться все шесть записей. С помощью ezdxf проверяем порядок и надписи в двух чертежах.
+Перед публикацией сайта проверяются страница Excel и автономный HTML. В Windows проверяется просмотрщик из собранного ZIP. Сбой останавливает соответствующую публикацию. В Chromium при ширине 390 пикселей выбираем листы 3 и 1 в примере `variants.spl8`. Поиск R1 должен показать 680 и 330 Ом. В XLSX должны остаться все шесть записей. С помощью ezdxf проверяем порядок и надписи в двух чертежах. Полный тест отличает R1 от R10 и R11, пропускает постороннюю надпись и проверяет возврат фокуса, прокрутку и скачанный SVG.
 
 With Chromium already installed, set `CHROMIUM` to its path and skip the installation. Если Chromium уже установлен, укажите путь к нему в переменной `CHROMIUM` и пропустите установку браузера.
 
@@ -116,7 +116,7 @@ python verification/xlsx.py --downloads build/SPlanViewer.html
 ### Additional checks / Дополнительные проверки
 
 ```sh
-python -m pip install pymupdf
+python -m pip install -r verification/requirements-pdf.txt
 python verification/layout.py
 python verification/sharing.py
 python verification/viewer.py
@@ -134,9 +134,9 @@ The workspace check runs offline at 320, 390 and 1366 px. It checks zoom, keyboa
 
 Для проверки автономной сборки передайте путь к HTML-файлу в `verification/workspace.py`. Тест сверяет положение чертежа при смене масштаба, работу клавиш, линейки и выбор листов для печати.
 
-The XLSX check opens the site and the offline viewer in all three languages. It reads the exported workbook to check sheet order, duplicate references, hidden values and literal text.
+The XLSX check opens the site and the offline viewer in all three languages. It checks sheet order, duplicate references, hidden values and literal text. A row with three warnings must count once. Searching for DNP under duplicate references leaves one visible row and all six records in both XLSX and CSV. Switching sheets clears the filter even if the same warning appears on both sheets.
 
-Тест XLSX открывает сайт и автономный просмотрщик на трёх языках. В выгруженной книге он проверяет порядок листов, повторные обозначения, скрытые значения и текстовые поля.
+Тест XLSX открывает сайт и автономный просмотрщик на трёх языках. Он проверяет порядок листов, повторные обозначения, скрытые значения и текстовые поля. Строка с тремя замечаниями должна учитываться один раз. При поиске DNP среди повторов видна одна строка, а в XLSX и CSV остаются все шесть записей. При смене листа фильтр сбрасывается, даже если на обоих листах есть одинаковое замечание.
 
 The comparison and folder checks exercise a single copied HTML file offline. They cover preserving A after an invalid B, object multiplicity, page count, drawing order, code pages, PDF and filtered navigation across result pages. The Node smoke test separately verifies the matcher against WebAssembly output.
 
@@ -145,6 +145,22 @@ The viewer check serves the generated pages on loopback. It exercises touch and 
 Тесты сравнения и папок открывают копию одного HTML-файла без сети. Они проверяют возврат к A при ошибке в B, совпадающие объекты, число листов, порядок отрисовки, кодировки, PDF и переходы между страницами списка после фильтрации. Тест Node отдельно проверяет сравнение на данных WebAssembly.
 
 Тест просмотрщика запускает локальный сервер на петлевом интерфейсе. Он проверяет касания и мышь, размер на примере, отсутствие разметки в SVG и PDF, поиск на трёх языках, пропуски предпросмотра и ошибочные диапазоны печати.
+
+## XT1-XT2
+
+Measure the two terminal centres in a local 1:1 vector plot of [indicator.dxf](../examples/indicator.dxf). Use a single unrotated A4 portrait page. These commands use only Python and PyMuPDF. Linux CI checks the saved Chromium PDF and synthetic controls. To check another plot of this drawing, substitute its path.
+
+Проверить расстояние между центрами клемм можно на своём компьютере. Нужен векторный PDF из [indicator.dxf](../examples/indicator.dxf) в масштабе 1:1, одна страница А4 в книжной ориентации без поворота. Достаточно Python и PyMuPDF. В Linux CI проверяются сохранённый PDF из Chromium и синтетические примеры. Для проверки другого вывода этой же схемы замените путь к PDF.
+
+```sh
+python -m pip install -r verification/requirements-pdf.txt
+python verification/terminal_spacing.py examples/indicator.pdf
+python verification/test_terminal_spacing.py
+```
+
+The [AutoCAD report](https://github.com/aleksandrgapeev824/splan2dxf/pull/4#issuecomment-8211926914) describes four cubic segments per circle. Chromium used 32 in the saved example. The script looks for exactly two vertically aligned paths with at least three cubic segments and both dimensions within 0.2 mm of 3 mm. It prints the distance between their box centres. The browser tests use a tighter 0.02 mm size tolerance and check the expected spacing within 0.1 mm at each scale. These tolerances apply only to this fixture.
+
+В [отчёте по AutoCAD](https://github.com/aleksandrgapeev824/splan2dxf/pull/4#issuecomment-8211926914) у каждой окружности четыре кубических сегмента, в сохранённом примере Chromium их 32. Скрипт ищет ровно два контура на одной вертикали, каждый минимум из трёх кубических сегментов, шириной и высотой 3 ± 0,2 мм. Расстояние измеряется между центрами описывающих прямоугольников. В тестах браузера допуск на размер контура строже, 0,02 мм. Для каждого масштаба расстояние сверяется с расчётом с допуском 0,1 мм. Эти допуски относятся только к данному примеру.
 
 ## Interop
 

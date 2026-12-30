@@ -20,6 +20,28 @@ const (
 	totalPreviewBytes  = 8 << 20
 )
 
+// Only the browser needs the ordinal of each visible reference in the SVG.
+// A caption, pin or value may have exactly the same text as a reference.
+// Split labels occupy multiple text nodes and cannot be targeted as one.
+type previewLabels struct {
+	visible int
+	refs    map[string]int
+}
+
+func (p *previewLabels) add(kind int, text string, spans int) {
+	if kind == -1 && spans == 1 && p.visible < maxPreviewEntities {
+		if p.refs == nil {
+			p.refs = make(map[string]int)
+		}
+		if _, seen := p.refs[text]; seen {
+			p.refs[text] = -1
+		} else {
+			p.refs[text] = p.visible
+		}
+	}
+	p.visible += spans
+}
+
 // Values are never spliced into markup. Geometry is parsed as numbers, the
 // only free-form content goes into an escaped text node. No scripts, fonts,
 // stylesheets, filenames or other external resources are referenced.
