@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	_ "embed"
+	"errors"
 	"fmt"
 	"io"
 	"math"
@@ -79,12 +80,13 @@ var libreLines = map[string]string{
 const libreStyle = "lc_opengost-ar"
 
 type drawing struct {
-	libreCAD                     bool
+	libreCAD, omitFrame          bool
 	lang                         language
 	sheet                        Sheet
 	ent, objects, groups, images tags
 	next, count, ntext, ngroups  int
 	nmasks, nimages              int
+	nframe, nvisible             int
 	active                       []*group
 	bitmaps                      map[string][]byte
 	defs                         []*raster
@@ -92,6 +94,10 @@ type drawing struct {
 	warnings                     map[string]int
 	previewLabels                *previewLabels
 }
+
+// Only leaf records have a title-block flag. Hidden component fields
+// stay on SP_HIDDEN even if the source also marks them as frame content.
+func (o *Item) onFrame() bool { return !o.Hidden && o.Raw[23] != 0 }
 
 func (d *drawing) id() string    { d.next++; return fmt.Sprintf("%X", d.next) }
 func (d *drawing) warn(s string) { d.warnings[s]++ }
@@ -112,8 +118,12 @@ func (d *drawing) start(kind, layer string, o *Item, fill bool) string {
 	// The title-block flag covers the whole object, including masks,
 	// fills and line ends. Keep the original layer for styling below.
 	target := layer
-	if o.Raw[23] != 0 && layer != "SP_HIDDEN" {
+	if o.onFrame() {
 		target = "SP_FRAME"
+		d.nframe++
+	}
+	if target != "SP_HIDDEN" {
+		d.nvisible++
 	}
 	t.put(330, "17", 100, "AcDbEntity", 8, target)
 	switch kind {
@@ -654,6 +664,11 @@ func (d *drawing) draw(o *Item, part bool) error {
 	if k == 6 || k == 7 {
 		return d.collection(o, part)
 	}
+	// Skip the whole primitive before creating masks, markers, image
+	// references or group members. Other children of the same group stay.
+	if d.omitFrame && o.onFrame() {
+		return nil
+	}
 	if k == -1 || k == -2 || k == 3 || k == 10 || k == 11 {
 		return d.text(o)
 	}
@@ -800,6 +815,12 @@ func (d *drawing) emit(out io.Writer) error {
 		if err := d.draw(item, false); err != nil {
 			return err
 		}
+	}
+	if d.omitFrame && d.nvisible == 0 {
+		if d.lang == russian {
+			return errors.New("без слоя SP_FRAME на листе нет видимых объектов")
+		}
+		return errors.New("no visible objects remain without SP_FRAME")
 	}
 	for _, def := range d.defs {
 		t := &d.objects

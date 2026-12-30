@@ -12,22 +12,78 @@ import sys
 import tempfile
 
 
-def labels(path):
-    # Our two fixtures use plain UTF-8 TEXT. This is not a general DXF reader.
+def entities(path):
+    # Only the two public UTF-8 fixtures. Their model entities are outside blocks.
     rows = iter(path.read_text(encoding="utf-8").splitlines())
-    is_text = False
+    in_model = False
+    record = {}
     for code, value in zip(rows, rows, strict=True):
-        if int(code) == 0:
-            is_text = value == "TEXT"
-        elif is_text and int(code) == 1:
-            yield value
+        code = int(code)
+        if not in_model:
+            in_model = code == 2 and value == "ENTITIES"
+        elif code == 0:
+            if record and record.get(67, "0") == "0":
+                yield record
+            if value == "ENDSEC":
+                return
+            record = {0: value}
+        else:
+            # SP_DOT uses two arcs with identical centres and radii.
+            record[code] = value
+    raise ValueError(f"{path.name}: missing ENTITIES or ENDSEC")
+
+
+def report_placement(doc, records, texts):
+    """Report differences without requiring a particular FreeCAD import bug."""
+    import FreeCAD as App
+
+    def angle(value):
+        return round(float(value) % 360, 2) % 360
+
+    expected = Counter((r[1], angle(r.get(50, 0))) for r in records if r[0] == "TEXT")
+    placed = Counter()
+    for obj in texts:
+        axis = obj.Placement.Rotation.multVec(App.Vector(1, 0, 0))
+        placed[obj.Text[0], angle(math.degrees(math.atan2(axis.y, axis.x)))] += 1
+    print(f"  label + direction matches: {(expected & placed).total()}/{expected.total()}")
+    for key, diff in (("expected", expected - placed), ("observed", placed - expected)):
+        if diff:
+            print(f"  {key} angles (degrees): {dict(Counter(a for _, a in diff.elements()))}")
+
+    # Match planar face bounds and area, not layer names or object counts.
+    # Other representations (e.g. outlines) require a separate visual check.
+    def signature(x0, y0, x1, y1, area):
+        return tuple(round(n, 3) for n in (x0, y0, x1, y1, area))
+
+    faces = Counter()
+    for obj in doc.Objects:
+        if "Shape" in obj.PropertiesList:
+            for face in obj.Shape.Faces:
+                # A triangulated BoundBox can be several microns too small on circles.
+                b = face.optimalBoundingBox(False)
+                if max(abs(b.ZMin), abs(b.ZMax)) < .001:
+                    faces[signature(b.XMin, b.YMin, b.XMax, b.YMax, face.Area)] += 1
+    dots, arrows = Counter(), Counter()
+    for r in records:
+        if r[0] == "HATCH" and r[8] == "SP_DOT":
+            x, y, radius = map(float, (r[10], r[20], r[40]))
+            dots[signature(x-radius, y-radius, x+radius, y+radius, math.pi * radius**2)] += 1
+        elif r[0] == "SOLID" and r[8] == "SP_MARK":
+            # Both fixtures use triangular arrowheads.
+            x, y = ([float(r[k+i]) for i in range(3)] for k in (10, 20))
+            area = abs((x[1]-x[0])*(y[2]-y[0]) - (x[2]-x[0])*(y[1]-y[0])) / 2
+            arrows[signature(min(x), min(y), max(x), max(y), area)] += 1
+    for name, shapes in (("junction", dots), ("arrowhead", arrows)):
+        if shapes:
+            print(f"  {name} face matches: {(shapes & faces).total()}/{shapes.total()}")
 
 
 def check(doc, path, radius, centers, count):
     import Part
 
     texts = [o for o in doc.Objects if "Text" in o.PropertiesList]
-    source = Counter(labels(path))
+    records = list(entities(path))
+    source = Counter(r[1] for r in records if r[0] == "TEXT")
     actual = Counter(o.Text[0] for o in texts if len(o.Text) == 1)
     if len(texts) != count or actual != source or actual.total() != count:
         raise ValueError(f"{path.name}: expected {count} labels, missing {source-actual}, extra {actual-source}")
@@ -45,6 +101,7 @@ def check(doc, path, radius, centers, count):
     if not math.isclose(math.dist(*points), math.dist(*centers), abs_tol=.001):
         raise ValueError(f"{path.name}: incorrect terminal spacing")
     print(f"{path.name}: {len(doc.Objects)} objects, {count} labels, {points}, {math.dist(*points):g} mm")
+    report_placement(doc, records, texts)
     # Coin scene-graph font sizes are not physical measurements of glyphs.
     return sorted((o.Text[0], o.ViewObject.FontSize.Value, o.ViewObject.ScaleMultiplier,
                    o.ViewObject.Proxy.font.size.getValue()) for o in texts)

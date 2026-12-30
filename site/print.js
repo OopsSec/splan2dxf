@@ -9,6 +9,8 @@
   const stock = document.getElementById("stock");
   const margin = document.getElementById("paper-margin");
   const marginBox = document.getElementById("margin-setting");
+  const binding = document.getElementById("paper-binding");
+  const bindingBox = document.getElementById("binding-setting");
   const summary = document.getElementById("print-scale");
   const error = document.getElementById("print-error");
   const note = document.getElementById("print-note");
@@ -17,6 +19,8 @@
   let css;
   if (!button || !group || !range || !error) return;
   const subset = document.getElementById("save-selection");
+  const frameCopy = document.getElementById("frame-copy");
+  const unframed = document.getElementById("save-unframed");
   const excel = document.getElementById("save-xlsx");
   const parts = document.getElementById("save-parts");
   const status = document.getElementById("export-status");
@@ -40,7 +44,14 @@
     subset.hidden = !enabled || pages.length < 2;
     parts.hidden = excel.hidden = !enabled;
     subset.disabled = parts.disabled = excel.disabled = !selected;
-    subset.onclick = parts.onclick = excel.onclick = null;
+    unframed.onclick = subset.onclick = parts.onclick = excel.onclick = null;
+    frameCopy.open = false;
+    const removed = enabled && selected ? selected.reduce((n, i) => n + (pages[i].frame || 0), 0) : 0;
+    frameCopy.hidden = !removed;
+    const canOmit = removed > 0 && selected.every(i => pages[i].unframed > 0);
+    document.getElementById("frame-count").textContent = removed;
+    document.getElementById("frame-only").hidden = canOmit;
+    unframed.hidden = unframed.disabled = !canOmit;
     if (!enabled) return;
     if (!selected) {
       subset.textContent = subset.dataset.many;
@@ -55,7 +66,9 @@
       if (pending) return;
       resetExport();
       const controller = pending = new AbortController();
-      subset.disabled = parts.disabled = excel.disabled = true;
+      const omit = format === "unframed";
+      const table = format === "xlsx" || format === "csv";
+      unframed.disabled = subset.disabled = parts.disabled = excel.disabled = true;
       status.hidden = false;
       const phase = document.createElement("span");
       const cancel = document.createElement("button");
@@ -73,10 +86,11 @@
           status.textContent = format === "xlsx" ? excel.dataset.limit : status.dataset.limit;
           return;
         }
-        if (format && result.rows === 0) { status.textContent = status.dataset.empty; return; }
+        if (table && result.rows === 0) { status.textContent = status.dataset.empty; return; }
         const {data, ext, sheets} = result;
         if (sheets !== selected.length || !data?.byteLength ||
-            (format ? ext !== format : !["dxf", "zip"].includes(ext))) {
+            (omit && result.unframed !== true) ||
+            (table ? ext !== format : !["dxf", "zip"].includes(ext))) {
           status.textContent = result.error || copy.failed;
           return;
         }
@@ -88,12 +102,15 @@
           csv:"text/csv;charset=utf-8", dxf:"image/vnd.dxf", zip:"application/zip"
         }[ext];
         link.href = lastDownload = URL.createObjectURL(new Blob([data], {type}));
-        link.download = original + suffix + (format ? "_parts" : "") + "." + ext;
+        link.download = original + suffix + (omit ? "_no_frame" : table ? "_parts" : "") + "." + ext;
         link.textContent = link.download + " ↓";
         status.replaceChildren(link);
-        if (format) {
+        if (table) {
           const hint = format === "xlsx" ? excel.title : parts.title;
           status.append(" · " + status.dataset.count + " " + result.rows + ". " + hint);
+        }
+        if (omit) {
+          for (const warning of result.warnings || []) status.append(" ", warning);
         }
         if (ext === "zip") status.append(" " + copy.zip);
         link.click();
@@ -102,11 +119,13 @@
       } finally {
         if (pending === controller) {
           pending = null;
+          unframed.disabled = !canOmit;
           subset.disabled = parts.disabled = false;
           excel.disabled = Boolean(window.splanParts?.active() && !window.splanParts.workbook());
         }
       }
     }
+    if (canOmit) unframed.onclick = () => download("unframed");
     subset.onclick = () => download();
     excel.onclick = () => download("xlsx");
     parts.onclick = () => download("csv");
@@ -159,12 +178,13 @@
   // the frame. Margins are a minimum on each side of the centred drawing.
   function layout(page) {
     const {width, height} = page;
-    if (paper.value === "source") return {width, height, scale: 1};
+    if (paper.value === "source") return {width, height, scale: 1, gutter: 0};
     const [short, long] = sizes[paper.value];
     const w = width > height ? long : short;
     const h = width > height ? short : long;
     const inset = 2 * margin.valueAsNumber;
-    return {width: w, height: h, scale: Math.min(1, (w-inset)/width, (h-inset)/height)};
+    const gutter = binding.valueAsNumber;
+    return {width: w, height: h, gutter, scale: Math.min(1, (w-inset-gutter)/width, (h-inset)/height)};
   }
 
   // A mixed selection can have a different fit factor on each sheet.
@@ -174,6 +194,7 @@
     error.textContent = "";
     summary.textContent = "";
     margin.removeAttribute("aria-invalid");
+    binding.removeAttribute("aria-invalid");
     if (note) note.textContent = "";
     range.removeAttribute("aria-invalid");
     if (rule !== undefined) css.deleteRule(rule);
@@ -196,11 +217,13 @@
 
   function prepare(pages, selected, current) {
     clear();
-    marginBox.hidden = paper.value === "source";
-    if (!marginBox.hidden && (!margin.validity.valid || !Number.isFinite(margin.valueAsNumber))) {
-      margin.setAttribute("aria-invalid", "true");
-      error.textContent = error.dataset.margin;
-      return;
+    if (paper.value !== "source") {
+      for (const field of [margin, binding]) {
+        if (field.validity.valid && Number.isFinite(field.valueAsNumber)) continue;
+        field.setAttribute("aria-invalid", "true");
+        error.textContent = field === margin ? error.dataset.margin : error.dataset.binding;
+        return;
+      }
     }
 
     // Check the entire selection before preparing anything. Never silently
@@ -239,7 +262,7 @@
     let remaining = selected.length;
     for (const [position, i] of selected.entries()) {
       const page = pages[i];
-      const {width, height, scale} = layouts[position];
+      const {width, height, scale, gutter} = layouts[position];
       const name = "spl" + i;
       rules += `@page ${name} {size:${width}mm ${height}mm; margin:0}
                 #print-output .${name} {page:${name}; width:${width}mm; height:${height}mm}`;
@@ -256,7 +279,9 @@
       // than one CSS pixel across when reduced. Keep fractional coordinates
       // inside the vector image instead of rounding its bounding box.
       const w = page.width * scale, h = page.height * scale;
-      const box = `x="${(width-w)/2}" y="${(height-h)/2}" width="${w}" height="${h}"`;
+      // Reserve the left strip once, then centre the drawing on the remaining paper.
+      const left = gutter + (width - gutter - w) / 2;
+      const box = `x="${left}" y="${(height-h)/2}" width="${w}" height="${h}"`;
       const drawing = page.svg.replace(/<svg [^>]*?viewBox=/, `<svg ${box} viewBox=`);
       const sheet = `<svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"
         width="${width}mm" height="${height}mm" viewBox="0 0 ${width} ${height}">${drawing}</svg>`;
@@ -283,6 +308,7 @@
     if (button.hidden || button.disabled) {
       event.preventDefault();
       if (margin.hasAttribute("aria-invalid")) margin.focus();
+      else if (binding.hasAttribute("aria-invalid")) binding.focus();
       else if (!group.hidden) range.focus();
     }
   });
@@ -293,15 +319,16 @@
     css = style?.sheet;
     const canPrint = Boolean(css && window.print);
     stock.hidden = button.hidden = !pages || !canPrint;
-    marginBox.hidden = true;
+    bindingBox.hidden = marginBox.hidden = true;
     group.hidden = !pages || pages.length < 2;
-    paper.onchange = margin.oninput = range.oninput = null;
+    paper.onchange = margin.oninput = binding.oninput = range.oninput = null;
     if (!pages) {
       exportsFor(null, null);
       window.splanParts?.clear();
       return;
     }
     const refresh = selected => {
+      bindingBox.hidden = marginBox.hidden = stock.hidden || paper.value === "source";
       if (!selected) return fail();
       if (!canPrint || window.splanParts?.active()) { clear(); return; }
       try { prepare(pages, selected, current); }
@@ -311,7 +338,7 @@
       const selected = selection(range.value.trim(), pages.length, current);
       exportsFor(pages, selected);
       window.splanParts?.update(pages, selected, current);
-      paper.onchange = margin.oninput = () => refresh(selected);
+      paper.onchange = margin.oninput = binding.oninput = () => refresh(selected);
       refresh(selected);
     };
     range.oninput();

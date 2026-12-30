@@ -14,7 +14,8 @@ for (const file of ["parts-card.png", "lab-card.png", "compare-card.png", "viewe
 }
 const sitemap = read("sitemap.xml").toString();
 const entries = sitemap.match(/<url>[\s\S]*?<\/url>/g) ?? [];
-assert.equal(entries.length, 21);
+assert.equal(entries.length, 24);
+const kompas = {en:"splan-to-kompas/", ru:"ru/splan-v-kompas/", de:"de/splan-in-kompas/"};
 const labs = {en:"splan-lab/", ru:"ru/praktikum-splan/", de:"de/splan-uebung/"};
 const parts = {en:"splan-to-excel/", ru:"ru/splan-v-excel/", de:"de/splan-stueckliste/"};
 const reviews = {en:"compare-splan/", ru:"ru/sravnit-shemy-splan/", de:"de/splan-vergleichen/"};
@@ -70,12 +71,17 @@ for (const [lang, path] of Object.entries(routes)) {
   assert.ok(review.includes('id="compare-demo"') && review.includes('data-viewer="auto"'));
   assert.ok(page.includes(reviews[lang] + '"') && view.includes(reviews[lang] + '"'));
   assert.ok(print.includes('id="search"'));
-  for (const html of [view, page, print, table, review, lab]) {
+  const transfer = read(kompas[lang] + "index.html").toString();
+  assert.ok(transfer.includes('id="terminal-reading"') && transfer.includes('id="kompas-note"'));
+  assert.ok(transfer.includes('href="https://github.com/OopsSec/splan2dxf/issues/36"'));
+  assert.ok(transfer.includes('kompas.js?v=' + createHash("sha256").update(read("kompas.js")).digest("hex").slice(0,12)));
+  assert.ok(page.includes(kompas[lang] + '#trial"') && view.includes(kompas[lang] + '#steps"'));
+  for (const html of [view, page, print, table, review, lab, transfer]) {
     assert.match(html, /id="expand"[^>]*aria-pressed="false"/);
     assert.match(html, /id="view" data-previous="[^"]+"/);
     for (const id of ["file","view","drawing","find-label","sheet","drawing-image","paper","save-cad","save-svg","librecad",
                       "all-sheets","measure","snap","ruler","length","paper-length","frame-check","frame-layer","print-sheet","print-pages","print-range","print-note","print-error",
-                      "paper-size","paper-margin","print-scale","save-parts","save-xlsx","pick-sheets","sheet-selector","parts-panel","parts-toggle"]) {
+                      "frame-copy","save-unframed","paper-size","paper-margin","paper-binding","print-scale","save-parts","save-xlsx","pick-sheets","sheet-selector","parts-panel","parts-toggle"]) {
       assert.equal(html.split('id="' + id + '"').length, 2);
     }
     for (const key of ["reading","loading","cancel","cancelled"]) assert.ok(html.includes("&quot;" + key + "&quot;:"));
@@ -88,7 +94,7 @@ for (const [lang, path] of Object.entries(routes)) {
   assert.ok(page.includes('data-engine="' + engine + '"'));
   assert.ok(page.includes('id="previous" hidden'));
   const guide = read(guides[lang] + "index.html").toString();
-  for (const html of [page, view, print, table, review, guide, lab]) {
+  for (const html of [page, view, print, table, review, guide, lab, transfer]) {
     for (const id of ["public-links", "share", "share-open", "share-target", "share-url", "share-status"]) {
       assert.equal(html.split('id="' + id + '"').length, 2);
     }
@@ -503,6 +509,34 @@ const {inspect} = await import(new URL("inspect.mjs", root));
 assert.deepEqual(inspect(indicator.data), {
   model:162, text:66, hatches:4, masks:0, solids:6, groups:11, inserts:0, images:0, units:4
 });
+// Omit only the tagged frame. Keep the original download and structural groups.
+const withoutFrame = (data, selected) => convert(data, "ru", false, "auto", selected, "ru", "unframed");
+assert.deepEqual([indicator.previews[0].frame, indicator.previews[0].unframed], [99, 63]);
+assert.deepEqual([single.previews[0].frame, single.previews[0].unframed], [0, 26]);
+const unframed = withoutFrame(read("indicator.spl8"), [0]);
+assert.ifError(unframed.error);
+assert.equal(unframed.unframed, true);
+assert.equal(unframed.ext, "dxf");
+assert.deepEqual(inspect(unframed.data), {
+  model:63, text:16, hatches:4, masks:0, solids:6, groups:11, inserts:0, images:0, units:4
+});
+const cleanModel = entities(unframed.data);
+assert.doesNotMatch(cleanModel, /SP_FRAME|Светодиод жёлтый|УЧ\.001/);
+assert.match(cleanModel, /XT1/);
+assert.match(cleanModel, /XT2/);
+assert.match(entities(indicator.data), /Светодиод жёлтый/);
+assert.ok(withoutFrame(input, undefined).error);
+const frameImage = Buffer.from(records[0]);
+frameImage[23] = 1;
+const emptyCopy = withImages([frameImage]);
+assert.ok(withoutFrame(emptyCopy, [0]).error);
+assert.ok(withoutFrame(combine(input, emptyCopy), [0,1]).error);
+const partial = withImages([frameImage, records[1]]);
+const cleanZip = readZip(withoutFrame(combine(input, partial), [1,0]).data);
+assert.deepEqual([...cleanZip.keys()], ["Sheet_002.dxf", "Sheet_001.dxf", [...assets.keys()][1]]);
+assert.equal(inspect(cleanZip.get("Sheet_002.dxf")).images, 1);
+assert.equal(entities(cleanZip.get("Sheet_001.dxf")), expected);
+console.log("PASS  SP_FRAME copy, group counts, empty selections and omitted image assets");
 const known = {model:26, text:8, hatches:2, masks:0, solids:2, groups:3, inserts:0, images:0, units:4};
 for (const data of [single.data, read("demo.dxf"), ...drawings.values()]) {
   assert.deepEqual(inspect(data), known);

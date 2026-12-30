@@ -280,9 +280,9 @@ body:has(#sample-sheet) #demo {display:none}
 #drawing #print-sheet {background:var(--ink);color:white;border-color:transparent}
 #drawing .sheet-files {align-items:center;gap:.5rem 1rem}
 .print-tools {flex-wrap:wrap;margin-left:auto}
-#paper-margin,#print-range {min-height:44px;padding:.35rem .6rem;font:inherit;font-size:1rem;width:9rem;border:1px solid #99b5ba;border-radius:7px}
+#paper-margin,#paper-binding,#print-range {min-height:44px;padding:.35rem .6rem;font:inherit;font-size:1rem;width:9rem;border:1px solid #99b5ba;border-radius:7px}
 #print-error {font-size:.86rem;color:#9b241a}
-#drawing #paper-margin {width:4.8rem}
+#drawing :is(#paper-margin,#paper-binding) {width:4.8rem}
 #print-scale:not(:empty) {display:block;font-size:.83rem;line-height:1.5;margin-top:.3rem;color:var(--body);font-variant-numeric:tabular-nums;text-align:right}
 .print-tools input[aria-invalid=true] {border-color:#9b241a}
 #stage {position:relative;width:100%;height:100%}
@@ -405,10 +405,10 @@ body:has(#sample-sheet) #demo {display:none}
   #drawing .sheet-files {gap:.25rem .45rem}
   #drawing .print-tools {display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:stretch;gap:.36rem}
   #drawing .print-tools > * {min-width:0}
-  #drawing #margin-setting input {padding-inline:.2rem}
+  #drawing :is(#margin-setting,#binding-setting) {flex-wrap:wrap;line-height:1.2;row-gap:.15rem}
+  #drawing :is(#margin-setting,#binding-setting) input {padding-inline:.2rem;min-width:4rem;flex-basis:4rem}
   #drawing .print-tools button {font-size:.84rem;text-wrap:balance}
-  #drawing #print-pages,#drawing #save-selection,
-  #drawing #margin-setting:not([hidden])+#print-sheet {grid-column:1/-1}
+  #drawing #print-pages,#drawing #save-selection {grid-column:1/-1}
   #drawing .print-tools :is(input,select) {flex:1;min-width:0;font-size:1rem}
   #drawing #stock select {padding-inline:.25rem}
   #drawing .print-tools label {gap:.35rem}
@@ -422,3 +422,12 @@ body:has(#sample-sheet) #demo {display:none}
   #drawing #zoom:has(#measure:not([hidden])) {display:grid;width:100%;grid-template-columns:auto 1fr auto}
   #drawing #measure {grid-column:1/3}
 }
+
+/* A separate copy for drawings that already have a title block. */
+#drawing.listing #frame-copy {display:none}
+#frame-copy {max-width:100%;border:0;padding:0;font-size:.89rem}
+#frame-copy[open] {flex:1 0 100%;border-left:3px solid #bc701a;background:#fff8eb;padding:0 .75rem .75rem}
+#frame-copy summary {display:flex;gap:.5rem;align-items:center;color:var(--green);min-height:44px;font-weight:650;padding:0}
+#frame-copy p {max-width:78ch;margin:.1rem 0 .6rem}
+#frame-copy strong,#frame-only {color:#803e00}
+#frame-copy #save-unframed {background:white}

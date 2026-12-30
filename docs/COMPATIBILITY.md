@@ -20,6 +20,10 @@
 
 **FreeCAD 1.0.0 · Debian 13.** If labels look too large, set the Draft annotation scale multiplier to **1** and import a fresh copy with text enabled. In our [two example imports](../verification/README.md#freecad), all 8 and 66 strings matched and the terminal distances stayed at 34 and 102 mm. Changing the multiplier from 1 to 10 enlarged the scene font size tenfold. Inspect fills and layout separately.
 
+**KOMPAS-3D v24 · testing requested.** Our [FRW and CDW guide](https://oopssec.github.io/splan2dxf/splan-to-kompas/) follows [ASCON’s import settings](https://help.ascon.ru/KOMPAS/24/ru-RU/idd_dialog_par_readdxf.html). No KOMPAS run has been confirmed. Select a graphic document, then read model space at scale 1 in millimetres. Keep source layers. The browser can save a second DXF omitting entities on SP_FRAME, including marked title blocks and tables. It does not remove borders drawn on other layers or change the full sheet. The A4 example has 162 model entities in the full file and 63 in the copy. Check junctions, arrows and text against the full [PDF](../examples/indicator.pdf).
+
+**FreeCAD import limitations.** The native 1.0.0 reader changed six text angles on the A4 sample. We could not match the four junction faces or the six arrowheads in the imported geometry. See the [experimental FCStd import and checks](../verification/README.md#fcstd) for Debian 13.
+
 ### Independent DXF readers
 
 Version 1.2.1 converted eight public SPL8 files into 24 DXF sheets. We compared the reader outputs against the DXF records, including 8,502 model-space entities and 3,229 text labels. The counts below exclude paper-space viewports and image definitions.
@@ -65,6 +69,10 @@ python verification/check_gdal.py
 **AutoCAD 2024 Core Console.** Между центрами клемм в [demo.dxf](../examples/demo.dxf) получилось 34 мм, в [indicator.dxf](../examples/indicator.dxf) — 102 мм. После сдвига R1 между проводом и резистором остался зазор 5 мм. В [обоих отчётах](AUTOCAD.md#русский) описаны проверки через командную строку и вывод в PDF.
 
 **FreeCAD 1.0.0 · Debian 13.** Если надписи слишком крупные, задайте в Draft множитель масштаба аннотаций **1** и заново импортируйте копию с включённым чтением текста. В [двух примерах](../verification/README.md#freecad) совпали все 8 и 66 надписей. При смене множителя с 1 на 10 расстояния между клеммами остались 34 и 102 мм, а размер шрифта в сцене вырос в десять раз. Отдельно проверьте заливки и оформление листа.
+
+**КОМПАС-3D v24 · нужна проверка.** [Инструкция по FRW и CDW](https://oopssec.github.io/splan2dxf/ru/splan-v-kompas/) составлена по [справке АСКОН](https://help.ascon.ru/KOMPAS/24/ru-RU/idd_dialog_par_readdxf.html). Открытие примеров в КОМПАС пока не подтверждено. Для схемы выбирайте графический документ, затем пространство модели DXF, миллиметры, масштаб 1 и исходные слои. В просмотрщике на сайте можно скачать отдельную копию DXF без объектов слоя SP_FRAME. Это могут быть штамп и таблицы. Рамка из обычных линий на других слоях останется. На А4 в полном DXF 162 объекта модели, в копии 63. Сверьте точки соединения, стрелки и надписи с [исходным PDF](../examples/indicator.pdf).
+
+**Ограничения FreeCAD.** При обычном импорте в версии 1.0.0 у шести надписей на А4 изменились углы. В полученной геометрии не удалось найти заливки четырёх узлов и шести стрелок. Для Debian 13 есть [экспериментальный импорт в FCStd с проверкой](../verification/README.md#fcstd).
 
 ### Независимые программы чтения DXF
 

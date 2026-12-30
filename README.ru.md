@@ -12,6 +12,10 @@
 
 **[Как перенести схему из sPlan в Автокад?](https://oopssec.github.io/splan2dxf/ru/splan-v-dxf/#autocad)** Откройте DXF в AutoCAD и измерьте известный отрезок в модели командой `_DIST`. В [примере на А4](https://oopssec.github.io/splan2dxf/indicator.dxf) между центрами XT1 и XT2 должно быть 102 мм. Если нужен DWG, сохраните копию через «Сохранить как». [Проверить масштаб](https://oopssec.github.io/splan2dxf/ru/splan-v-dxf/#dist).
 
+**[Как перенести схему из sPlan в КОМПАС-3D?](https://oopssec.github.io/splan2dxf/ru/splan-v-kompas/)** Скачайте DXF и прочитайте его в графический документ. Фрагмент FRW или чертёж CDW сохраняет сам КОМПАС. Если в чертеже уже есть штамп, в веб-просмотрщике доступна отдельная копия **DXF без рамки** для листов со слоем SP_FRAME. На этом слое может быть и перечень.
+
+**Нужна проверка в КОМПАС.** Линии, заливки и текст могут отличаться. [Попробуйте А4 без своих файлов](https://oopssec.github.io/splan2dxf/ru/splan-v-kompas/#trial) и сообщите версию программы, размер между XT1 и XT2 и отличия от PDF.
+
 <a href="https://oopssec.github.io/splan2dxf/ru/sravnit-shemy-splan/#compare"><img src="docs/overview.svg" width="840" alt="Выбран лист 2. Номинал R1 на схеме и в перечне совпадает, 470 Ом. Открыть сравнение двух листов."></a>
 
 Щелчок по схеме откроет сравнение первых двух листов. В [перечне элементов](https://oopssec.github.io/splan2dxf/ru/splan-v-excel/#sheets) нажмите **R1** на втором листе. На схеме подсветится обозначение резистора **470 Ом**.

@@ -28,7 +28,7 @@
 #pick-count {font-size:.86rem}
 #drawing.listing {width:min(96%,1030px)}
 #drawing.listing :is(.viewer-tools,#paper,#dimensions,#scope-note,#ruler-tools,#unavailable,#has-images,#no-images,
-  #save-cad,#save-svg,#save-selection,#stock,#margin-setting,#print-sheet,#print-scale,#print-note,#review),
+  #save-cad,#save-svg,#save-selection,#stock,#margin-setting,#binding-setting,#print-sheet,#print-scale,#print-note,#review),
 #drawing.listing > .small {display:none!important}
 #drawing.listing .sheet-files {margin:.8rem 0 .5rem}
 #drawing.listing .print-tools {width:100%;margin:0}

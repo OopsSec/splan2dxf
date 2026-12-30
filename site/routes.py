@@ -9,6 +9,7 @@ BASE = f"https://{HOST}/splan2dxf/"
 VIEW = {"en": "spl8-viewer/", "ru": "ru/otkryt-spl8/", "de": "de/spl8-oeffnen/"}
 HOME = {"en": "", "ru": "ru/", "de": "de/"}
 GUIDE = {"en": "splan-to-dxf/", "ru": "ru/splan-v-dxf/", "de": "de/splan-in-dxf/"}
+KOMPAS = {"en": "splan-to-kompas/", "ru": "ru/splan-v-kompas/", "de": "de/splan-in-kompas/"}
 PDF = {"en": "splan-to-pdf/", "ru": "ru/splan-v-pdf/", "de": "de/splan-als-pdf/"}
 COMPARE = {"en": "compare-splan/", "ru": "ru/sravnit-shemy-splan/", "de": "de/splan-vergleichen/"}
 PARTS = {"en": "splan-to-excel/", "ru": "ru/splan-v-excel/", "de": "de/splan-stueckliste/"}
@@ -32,5 +33,6 @@ PUBLIC_PAGES = (
     Page("parts-", PARTS, "parts.html", "WebApplication", "parts-card.png"),
     Page("compare-", COMPARE, "review.html", "WebApplication", "compare-card.png"),
     Page("lab-", LAB, "lab.html", "LearningResource", "lab-card.png"),
+    Page("kompas-", KOMPAS, "kompas.html", "WebApplication", "viewer-card.png"),
     Page("guide-", GUIDE, "guide.html", "TechArticle", "social.png"),
 )
