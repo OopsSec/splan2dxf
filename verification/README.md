@@ -112,6 +112,7 @@ python -m pip install --only-binary=:all: -r verification/requirements-pdf.txt
 python -m playwright install --only-shell chromium
 python site/build.py
 python verification/viewer.py
+python verification/lab.py
 python verification/listing.py --runs 1
 python verification/xlsx.py --downloads build/pages
 ```

@@ -1,0 +1,47 @@
+  <article class="wrap lab" id="steps">
+    <div class="tag">{lab_tag}</div>
+    <h1>{heading}</h1>
+    <div class="lab-grid">
+      <figure>
+        <svg viewBox="21 22 172 139" role="img" aria-label="{lab_alt}">
+          <image href="{path}indicator.svg" width="210" height="297"/>
+          <g stroke="#006c5a" fill="none" stroke-width=".95">
+            <circle cx="36" cy="42" r="5"/>
+            <circle cx="36" cy="144" r="5"/>
+            <path d="M30 42H23V144H30" stroke-dasharray="2 1.4"/>
+          </g>
+        </svg>
+      </figure>
+      <div>
+        <h2>1. {lab_measure}</h2>
+        <p>{lab_how}</p>
+        <button class="primary" type="button" id="indicator" aria-haspopup="dialog" disabled>{lab_open}</button>
+{picker}
+        <h2>2. {lab_find}</h2>
+        <p>{lab_export} <strong lang="ru">Светодиод красный</strong>. {lab_prompt}</p>
+        <p class="small">{lab_fallback} <a href="{path}indicator.pdf" id="lab-pdf" target="_blank" rel="noopener">{lab_reference} ↗</a>.</p>
+        <details id="lab-answer">
+          <summary>{lab_results}</summary>
+          <p><strong>{lab_length}</strong> {lab_units}</p>
+          <p><strong>HL1</strong> — {lab_label}</p>
+        </details>
+      </div>
+    </div>
+    <section class="lab-help">
+      <div><h2>{lab_invite}</h2><p>{lab_note}</p></div>
+      <a id="lab-report" class="win" href="{repo}/issues/17">{lab_reply} ↗</a>
+    </section>
+    <details class="lab-class">
+      <summary>{lab_class}</summary>
+      <div>
+        <a href="{path}lab-{lang}.svg" download="splan-lab-{lang}.svg">
+          <img id="lab-qr" src="{path}lab-{lang}.svg" alt="{lab_code}" width="294" height="294">
+          {lab_code} ↓
+        </a>
+        <div><p>{lab_send}</p>
+          <a href="{canonical}">{canonical}</a>
+          <p><a href="{repo}/blob/main/docs/PRACTICE.md#{lab_anchor}">{lab_more} ↗</a></p>
+        </div>
+      </div>
+    </details>
+  </article>

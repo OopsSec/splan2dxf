@@ -148,7 +148,14 @@ def audit(root):
             check(links == sitemap[url], "HTML and sitemap alternates differ")
             check(links.get(page.one("lang")) == url, "missing self-referencing hreflang")
             check(all(sitemap.get(v) == links for v in links.values()), "non-reciprocal alternate")
-            check(len(set(page.destinations)) == len(page.destinations) == 7, "missing or duplicate share links")
+            lab = "lab-report" in page.ids
+            count = 7 if lab else 8  # The lab is its own canonical share link.
+            check(len(set(page.destinations)) == len(page.destinations) == count, "missing or duplicate share links")
+            if lab:
+                check(f"]({url})" in practice, "missing lab in docs/PRACTICE.md")
+            else:
+                lesson, _ = internal_target(root, url, page.destinations[-1])
+                check(lesson in pages and "lab-report" in pages[lesson].ids, "missing lab in share menu")
             check(page.destinations[0] == url, "share link must default to the canonical page")
             for ref in page.destinations:
                 check(ref.startswith(BASE) and not urlsplit(ref).query, f"unexpected share URL {ref}")

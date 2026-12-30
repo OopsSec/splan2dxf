@@ -90,3 +90,36 @@
   #parts-example button {display:none}
   #parts-example th,#parts-example td {padding:.3rem .42rem}
 }
+
+/* Keep the A4 exercise next to its drawing. The full viewer opens in the same tab. */
+.lab {max-width:1000px;padding-block:clamp(1.1rem,3vw,2.5rem);overflow-wrap:anywhere}
+.lab h1 {font-size:clamp(1.9rem,4.2vw,3.05rem);margin:.25em 0 .7em}
+.lab h2 {font-size:1.32rem;letter-spacing:-.02em}
+.lab p {margin:.55rem 0}
+.lab-grid {display:grid;grid-template-columns:1fr 1.15fr;gap:4%;align-items:start}
+.lab-grid figure {border:1px solid var(--line);box-shadow:0 4px 18px #102d480a}
+.lab-grid svg[role=img] {display:block;width:100%}
+.lab #indicator {margin:.85rem 0 0}
+.lab #convert {border:none;padding:0;margin:0 0 1.35rem}
+.lab #convert > :is(#area,.zone,.notice,.cad-mode,#feedback,#folder) {display:none}
+.lab #status:has(a[download]) {font-size:.8rem;background:none;padding:0;text-align:left}
+.lab #status a[download] {min-height:40px;background:none;color:var(--green);padding:0}
+.lab #view {margin:.1rem 0;min-height:44px;width:auto}
+.lab-grid:has(#status a[download="indicator.dxf"]):has(#view:not([hidden])) #indicator {display:none}
+.lab #lab-answer {margin-top:1rem}
+.lab #lab-answer summary {min-height:48px;padding:.65rem 0}
+.lab-help {margin-top:1.5rem;padding:1.25rem;background:#eff8f6;display:flex;align-items:center;gap:1rem}
+.lab-help p {font-size:.95rem;margin-bottom:0}
+.lab-help a {flex-shrink:0}
+.lab-class > div {display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;padding-bottom:1.25rem}
+.lab-class > div > a {text-align:center;max-width:100%}
+.lab-class > div > div {flex:1 1 19rem;min-width:0}
+#lab-qr {display:block;max-width:100%;height:auto}
+@media(max-width:740px) {
+  .lab-grid {display:flex;flex-direction:column;gap:1rem}
+  .lab-grid figure {width:min(75%,270px);align-self:center}
+  .lab-grid > div {width:100%}
+  .lab #indicator,.lab-help a {width:100%}
+  .lab-help {display:block;padding:1rem}
+  .lab-help a {margin-top:.8rem}
+}
