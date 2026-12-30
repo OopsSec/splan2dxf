@@ -7,6 +7,7 @@ from pathlib import Path
 
 from translations import PAGES
 from view import VIEW_TEXT
+from viewer_assets import SCRIPTS, styles
 from counts_text import COUNTS_TEXT
 from pdf_text import PDF_TEXT
 
@@ -45,9 +46,9 @@ def digest(source):
 def make_viewer(folder, repo):
     templates = []
     version = text("VERSION").strip()
-    css = "\n".join(text("site/" + name + ".css") for name in ("site", "folder", "compare", "counts", "offline"))
+    css = styles("offline")
     worker = text(folder / "wasm_exec.js") + "\n" + text("site/worker.js")
-    js = "\n".join(text("site/" + name + ".js") for name in ("offline", "counts", "print", "ruler", "preview", "diff", "compare", "folder", "app"))
+    js = "\n".join(text("site/" + name) for name in ("offline.js", *SCRIPTS))
     if "</script" in (worker + js).lower() or "</style" in css.lower():
         raise ValueError("Unexpected end tag in bundled source")
     svg = "data:image/svg+xml;base64,"

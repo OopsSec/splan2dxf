@@ -18,6 +18,8 @@
 
 [Compare drawings](https://aleksandrgapeev824.github.io/splan2dxf/compare-splan/) · [Check a DXF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#inspect) · [Try the 3-minute lab](https://aleksandrgapeev824.github.io/splan2dxf/splan-lab/) · [Limits](docs/LIMITS.md#english)
 
+**[Check an A4 frame](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#frame)**. Open **ESKD frame** below any A0–A4 schematic to check selected lines of the frame and title block. [Scope and limits](docs/VIEWER.md#english).
+
 **Teaching a class?** [Print the one-page worksheet](https://aleksandrgapeev824.github.io/splan2dxf/splan-lab/#worksheet) and [explore the A4 drawing layout](https://aleksandrgapeev824.github.io/splan2dxf/splan-lab/#eskd). On a phone, [tell us whether the ruler stays put and the PDF is searchable](https://github.com/aleksandrgapeev824/splan2dxf/issues/17).
 
 <details>

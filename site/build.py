@@ -20,6 +20,7 @@ from parts_text import PARTS_TEXT
 from counts_text import COUNTS_TEXT
 from routes import BASE, COMPARE, GUIDE, HOME, LAB, PARTS, PDF, PUBLIC_PAGES, VIEW
 from view import VIEW_TEXT
+from viewer_assets import SCRIPTS, styles
 from pdf_text import PDF_TEXT
 from translations import PAGES
 from public_text import REVIEW, SHARE
@@ -61,6 +62,8 @@ def public_links(lang, routes, text):
         (PDF, "#search", "pdf_search"),
         (GUIDE, "#inspect", "share_check"),
     )
+    if routes is VIEW:
+        links += ((VIEW, "#frame", "frame_demo"),)
     if routes is LAB:
         links += ((LAB, "#worksheet", "lab_class"), (LAB, "#eskd", "eskd_title"))
     else:
@@ -181,6 +184,9 @@ def render(lang, page, template, alternates, assets):
     if routes is LAB:
         head += ('<link rel="stylesheet" href="{path}lab.css?v={lab_css}">\n'
                  '<script defer src="{path}lab.js?v={lab_js}"></script>\n').format(**params)
+    if is_app:
+        head += "".join(f'<script defer src="{prefix}{name}?v={rev}"></script>\n'
+                        for name, rev in assets["viewer_scripts"].items())
     return template.format(head=head, **params).replace("↗", arrow)
 
 
@@ -198,8 +204,7 @@ def build():
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
-    for src in ("res/icon.svg", "site/diff.js", "site/compare.js", "site/folder.js", "site/app.js", "site/worker.js", "site/preview.js",
-                "site/counts.js", "site/print.js", "site/ruler.js",
+    for src in ("res/icon.svg", "site/worker.js", *("site/" + name for name in SCRIPTS),
                 "site/lab.css", "site/lab.js",
                 "site/check.css", "site/check.js", "site/inspect.mjs",
                 "site/share.js", "examples/demo.spl8", "examples/variants.spl8", "examples/demo.dxf",
@@ -213,15 +218,14 @@ def build():
         if f"<title>{BASE}{route}</title>" not in code.read_text(encoding="utf-8"):
             raise ValueError(f"Update {code} using site/lab_qr.py")
         shutil.copyfile(code, OUT / code.name)
-    css = "\n".join(Path("site/" + name + ".css").read_text(encoding="utf-8") for name in ("site", "folder", "compare", "counts", "public"))
+    css = styles("public")
     (OUT / "site.css").write_text(css, encoding="utf-8", newline="\n")
     compile_engine(OUT)
     make_check(OUT / "DXFCheck.html")
     assets = dict(share_js=revision("share.js"), inspector=revision("inspect.mjs"), check_js=revision("check.js"), check_css=revision("check.css"),
-                  diff_js=revision("diff.js"), compare_js=revision("compare.js"), folder_js=revision("folder.js"),
-                  counts_js=revision("counts.js"), print_js=revision("print.js"), ruler_js=revision("ruler.js"),
+                  viewer_scripts={name: revision(name) for name in SCRIPTS},
                   lab_css=revision("lab.css"), lab_js=revision("lab.js"),
-                  preview=revision("preview.js"), css=revision("site.css"), app=revision("app.js"),
+                  css=revision("site.css"),
                   engine=revision("worker.js", "wasm_exec.js", "converter.wasm"))
     sitemap = ['<?xml version="1.0" encoding="UTF-8"?>',
                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '

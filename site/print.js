@@ -167,7 +167,9 @@
     return {width: w, height: h, scale: Math.min(1, (w-inset)/width, (h-inset)/height)};
   }
 
+  // A mixed selection can have a different fit factor on each sheet.
   function clear() {
+    window.splanRulerScale?.();
     button.disabled = true;
     error.textContent = "";
     summary.textContent = "";
@@ -192,7 +194,7 @@
     error.textContent = index === undefined ? error.dataset.invalid : error.dataset.missing + " " + (index + 1);
   }
 
-  function prepare(pages, selected) {
+  function prepare(pages, selected, current) {
     clear();
     marginBox.hidden = paper.value === "source";
     if (!marginBox.hidden && (!margin.validity.valid || !Number.isFinite(margin.valueAsNumber))) {
@@ -246,6 +248,7 @@
       image.onload = () => {
         if (--remaining) return;
         document.body.append(output);
+        window.splanRulerScale?.(scales[selected.indexOf(current)]);
         button.disabled = false;
       };
       image.onerror = () => fail(i);
@@ -298,7 +301,7 @@
     const refresh = selected => {
       if (!selected) return fail();
       if (!canPrint || window.splanParts?.active()) { clear(); return; }
-      try { prepare(pages, selected); }
+      try { prepare(pages, selected, current); }
       catch { fail(current); }
     };
     range.oninput = () => {

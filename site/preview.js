@@ -67,6 +67,7 @@
     setExpanded(false, false);
     window.splanPrintSheet?.();
     window.splanRuler?.();
+    window.splanFrame?.();
     image.removeAttribute("src");
     save.removeAttribute("href");
     if (blob) URL.revokeObjectURL(blob);
@@ -129,6 +130,7 @@
     }
     scale(0);
     window.splanRuler?.(page, activeDoc);
+    window.splanFrame?.(page, activeDoc, i, fitBox);
   }
 
   // Search visible text only. Reuse the parsed sheet until the dialog closes.

@@ -6,6 +6,8 @@ English  •  Русский ниже
    Drop a .spl8 or .spl7 drawing onto the page. Works offline.
    Use Ctrl+F to find labels. Press F to expand the drawing, Esc to return.
    Use + and - to zoom and 0 to fit the sheet. The ruler measures in mm.
+   Open ESKD frame below an A0–A4 drawing to inspect gaps in the frame
+   and title block. Click an entry to zoom to the first gap.
    For a 1:1 PDF keep Original. To fit the frame, select A4, A3 or Letter
    and a margin. Print at 100% without extra margins, headers or footers.
    Each project can contain up to 100 sheets and use up to 16 MiB.
@@ -60,7 +62,9 @@ Export guide: https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/
    Перетащите .spl8 или .spl7 в окно. Интернет не нужен. Поиск по листам
    открывается по Ctrl+F. Клавиша F разворачивает схему, Esc возвращает
    панели. Клавиши + и - меняют масштаб, 0 показывает лист целиком.
-   Линейка измеряет расстояния в миллиметрах.
+   Линейка показывает расстояние на схеме и при уменьшении листа
+   рассчитывает длину на бумаге. На листах А0–А4 под схемой откройте
+   «Рамка ЕСКД». Нажмите на строку, чтобы приблизить первый разрыв.
    Для PDF в масштабе 1:1 оставьте исходный формат. Если рамка не помещается,
    выберите А4, А3 или Letter и задайте поля. В окне печати установите 100 %
    и отключите дополнительные поля и колонтитулы.
