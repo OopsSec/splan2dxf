@@ -92,6 +92,12 @@ python verification/qet.py ../qelectrotech-source-mirror/tools/splan_import
 
 ## Browser
 
+### Ruler / Линейка
+
+Before deployment, Chromium opens the [A4 drawing](../examples/indicator.spl8) and records the screen positions of XT1 and XT2. The test taps or clicks those positions, checks that neither terminal moves by a pixel and expects 102 mm. It compares the rendered PDF before and after measuring and searches the PDF for `Светодиод красный`.
+
+Перед публикацией сайта Chromium запоминает положение XT1 и XT2 на экране и нажимает на обе точки по исходным координатам. Сдвиг на пиксель и более считается ошибкой. Линейка должна показать 102 мм. Тест сравнивает изображение страницы PDF до и после замера и находит в PDF текст «Светодиод красный».
+
 ### Downloads / Выгрузки
 
 The [Pages build](../.github/workflows/pages.yml) checks the Excel page and the standalone HTML. The [Windows build](../.github/workflows/ci.yml) checks the viewer extracted from its ZIP. A failure stops that publication. Chromium opens `variants.spl8` at 390 px and selects sheets 3 and 1. The R1 filter must show 680 Ω then 330 Ω. The workbook must keep all six records. ezdxf checks the two drawings in order, including their labels. Both runs check grouped R1 and R2, a literal label containing a comma and two nested R5 components drawn in reverse order. The full browser test covers a 25-part group and also distinguishes R1 from R10 and R11, skips a matching caption and checks keyboard focus, scrolling and the downloaded SVG.
@@ -102,8 +108,10 @@ With Chromium already installed, set `CHROMIUM` to its path and skip the install
 
 ```sh
 python -m pip install -r verification/browser.txt
+python -m pip install --only-binary=:all: -r verification/requirements-pdf.txt
 python -m playwright install --only-shell chromium
 python site/build.py
+python verification/viewer.py
 python verification/listing.py --runs 1
 python verification/xlsx.py --downloads build/pages
 ```
@@ -123,10 +131,8 @@ python verification/xlsx.py --downloads build/SPlanViewer.html
 ### Additional checks / Дополнительные проверки
 
 ```sh
-python -m pip install -r verification/requirements-pdf.txt
 python verification/layout.py
 python verification/sharing.py
-python verification/viewer.py
 python verification/workspace.py
 python verification/xlsx.py
 python verification/dxf_ui.py

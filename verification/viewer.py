@@ -1,6 +1,7 @@
-"""Optional Chromium integration checks. Run after python site/build.py."""
+"""Chromium viewer and PDF checks. Run after python site/build.py."""
 import functools
 import http.server
+import math
 import os
 from pathlib import Path
 import tempfile
@@ -36,6 +37,29 @@ def point(tab, x, y, width=160, height=80):
     k = min(box["width"] / width, box["height"] / height)
     return (box["x"] + box["width"] / 2 + (x - width / 2) * k,
             box["y"] + box["height"] / 2 + (y - height / 2) * k)
+
+
+def check_a4(tab, touch):
+    expect(tab.locator("#drawing[open] #drawing-file")).to_have_text("indicator.spl8")
+    with pdf(tab) as doc:
+        clean = doc[0].get_pixmap().samples
+    for button in ("#fit", "#measure"):
+        assert tab.locator(button).evaluate("el => el.scrollWidth <= el.clientWidth + 1"), button
+    tab.click("#measure")
+    tab.locator("#paper").scroll_into_view_if_needed()
+    # Aim both taps before the ruler instructions change and could move the sheet.
+    terminals = [point(tab, 36, y, 210, 297) for y in (42, 144)]
+    for step, target in enumerate(terminals, 1):
+        (tab.touchscreen.tap if touch else tab.mouse.click)(*target)
+        for start, y in zip(terminals, (42, 144)):
+            now = point(tab, 36, y, 210, 297)
+            assert math.dist(start, now) < 1, (step, start, now)
+        assert tab.locator('#ruler .snapped[visibility="visible"]').count() == step
+    result = tab.inner_text("#length").replace(",", ".")
+    assert result.startswith("102.00") and "ΔX 0.00" in result and "ΔY -102.00" in result, result
+    with pdf(tab) as doc:
+        assert len(doc) == 1 and doc[0].search_for("Светодиод красный")
+        assert doc[0].get_pixmap().samples == clean
 
 
 def check_demo(tab, touch):
@@ -350,6 +374,12 @@ def main():
             check_drop(tab)
             tab.close()
             print("PASS  Converter dialog shows failed drops and opens the next valid file")
+            tab = browser.new_page(viewport={"width": 320, "height": 820}, has_touch=True)
+            tab.goto(base + "ru/otkryt-spl8/#a4")
+            tab.evaluate("document.documentElement.style.fontSize = '24px'")
+            check_a4(tab, touch=True)
+            tab.close()
+            print("PASS  320 px, large text, A4 ruler and PDF")
             for route, guide, width in [("ru/otkryt-spl8/", "ru/splan-v-pdf/", 1280),
                                         ("de/spl8-oeffnen/", "de/splan-als-pdf/", 375),
                                         ("spl8-viewer/", "splan-to-pdf/", 320)]:
@@ -362,9 +392,7 @@ def main():
                        not req.url.startswith((base, "data:", "blob:")) else None)
                 check_print_guide(tab, base + guide)
                 tab.goto(base + route + "#a4")
-                expect(tab.locator("#drawing[open] #drawing-file")).to_have_text("indicator.spl8")
-                with pdf(tab) as pages:
-                    assert len(pages) == 1 and "Светодиод красный" in pages[0].get_text()
+                check_a4(tab, touch)
                 tab.goto(base + route + "?test=demo#demo")
                 check_demo(tab, touch)
                 check_project(tab)
@@ -377,7 +405,7 @@ def main():
                 expect(tab.locator("#match")).to_have_text("1 / 3")
                 assert not errors, errors
                 tab.close()
-                print("PASS", route, width, "px, ruler, search, SVG and PDF")
+                print("PASS", route, width, "px, 102 mm and 34 mm, search, SVG and PDF")
         finally:
             browser.close()
             server.shutdown()

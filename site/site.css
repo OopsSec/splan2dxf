@@ -294,7 +294,11 @@ body:has(#sample-sheet) #demo {display:none}
 .print-tools input[aria-invalid=true] {border-color:#9b241a}
 #stage {position:relative;width:100%;height:100%}
 #ruler-tools {flex-wrap:wrap;gap:.25rem 1rem;margin-top:.45rem;padding-inline:.6rem;background:#edf8f5;border-radius:3px}
-#length {font-variant-numeric:tabular-nums;font-weight:600}
+/* Keep the sheet still as the ruler changes prompts and reports the distance. */
+#length {flex:1 1 22rem;display:flex;align-items:center;min-block-size:2lh;
+  font-variant-numeric:tabular-nums;font-weight:600;text-wrap:balance;overflow-wrap:anywhere}
+/* With large fonts, reserve the full first prompt's height without taking any width. */
+#length::before {content:attr(data-start);visibility:hidden;flex:0 0 100%;margin-inline-end:-100%}
 #paper.measuring:not([hidden]) {cursor:crosshair;user-select:none}
 #ruler {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;stroke:#af3808;stroke-width:2;fill:#ffda8c}
 #ruler .snapped {stroke:#005148;fill:var(--mint)}
@@ -392,6 +396,7 @@ body:has(#sample-sheet) #demo {display:none}
   #drawing #find-label {flex:1}
 }
 @media screen and (max-width:650px) {
+  #drawing .viewer-tools {container-type:inline-size;flex-shrink:0}
   #drawing:not(.expanded,.comparing) .viewer-tools {display:grid;grid-template-columns:minmax(0,1fr) auto}
   #drawing .sheet-picker {min-width:0;gap:.3rem}
   #drawing .sheet-picker #sheet {width:100%;min-width:0;max-width:none}
@@ -418,4 +423,9 @@ body:has(#sample-sheet) #demo {display:none}
 }
 @media screen and (max-width:420px) {
   #drawing .print-tools:has(#margin-setting:not([hidden])) {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* Large type on a narrow phone needs a second row for the ruler. */
+@container (width < 17rem) {
+  #drawing #zoom:has(#measure:not([hidden])) {display:grid;width:100%;grid-template-columns:auto 1fr auto}
+  #drawing #measure {grid-column:1/3}
 }
