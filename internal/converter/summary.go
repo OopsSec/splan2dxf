@@ -75,10 +75,37 @@ func valueReview(value string, labels countLabels) string {
 	return ""
 }
 
+// Browser metadata follows the same grouping and splitting as the workbook.
+// tags and targets omit their respective header rows. Neither the workbook
+// nor the CSV includes this navigation metadata.
+type sourceTag struct{ pos, repeat int }
+type listingTarget struct {
+	Positions []int `json:"positions"`
+	Repeat    int   `json:"repeat,omitempty"`
+}
+type partsView struct {
+	tags    []sourceTag
+	targets []listingTarget
+	extra   map[int][]string
+}
+
+func (view *partsView) link(detailIndex, summaryIndex int) {
+	if view == nil {
+		return
+	}
+	if summaryIndex == len(view.targets)+1 {
+		view.targets = append(view.targets, listingTarget{})
+	}
+	tag := view.tags[detailIndex]
+	target := &view.targets[summaryIndex-1]
+	target.Positions = append(target.Positions, tag.pos)
+	target.Repeat = tag.repeat // Repeats always occupy individual review rows.
+}
+
 // Counts describe matching records, not interchangeable parts. Sheet numbers
 // distinguish variants, even when two sheets have the same name. The key is
 // literal: changing case or converting units could change a part's identity.
-func componentCounts(detail [][]string, labels countLabels, extra map[int][]string) [][]string {
+func componentCounts(detail [][]string, labels countLabels, view *partsView) [][]string {
 	head := detail[0]
 	rows := [][]string{{head[0], labels.prefix, head[3], labels.quantity, labels.references, head[6]}}
 	type key struct{ sheet, prefix, value string }
@@ -92,15 +119,16 @@ func componentCounts(detail [][]string, labels countLabels, extra map[int][]stri
 		rows[g.index][3] = strconv.Itoa(len(g.refs))
 		rows[g.index][4] = strings.Join(g.refs, sep)
 	}
-	for _, row := range detail[1:] {
+	for i, row := range detail[1:] {
 		sheet, ref, value := row[0], row[2], row[3]
 		prefix := ""
 		if match := numberedReference.FindStringSubmatch(ref); match != nil {
 			prefix = match[1]
 		}
 		if reasons := reviewReasons(row, prefix, labels, head[2]); len(reasons) > 0 {
-			if extra != nil && len(reasons) > 1 {
-				extra[len(rows)] = reasons[1:]
+			view.link(i, len(rows))
+			if view != nil && len(reasons) > 1 {
+				view.extra[len(rows)] = reasons[1:]
 			}
 			rows = append(rows, []string{sheet, prefix, value, "", ref, reasons[0]})
 			continue
@@ -121,6 +149,7 @@ func componentCounts(detail [][]string, labels countLabels, extra map[int][]stri
 		if len(g.refs) > 0 {
 			g.units += len(sep)
 		}
+		view.link(i, g.index)
 		g.refs = append(g.refs, ref)
 		g.units += n
 	}

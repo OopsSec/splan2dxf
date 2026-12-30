@@ -96,31 +96,19 @@
     setMode(!active());
     range.dispatchEvent(new Event("input", {bubbles:true}));
   };
-  // Match only actual component references on this sheet. Treat case and
-  // surrounding whitespace like the duplicate check on the Excel sheet.
-  function referenceIndex(page, ref) {
-    if (!ref || !page?.svg || !page.references) return;
-    if (!references.has(page)) {
-      const unique = new Map();
-      const labels = new Map();
-      for (const [name, index] of Object.entries(JSON.parse(page.references))) {
-        const key = name.trim().normalize("NFC").toUpperCase();
-        if (unique.has(key)) {
-          labels.delete(unique.get(key));
-        } else {
-          unique.set(key, name);
-          if (index >= 0) labels.set(name, index);
-        }
-      }
-      references.set(page, labels);
-    }
-    return references.get(page).get(ref);
+  // Positions identify fields in this file, even when the same reference is
+  // repeated or an embedded part is drawn before its parent.
+  function referenceIndex(page, position) {
+    if (!position || !page?.svg || !page.references) return;
+    if (!references.has(page)) references.set(page, JSON.parse(page.references));
+    const index = references.get(page)[position];
+    if (Number.isInteger(index) && index >= 0) return index;
   }
   function openSheet(index, button, ref, target) {
     const sheet = byId("sheet");
     const row = button.closest("tr");
-    returnTo = {row:row.sectionRowIndex, text:row.textContent, column:button.parentElement.cellIndex,
-                tableTop:scroll.scrollTop, dialogTop:dialog.scrollTop};
+    returnTo = {row:row.sectionRowIndex, id:row.dataset.id, column:button.parentElement.cellIndex,
+                part:button.dataset.part, tableTop:scroll.scrollTop, dialogTop:dialog.scrollTop};
     setMode(false);
     sheet.selectedIndex = index;
     sheet.dispatchEvent(new Event("change", {bubbles:true}));
@@ -129,11 +117,87 @@
   }
   dialog.addEventListener("close", () => { returnTo = null; });
 
+  const groupSize = 12;
+  const groupStarts = new Map();
+  let appliedQuery = "";
+  function drawReferences(field, row, index, sheetTitle, suffix) {
+    const text = row[4];
+    // Only grouped numbered references can be split safely. A single
+    // nonstandard label may itself contain a comma and a space.
+    const names = Number(row[3]) > 1 ? text.split(", ") : [text];
+    const positions = row.target?.positions;
+    if (positions?.length !== names.length) {
+      field.textContent = text || "—";
+      return;
+    }
+    const many = names.length > 1;
+    field.classList.toggle("ref-group", many);
+    let start = groupStarts.get(row.id);
+    if (start === undefined) {
+      start = 0;
+      const query = appliedQuery;
+      if (query && names.length > groupSize) {
+        const keys = names.map(name => name.normalize("NFC").toLowerCase());
+        const exact = keys.indexOf(query);
+        const hit = exact >= 0 ? exact : keys.findIndex(name => name.includes(query));
+        if (hit > 0) start = Math.floor(hit / groupSize) * groupSize;
+      }
+    }
+    // Bound the number of interactive elements even for thousands of parts.
+    function show(focus) {
+      field.replaceChildren();
+      const end = Math.min(names.length, start + groupSize);
+      for (let i = start; i < end; i++) {
+        const ref = names[i];
+        const target = referenceIndex(pages[index], positions[i]);
+        if (target === undefined || !ref.trim()) {
+          const label = document.createElement("span");
+          label.textContent = ref.trim() ? ref : "—";
+          field.append(label);
+          continue;
+        }
+        const locate = document.createElement("button");
+        locate.type = "button";
+        locate.textContent = ref;
+        locate.dataset.part = String(i);
+        locate.title = body.dataset.locate + " " + ref + suffix;
+        locate.setAttribute("aria-label", locate.title + " · " + sheetTitle);
+        locate.onclick = () => openSheet(index, locate, ref, target);
+        field.append(locate);
+      }
+      if (names.length <= groupSize) return;
+      const nav = document.createElement("div");
+      nav.className = "ref-nav";
+      const status = document.createElement("output");
+      status.textContent = (start + 1) + "–" + end + " / " + names.length;
+      nav.append(status);
+      for (const step of [-1, 1]) {
+        const move = document.createElement("button");
+        move.type = "button";
+        move.textContent = step < 0 ? "←" : "→";
+        move.setAttribute("aria-label", (step < 0 ? prev : next).textContent + " · " + sheetTitle);
+        move.disabled = step < 0 ? start === 0 : end === names.length;
+        move.onclick = () => {
+          start += step * groupSize;
+          groupStarts.set(row.id, start);
+          show(true);
+        };
+        nav.append(move);
+      }
+      field.append(nav);
+      if (focus) field.querySelector("button:enabled")?.focus();
+    }
+    show(false);
+  }
+
   function paint() {
     body.replaceChildren();
-    for (const [number, , value, count, refs, ...warnings] of matches.slice(offset, offset + perPage)) {
-      const review = warnings.join(" · ");
+    for (const row of matches.slice(offset, offset + perPage)) {
+      const [number, , value, count, , ...warnings] = row;
+      const suffix = row.target?.repeat ? " · " + body.dataset.repeat + " " + row.target.repeat : "";
+      const review = warnings.join(" · ") + suffix;
       const tr = document.createElement("tr");
+      tr.dataset.id = row.id;
       const link = document.createElement("button");
       const index = Number(number) - 1;
       link.type = "button";
@@ -142,19 +206,7 @@
       link.setAttribute("aria-label", link.title);
       link.onclick = () => openSheet(index, link);
       tr.insertCell().append(link);
-      const field = tr.insertCell();
-      const target = (!count || count === "1") ? referenceIndex(pages[index], refs) : undefined;
-      if (target === undefined) {
-        field.textContent = refs || "—";
-      } else {
-        const locate = document.createElement("button");
-        locate.type = "button";
-        locate.textContent = refs;
-        locate.title = body.dataset.locate + " " + refs;
-        locate.setAttribute("aria-label", locate.title + " · " + link.title);
-        locate.onclick = () => openSheet(index, locate, refs, target);
-        field.append(locate);
-      }
+      drawReferences(tr.insertCell(), row, index, link.title, suffix);
       tr.insertCell().textContent = value || "—";
       tr.insertCell().textContent = count || "—";
       tr.insertCell().textContent = review;
@@ -174,10 +226,17 @@
   function filter(restore = false) {
     clearTimeout(filterTimer);
     const q = search.value.trim().normalize("NFC").toLowerCase();
+    // Opening a drawing can cancel a pending search before the table updates.
+    if (q !== appliedQuery) {
+      restore = false;
+      returnTo = null;
+      appliedQuery = q;
+    }
     reset.hidden = byId("count-filter-note").hidden = !q && !flag.checked;
     const selected = reason.value;
     matches = rows.filter(row => (!flag.checked || row[5]) && (!selected || row[5] === selected) &&
       (!q || [row[4], row[2]].some(s => s.normalize("NFC").toLowerCase().includes(q))));
+    if (restore !== true) groupStarts.clear();
     if (restore !== true || offset >= matches.length) offset = 0;
     paint();
   }
@@ -238,7 +297,13 @@
         return;
       }
       rows = JSON.parse(result.counts);
+      const targets = result.targets ? JSON.parse(result.targets) : [];
+      rows.forEach((row, i) => {
+        row.id = String(i);
+        row.target = targets[i];
+      });
       delete result.counts;
+      delete result.targets;
       // Only the primary reason in column 6 counts toward the totals.
       // Other warnings stay visible on the row, even when filtering.
       const counts = new Map();
@@ -267,14 +332,15 @@
       book = result;
       view.hidden = false;
       if (restore && returnTo) {
-        const {row, text, column, tableTop, dialogTop} = returnTo;
+        const {row, id, column, part, tableTop, dialogTop} = returnTo;
         // A pending filter can replace the row before the table reopens.
         const tr = body.rows[row];
-        if (tr?.textContent === text) {
+        if (tr?.dataset.id === id) {
           scroll.scrollTop = tableTop;
           dialog.scrollTop = dialogTop;
           if (document.activeElement === toggle) {
-            tr.cells[column]?.querySelector("button")?.focus({preventScroll:true});
+            const buttons = tr.cells[column].querySelectorAll("button");
+            Array.from(buttons).find(b => b.dataset.part === part)?.focus({preventScroll:true});
           }
         }
       }

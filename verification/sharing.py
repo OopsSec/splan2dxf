@@ -26,7 +26,8 @@ def verify(tab, base, route, width):
       }}});
     })()""")
     tab.goto(base + route + "?local=private.spl8#compare")
-    expect(tab.locator("#drawing.comparing[open]")).to_be_visible()
+    # This first view includes compilation of the WebAssembly converter.
+    expect(tab.locator("#drawing.comparing[open]")).to_be_visible(timeout=25000)
     expect(tab.locator("#diff-text")).to_contain_text("330 Ω")
     expect(tab.locator("#diff-text")).to_contain_text("470 Ω")
     tab.select_option("#diff-b", index=2)

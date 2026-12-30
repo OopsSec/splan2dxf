@@ -132,23 +132,27 @@ func webConvert(l language, data []byte, libreCAD bool, encoding string, request
 		var table []byte
 		var rows int
 		var preview bytes.Buffer
+		var targets []byte
 		switch format {
 		case "listing":
 			// The preview and download must refer to exactly the same rows.
 			var detail, counts [][]string
-			extra := make(map[int][]string)
-			detail, counts, err = componentTables(sheets, indices, partsLang, extra)
+			var view partsView
+			detail, counts, err = componentTables(sheets, indices, partsLang, &view)
 			if err == nil && len(detail) > 1 {
 				rows = len(detail) - 1
 				table, err = encodePartsWorkbook(detail, counts, partsLang)
 				if err == nil {
 					// Append secondary reasons to the preview only, after writing XLSX.
-					for i, reasons := range extra {
+					for i, reasons := range view.extra {
 						counts[i] = append(counts[i], reasons...)
 					}
 					encoder := json.NewEncoder(&preview)
 					encoder.SetEscapeHTML(false)
 					err = encoder.Encode(counts[1:])
+					if err == nil {
+						targets, err = json.Marshal(view.targets)
+					}
 				}
 			}
 			format = "xlsx"
@@ -172,6 +176,7 @@ func webConvert(l language, data []byte, libreCAD bool, encoding string, request
 		reply := map[string]any{"data": result, "ext": format, "rows": rows, "sheets": len(indices)}
 		if preview.Len() != 0 {
 			reply["counts"] = preview.String()
+			reply["targets"] = string(targets)
 		}
 		return reply, nil
 	}
@@ -218,7 +223,7 @@ func webConvert(l language, data []byte, libreCAD bool, encoding string, request
 			left -= len(svg)
 			page := map[string]any{"name": webSheetName(sheet.Name), "width": sheet.W, "height": sheet.H, "images": d.nimages, "skipped": skipped, "svg": svg}
 			if svg != "" && d.previewLabels != nil && len(d.previewLabels.refs) != 0 {
-				// Use JSON rather than assigning drawing text as JS properties.
+				// Each sheet maps source field positions to SVG text nodes.
 				refs, err := json.Marshal(d.previewLabels.refs)
 				if err != nil {
 					return nil, err

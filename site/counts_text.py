@@ -17,7 +17,7 @@ COUNTS_TEXT = {
         table_filter_note="В файл попадут все записи выбранных листов.",
         table_print="Для печати таблицы откройте скачанный файл Excel.",
         table_more="Дальше", table_less="Назад", table_retry="Повторить",
-        locate_ref="Показать на схеме",
+        locate_ref="Показать на схеме", ref_number="№",
         table_go="Нажмите подчёркнутое обозначение, чтобы найти деталь, или номер листа, чтобы увидеть всю схему.",
     ),
     "en": dict(
@@ -36,7 +36,7 @@ COUNTS_TEXT = {
         table_filter_note="The download includes every record on the selected sheets.",
         table_print="To print the table, open the downloaded Excel file.",
         table_more="Next", table_less="Back", table_retry="Retry",
-        locate_ref="Show on drawing",
+        locate_ref="Show on drawing", ref_number="No.",
         table_go="Select an underlined reference to find the part or a sheet number to see the whole sheet.",
     ),
     "de": dict(
@@ -55,7 +55,7 @@ COUNTS_TEXT = {
         table_filter_note="Die Datei enthält alle Einträge der gewählten Blätter.",
         table_print="Öffnen Sie die heruntergeladene Excel-Datei zum Drucken.",
         table_more="Weiter", table_less="Zurück", table_retry="Wiederholen",
-        locate_ref="Im Schaltplan zeigen",
+        locate_ref="Im Schaltplan zeigen", ref_number="Nr.",
         table_go="Ein Klick auf ein unterstrichenes Kennzeichen zeigt das Bauteil, ein Klick auf die Blattnummer das ganze Blatt.",
     ),
 }

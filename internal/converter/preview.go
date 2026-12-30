@@ -25,18 +25,20 @@ const (
 // Split labels occupy multiple text nodes and cannot be targeted as one.
 type previewLabels struct {
 	visible int
-	refs    map[string]int
+	refs    map[int]int
 }
 
-func (p *previewLabels) add(kind int, text string, spans int) {
-	if kind == -1 && spans == 1 && p.visible < maxPreviewEntities {
+// The position of the reference field survives parsing the same file again
+// for a different sheet selection. Labels and traversal order need not match.
+func (p *previewLabels) add(o *Item, spans int) {
+	if o.Kind == -1 && o.Pos > 0 && spans == 1 && p.visible < maxPreviewEntities {
 		if p.refs == nil {
-			p.refs = make(map[string]int)
+			p.refs = make(map[int]int)
 		}
-		if _, seen := p.refs[text]; seen {
-			p.refs[text] = -1
+		if _, seen := p.refs[o.Pos]; seen {
+			p.refs[o.Pos] = -1
 		} else {
-			p.refs[text] = p.visible
+			p.refs[o.Pos] = p.visible
 		}
 	}
 	p.visible += spans
