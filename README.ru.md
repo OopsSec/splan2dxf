@@ -10,6 +10,8 @@
 
 В Windows распакуйте архив и перетащите файл или папку на `SPlan8ToDXF.exe`. Рядом с исходником появится по одному DXF на лист. Для просмотра без интернета откройте `SPlanViewer.html`.
 
+**[Как перенести схему из sPlan в Автокад?](https://oopssec.github.io/splan2dxf/ru/splan-v-dxf/#autocad)** Откройте DXF в AutoCAD и измерьте известный отрезок в модели командой `_DIST`. В [примере на А4](https://oopssec.github.io/splan2dxf/indicator.dxf) между центрами XT1 и XT2 должно быть 102 мм. Если нужен DWG, сохраните копию через «Сохранить как». [Проверить масштаб](https://oopssec.github.io/splan2dxf/ru/splan-v-dxf/#dist).
+
 <a href="https://oopssec.github.io/splan2dxf/ru/sravnit-shemy-splan/#compare"><img src="docs/overview.svg" width="840" alt="Выбран лист 2. Номинал R1 на схеме и в перечне совпадает, 470 Ом. Открыть сравнение двух листов."></a>
 
 Щелчок по схеме откроет сравнение первых двух листов. В [перечне элементов](https://oopssec.github.io/splan2dxf/ru/splan-v-excel/#sheets) нажмите **R1** на втором листе. На схеме подсветится обозначение резистора **470 Ом**.

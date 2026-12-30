@@ -523,6 +523,19 @@ def main():
                 check_a4(tab, touch)
                 tab.goto(base + route + "?test=demo#demo")
                 check_demo(tab, touch)
+                tab.click("#close")
+                guide_link = tab.locator("#cad-help")
+                expect(guide_link).to_be_visible()
+                expect(guide_link).to_have_attribute("target", "_blank")
+                with tab.expect_popup() as opened:
+                    guide_link.click()
+                other = opened.value
+                expect(other.locator("#autocad")).to_be_visible()
+                assert other.url.endswith("/#autocad") and "?" not in other.url
+                other.close()
+                expect(tab.locator("#status a[download]")).to_be_visible()
+                tab.click("#view")
+                tab.wait_for_selector("#drawing[open]")
                 check_project(tab)
                 check_search_fit(tab)
                 tab.goto(base + route + "?test=variants#sheets")

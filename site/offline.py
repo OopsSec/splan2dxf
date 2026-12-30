@@ -60,7 +60,7 @@ def make_viewer(folder, repo):
                       version=version, repo=repo, anchor="english", icon=svg + encoded("res/icon.svg"),
                       circuit=svg + encoded("examples/circuit.svg"), card_alt=escape(PDF_TEXT[lang]["card_alt"]),
                       notices=escape(text("LICENSE") + "\n\n" + text("docs/NOTICES.txt")))
-        picker = text("site/picker.html").format(**params)
+        picker = text("site/picker.html").format(cad_help="", **params)
         # Replace online feedback links with inert targets for shared UI state.
         start = picker.index('<div id="feedback"')
         end = picker.index('<p class="notice"', start)

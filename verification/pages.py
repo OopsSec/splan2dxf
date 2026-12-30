@@ -208,7 +208,8 @@ def audit(root):
             check(links.get(page.one("lang")) == url, "missing self-referencing hreflang")
             check(all(sitemap.get(v) == links for v in links.values()), "non-reciprocal alternate")
             lab = "lab-report" in page.ids
-            count = 9 if lab or "frame-demo" in page.ids else 8
+            count = 10 if lab or "frame-demo" in page.ids or "autocad" in page.ids else 9
+            check(any(ref.endswith("#autocad") for ref in page.destinations), "missing AutoCAD link")
             check(len(set(page.destinations)) == len(page.destinations) == count, "missing or duplicate share links")
             if lab:
                 check(page.destinations[-2:] == [url + "#worksheet", url + "#eskd"], "missing A4 links")

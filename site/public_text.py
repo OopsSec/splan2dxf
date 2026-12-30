@@ -2,6 +2,7 @@
 
 SHARE = {
     "ru": dict(
+        cad_link="Из sPlan в Автокад и DWG",
         share_title="Поделиться", share_what="Что открыть по ссылке", share_page="Эту страницу",
         share_copy="Скопировать ссылку", share_send="Отправить", share_example="Поделиться примером",
         share_help="По ссылке откроется инструмент или учебный пример. Ваши файлы останутся на устройстве.",
@@ -12,6 +13,7 @@ SHARE = {
         pdf_search="Поиск по тексту в PDF", share_check="Проверка DXF", share_materials="Материалы для занятия",
     ),
     "en": dict(
+        cad_link="From sPlan to AutoCAD and DWG",
         share_title="Share", share_what="Link to", share_page="This page",
         share_copy="Copy link", share_send="Send", share_example="Share example",
         share_help="Links open a tool or a sample drawing. Your own files stay on this device.",
@@ -22,6 +24,7 @@ SHARE = {
         pdf_search="Find text in a PDF", share_check="Check DXF", share_materials="Teaching materials",
     ),
     "de": dict(
+        cad_link="Von sPlan zu AutoCAD und DWG",
         share_title="Teilen", share_what="Linkziel", share_page="Diese Seite",
         share_copy="Link kopieren", share_send="Senden", share_example="Beispiel teilen",
         share_help="Der Link öffnet ein Werkzeug oder ein Beispiel. Ihre eigenen Dateien bleiben auf diesem Gerät.",

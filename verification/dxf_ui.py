@@ -80,9 +80,70 @@ def samples(tab, url):
     expect(reference).to_have_attribute("data-match", "false")
     expect(stats).to_have_text(DEMO)
 
+    # Keep every drawing entity intact and change only the insertion units.
+    # Serve the modified examples from memory instead of changing files on disk.
+    field = b"  9\r\n$INSUNITS\r\n 70\r\n4\r\n"
+    unset = tab.locator("#inspect").evaluate("el => JSON.parse(el.dataset.labels).unknown")
+    warning = tab.locator("#dxf-samples").get_attribute("data-unit-mismatch")
+    assert warning
+    for name, (button, counts, _) in examples.items():
+        original = Path("examples", name + ".dxf").read_bytes()
+        assert original.count(field) == 1
+        for replacement, units in ((field.replace(b"4", b"1"), "in"), (field.replace(b"4", b"0"), unset), (b"", unset)):
+            data = original.replace(field, replacement)
+            tab.route(f"**/{name}.dxf*", lambda route: route.fulfill(body=data), times=1)
+            tab.click(button)
+            expect(stats).to_have_text([*counts[:-1], units])
+            expect(reference).to_have_attribute("data-sample", name)
+            expect(reference).to_have_attribute("data-match", "false")
+            expect(reference.locator("strong")).to_have_text(warning)
+            expect(tab.locator("#check-unit")).to_be_visible()
+        tab.click(button)
+        verify(name)
+        expect(tab.locator("#check-unit")).to_be_hidden()
+
+
+def check_cad(tab, url):
+    tab.goto(url + "?local=private.spl8#autocad")
+    expect(tab.locator("#steps")).to_be_in_viewport()
+    for command in ("_DIST", "_SAVEAS"):
+        expect(tab.locator("#autocad ol")).to_contain_text(command)
+    for question in tab.locator("#autocad summary").all():
+        question.click()
+    for command in ("_ZOOM", "_Extents", "INSUNITS", "R1"):
+        expect(tab.locator("#autocad")).to_contain_text(command)
+    for name in ("demo", "indicator"):
+        with tab.expect_download() as ready:
+            tab.locator(f'#dist a[href$="/{name}.dxf"]').click()
+        assert ready.value.path().read_bytes() == Path("examples", name + ".dxf").read_bytes()
+    panel = tab.locator("#dist-result")
+    for ref, dist, kind in (
+        ("34", "34.0", "same"), ("102", "102,00", "same"), ("102", "2590,8", "inch"),
+        ("102", "4.0157", "inch"), ("102", "0.102", "metric"), ("34", "34000", "metric"),
+        ("102", "97.14", "other"), ("0", "1", "invalid"), ("34", "-2", "invalid"),
+        ("102", "34mm", "invalid"), ("102", "1,2.3", "invalid"), ("102", "", "empty"),
+    ):
+        tab.fill("#known", ref)
+        tab.fill("#measured", dist)
+        expect(panel).to_have_attribute("data-kind", kind)
+        if kind == "inch":
+            expect(panel).to_contain_text("INSUNITS")
+        assert tab.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    tab.click("#share-open")
+    canonical = tab.locator('link[rel="canonical"]').get_attribute("href")
+    expect(tab.locator("#share-url")).to_have_value(canonical + "#autocad")
+    tab.click("#share-close")
+    assert tab.locator(".languages a").evaluate_all("links => links.every(a => a.hash === '#autocad' && !a.search)")
+    tab.locator('#autocad a[href="#dist"]').click()
+    tab.click("#share-open")
+    expect(tab.locator("#share-url")).to_have_value(canonical + "#dist")
+    tab.click("#share-close")
+    print("PASS  AutoCAD guide, example downloads, DIST ratios, invalid input and clean links", url)
+
 
 def check(tab, url, width):
     tab.set_viewport_size({"width": width, "height": 850})
+    check_cad(tab, url)
     samples(tab, url)
     tab.goto("about:blank")
     tab.goto(url + "#inspect")
