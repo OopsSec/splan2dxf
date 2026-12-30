@@ -8,7 +8,7 @@
 
 This plan starts from [v1.11.0][release] on 30 December 2026. Priorities can change as reports come in. There are no promised dates. A useful report includes the task number, a public example, expected result, actual result and app version.
 
-**Start with 03** for development. For a quick CAD check, try the [34 mm example](AUTOCAD.md#english) in a desktop editor and [report what you see][report]. We still need results for mouse selection and physical print scale.
+**Start with 04** for development. For a quick CAD check, try the [34 mm example](AUTOCAD.md#english) in a desktop editor and [report what you see][report]. We still need results for mouse selection and physical print scale.
 
 [German guide review #3][de] is also open.
 
@@ -16,7 +16,7 @@ This plan starts from [v1.11.0][release] on 30 December 2026. Priorities can cha
 
 - [x] **01 · Check both downloads.** [Chromium checks](../verification/README.md#browser) now run before publishing the site and Windows ZIP. With sheets 3 and 1 selected, R1 shows 680 Ω then 330 Ω. The XLSX keeps all six rows. Both DXFs are checked in order, including their labels.
 - [x] **02 · Compare DXF output across builds.** The [regression test](../verification/README.md#dxf-regression) checks five sheets against v1.11.0 and both drawings in the browser ZIP. Only the [six generated header values](#baseline) can differ. Controls change the DXF version, replace a label, move a line endpoint and remove a group.
-- [ ] **03 · Move both builds to a supported Go release.** Test the latest patch of the supported 1.27 line against the baseline. Run the Windows package on Windows, the CLI on Linux and the matching WebAssembly runtime in a browser. Publish the size difference and compare results using 01–02. Keep the minimum Go version a separate decision.
+- [x] **03 · Update both builds.** [Windows and Linux][native03] and [the web and offline viewers][web03] passed checks 01–02 with [Go 1.27.5](../.github/go-version). The minimum in `go.mod` remains 1.23. See [build sizes](#baseline).
 - [ ] **04 · Name the sample before checking it.** Offer `demo.dxf` (34 mm) and `indicator.dxf` (A4, 102 mm) by name in the DXF checker. Show the expected numbers of model objects, text labels and groups, respectively 26/8/3 and 162/66/11. The [lab](PRACTICE.md#english) must open the right example directly. Verify both in EN, RU and DE.
 
 ### Parts list
@@ -47,7 +47,7 @@ This plan starts from [v1.11.0][release] on 30 December 2026. Priorities can cha
 
 Рабочий план на 30 декабря 2026 года для [версии 1.11.0][release]. Порядок можно менять по результатам проверок. Даты выпусков пока не назначены. Для предложения достаточно номера задачи, открытого примера, ожидаемого и фактического результата, названия и версии программы.
 
-**С чего начать.** Для разработки берём задачу 03. Если у вас есть настольная САПР, откройте [пример на 34 мм](AUTOCAD.md#русский) и [поделитесь результатом][report]. Ещё нужно проверить выбор группы мышью и масштаб на бумаге.
+**С чего начать.** Для разработки берём задачу 04. Если у вас есть настольная САПР, откройте [пример на 34 мм](AUTOCAD.md#русский) и [поделитесь результатом][report]. Ещё нужно проверить выбор группы мышью и масштаб на бумаге.
 
 Для проверки немецкой инструкции открыта [задача № 3][de].
 
@@ -55,7 +55,7 @@ This plan starts from [v1.11.0][release] on 30 December 2026. Priorities can cha
 
 - [x] **01 · Проверять обе выгрузки до публикации.** [Тест в Chromium](../verification/README.md#browser) запускается для сайта и просмотрщика из архива Windows. На листах 3 и 1 поиск R1 показывает 680 и 330 Ом. В XLSX остаются все шесть записей. Проверяются порядок и надписи в обоих DXF.
 - [x] **02 · Выявлять изменения DXF при обновлении сборки.** [Тест](../verification/README.md#dxf-regression) сверяет с версией 1.11.0 пять листов и оба чертежа из браузерного ZIP. Допустимы различия только в [шести полях заголовка](#baseline). Контрольные примеры меняют версию DXF и надпись, сдвигают конец линии и удаляют группу.
-- [ ] **03 · Обновить Go в обеих сборках.** Начать с последней стабильной версии ветки 1.27, пока она поддерживается. Запустить готовую программу в Windows, консольную версию в Linux и WebAssembly с соответствующей версией загрузчика в браузере. Сопоставить размер сборок и результаты задач 01–02. Минимальную версию Go для разработчиков рассмотреть отдельно.
+- [x] **03 · Обновить Go в обеих сборках.** [Программы для Windows и Linux][native03], [сайт и автономный просмотрщик][web03] прошли проверки 01–02 на [Go 1.27.5](../.github/go-version). В `go.mod` оставили минимум 1.23. [Размеры сборок](#baseline).
 - [ ] **04 · Различать два примера в проверке DXF.** Дать выбор между `demo.dxf` (34 мм) и `indicator.dxf` (А4, 102 мм). Показать число объектов модели, надписей и групп. Для первого примера это 26/8/3, для второго 162/66/11. Из [практикума](PRACTICE.md#русский) должен сразу открываться нужный пример. Проверить оба примера на трёх языках.
 
 ### Перечень элементов
@@ -124,13 +124,13 @@ Medians from file selection, in milliseconds. One warm-up, three runs per size i
 | 1.26.12 | 5,033,879 | 6,999,208 | 3,364,991 |
 | 1.27.5 | 6,417,497 | 8,844,032 | 3,887,479 |
 
-Local Linux builds using [the packaging script](../scripts/package.py). Checked both worksheet values, 13 BMPs and 24 DXFs from the Linux CLI. Compare DXF bytes after normalizing only the values of `$TDCREATE`, `$TDUCREATE`, `$TDUPDATE`, `$TDUUPDATE`, `$FINGERPRINTGUID` and `$VERSIONGUID` in HEADER. All matched. The trial Windows builds still need native testing.
+Local Linux builds using [the packaging script](../scripts/package.py). Checked both worksheet values, 13 BMPs and 24 DXFs from the Linux CLI. Compare DXF bytes after normalizing only the values of `$TDCREATE`, `$TDUCREATE`, `$TDUPDATE`, `$TDUUPDATE`, `$FINGERPRINTGUID` and `$VERSIONGUID` in HEADER. All matched.
 
-Собрали три версии в Linux. У консольных сборок совпали значения обеих вкладок XLSX, 13 BMP и 24 DXF после исключения значений только шести указанных полей заголовка. Новые EXE ещё нужно запустить в Windows. При смене компилятора сравниваем содержимое архивов, при повторной сборке теми же инструментами дополнительно сверяем сам дистрибутив.
+Собрали три версии в Linux. У консольных сборок совпали значения обеих вкладок XLSX, 13 BMP и 24 DXF после исключения значений только шести указанных полей заголовка. При смене компилятора сравниваем содержимое архивов, при повторной сборке теми же инструментами дополнительно сверяем сам дистрибутив.
 
-The Go 1.27.5 module grew by 30.5% over 1.25.5. A diagnostic build with `GOEXPERIMENT=nojsonv2` measured 5,191,097 bytes. The temporary switch may disappear. Use the default toolchain for release testing.
+[Go update][pr03]. Rebuilding the same source with Go 1.27.5 increased the WebAssembly file by 30.5%, the offline viewer by 29.2% and the ZIP by 19.2% over 1.25.5. The EXE grew from 3,138,048 to 3,276,288 bytes (+4.4%). The Linux build with 1.25.5 reproduced the [v1.11.0 ZIP][release]. With 1.27.5, the [native Windows job][native03] produced the same ZIP digest as Linux. It ran the extracted EXE and tested both viewer downloads in Chromium.
 
-На Go 1.27.5 модуль стал на 30,5% больше, чем на 1.25.5. В контрольном опыте с прежней реализацией JSON он занял 5 191 097 байт. Переключатель временный. Ориентир для выпуска — стандартная сборка.
+[Обновление Go][pr03]. На тех же исходниках с Go 1.27.5 размер WebAssembly вырос на 30,5%, автономного просмотрщика — на 29,2%, архива — на 19,2%. EXE вырос с 3 138 048 до 3 276 288 байт (+4,4%). На 1.25.5 в Linux воспроизвели [архив 1.11.0][release]. На 1.27.5 контрольные суммы ZIP из Linux и [Windows][native03] совпали. В Windows запустили распакованный EXE и проверили выгрузку XLSX и DXF в Chromium.
 
 ### Working agreement / Как работать по плану
 
@@ -142,6 +142,9 @@ One small change per review. Start with a failing example, make it pass, then ru
 - [KiCad 10, symbol fields](https://docs.kicad.org/10.0/en/eeschema/eeschema.html) · [sPlan 8 manual](https://www.abacom-online.de/PDF/sPlan80_UK.pdf#page=66) · [QElectroTech PDF links](https://qelectrotech.org/bugtracker/view.php?id=260) · [PDF portability](https://qelectrotech.org/forum/viewtopic.php?id=3175)
 - [Small changes](https://dora.dev/capabilities/working-in-small-batches/) · [Search reports](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights) · [Playwright browsers](https://playwright.dev/python/docs/browsers) · [Contributing](../.github/CONTRIBUTING.md)
 
+[pr03]: https://github.com/aleksandrgapeev824/splan2dxf/pull/5
+[native03]: https://github.com/aleksandrgapeev824/splan2dxf/actions/runs/52686910891
+[web03]: https://github.com/aleksandrgapeev824/splan2dxf/actions/runs/52686910860
 [traffic]: https://docs.github.com/en/repositories/viewing-activity-and-data-for-your-repository/viewing-traffic-to-a-repository
 [search]: ../site/README.md#google-search-console
 [release]: https://github.com/aleksandrgapeev824/splan2dxf/releases/tag/v1.11.0
