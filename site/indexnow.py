@@ -13,7 +13,8 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from routes import BASE, HOST, PUBLIC_PAGES
 
-REPOSITORY = "aleksandrgapeev824/splan2dxf"
+REPOSITORY_ID = "1515387350"
+OWNER_ID = "217410734"
 KEY_URL = BASE + "indexnow.txt"
 ENDPOINT = "https://api.indexnow.org/indexnow"
 PAGES = {spec.prefix + lang: path for spec in PUBLIC_PAGES for lang, path in spec.routes.items()}
@@ -106,7 +107,8 @@ def submit():
 def main():
     if (
         os.getenv("GITHUB_ACTIONS") != "true"
-        or os.getenv("GITHUB_REPOSITORY") != REPOSITORY
+        or os.getenv("GITHUB_REPOSITORY_ID") != REPOSITORY_ID
+        or os.getenv("GITHUB_REPOSITORY_OWNER_ID") != OWNER_ID
         or os.getenv("GITHUB_REF") != "refs/heads/main"
         or os.getenv("GITHUB_EVENT_NAME") not in ("push", "workflow_dispatch")
     ):

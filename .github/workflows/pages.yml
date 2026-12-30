@@ -24,7 +24,7 @@ jobs:
     env:
       GOTOOLCHAIN: local
       PUBLISH: >-
-        ${{ github.repository == 'aleksandrgapeev824/splan2dxf' && github.ref == 'refs/heads/main' &&
+        ${{ github.repository_id == '1515387350' && github.repository_owner_id == '217410734' && github.ref == 'refs/heads/main' &&
         (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -81,7 +81,7 @@ jobs:
   deploy:
     needs: build
     if: >-
-      github.repository == 'aleksandrgapeev824/splan2dxf' && github.ref == 'refs/heads/main' &&
+      github.repository_id == '1515387350' && github.repository_owner_id == '217410734' && github.ref == 'refs/heads/main' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 15
