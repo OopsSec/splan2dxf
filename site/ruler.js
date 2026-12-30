@@ -16,6 +16,9 @@
   });
   let sheet, anchors, load, first, last, down;
   const onPaper = get("paper-length");
+  // The largest fitted paper is A3. Its diagonal is under 1,000 mm.
+  // Reserve the longest reading even when a large font wraps the units.
+  onPaper.dataset.reserve = onPaper.dataset.caption + " ≈ " + format.format(999.99) + " " + length.dataset.unit;
   let printScale;
   function updatePrintLength() {
     onPaper.hidden = !(printScale > 0 && printScale < 1);

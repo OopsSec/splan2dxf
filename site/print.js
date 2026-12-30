@@ -13,9 +13,9 @@
   const error = document.getElementById("print-error");
   const note = document.getElementById("print-note");
   // The portable viewer embeds the same CSS into its single HTML file.
-  const css = document.getElementById("viewer-style")?.sheet ?? document.querySelector('link[rel="stylesheet"]')?.sheet;
+  const style = document.getElementById("viewer-style") ?? document.querySelector('link[rel="stylesheet"]');
+  let css;
   if (!button || !group || !range || !error) return;
-  const canPrint = Boolean(css && window.print);
   const subset = document.getElementById("save-selection");
   const excel = document.getElementById("save-xlsx");
   const parts = document.getElementById("save-parts");
@@ -289,6 +289,9 @@
   button.onclick = () => window.print();
   window.splanPrintSheet = (pages, current) => {
     clear();
+    // The external stylesheet can finish loading after this script.
+    css = style?.sheet;
+    const canPrint = Boolean(css && window.print);
     stock.hidden = button.hidden = !pages || !canPrint;
     marginBox.hidden = true;
     group.hidden = !pages || pages.length < 2;

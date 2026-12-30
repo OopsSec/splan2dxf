@@ -72,10 +72,16 @@
   form.onchange = render;
   panel.ontoggle = () => {
     render();
-    if (panel.open && !panel.hidden) {
+    if (!panel.open || panel.hidden) return;
+    // WebKit can ignore scrollIntoView on a just-opened modal. Scroll
+    // only the dialog, after its layout has settled, keeping the sheet visible.
+    requestAnimationFrame(() => {
+      if (!panel.open || panel.hidden) return;
+      const dialog = get("drawing");
       const target = get("frame-tools").hidden ? get("frame-orientation") : result;
-      target.scrollIntoView({block:"nearest"});
-    }
+      const below = target.getBoundingClientRect().bottom - dialog.getBoundingClientRect().bottom;
+      if (below > -8) dialog.scrollTop += Math.ceil(below + 8);
+    });
   };
   window.splanFrame = (page, parse, index, fitBox) => {
     panel.open = false;

@@ -139,7 +139,8 @@ def check_a4(tab, touch):
     terminals = [point(tab, 36, y, 210, 297) for y in (42, 144)]
     for target in terminals:
         (tab.touchscreen.tap if touch else tab.mouse.click)(*target)
-        assert math.dist(terminals[0], point(tab, 36, 42, 210, 297)) < 1
+        now = point(tab, 36, 42, 210, 297)
+        assert math.dist(terminals[0], now) < 1, (target, terminals[0], now, actual.inner_text())
     assert "97.14" in actual.inner_text().replace(",", ".")
     tab.fill("#paper-margin", "")
     expect(actual).to_be_hidden()
@@ -470,6 +471,7 @@ def main():
             tab = browser.new_page(viewport={"width": 320, "height": 820}, has_touch=True)
             tab.goto(base + "ru/otkryt-spl8/#a4")
             tab.evaluate("document.documentElement.style.fontSize = '24px'")
+            tab.locator("#paper-length").evaluate("e => e.style.letterSpacing = '1.3px'")
             check_a4(tab, touch=True)
             tab.close()
             print("PASS  320 px, large text, A4 ruler and PDF")
@@ -486,6 +488,7 @@ def main():
                 check_print_guide(tab, base + guide)
                 tab.goto(base + route + "?local=private.spl8#frame")
                 tab.wait_for_selector("#frame-check[open]")
+                expect(tab.locator("#frame-result")).to_be_in_viewport(ratio=.95)
                 tab.click("#share-example")
                 expect(tab.locator("#share-url")).to_have_value(
                     "https://aleksandrgapeev824.github.io/splan2dxf/" + route + "#frame")

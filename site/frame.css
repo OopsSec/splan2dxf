@@ -16,7 +16,8 @@
 #frame-gaps button::before {content:"＋";margin-right:.2rem}
 #drawing #frame-check p {font-size:.82rem;line-height:1.45;margin:0;flex-basis:100%}
 #frame-orientation {padding:.55rem .75rem}
-#paper-length {flex:0 1 15rem;min-width:0;overflow-wrap:anywhere;font-weight:650;color:#883500;font-variant-numeric:tabular-nums}
+#paper-length {display:flex;align-items:center;flex:0 1 15rem;min-width:0;overflow-wrap:anywhere;font-weight:650;color:#883500;font-variant-numeric:tabular-nums}
+#paper-length::before {content:attr(data-reserve);visibility:hidden;flex:0 0 100%;margin-inline-end:-100%}
 @media(max-width:480px) {
   #frame-tools,#frame-check summary {padding-inline:.5rem}
   #drawing #frame-form {padding-inline:.25rem}
