@@ -16,7 +16,7 @@
 
 [Automated checks](../verification/README.md) read back generated drawings and archives. They verify a selection of geometry, text, metadata and error paths. Desktop AutoCAD and exact print fidelity require a separate visual check.
 
-**AutoCAD 2024 Core Console.** In [demo.dxf](../examples/demo.dxf), the terminal centres were 34 mm apart. Cyrillic and Ω were legible in PDF plots. Moving the R1 group left the wire end in place. See the [sample report](AUTOCAD.md#english) for the build, commands and limits.
+**AutoCAD 2024 Core Console.** Terminal spacing was 34 mm in [demo.dxf](../examples/demo.dxf) and 102 mm in [indicator.dxf](../examples/indicator.dxf). Moving R1 left a 5 mm gap at the wire. The [two reports](AUTOCAD.md#english) cover command-line selection and PDF plots.
 
 ### Independent DXF readers
 
@@ -60,7 +60,7 @@ python verification/check_gdal.py
 
 [Автоматические тесты](../verification/README.md) заново открывают чертежи и архивы, сверяют геометрию, надписи, служебные записи и обработку ошибок. Для проверки вида в настольном AutoCAD и качества печати нужен визуальный контроль.
 
-**AutoCAD 2024 Core Console.** В [demo.dxf](../examples/demo.dxf) расстояние между центрами клемм составило 34 мм. В PDF кириллица и Ω читаются. При перемещении группы R1 конец провода остался на месте. Версия, команды и ограничения приведены в [отчёте о проверке примера](AUTOCAD.md#русский).
+**AutoCAD 2024 Core Console.** Между центрами клемм в [demo.dxf](../examples/demo.dxf) получилось 34 мм, в [indicator.dxf](../examples/indicator.dxf) — 102 мм. После сдвига R1 между проводом и резистором остался зазор 5 мм. В [обоих отчётах](AUTOCAD.md#русский) описаны проверки через командную строку и вывод в PDF.
 
 ### Независимые программы чтения DXF
 

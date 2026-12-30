@@ -8,7 +8,7 @@
 
 This plan starts from [v1.11.0][release] on 30 December 2026. Priorities can change as reports come in. There are no promised dates. A useful report includes the task number, a public example, expected result, actual result and app version.
 
-**Start with 05** for development. For a quick CAD check, try the [34 mm example](AUTOCAD.md#english) in a desktop editor and [report what you see][report]. We still need results for mouse selection and physical print scale.
+**Start with 05** for development. Try [selecting R1 with the mouse in desktop CAD][mouse]. We also welcome [physical print measurements][report].
 
 [German guide review #3][de] is also open.
 
@@ -47,7 +47,7 @@ This plan starts from [v1.11.0][release] on 30 December 2026. Priorities can cha
 
 Рабочий план на 30 декабря 2026 года для [версии 1.11.0][release]. Порядок можно менять по результатам проверок. Даты выпусков пока не назначены. Для предложения достаточно номера задачи, открытого примера, ожидаемого и фактического результата, названия и версии программы.
 
-**С чего начать.** Для разработки берём задачу 05. Если у вас есть настольная САПР, откройте [пример на 34 мм](AUTOCAD.md#русский) и [поделитесь результатом][report]. Ещё нужно проверить выбор группы мышью и масштаб на бумаге.
+**С чего начать.** Для разработки берём задачу 05. В настольной САПР можно [проверить выбор R1 мышью][mouse]. Также нужны [результаты измерений на бумаге][report].
 
 Для проверки немецкой инструкции открыта [задача № 3][de].
 
@@ -156,6 +156,7 @@ One small change per review. Start with a failing example, make it pass, then ru
 [example-en]: https://aleksandrgapeev824.github.io/splan2dxf/splan-to-excel/#sheets
 [example-ru]: https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-excel/#sheets
 [report]: https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=compatibility.yml
+[mouse]: https://github.com/aleksandrgapeev824/splan2dxf/issues/7
 [cad]: https://github.com/aleksandrgapeev824/splan2dxf/issues/2
 [de]: https://github.com/aleksandrgapeev824/splan2dxf/issues/3
 [ideas]: https://github.com/aleksandrgapeev824/splan2dxf/discussions/categories/ideas
