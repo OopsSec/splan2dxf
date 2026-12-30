@@ -21,9 +21,13 @@
 
 ### Print size
 
-When fitting reduces the active sheet, **Measure** estimates the printed length next to the drawing distance. In the A4 example, XT1 to XT2 measures 102 mm. Selecting A4 with 5 mm margins predicts 97.14 mm. Use **Original** and print at 100% to keep the sheet size. [Report a paper measurement](https://github.com/OopsSec/splan2dxf/discussions/20).
+The [standalone viewer on the site](https://oopssec.github.io/splan2dxf/SPlanViewer.html) and the web viewer offer a left binding allowance for A3, A4 and Letter. Leave it at zero if the sheet already has a binding margin. The viewer packaged in Windows v1.13.2 predates this option and the separate DXF download without frame objects.
+
+When fitting reduces the active sheet, **Measure** estimates the printed length next to the drawing distance. In the A4 example, XT1 to XT2 measures 102 mm. With A4 and 5 mm margins, expect 97.14 mm with no extra binding allowance or 89.86 mm with 15 mm extra on the left. Use **Original** and print at 100% to keep the sheet size. [Report a paper measurement](https://github.com/OopsSec/splan2dxf/discussions/20).
 
 **[Print to PDF](https://oopssec.github.io/splan2dxf/splan-to-pdf/)** from the single drawing view. Keep the original size or choose paper and a minimum margin of 0–50 mm. The scale applies to the PDF only. For multiple sheets, enter the print order, e.g. `3,1–2`. The viewer keeps these settings when you change the text encoding. Check the scale again in the print dialog.
+
+**Before comparing**, open each drawing separately and check its conversion warnings. The comparison view and its PDF can omit those warnings even when the previews match.
 
 **[Try the comparison](https://oopssec.github.io/splan2dxf/spl8-viewer/#compare)**. The example shows a 330 Ω resistor in A and 470 Ω in B. Press the right arrow twice to see the original label and its replacement in their actual positions. Click **Changes** to return to the overlay.
 
@@ -62,9 +66,13 @@ These checks cover the visible preview. They cannot establish electrical equival
 
 ### Размер при печати
 
-Если выбранный лист уменьшается, «Линейка» показывает рядом с размером на схеме расчётную длину на бумаге. В примере А4 между XT1 и XT2 ровно 102 мм. При выборе А4 с полями 5 мм ожидается 97,14 мм. Чтобы сохранить размер листа, выберите «Исходная» и печатайте при 100 %. [Поделиться замером на бумаге](https://github.com/OopsSec/splan2dxf/discussions/20).
+На сайте и в [автономном просмотрщике с сайта](https://oopssec.github.io/splan2dxf/SPlanViewer.html) для А3, А4 и Letter есть дополнительный отступ слева. Если на схеме уже оставлено место под подшивку, оставьте 0. В просмотрщике из архива Windows 1.13.2 ещё нет этого поля и выгрузки отдельной копии DXF без рамки.
+
+Если выбранный лист уменьшается, «Линейка» показывает рядом с размером на схеме расчётную длину на бумаге. В примере А4 между XT1 и XT2 ровно 102 мм. На А4 с полями 5 мм ожидается 97,14 мм при нулевой подшивке и 89,86 мм при дополнительном отступе 15 мм слева. Чтобы сохранить размер листа, выберите «Исходная» и печатайте при 100 %. [Поделиться замером на бумаге](https://github.com/OopsSec/splan2dxf/discussions/20).
 
 **[Печать в PDF](https://oopssec.github.io/splan2dxf/ru/splan-v-pdf/)** доступна при просмотре чертежа. Оставьте исходный размер или задайте формат бумаги и минимальные поля от 0 до 50 мм. Масштаб DXF сохранится. Для нескольких листов укажите порядок печати, например `3,1–2`. Он сохраняется при смене кодировки. Сверьте масштаб в окне печати.
+
+**Перед сравнением** откройте обе схемы по отдельности и прочитайте предупреждения конвертера. В режиме сравнения и в отчёте PDF эти предупреждения могут отсутствовать даже при совпадении изображений.
 
 **[Открыть пример сравнения](https://oopssec.github.io/splan2dxf/ru/otkryt-spl8/#compare)**. На схеме A резистор подписан «330 Ω», на схеме B — «470 Ω». Дважды нажмите стрелку вправо. Сначала увидите старую надпись, затем новую на том же месте. Кнопка **Изменения** вернёт совмещённый вид.
 

@@ -103,6 +103,10 @@ FreeCAD предупредил об ограничениях для HATCH, SOLID
 
 ## FCStd
 
+**Check literal text.** On Debian 13 with FreeCAD 1.0.0, a synthetic DXF test using the writer’s escapes for `x^2` and `100%%` produced `x^ 2` and `100%%%%%%` after reopening the FCStd file. The number `987` was unchanged. The two examples below do not cover these strings. Check formulas against the source before reuse.
+
+**Проверьте спецсимволы.** В контрольном DXF использовали запись строк `x^2` и `100%%` с экранированием конвертера. После повторного открытия FCStd в FreeCAD 1.0.0 на Debian 13 получили `x^ 2` и `100%%%%%%`. Число `987` сохранилось. В двух примерах ниже этих строк нет. Формулы нужно сверять с оригиналом.
+
 **Experimental · Debian 13 and FreeCAD 1.0.0 only.** The optional [local importer](splan_freecad.py) reads a trusted, unmodified text DXF from splan2dxf (AC1024, mm, up to 8 MiB). From the repository root, choose an unused output name. The script creates a new FreeCAD document in a temporary profile. It never edits the DXF or replaces the target. This tool runs separately from the browser and Windows releases.
 
 **Эксперимент для Debian 13 и FreeCAD 1.0.0.** [Локальный импорт](splan_freecad.py) принимает исходный текстовый DXF из splan2dxf (AC1024, мм, до 8 МиБ). Используйте свой экспорт без правок в других САПР. Из корня репозитория укажите свободное имя для нового документа. Скрипт работает во временном профиле, сохраняет исходный DXF и отказывается заменять существующий файл. Это отдельный инструмент для Linux.
