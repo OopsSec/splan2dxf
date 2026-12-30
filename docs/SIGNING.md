@@ -4,7 +4,7 @@
 
 ## English
 
-The Windows executable in [v1.13.1](https://github.com/OopsSec/splan2dxf/releases/tag/v1.13.1) is **unsigned**. To check a download, compare the first command’s result with `SHA256SUMS.txt` from the same release. Run the second command in the extracted folder. Expect `NotSigned` for this release.
+The Windows executable in [v1.13.2](https://github.com/OopsSec/splan2dxf/releases/tag/v1.13.2) is **unsigned**. To check a download, compare the first command’s result with `SHA256SUMS.txt` from the same release. Run the second command in the extracted folder. Expect `NotSigned` for this release.
 
 ```powershell
 Get-FileHash .\SPlan8ToDXF_Win64.zip -Algorithm SHA256
@@ -24,7 +24,7 @@ The optional build signs and verifies the new EXE before packing it in `dist\sig
 
 ## Русский
 
-В [версии 1.13.1](https://github.com/OopsSec/splan2dxf/releases/tag/v1.13.1) **EXE без цифровой подписи**. Сравните результат первой команды с `SHA256SUMS.txt` из той же версии. Вторую команду выполните в распакованной папке. Для этой версии ожидается `NotSigned`.
+В [версии 1.13.2](https://github.com/OopsSec/splan2dxf/releases/tag/v1.13.2) **EXE без цифровой подписи**. Сравните результат первой команды с `SHA256SUMS.txt` из той же версии. Вторую команду выполните в распакованной папке. Для этой версии ожидается `NotSigned`.
 
 ```powershell
 Get-FileHash .\SPlan8ToDXF_Win64.zip -Algorithm SHA256

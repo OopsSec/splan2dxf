@@ -1,5 +1,12 @@
 # Changelog · История изменений
 
+## 1.13.2
+
+- Compare the two A4 document numbers using the zoom buttons under ESKD frame. The upper copy is intentionally rotated by 180°. Updated the sample number and the lineweights in the inventory and release stage boxes.
+- Download a printable classroom kit with the offline viewer and DXF checker. The German guide now explains the search example and PowerShell commands, contributed by [faizmd26](https://github.com/OopsSec/splan2dxf/pull/30).
+- В разделе «Рамка ЕСКД» добавили переходы к графам 26 и 2. В учебном листе А4 уточнили разделитель перед Э3 и толщину линий инвентарных граф и графы «Лит.». Поворот верхней надписи на 180° сохранён.
+- В практикуме можно скачать комплект для занятий без интернета. В немецкой инструкции [faizmd26](https://github.com/OopsSec/splan2dxf/pull/30) уточнил пример поиска и запуск программы в PowerShell.
+
 ## 1.13.1
 
 - Put the 34 mm sample next to the converter and grouped the Windows and offline downloads. On small screens, the file picker comes first.

@@ -19,6 +19,19 @@
     layer.append(segment);
   }
 
+  function inspect(x, y, w, h) {
+    fit(sheet.width, sheet.height, x, y, w, h);
+    const paper = get("paper");
+    paper.scrollIntoView({block:"nearest"});
+    paper.focus({preventScroll:true});
+  }
+
+  // These are inspection shortcuts, not a verdict about text in a user's drawing.
+  // A4, Form 1. Field 26 has a variable height, so include some surrounding paper.
+  const fields = get("frame-fields");
+  get("frame-upper").onclick = () => inspect(55, 12, 70, 24);
+  get("frame-lower").onclick = () => inspect(140, 244.5, 70, 17);
+
   function show(edge) {
     const {x1, y1, x2, y2, missing} = edge;
     const vertical = x1 === x2;
@@ -48,9 +61,7 @@
     button.onclick = () => {
       const [a, b] = edge.gaps[0];
       const at = (a + b) / 2;
-      fit(sheet.width, sheet.height, vertical ? x1 : at, vertical ? at : y1, 20, 20);
-      get("paper").scrollIntoView({block:"nearest"});
-      get("paper").focus({preventScroll:true});
+      inspect(vertical ? x1 : at, vertical ? at : y1, 20, 20);
     };
     gaps.append(button);
   }
@@ -60,6 +71,8 @@
     layer.replaceChildren();
     gaps.replaceChildren();
     result.value = "";
+    fields.hidden = !sheet || form.value !== "1" || sheet.width > sheet.height ||
+      geometry.format(sheet.width, sheet.height) !== "A4";
     if (!panel.open || panel.hidden || get("frame-tools").hidden) return;
     const {width, height} = sheet;
     const edges = geometry.check(load(), width, height, form.value === "2a");

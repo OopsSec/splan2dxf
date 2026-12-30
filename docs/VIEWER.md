@@ -15,6 +15,7 @@
 
 [Open the A4 example](https://oopssec.github.io/splan2dxf/spl8-viewer/#frame) or choose an sPlan file and expand **ESKD frame** below the drawing. The templates follow [GOST R 2.104-2023, §5 and Appendix B](https://normadocs.ru/gost_r_2.104-2023) for paper schematics. The first sheet defaults to Form 1 (185 × 55 mm). Later sheets default to Form 2a (185 × 15 mm) and can also use Form 1. A4 needs portrait orientation. On A0–A3 the title block sits at the bottom right in either orientation.
 
+- On portrait A4 with Form 1, use **Zoom to box 26** and **Zoom to box 2**. Compare the two document numbers yourself. The top left copy is rotated by 180° under GOST R 2.104-2023, table 1. The buttons show the expected areas even if an entry is missing.
 - Green strokes follow the inner frame, the title block outline and box 2 for the drawing designation. Each button shows the total unmatched length along that line in millimetres. Click to see the first gap. For more than 64 gaps on one line, the entire line appears dashed.
 - The viewer matches straight solid strokes from the converted preview. It ignores white strokes, curves and bitmap data. The 0.01 mm threshold is a software setting. Check masks, line weights, lettering, other boxes and entries manually. Electronic documents may omit the frame under §5.6. The overlay never changes downloads or printouts.
 
@@ -55,6 +56,7 @@ These checks cover the visible preview. They cannot establish electrical equival
 
 [Откройте пример А4](https://oopssec.github.io/splan2dxf/ru/otkryt-spl8/#frame) или загрузите схему sPlan и раскройте «Рамка ЕСКД» под чертежом. Шаблоны для бумажных схем основаны на [ГОСТ Р 2.104-2023, раздел 5 и приложение Б](https://normadocs.ru/gost_r_2.104-2023). Для первого листа предлагается форма 1 (185 × 55 мм), для последующих — форма 2а (185 × 15 мм). На последующих листах можно выбрать и форму 1. Для А4 нужна книжная ориентация. На А0–А3 основную надпись проверяем внизу справа при обеих ориентациях.
 
+- На книжном А4 с формой 1 нажмите «Приблизить графу 26», затем «Приблизить графу 2». Сверьте обозначения документа вручную. По таблице 1 ГОСТ Р 2.104-2023 вверху слева обозначение повёрнуто на 180°. Кнопки показывают место графы, даже если она пустая.
 - Зелёным выделены найденные участки внутренней рамки, контура основной надписи и графы 2 с обозначением документа. На каждой кнопке указана суммарная длина ненайденных участков одной линии в миллиметрах. Нажатие приближает первый разрыв. Если разрывов больше 64, пунктиром отмечается вся линия.
 - Программа сверяет прямые сплошные линии в преобразованной схеме. Белые линии, кривые и растровые изображения пропускает. Порог 0,01 мм служит для распознавания координат. Толщины линий, перекрытия масками, шрифты, остальные графы и их заполнение проверьте вручную. В электронном документе рамку допускается опускать на условиях п. 5.6. Подсветка остаётся только на экране.
 

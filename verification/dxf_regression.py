@@ -1,4 +1,4 @@
-"""Check an splan2dxf executable against v1.11.0, or compare two export folders."""
+"""Check an splan2dxf executable against the public drawing baselines, or compare two export folders."""
 import argparse
 from hashlib import sha256
 from itertools import zip_longest
@@ -13,7 +13,8 @@ EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
 # Review intentional writer changes with --compare before updating these.
 BASELINE = {
     "demo.dxf": "59ee829d09910ee9075322ae187eb22d3855c1456a7ddee294ae8873edf151bf",
-    "indicator.dxf": "aa804df610cd6e8f6df693d5ad19344080677e2c95caac9bede08e63ce9fae23",
+    # 1.13.2 A4 sample. Only two separators and ten frame lineweights changed.
+    "indicator.dxf": "de44165af39035755b35ce51bb4cd55819dcaba2e22159f13c3550195fb645aa",
     "variants_001.dxf": "6d8e1a2f79f78374615ea2ca127ce579b5ce318263a82db4a48bbf158164f826",
     "variants_002.dxf": "b6711b882ab36870404acde1309cd05be69a177d6da728186a67726205571096",
     "variants_003.dxf": "5bbfe37f14dc60c4fc03b4f616d0f95294f79341a254cbb5c1f1ea20f008d4b0",
@@ -56,7 +57,7 @@ def normalized(data):
 def check_reference(name, data):
     actual = sha256(normalized(data)).hexdigest()
     if actual != BASELINE[name]:
-        raise AssertionError(f"{name} differs from v1.11.0: {actual}")
+        raise AssertionError(f"{name} differs from its reference: {actual}")
 
 
 def controls(data):
@@ -114,7 +115,7 @@ def check(executable):
             check_reference(name, output[name].read_bytes())
         for name in ("demo.dxf", "indicator.dxf"):
             check_reference(name, (EXAMPLES / name).read_bytes())
-        print("PASS  Five DXF sheets match v1.11.0")
+        print("PASS  Five DXF sheets match their references")
         controls(output["demo.dxf"].read_bytes())
 
 

@@ -1,19 +1,15 @@
-### A circuit you can measure
+### Why the A4 number is upside down
 
-[Open the 5 V example](https://oopssec.github.io/splan2dxf/spl8-viewer/#demo) and measure between the terminal centres. They are 34 mm apart. The updated home page shows the dimension beside the converter. The A4 sample now has additional tests for title block geometry, text heights and PDF stroke widths.
+[Open the frame check](https://oopssec.github.io/splan2dxf/spl8-viewer/#frame). On portrait A4 with Form 1, zoom to boxes 26 and 2 to compare the two document numbers. The upper copy is rotated by 180° under GOST R 2.104-2023. The viewer leaves your drawing unchanged.
 
-Extract the new ZIP into its own folder. The guide in the Windows package now points to the current website. The offline viewer still works without an internet connection. If you use printed QR codes, replace them with the [new worksheet](https://oopssec.github.io/splan2dxf/splan-lab/#worksheet). The DXF conversion logic is unchanged.
+The [offline classroom kit](https://oopssec.github.io/splan2dxf/splan-lab/#worksheet) includes a printable worksheet, the revised A4 example, a viewer and a DXF checker. Thanks to [faizmd26](https://github.com/OopsSec/splan2dxf/pull/30) for improving the German quick start.
 
-[Try the A4 drawing](https://oopssec.github.io/splan2dxf/spl8-viewer/#a4) · [FreeCAD import test](https://github.com/OopsSec/splan2dxf/blob/v1.13.1/verification/README.md#freecad) · [Verify the download](https://github.com/OopsSec/splan2dxf/blob/v1.13.1/docs/SIGNING.md#english)
+Windows x64. The [executable is unsigned](https://github.com/OopsSec/splan2dxf/blob/v1.13.2/docs/SIGNING.md#english). Extract the entire ZIP. SPL7 support is in beta.
 
-Windows x64. The executable is unsigned. SPL7 support is in beta.
+### Почему на А4 обозначение перевёрнуто
 
-### Схема для проверки масштаба
+[Откройте проверку рамки](https://oopssec.github.io/splan2dxf/ru/otkryt-spl8/#frame). На книжном А4 с формой 1 можно по очереди приблизить графы 26 и 2 и сверить обозначения. Вверху слева обозначение повёрнуто на 180° по ГОСТ Р 2.104-2023. Просмотрщик сохраняет исходную ориентацию надписей.
 
-[Откройте пример на 5 В](https://oopssec.github.io/splan2dxf/ru/otkryt-spl8/#demo) и измерьте расстояние между центрами клемм. Должно получиться 34 мм. Этот размер теперь виден на главной странице рядом с конвертером. Для учебного листа А4 добавили тесты границ основной надписи, высот текста и толщины штрихов в PDF.
+В [комплекте для занятий](https://oopssec.github.io/splan2dxf/ru/praktikum-splan/#worksheet) есть лист заданий для печати, обновлённая схема А4, просмотрщик и проверка DXF. Спасибо [faizmd26](https://github.com/OopsSec/splan2dxf/pull/30) за правки немецкой инструкции.
 
-Распакуйте архив в отдельную папку. В инструкции обновили ссылки на сайт. Автономный просмотрщик по-прежнему работает без интернета. Для занятий распечатайте [новый лист с QR-кодом](https://oopssec.github.io/splan2dxf/ru/praktikum-splan/#worksheet). Логика конвертации в DXF осталась прежней.
-
-[Пример А4](https://oopssec.github.io/splan2dxf/ru/otkryt-spl8/#a4) · [Проверка импорта в FreeCAD](https://github.com/OopsSec/splan2dxf/blob/v1.13.1/verification/README.md#freecad) · [Проверка архива](https://github.com/OopsSec/splan2dxf/blob/v1.13.1/docs/SIGNING.md#русский)
-
-Windows x64. EXE без цифровой подписи. Поддержка SPL7 пока в бета-версии.
+Windows x64. [EXE без цифровой подписи](https://github.com/OopsSec/splan2dxf/blob/v1.13.2/docs/SIGNING.md#русский). Распакуйте архив целиком. Поддержка SPL7 пока в бета-версии.

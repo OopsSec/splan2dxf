@@ -77,9 +77,13 @@
 .eskd-grid rect {fill:#009573;fill-opacity:.08;stroke-width:1.3}
 .eskd-grid text {fill:#005546;font-size:8px;font-weight:700;text-anchor:middle}
 .eskd-grid .dim-frame text {font-size:11px}
+.eskd-grid .dim-field26 path {stroke-width:.35}
+.eskd-grid .dim-field26 rect {stroke-width:.7}
+.eskd-grid .dim-field26 text {font-size:5px}
 .eskd-grid:has([value=frame]:checked) .dim-frame,
 .eskd-grid:has([value=list]:checked) .dim-list,
-.eskd-grid:has([value=block]:checked) .dim-block {display:block}
+.eskd-grid:has([value=block]:checked) .dim-block,
+.eskd-grid:has([value=field26]:checked) .dim-field26 {display:block}
 @media(max-width:740px) {
   .eskd-grid {grid-template-columns:1fr;gap:.6rem}
   .eskd-grid label {padding:.65rem;font-size:.92rem}

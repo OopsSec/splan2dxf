@@ -15,7 +15,7 @@ This plan starts from [v1.11.0][release] on 30 December 2026. Priorities can cha
 ### First changes
 
 - [x] **01 · Check both downloads.** [Chromium checks](../verification/README.md#browser) now run before publishing the site and Windows ZIP. With sheets 3 and 1 selected, R1 shows 680 Ω then 330 Ω. The XLSX keeps all six rows. Both DXFs are checked in order, including their labels.
-- [x] **02 · Compare DXF output across builds.** The [regression test](../verification/README.md#dxf-regression) checks five sheets against v1.11.0 and both drawings in the browser ZIP. Only the [six generated header values](#baseline) can differ. Controls change the DXF version, replace a label, move a line endpoint and remove a group.
+- [x] **02 · Compare DXF output across builds.** The [regression test](../verification/README.md#dxf-regression) checks four sheets against v1.11.0, the revised A4 example against v1.13.2 and both drawings in the browser ZIP. Only the [six generated header values](#baseline) can differ. Controls change the DXF version, replace a label, move a line endpoint and remove a group.
 - [x] **03 · Update both builds.** [Windows and Linux][native03] and [the web and offline viewers][web03] passed checks 01–02 with [Go 1.27.5](../.github/go-version). The minimum in `go.mod` remains 1.23. See [build sizes](#baseline).
 - [x] **04 · Choose a drawing in the DXF checker.** Open [demo.dxf (34 mm)][demo-en] or [indicator.dxf (A4, 102 mm)][indicator-en]. The [lab](PRACTICE.md#english) opens the A4 drawing directly. [Online](../verification/dxf_ui.py) and [offline](../verification/offline_check.py) tests check counts and downloads in English, Russian and German. Measure distances separately in CAD.
 
@@ -54,7 +54,7 @@ This plan starts from [v1.11.0][release] on 30 December 2026. Priorities can cha
 ### Ближайшие изменения
 
 - [x] **01 · Проверять обе выгрузки до публикации.** [Тест в Chromium](../verification/README.md#browser) запускается для сайта и просмотрщика из архива Windows. На листах 3 и 1 поиск R1 показывает 680 и 330 Ом. В XLSX остаются все шесть записей. Проверяются порядок и надписи в обоих DXF.
-- [x] **02 · Выявлять изменения DXF при обновлении сборки.** [Тест](../verification/README.md#dxf-regression) сверяет с версией 1.11.0 пять листов и оба чертежа из браузерного ZIP. Допустимы различия только в [шести полях заголовка](#baseline). Контрольные примеры меняют версию DXF и надпись, сдвигают конец линии и удаляют группу.
+- [x] **02 · Выявлять изменения DXF при обновлении сборки.** [Тест](../verification/README.md#dxf-regression) сверяет четыре листа с версией 1.11.0, обновлённый А4 с версией 1.13.2 и проверяет оба чертежа из браузерного ZIP. Допустимы различия только в [шести полях заголовка](#baseline). Контрольные примеры меняют версию DXF и надпись, сдвигают конец линии и удаляют группу.
 - [x] **03 · Обновить Go в обеих сборках.** [Программы для Windows и Linux][native03], [сайт и автономный просмотрщик][web03] прошли проверки 01–02 на [Go 1.27.5](../.github/go-version). В `go.mod` оставили минимум 1.23. [Размеры сборок](#baseline).
 - [x] **04 · Выбирать образец в проверке DXF.** Доступны [demo.dxf (34 мм)][demo-ru] и [indicator.dxf (А4, 102 мм)][indicator-ru]. Из [практикума](PRACTICE.md#русский) сразу открывается лист А4. На трёх языках проверяются счётчики и скачивание [на сайте](../verification/dxf_ui.py) и [без интернета](../verification/offline_check.py). Расстояния нужно измерять в САПР.
 
