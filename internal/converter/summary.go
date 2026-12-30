@@ -36,15 +36,31 @@ func countsLanguage(lang string) countLabels {
 	}
 }
 
-func countReview(row []string, prefix string, labels countLabels) string {
-	value := strings.TrimSpace(row[3])
+// Keep the first reason on the count sheet. The viewer can also show
+// independent problems, but never infer a missing value from a hidden one.
+func reviewReasons(row []string, prefix string, labels countLabels, refColumn string) []string {
+	var reasons []string
+	if row[6] != "" {
+		reasons = append(reasons, row[6]) // Missing or duplicate reference.
+	}
+	if row[5] != "" {
+		reasons = append(reasons, labels.hidden)
+	}
+	if prefix == "" && strings.TrimSpace(row[2]) != "" {
+		reasons = append(reasons, labels.unusual)
+	}
+	// componentRow lists the names of omitted fields. A visible value
+	// either has no omissions or only the reference column was omitted.
+	if row[5] == "" || row[5] == refColumn {
+		if issue := valueReview(strings.TrimSpace(row[3]), labels); issue != "" {
+			reasons = append(reasons, issue)
+		}
+	}
+	return reasons
+}
+
+func valueReview(value string, labels countLabels) string {
 	switch {
-	case row[6] != "":
-		return row[6] // Missing or duplicate reference. Never count the first copy either.
-	case row[5] != "":
-		return labels.hidden
-	case prefix == "":
-		return labels.unusual
 	case value == "":
 		return labels.missing
 	case strings.Contains(value, "?") || strings.HasPrefix(value, "=") || splVariable.MatchString(value):
@@ -62,7 +78,7 @@ func countReview(row []string, prefix string, labels countLabels) string {
 // Counts describe matching records, not interchangeable parts. Sheet numbers
 // distinguish variants, even when two sheets have the same name. The key is
 // literal: changing case or converting units could change a part's identity.
-func componentCounts(detail [][]string, labels countLabels) [][]string {
+func componentCounts(detail [][]string, labels countLabels, extra map[int][]string) [][]string {
 	head := detail[0]
 	rows := [][]string{{head[0], labels.prefix, head[3], labels.quantity, labels.references, head[6]}}
 	type key struct{ sheet, prefix, value string }
@@ -82,8 +98,11 @@ func componentCounts(detail [][]string, labels countLabels) [][]string {
 		if match := numberedReference.FindStringSubmatch(ref); match != nil {
 			prefix = match[1]
 		}
-		if review := countReview(row, prefix, labels); review != "" {
-			rows = append(rows, []string{sheet, prefix, value, "", ref, review})
+		if reasons := reviewReasons(row, prefix, labels, head[2]); len(reasons) > 0 {
+			if extra != nil && len(reasons) > 1 {
+				extra[len(rows)] = reasons[1:]
+			}
+			rows = append(rows, []string{sheet, prefix, value, "", ref, reasons[0]})
 			continue
 		}
 		k := key{sheet, prefix, value}

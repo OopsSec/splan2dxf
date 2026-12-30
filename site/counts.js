@@ -20,6 +20,8 @@
   const body = byId("count-body");
   const search = byId("count-find");
   const flag = byId("count-flag");
+  const reason = byId("count-reason");
+  const reasonNote = byId("count-reason-note");
   const reset = byId("count-reset");
   const view = byId("count-view");
   const prev = byId("count-prev");
@@ -101,7 +103,8 @@
 
   function paint() {
     body.replaceChildren();
-    for (const [number, , value, count, refs, reason] of matches.slice(offset, offset + perPage)) {
+    for (const [number, , value, count, refs, ...warnings] of matches.slice(offset, offset + perPage)) {
+      const review = warnings.join(" · ");
       const tr = document.createElement("tr");
       const link = document.createElement("button");
       const index = Number(number) - 1;
@@ -111,17 +114,11 @@
       link.setAttribute("aria-label", link.title);
       link.onclick = () => openSheet(index);
       tr.insertCell().append(link);
-      const field = tr.insertCell();
-      field.textContent = refs || "—";
+      tr.insertCell().textContent = refs || "—";
       tr.insertCell().textContent = value || "—";
       tr.insertCell().textContent = count || "—";
-      tr.insertCell().textContent = reason;
-      if (reason) {
-        tr.className = "check";
-        const mobile = document.createElement("small");
-        mobile.textContent = reason;
-        field.append(mobile);
-      }
+      tr.insertCell().textContent = review;
+      if (review) tr.className = "check";
       body.append(tr);
     }
     byId("count-scroll").hidden = !matches.length;
@@ -138,7 +135,8 @@
     clearTimeout(filterTimer);
     const q = search.value.trim().normalize("NFC").toLowerCase();
     reset.hidden = byId("count-filter-note").hidden = !q && !flag.checked;
-    matches = rows.filter(row => (!flag.checked || row[5]) &&
+    const selected = reason.value;
+    matches = rows.filter(row => (!flag.checked || row[5]) && (!selected || row[5] === selected) &&
       (!q || [row[4], row[2]].some(s => s.normalize("NFC").toLowerCase().includes(q))));
     if (restore !== true || offset >= matches.length) offset = 0;
     paint();
@@ -147,8 +145,20 @@
     clearTimeout(filterTimer);
     filterTimer = setTimeout(filter, 100);
   };
-  flag.onchange = filter;
-  reset.onclick = () => { search.value = ""; flag.checked = false; filter(); search.focus(); };
+  flag.onchange = () => {
+    if (!flag.checked) reason.value = "";
+    filter();
+  };
+  reason.onchange = () => {
+    if (reason.value) flag.checked = true;
+    filter();
+  };
+  reset.onclick = () => {
+    search.value = reason.value = "";
+    flag.checked = false;
+    filter();
+    search.focus();
+  };
   dialog.addEventListener("keydown", event => {
     if (!active() || view.hidden || !(event.metaKey || event.ctrlKey) || event.code !== "KeyF") return;
     event.preventDefault();
@@ -189,7 +199,15 @@
       }
       rows = JSON.parse(result.counts);
       delete result.counts;
-      const unresolved = rows.filter(row => row[5]).length;
+      // Only the primary reason in column 6 counts toward the totals.
+      // Other warnings stay visible on the row, even when filtering.
+      const counts = new Map();
+      let unresolved = 0;
+      for (const row of rows) {
+        if (!row[5]) continue;
+        counts.set(row[5], (counts.get(row[5]) || 0) + 1);
+        unresolved++;
+      }
       byId("count-total").textContent = result.rows;
       byId("count-good").textContent = result.rows - unresolved;
       byId("count-issues").textContent = unresolved;
@@ -198,6 +216,12 @@
       const restore = key === lastSelection;
       if (!restore) search.value = "";
       if (!restore || !unresolved) flag.checked = false;
+      const previous = reason.value;
+      reason.length = 1;
+      for (const [name, total] of counts) reason.add(new Option(name + " (" + total + ")", name));
+      reason.hidden = !unresolved;
+      reasonNote.hidden = !rows.some(row => row.length > 6);
+      reason.value = restore && counts.has(previous) ? previous : "";
       lastSelection = key;
       filter(restore);
       book = result;

@@ -52,7 +52,8 @@ func workbookUnits(s string) int {
 
 // The viewer and workbook share the same traversal, duplicate detection
 // and grouping. Both tables include a header, or both are nil when empty.
-func componentTables(sheets []Sheet, indices []int, lang string) (detail, summary [][]string, err error) {
+// If requested, extra holds secondary warnings keyed by summary row index.
+func componentTables(sheets []Sheet, indices []int, lang string, extra map[int][]string) (detail, summary [][]string, err error) {
 	labels := workbookLanguage(lang)
 	header := partsHeader(lang)
 	rows := [][]string{append(header, labels.review)}
@@ -94,11 +95,11 @@ func componentTables(sheets []Sheet, indices []int, lang string) (detail, summar
 	if err != nil || len(rows) == 1 {
 		return nil, nil, err
 	}
-	return rows, componentCounts(rows, countsLanguage(lang)), nil
+	return rows, componentCounts(rows, countsLanguage(lang), extra), nil
 }
 
 func partsXLSX(sheets []Sheet, indices []int, lang string) ([]byte, int, error) {
-	rows, counts, err := componentTables(sheets, indices, lang)
+	rows, counts, err := componentTables(sheets, indices, lang, nil)
 	if err != nil || len(rows) == 0 {
 		return nil, 0, err
 	}

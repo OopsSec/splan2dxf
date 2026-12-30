@@ -18,7 +18,7 @@ func TestComponentTablesOrder(t *testing.T) {
 			workbookPart("КМ2", "+5 В"),
 		}},
 	}
-	detail, summary, err := componentTables(sheets, []int{2, 0}, "ru")
+	detail, summary, err := componentTables(sheets, []int{2, 0}, "ru", nil)
 	if err != nil || len(detail) != 11 {
 		t.Fatalf("rows=%d err=%v", len(detail), err)
 	}
@@ -72,8 +72,7 @@ func TestComponentTablesManualReview(t *testing.T) {
 		t.Fatalf("unexpected counts: %#v", counts)
 	}
 	for _, value := range []string{"DNP", "dnf", " DNI ", "N/A", "tbd", "TBC", "nC", "?", "10?", " - ", "<VALUE>", "5 <TBD>"} {
-		row := []string{"1", "A", "R1", value, "", "", ""}
-		if reason := countReview(row, "R", countsLanguage("de")); reason != "Wert prüfen" {
+		if reason := valueReview(strings.TrimSpace(value), countsLanguage("de")); reason != "Wert prüfen" {
 			t.Errorf("unexpected review of %q: %q", value, reason)
 		}
 	}
@@ -113,5 +112,44 @@ func TestComponentTablesIndependentBudgets(t *testing.T) {
 	counts = append(counts, counts[1:]...)
 	if data, err := encodePartsWorkbook(detail[:2], counts, "en"); !errors.Is(err, errPartsXLSXLimit) || data != nil {
 		t.Fatalf("partial workbook %d bytes, error=%v", len(data), err)
+	}
+}
+
+func TestAdditionalReviewReasons(t *testing.T) {
+	hideID := workbookPart("PRIVATE", "")
+	hideID.Kids[0].Hidden = true
+	hideVal := workbookPart("R9", "PRIVATE")
+	hideVal.Kids[1].Hidden = true
+	parts := []*Item{
+		workbookPart("R1", "1k"), workbookPart("R2", "1k"),
+		workbookPart("0008", "DNP"), workbookPart("0008", "330"),
+		workbookPart("0099", ""), hideID, hideVal, workbookPart("", ""),
+	}
+	extra := make(map[int][]string)
+	detail, summary, err := componentTables([]Sheet{{Items: parts}}, []int{0}, "en", extra)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[int][]string{
+		2: {"Check reference", "Check value"},
+		3: {"Check reference"},
+		4: {"Missing value"},
+		5: {"Missing value"},
+		7: {"Missing value"},
+	}
+	if !reflect.DeepEqual(extra, want) {
+		t.Fatalf("secondary warnings %v", extra)
+	}
+	if summary[2][5] != "Duplicate reference" || summary[4][5] != "Check reference" ||
+		summary[5][5] != "Hidden fields" || summary[6][5] != "Hidden fields" || summary[7][5] != "Missing reference" {
+		t.Fatalf("primary warnings %v", summary)
+	}
+	data, err := encodePartsWorkbook(detail, summary, "en")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, counts := readTables(t, data, "Components")
+	if !reflect.DeepEqual(summary, counts) {
+		t.Fatalf("worksheet changed: %v", counts)
 	}
 }

@@ -8,7 +8,7 @@
 
 This plan starts from [v1.11.0][release] on 30 December 2026. Priorities can change as reports come in. There are no promised dates. A useful report includes the task number, a public example, expected result, actual result and app version.
 
-**Start with 05** for development. Try [selecting R1 with the mouse in desktop CAD][mouse]. We also welcome [physical print measurements][report].
+**Start with 06** for development. Try [selecting R1 with the mouse in desktop CAD][mouse]. We also welcome [physical print measurements][report].
 
 [German guide review #3][de] is also open.
 
@@ -21,7 +21,7 @@ This plan starts from [v1.11.0][release] on 30 December 2026. Priorities can cha
 
 ### Parts list
 
-- [ ] **05 · Filter by review reason.** Show a count beside each reason present in the file. Test a component with two problems. Count it once under its primary reason. Keep other warnings available. Filtering must never remove rows from the downloaded file.
+- [x] **05 · Filter by review reason.** The first warning determines the count. All warnings stay visible on the row. [Browser tests](../verification/xlsx.py) check that a row with three warnings counts once and that XLSX and CSV include all records on the selected sheets.
 - [ ] **06 · Open the exact part.** Begin with one visible, unique reference. R1 must skip R10 and R11. Changing sheets must preserve the export selection. Returning must restore the filter, scroll position and keyboard focus. Keep partial matches for ordinary text searches.
 - [ ] **07 · Handle ambiguity.** Let users choose one reference from a grouped row. Distinguish duplicates by the original object and sheet. Offer the sheet alone when a safe match is unavailable. Never reveal hidden text or include highlights in DXF, SVG or PDF.
 - [ ] **08 · Open the list without creating a drawing first.** On the Excel page, load sheet names and the list first. Build DXF and previews on demand. Expect zero DXF builds before the first table. Check 1, 10 and 100 sheets, cancellation, replacing the file, code page changes and an empty list. Keep the input limits.
@@ -47,7 +47,7 @@ This plan starts from [v1.11.0][release] on 30 December 2026. Priorities can cha
 
 Рабочий план на 30 декабря 2026 года для [версии 1.11.0][release]. Порядок можно менять по результатам проверок. Даты выпусков пока не назначены. Для предложения достаточно номера задачи, открытого примера, ожидаемого и фактического результата, названия и версии программы.
 
-**С чего начать.** Для разработки берём задачу 05. В настольной САПР можно [проверить выбор R1 мышью][mouse]. Также нужны [результаты измерений на бумаге][report].
+**С чего начать.** Для разработки берём задачу 06. В настольной САПР можно [проверить выбор R1 мышью][mouse]. Также нужны [результаты измерений на бумаге][report].
 
 Для проверки немецкой инструкции открыта [задача № 3][de].
 
@@ -60,7 +60,7 @@ This plan starts from [v1.11.0][release] on 30 December 2026. Priorities can cha
 
 ### Перечень элементов
 
-- [ ] **05 · Отбирать записи по причине проверки.** У каждой причины показывать число строк. Если проблем несколько, учитывать запись один раз по основной причине. Остальные предупреждения оставить доступными. Выгрузка должна содержать все записи выбранных листов при любом фильтре.
+- [x] **05 · Отбирать записи по причине проверки.** Фильтр учитывает строку по первой причине. В самой строке видны все замечания. [Тест в браузере](../verification/xlsx.py) проверяет, что строка с тремя замечаниями учтена один раз, а в XLSX и CSV остались все записи выбранных листов.
 - [ ] **06 · Переходить к конкретной детали.** Начать с уникального видимого обозначения. При нажатии на R1 пропускать R10 и R11. Выбор листов для выгрузки должен сохраниться. При возврате восстановить фильтр, прокрутку и фокус клавиатуры. Обычный поиск по части надписи оставить.
 - [ ] **07 · Уточнять неоднозначные совпадения.** Для группы дать выбор обозначения. Для повторов различать исходные объекты и листы. Если точную связь установить нельзя, открывать только лист. Скрытые надписи не раскрывать. Подсветку исключить из DXF, SVG и PDF.
 - [ ] **08 · Открывать перечень без предварительной сборки DXF.** На странице Excel сначала получить названия листов и перечень. Чертёж и предпросмотр готовить по запросу. До первой таблицы должно быть ноль сборок DXF. Проверить 1, 10 и 100 листов, отмену, замену файла, смену кодировки и пустой перечень. Сохранить ограничения на входные данные.
