@@ -148,7 +148,7 @@ The viewer check serves the generated pages on loopback. It exercises touch and 
 
 ## Interop
 
-Run these optional checks from the repository root with Node 24, Go 1.25.5 and the Python requirements. The three JavaScript libraries are test dependencies only. Neither the converter nor the web inspector needs npm.
+Run these optional checks from the repository root with Node 24, Go 1.27.5 and the Python requirements. The three JavaScript libraries are test dependencies only. Neither the converter nor the web inspector needs npm.
 
 ~~~sh
 go build -trimpath -o build/splan2dxf .

@@ -142,6 +142,8 @@ for (const source of [
   const hash = createHash("sha256").update(source).digest("base64");
   assert.ok(offline.includes("'sha256-" + hash + "'"), "Inline asset blocked by CSP");
 }
+const workerSource = ["wasm_exec.js", "worker.js"].map(name => read(name).toString().replaceAll("\r\n", "\n")).join("\n");
+assert.ok(offline.includes('id="embedded-worker">' + workerSource + "</script>"), "Stale offline Go runtime or worker");
 for (const name of ["converter.wasm", "demo.spl8", "variants.spl8", "indicator.spl8"]) {
   const id = name === "converter.wasm" ? "wasm" : name;
   const data = offline.split('id="data-' + id + '">')[1].split("</script>")[0];

@@ -2,7 +2,7 @@
 
 ## English
 
-Run commands from the repository root. The module requires Go 1.23 or later. The verified toolchain and CI use Go 1.25.5 and Python 3.12. The native converter uses the Go standard library. Python builds the distribution archive and runs the optional independent DXF checks.
+Run commands from the repository root. The module requires Go 1.23 or later. Both CI workflows use [Go 1.27.5](../.github/go-version) with `GOTOOLCHAIN=local` and Python 3.12. To reproduce a published ZIP, build from its tag with the Go version listed there. The native converter uses the Go standard library. Python builds the distribution archive and runs the optional independent DXF checks.
 
 ### Console build and tests
 
@@ -62,7 +62,7 @@ After Linux and Windows pass, [CI](../.github/workflows/ci.yml) publishes a new 
 
 ## Русский
 
-Выполняйте команды из корня репозитория. Минимальная версия Go в модуле — 1.23. Сборку проверили на Go 1.25.5. В CI используются Go 1.25.5 и Python 3.12. Для самой программы достаточно стандартной библиотеки Go. Python нужен для упаковки и дополнительной проверки DXF.
+Выполняйте команды из корня репозитория. Минимальная версия Go в модуле — 1.23. В обоих сценариях CI используются [Go 1.27.5](../.github/go-version) с `GOTOOLCHAIN=local` и Python 3.12. Чтобы воспроизвести опубликованный ZIP, соберите исходники из тега релиза на указанной там версии Go. Для самой программы достаточно стандартной библиотеки Go. Python нужен для упаковки и дополнительной проверки DXF.
 
 ### Консольная сборка и тесты
 

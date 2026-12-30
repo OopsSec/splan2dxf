@@ -12,6 +12,8 @@ permissions:
 
 jobs:
   test:
+    env:
+      GOTOOLCHAIN: local
     strategy:
       fail-fast: false
       matrix:
@@ -24,7 +26,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
-          go-version: '1.25.5'
+          go-version-file: .github/go-version
           cache: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
@@ -37,6 +39,7 @@ jobs:
         run: |
           test -z "$(gofmt -l .)"
           go build -trimpath -o ./splan2dxf .
+          go version ./splan2dxf
           python verification/verify.py ./splan2dxf
           python verification/dxf_regression.py ./splan2dxf
       - name: Rebuild Windows resources from their sources
@@ -53,6 +56,9 @@ jobs:
           python scripts/package.py
           if ($LASTEXITCODE -ne 0) { exit 1 }
           Expand-Archive -LiteralPath dist/SPlan8ToDXF_Win64.zip -DestinationPath build
+          Get-Item dist/SPlan8ToDXF_Win64.zip, build/SPlanViewer.html, build/SPlan8ToDXF.exe | Select-Object Name, Length
+          go version ./build/SPlan8ToDXF.exe
+          if ($LASTEXITCODE -ne 0) { exit 1 }
           python verification/verify.py ./build/SPlan8ToDXF.exe
       - name: Compare Windows DXF output with the reference drawings
         if: runner.os == 'Windows'
