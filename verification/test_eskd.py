@@ -51,6 +51,8 @@ class PaperLayoutTest(unittest.TestCase):
             ('TEXT[text=="R1-R3"]', "text", "R1-R2", "references"),
             ('LINE[layer=="SP_WIRE"]', "lineweight", 70, "lineweight"),
             ('TEXT[text=="HL1"]', "height", 3.2, "text height"),
+            ('LINE[layer=="SP_FRAME" & lineweight==30]', "lineweight", 70, "lineweights"),
+            ('TEXT[height>6]', "height", 5, "text heights"),
         ):
             with self.subTest(query=query):
                 d = model.query(query).first.dxf

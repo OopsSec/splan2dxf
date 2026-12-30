@@ -123,17 +123,28 @@ def check_dxf(doc):
     _check_parts(doc)
     # DXF 370 records lineweight in hundredths of a millimetre.
     model = doc.modelspace()
+    frame_weights = Counter()
     for e in model.query('LINE LWPOLYLINE CIRCLE'):
         d = e.dxf
         if d.layer == "SP_FRAME":
-            allowed = (70,) if e.dxftype() == "LWPOLYLINE" else (30, 70)
-        else:
-            allowed = (40,)
-        if d.lineweight not in allowed:
+            frame_weights[d.lineweight] += 1
+            if e.dxftype() == "LWPOLYLINE" and d.lineweight != 70:
+                raise ValueError("Expected 0.7 mm outlines for the frame and field 26")
+        elif d.lineweight != 40:
             raise ValueError(f"Unexpected lineweight on {d.layer}")
+    # A permitted size can still be wrong for this particular drawing.
+    if frame_weights != {30: 23, 70: 26}:
+        raise ValueError(f"Frame lineweights changed: {frame_weights}")
+    sizes = {2.5: 28, 3.5: 35, 5: 2, 7: 1}
+    heights = Counter()
     for e in model.query("TEXT"):
-        if not any(math.isclose(e.dxf.height, h, abs_tol=TEXT_EPS) for h in (2.5, 3.5, 5, 7)):
-            raise ValueError(f"Unexpected text height of {e.dxf.height} mm")
+        h = e.dxf.height
+        nominal = min(sizes, key=lambda size: abs(h - size))
+        if not math.isclose(h, nominal, abs_tol=TEXT_EPS):
+            raise ValueError(f"Unexpected text height of {h} mm")
+        heights[nominal] += 1
+    if heights != sizes:
+        raise ValueError(f"Distribution of text heights changed: {heights}")
 
 
 def check_pdf(doc):
