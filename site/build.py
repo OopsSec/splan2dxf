@@ -78,7 +78,7 @@ def render(lang, page, template, alternates, assets):
     text = {**VIEW_TEXT[lang], **PAGES[lang], **CHECK[lang]}
     for key in ("pdf_link", "card_alt"):
         text[key] = PDF_TEXT[lang][key]
-    for key in ("lab_link", "lab_volunteer", "eskd_title"):
+    for key in ("lab_link", "lab_volunteer", "eskd_title", "lab_class"):
         text[key] = LAB_TEXT[lang][key]
     if routes in (VIEW, PDF, COMPARE, PARTS, LAB):
         text.update(VIEW_TEXT[lang])

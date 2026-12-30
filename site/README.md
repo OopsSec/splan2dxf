@@ -72,12 +72,12 @@ The lab uses the public A4 drawing. Run `python verification/lab.py` after build
 
 Практикум открывает учебный лист А4. После сборки выполните `python verification/lab.py`. При смене адреса запустите `python site/lab_qr.py` с пакетом `qrcode==8.3.1` и считайте каждый код перед публикацией. Для обычной сборки достаточно готовых SVG.
 
+[Classroom kits](classroom.py) package the same viewer, DXF checker and examples as the site. Each ZIP includes a localized `START.html`. The [lab checks](../verification/lab.py) download all three ZIPs and test printing and the entire viewer-to-checker workflow offline.
+
+[Учебные комплекты](classroom.py) включают те же инструменты и примеры, что и сайт. В каждом архиве свой перевод `START.html`. [Тест](../verification/lab.py) скачивает все три архива и без сети проверяет печать задания, экспорт из просмотрщика и чтение полученного DXF.
+
 ## Google Search Console
 
 The [URL-prefix property](https://search.google.com/search-console/welcome) for this site is https://oopssec.github.io/splan2dxf/ including the trailing slash. Choose the [HTML tag](https://support.google.com/webmasters/answer/9008080) for your own property. In [Actions variables](https://github.com/OopsSec/splan2dxf/settings/variables/actions), set GOOGLE_SITE_VERIFICATION to just its public content value. Run the [Pages workflow](https://github.com/OopsSec/splan2dxf/actions/workflows/pages.yml) on main and check the project homepage before clicking Verify. Keep the variable set. Submit the [sitemap](https://oopssec.github.io/splan2dxf/sitemap.xml) in Search Console. IndexNow runs separately.
 
 Для [Google Search Console](https://search.google.com/search-console/welcome) выберите ресурс с префиксом URL https://oopssec.github.io/splan2dxf/ с завершающим слешем. Из своего HTML-тега скопируйте только открытое значение content в [переменную репозитория](https://github.com/OopsSec/splan2dxf/settings/variables/actions) GOOGLE_SITE_VERIFICATION. Запустите [публикацию Pages](https://github.com/OopsSec/splan2dxf/actions/workflows/pages.yml) из main. После появления тега на главной странице подтвердите права и отправьте [карту сайта](https://oopssec.github.io/splan2dxf/sitemap.xml). Сохраните переменную для повторных проверок. Уведомление IndexNow не заменяет подтверждение в Google.
-
-[Classroom kits](classroom.py) package the same viewer, DXF checker and examples as the site. Each ZIP includes a localized `START.html`. The [lab checks](../verification/lab.py) download all three ZIPs and test printing and the entire viewer-to-checker workflow offline.
-
-[Учебные комплекты](classroom.py) включают те же инструменты и примеры, что и сайт. В каждом архиве свой перевод `START.html`. [Тест](../verification/lab.py) скачивает все три архива и без сети проверяет печать задания, экспорт из просмотрщика и чтение полученного DXF.
