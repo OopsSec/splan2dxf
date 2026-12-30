@@ -8,7 +8,9 @@
 
 This plan starts from [v1.11.0][release] on 30 December 2026. Priorities can change as reports come in. There are no promised dates. A useful report includes the task number, a public example, expected result, actual result and app version.
 
-**Start with 03** for development or **09** for a two-minute check in your CAD editor. Take one step at a time. Run both checks after each change. Anyone can contribute a CAD report now.
+**Start with 03** for development. For a quick CAD check, try the [34 mm example](AUTOCAD.md#english) in a desktop editor and [report what you see][report]. We still need results for mouse selection and physical print scale.
+
+[German guide review #3][de] is also open.
 
 ### First changes
 
@@ -26,7 +28,7 @@ This plan starts from [v1.11.0][release] on 30 December 2026. Priorities can cha
 
 ### Independent checks
 
-- [ ] **09 · Collect one reproducible CAD result.** Use [issue #2][cad] for the 34 mm drawing. Record the editor version, OS, measured distance, editable 330 Ω text, Cyrillic and R1 group movement. Include failures and untested checks. Link the report from [compatibility notes](COMPATIBILITY.md#english). [German review #3][de] also needs a second pair of eyes.
+- [x] **09 · Collect one reproducible CAD result.** [Issue #2][cad] now has a [report from magixx259](AUTOCAD.md#english) for `demo.dxf` in AutoCAD 2024 Core Console on Windows 11. The terminals measured 34 mm apart. The report covers PDF labels, a text edit, group movement and reopening the DWG. [Compatibility notes](COMPATIBILITY.md#english) list the scope.
 - [ ] **10 · Make the lab easy to share.** Generate a mobile web exercise from [the lab](PRACTICE.md) with one public example, expected results and a link to report differences. A first-time user should be able to check 102 mm and find the Cyrillic label in the exported PDF without installing sPlan or supplying a file.
 - [ ] **11 · Check other browsers.** Run a separate scheduled check in Firefox and WebKit. Open an example, find a label, download the selected sheets and check the layout at 320 px. Record actual Safari and physical print tests separately.
 - [ ] **12 · Verify the origin of the Windows archive.** Pilot [GitHub artifact attestations][attest] on a trusted build. Verify the downloaded ZIP against this repository with `gh attestation verify`. Keep the checksum and [Windows signature status](SIGNING.md#english) distinct.
@@ -45,7 +47,9 @@ This plan starts from [v1.11.0][release] on 30 December 2026. Priorities can cha
 
 Рабочий план на 30 декабря 2026 года для [версии 1.11.0][release]. Порядок можно менять по результатам проверок. Даты выпусков пока не назначены. Для предложения достаточно номера задачи, открытого примера, ожидаемого и фактического результата, названия и версии программы.
 
-**С чего начать.** Для разработки берём задачу 03. Для двухминутной проверки в САПР подойдёт 09. После каждого изменения повторяем обе проверки. Независимые проверки можно начать сразу.
+**С чего начать.** Для разработки берём задачу 03. Если у вас есть настольная САПР, откройте [пример на 34 мм](AUTOCAD.md#русский) и [поделитесь результатом][report]. Ещё нужно проверить выбор группы мышью и масштаб на бумаге.
+
+Для проверки немецкой инструкции открыта [задача № 3][de].
 
 ### Ближайшие изменения
 
@@ -63,7 +67,7 @@ This plan starts from [v1.11.0][release] on 30 December 2026. Priorities can cha
 
 ### Независимые проверки
 
-- [ ] **09 · Получить воспроизводимый результат из САПР.** В [задаче № 2][cad] нужен пример 34 мм. Записать версию редактора, ОС, измеренное расстояние, результат редактирования «330 Ом», отображение кириллицы и перемещение группы R1. Указать сбои и непроверенные пункты. Добавить ссылку в [таблицу совместимости](COMPATIBILITY.md#русский). Для немецкой версии открыта [задача № 3][de].
+- [x] **09 · Получить воспроизводимый результат из САПР.** В [задаче № 2][cad] получен [отчёт magixx259](AUTOCAD.md#русский) о проверке `demo.dxf` в AutoCAD 2024 Core Console под Windows 11. Между клеммами получилось 34 мм. В отчёте описаны надписи в PDF, правка номинала, перемещение группы и повторное открытие DWG. [Границы проверки](COMPATIBILITY.md#русский) указаны в документации.
 - [ ] **10 · Сделать практикум доступным по одной ссылке.** Из [задания](PRACTICE.md#русский) собрать страницу с примером, контрольными числами и ссылкой для отзыва. Проверить на новом пользователе, сможет ли он с телефона измерить 102 мм и найти русскую надпись в сохранённом PDF без установки sPlan и без своей схемы.
 - [ ] **11 · Проверять другие браузеры.** Отдельно по расписанию запускать Firefox и WebKit. Открыть пример, найти надпись, скачать выбранные листы и проверить экран шириной 320 пикселей. Испытания в Safari и печать на бумаге отмечать отдельно.
 - [ ] **12 · Подтвердить происхождение архива Windows.** Попробовать [аттестацию сборки на GitHub][attest]. Проверить скачанный ZIP через `gh attestation verify` с указанием репозитория. Отдельно указывать контрольную сумму и [статус цифровой подписи EXE](SIGNING.md#русский).
@@ -144,6 +148,7 @@ One small change per review. Start with a failing example, make it pass, then ru
 [snapshot]: https://github.com/aleksandrgapeev824/splan2dxf/tree/4a102fdb599ec240024d417eb96e55f73555a83d
 [example-en]: https://aleksandrgapeev824.github.io/splan2dxf/splan-to-excel/#sheets
 [example-ru]: https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-excel/#sheets
+[report]: https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=compatibility.yml
 [cad]: https://github.com/aleksandrgapeev824/splan2dxf/issues/2
 [de]: https://github.com/aleksandrgapeev824/splan2dxf/issues/3
 [ideas]: https://github.com/aleksandrgapeev824/splan2dxf/discussions/categories/ideas
