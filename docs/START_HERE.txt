@@ -15,9 +15,11 @@ English  •  Русский ниже
    Folder selection depends on browser support.
    Click Choose sheets, then Clear. Tick sheets in export order and click Apply.
    This selection applies to DXF, XLSX, CSV and PDF.
-   Click Parts list to review quantities. Click a sheet number to see
-   the drawing. Excel · XLSX saves Components and Counts. Check rows
-   with blank quantities and verify packages before ordering.
+   Click Parts list and choose a review reason to check flagged rows.
+   Click an underlined reference to find a part, or a sheet number to see
+   the whole drawing. Click Parts list again to return to the same row.
+   Excel · XLSX saves Components and Counts. Check blank quantities
+   and verify packages before ordering.
    To export a folder, run SPlan8ToDXF.exe --xlsx -o out projects
 3. To convert directly, drop a file onto SPlan8ToDXF.exe, or double-click the program
    and select one or more drawings. You can also drop a folder.
@@ -69,7 +71,9 @@ Export guide: https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/
    из списка. Выбор папки доступен в поддерживающих его браузерах.
    Нажмите «Выбрать листы», затем «Снять все». Отметьте листы в нужном
    порядке и нажмите «Применить». Выбор общий для DXF, XLSX, CSV и PDF.
-   Нажмите «Перечень». Номер листа откроет схему для сверки.
+   Нажмите «Перечень». Строки для проверки можно отобрать по причине.
+   Нажмите подчёркнутое обозначение, чтобы найти деталь, или номер листа,
+   чтобы увидеть всю схему. «Перечень» вернёт вас к той же строке.
    Кнопка «Excel · XLSX» сохранит вкладки «Компоненты» и «Количество».
    Перед заказом проверьте строки без количества и сверьте корпуса.
    Для выгрузки папки с проектами используйте
