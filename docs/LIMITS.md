@@ -23,7 +23,7 @@ These are the desktop limits. The [browser converter](../site/README.md#english)
 
 - Long labels are divided into adjacent editable TEXT entities, each with at most 250 bytes of text in each of UTF-8 and UTF-16 after escaping. Review their spacing and any font substitutions before printing.
 - Keep BMP files next to the DXF when moving the drawing. Each sheet gets its own DXF. A failed project does not stop the other projects in the batch.
-- The optional `--zip` applies the same limits per input. It includes all numbered sheets and a single copy of each shared BMP. Extract each project into its own folder.
+- The optional `--zip` applies the same limits per input. It includes all sheets by default. With [`--sheets`](CLI.md#english) it keeps the selected sheets and one copy of each BMP they reference. Sheet selection does not raise the input limits. Extract each project into its own folder.
 - A folder includes its top-level drawings only. Long names may be shortened to leave space for sheet numbers and collision suffixes. The converter tries up to 9,999 sets of names. Operating system, filesystem and free space limits still apply.
 - If a file fails, check the sPlan version and the reported byte offset. For a bug report, please share a small, non-confidential reproduction in [Issues](https://github.com/aleksandrgapeev824/splan2dxf/issues).
 
@@ -50,7 +50,7 @@ These are the desktop limits. The [browser converter](../site/README.md#english)
 
 - Длинные надписи делятся на соседние редактируемые объекты TEXT. На текст каждого объекта отводится до 250 байт после экранирования в каждой из кодировок UTF-8 и UTF-16. Перед печатью проверьте интервалы и замену шрифтов.
 - При переносе чертежа держите BMP рядом с DXF. Каждый лист сохраняется отдельно. Если один проект не удалось прочесть, обработка остальных файлов продолжится.
-- В режиме `--zip` действуют те же ограничения. В архив входят все листы проекта, каждое общее изображение хранится один раз. Распаковывайте разные проекты в отдельные папки.
+- В режиме `--zip` действуют те же ограничения. По умолчанию в архив входят все листы. С [`--sheets`](CLI.md#русский) в него попадут только выбранные листы и по одной копии нужных им BMP. Лимиты чтения действуют на исходный проект целиком. Распаковывайте разные проекты в отдельные папки.
 - При выборе папки обрабатываются файлы только на её верхнем уровне. Для номера листа и суффикса при совпадении имён программа может сократить длинное имя. Она проверяет до 9 999 вариантов. Действуют также ограничения ОС, файловой системы и свободного места.
 - При ошибке проверьте версию sPlan и указанную в сообщении позицию в файле. В [Issues](https://github.com/aleksandrgapeev824/splan2dxf/issues) можно приложить небольшой пример без конфиденциальных данных.
 
@@ -71,6 +71,7 @@ The ruler measures paper coordinates. It can snap to the nearest line vertex or 
 | Entities per sheet / Объектов на лист | 12,000 |
 | DXF entity records and SVG per sheet / Записи объектов DXF и SVG на лист | 4 MiB each |
 | SVG per project / SVG на проект | 8 MiB |
+| Component CSV per selection / CSV компонентов для выбранных листов | 8 MiB |
 | Bitmap placements / Растровых вставок | 256 |
 | Embedded bitmap data before Base64 / Данные картинок до Base64 | 3 MiB |
 | Displayed bitmap pixels / Пикселей растров в просмотре | 4,194,304 |

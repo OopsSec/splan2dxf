@@ -4,9 +4,9 @@
 
 ## English
 
-These notes describe how the converter interprets the files it supports. Some fields are inferred from examples. See [reader.go](../reader.go) for byte boundaries and [dxf.go](../dxf.go) for rendering decisions.
+These notes describe how the converter interprets the files it supports. Some fields are inferred from examples. See [reader.go](../internal/converter/reader.go) for byte boundaries and [dxf.go](../internal/converter/dxf.go) for rendering decisions.
 
-The [v7 reader](../legacy7.go) handles the eight-byte header `07 53 50 4C 41 4E 37 30`. It has separate rules for short strings, parts, line tails, junction diameter and sheet settings. See [SPLAN70 notes and tests](SPLAN7.md#english). The rest of this section describes SPLAN80.
+The [v7 reader](../internal/converter/legacy7.go) handles the eight-byte header `07 53 50 4C 41 4E 37 30`. It has separate rules for short strings, parts, line tails, junction diameter and sheet settings. See [SPLAN70 notes and tests](SPLAN7.md#english). The rest of this section describes SPLAN80.
 
 ### Reading a sheet
 
@@ -14,7 +14,7 @@ The reader accepts the signature `07 53 50 4C 41 4E 38 30`. Numbers are little-e
 
 Sheet, object, child and variable point counts store the **last index**. String lengths and multiline row counts store the **actual count**. Sheet dimensions are read as height then width in millimetres. The 32-bit integer at byte offset 11 counts document variable strings. It is followed by that many counted UTF-16LE strings.
 
-A sheet ends with two guide arrays (last index, then one float32 per guide), 20 bytes of settings, a counted UTF-16LE description and 70 bytes of settings. This takes `102 + 4 × guides + 2 × description_units` bytes. Two empty guide arrays start with eight `FF` bytes. An empty footer can also have two trailing bytes. The reader validates metadata while excluding guide lines and descriptions from drawing geometry. It reads saved labels without running a variable evaluator. [Boundary tests](../reader_metadata_test.go)
+A sheet ends with two guide arrays (last index, then one float32 per guide), 20 bytes of settings, a counted UTF-16LE description and 70 bytes of settings. This takes `102 + 4 × guides + 2 × description_units` bytes. Two empty guide arrays start with eight `FF` bytes. An empty footer can also have two trailing bytes. The reader validates metadata while excluding guide lines and descriptions from drawing geometry. It reads saved labels without running a variable evaluator. [Boundary tests](../internal/converter/reader_metadata_test.go)
 
 Most records start with a 24-byte header including the type. Groups and components start directly with a type and child index. A component also has two text records without type bytes for the designator and value. Unknown types stop conversion of the source file with a byte offset.
 
@@ -42,13 +42,13 @@ Type 12 follows the [OpenLoch reader][bezier] convention. Each cubic segment add
 
 ### Extending support
 
-Create a small synthetic record in [reader_test.go](../reader_test.go). Follow it with a known line to catch alignment errors. Test truncation and invalid counts before adding the mapping in [dxf_test.go](../dxf_test.go). Check coordinates, layer, entity type and warnings. Keep user data out of fixtures. Run `go test ./...` and `go vet ./...`. Compare the result with a reference print when available.
+Create a small synthetic record in [reader_test.go](../internal/converter/reader_test.go). Follow it with a known line to catch alignment errors. Test truncation and invalid counts before adding the mapping in [dxf_test.go](../internal/converter/dxf_test.go). Check coordinates, layer, entity type and warnings. Keep user data out of fixtures. Run `go test ./...` and `go vet ./...`. Compare the result with a reference print when available.
 
 ## Русский
 
-Здесь описано, как конвертер читает поддерживаемые файлы. Назначение части полей установлено по примерам. Границы записей заданы в [reader.go](../reader.go), правила построения чертежа — в [dxf.go](../dxf.go).
+Здесь описано, как конвертер читает поддерживаемые файлы. Назначение части полей установлено по примерам. Границы записей заданы в [reader.go](../internal/converter/reader.go), правила построения чертежа — в [dxf.go](../internal/converter/dxf.go).
 
-[Модуль версии 7](../legacy7.go) распознаёт заголовок `07 53 50 4C 41 4E 37 30`. В нём отдельно обрабатываются короткие строки, компоненты, поля линий, диаметры узлов и параметры листа. См. [особенности и проверки SPLAN70](SPLAN7.md#русский). Ниже описан SPLAN80.
+[Модуль версии 7](../internal/converter/legacy7.go) распознаёт заголовок `07 53 50 4C 41 4E 37 30`. В нём отдельно обрабатываются короткие строки, компоненты, поля линий, диаметры узлов и параметры листа. См. [особенности и проверки SPLAN70](SPLAN7.md#русский). Ниже описан SPLAN80.
 
 ### Чтение листа
 
@@ -56,7 +56,7 @@ Create a small synthetic record in [reader_test.go](../reader_test.go). Follow i
 
 Для листов, объектов, вложенных элементов и массивов точек переменной длины записан **индекс последнего элемента**. Для строк и количества строк в текстовом блоке записано **фактическое количество**. Сначала читается высота листа, затем ширина в миллиметрах. По смещению 11 от начала файла хранится 32-битное количество строк переменных проекта. Далее идут сами строки UTF-16LE с длинами.
 
-В конце листа записаны два массива направляющих (последний индекс и координаты float32), 20 байт настроек, строка описания UTF-16LE с длиной и 70 байт настроек. Общая длина в байтах равна `102 + 4 × число направляющих + 2 × число кодовых единиц описания`. Два пустых массива начинаются с восьми байтов `FF`. Для пустого окончания поддержан также вариант с двумя дополнительными байтами. Направляющие и описание проверяются при чтении и исключаются из геометрии. Конвертер использует сохранённые значения надписей без вычисления переменных. [Граничные тесты](../reader_metadata_test.go)
+В конце листа записаны два массива направляющих (последний индекс и координаты float32), 20 байт настроек, строка описания UTF-16LE с длиной и 70 байт настроек. Общая длина в байтах равна `102 + 4 × число направляющих + 2 × число кодовых единиц описания`. Два пустых массива начинаются с восьми байтов `FF`. Для пустого окончания поддержан также вариант с двумя дополнительными байтами. Направляющие и описание проверяются при чтении и исключаются из геометрии. Конвертер использует сохранённые значения надписей без вычисления переменных. [Граничные тесты](../internal/converter/reader_metadata_test.go)
 
 У большинства объектов заголовок занимает 24 байта вместе с типом. У групп и компонентов сразу за типом идёт индекс последнего дочернего элемента. У компонента есть две дополнительные текстовые записи без байта типа для обозначения и номинала. При неизвестном типе конвертер останавливает обработку файла и сообщает смещение в байтах.
 
@@ -84,7 +84,7 @@ Create a small synthetic record in [reader_test.go](../reader_test.go). Follow i
 
 ### Как добавить поддержку объекта
 
-Создайте короткий искусственный пример в [reader_test.go](../reader_test.go). Поместите после новой записи известный отрезок, чтобы обнаружить ошибку в её длине. Проверьте обрыв файла и неверные счётчики. В [dxf_test.go](../dxf_test.go) проверьте координаты, слой, тип объекта и предупреждения. Исключите из тестов пользовательские данные. Запустите `go test ./...` и `go vet ./...`. Если есть эталонная распечатка, сравните её с полученным чертежом.
+Создайте короткий искусственный пример в [reader_test.go](../internal/converter/reader_test.go). Поместите после новой записи известный отрезок, чтобы обнаружить ошибку в её длине. Проверьте обрыв файла и неверные счётчики. В [dxf_test.go](../internal/converter/dxf_test.go) проверьте координаты, слой, тип объекта и предупреждения. Исключите из тестов пользовательские данные. Запустите `go test ./...` и `go vet ./...`. Если есть эталонная распечатка, сравните её с полученным чертежом.
 
 ## Line ends · Окончания линий
 
@@ -107,7 +107,7 @@ Bytes 5 and 6 of the path tail specify the start and end shapes. Byte 7 selects 
 | 11 | Reverse filled triangle / Обратный закрашенный треугольник | SOLID |
 | 12 | Reverse hollow triangle / Обратный полый треугольник | WIPEOUT + LWPOLYLINE |
 
-[Geometry / Геометрия](../markers.go) · [Chart checks / Проверки размеров](../marker_test.go)
+[Geometry / Геометрия](../internal/converter/markers.go) · [Chart checks / Проверки размеров](../internal/converter/marker_test.go)
 
 [plot]: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-DXF/files/GUID-1113675E-AB07-4567-801A-310CDE0D56E9.htm
 [area]: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-ActiveX-Reference/files/GUID-8C7BADF4-C201-4554-9E23-76DC5A60D787.htm

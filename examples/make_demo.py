@@ -49,17 +49,28 @@ def group(*items):
     return b"\x06" + spl.integer(len(items)-1) + b"".join(items)
 
 
-def indicator(value="330", name="Тест"):
-    switch = group(
+def indicator(value="330", name="Тест", *, components=False):
+    # The one-sheet demo exercises plain graphics groups. The three-sheet
+    # example uses component records so a CSV has references and values.
+    def symbol(ref, title, *items):
+        if not components:
+            return group(*items)
+        geometry, tag, rating = items[:-2], items[-2], items[-1]
+        return (b"\x07" + spl.integer(len(geometry) - 1) + b"".join(geometry)
+                + tag[1:] + spl.text(ref) + rating[1:] + bytes((1, 0, 1, 1))
+                + spl.text(title) + spl.text(ref.rstrip("0123456789"))
+                + bytes(17) + spl.text("") * 4 + bytes(10))
+
+    switch = symbol("S1", "Выключатель",
         contact(34, 26, 1.5), contact(54, 26, 1.5),
         wire((35.3, 25.3), (52, 15.6), ink=INK, width=8),
         caption("S1", 44, 10, 9, bold=True), caption("Ключ", 44, 37, 16))
-    resistor = group(
+    resistor = symbol("R1", "Резистор",
         spl.head(2, width=7, color=INK, clear=0, fill=color("e5f1ff"))
         + spl.points(*mm((74, 22), (94, 22), (94, 30), (74, 30), (74, 22)))
         + bytes(31),
         caption("R1", 84, 10, 9, bold=True), caption(value + " Ω", 84, 37, 18))
-    led = group(
+    led = symbol("VD1", "Светодиод",
         spl.head(5, width=6, color=RED, clear=0, fill=RED) + spl.integer(2)
         + spl.points(*mm((120, 37), (134, 37), (127, 49))) + bytes(27),
         wire((120, 49), (134, 49), ink=INK, width=8),
@@ -94,7 +105,7 @@ def circuit():
 
 
 def variants():
-    return document(*(indicator(value, "R1 · " + value + " Ω") for value in ("330", "470", "680")))
+    return document(*(indicator(value, "R1 · " + value + " Ω", components=True) for value in ("330", "470", "680")))
 
 
 def svg_entity(e):

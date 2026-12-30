@@ -4,7 +4,8 @@ English  •  Русский ниже
 1. Extract the ZIP into a folder.
 2. To view a schematic, open SPlanViewer.html in a modern browser.
    Drop a .spl8 or .spl7 drawing onto the page. Works offline.
-   Search across sheets, measure in mm, print to PDF or save a DXF.
+   Use Ctrl+F to find labels. Press F to expand the drawing, Esc to return.
+   Use + and - to zoom and 0 to fit the sheet. The ruler measures in mm.
    For a 1:1 PDF keep Original. To fit the frame, select A4, A3 or Letter
    and a margin. Print at 100% without extra margins, headers or footers.
    Each project can contain up to 100 sheets and use up to 16 MiB.
@@ -12,18 +13,26 @@ English  •  Русский ниже
    Drop the second onto the window. Use A and B to inspect the originals.
    To browse a folder, click Open folder and choose a drawing from the list.
    Folder selection depends on browser support.
+   Enter 3,1 in Sheets to export sheets 3 and 1 as DXF, CSV or PDF.
+   Leave it blank for the current sheet or enter * for all sheets.
+   CSV keeps repeated components. Check blanks and duplicates before ordering.
 3. To convert directly, drop a file onto SPlan8ToDXF.exe, or double-click the program
    and select one or more drawings. You can also drop a folder.
 4. Open the DXF next to your input. Existing files are kept.
    Repeated runs add (2), (3) and so on. Each sheet gets its own DXF.
+5. Open DXFCheck.html to compare units and object counts in two text DXFs.
+   Check geometry separately.
 
 Keep any SP_*.bmp files beside the DXF. No installation or network is
 needed. The app uses Russian on Russian-language Windows and English
 otherwise. For example, type SPlan8ToDXF.exe --lang en in cmd to change
 the language for one run.
 
-To share all sheets and images, run SPlan8ToDXF.exe --zip "Board.spl8"
+Put command-line options before file names. To include all sheets and
+images in one archive, run SPlan8ToDXF.exe --zip "Board.spl8"
 in Command Prompt. Extract the entire Board.zip before opening the DXF.
+
+For sheets 3 and 1 only, run SPlan8ToDXF.exe --sheets 3,1 --zip "Board.spl8"
 
 sPlan 7 import is in beta. If the letters look wrong, switch between
 1251 (Cyrillic) and 1252 (Western) in the viewer, or run
@@ -43,8 +52,10 @@ Export guide: https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/
 
 1. Распакуйте архив в папку.
 2. Для просмотра откройте SPlanViewer.html в современном браузере.
-   Перетащите .spl8 или .spl7 в окно. Интернет не нужен. Доступны
-   поиск по листам, линейка, печать в PDF и сохранение DXF.
+   Перетащите .spl8 или .spl7 в окно. Интернет не нужен. Поиск по листам
+   открывается по Ctrl+F. Клавиша F разворачивает схему, Esc возвращает
+   панели. Клавиши + и - меняют масштаб, 0 показывает лист целиком.
+   Линейка измеряет расстояния в миллиметрах.
    Для PDF в масштабе 1:1 оставьте исходный формат. Если рамка не помещается,
    выберите А4, А3 или Letter и задайте поля. В окне печати установите 100 %
    и отключите дополнительные поля и колонтитулы.
@@ -53,19 +64,28 @@ Export guide: https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/
    второй в окно. Кнопки A и B показывают исходные виды.
    Для просмотра каталога нажмите «Открыть папку» и выберите чертёж
    из списка. Выбор папки доступен в поддерживающих его браузерах.
+   В поле «Листы» введите 3,1 для выгрузки третьего и первого листов
+   в DXF, CSV или PDF. Пустое поле означает текущий лист, * выбирает все.
+   Перед закупкой проверьте пропуски и повторные обозначения в CSV.
 3. Для конвертации перетащите файл на SPlan8ToDXF.exe или запустите его
    двойным щелчком и выберите чертежи. Можно перетащить целую папку.
 4. Откройте DXF рядом с исходником. При повторном запуске к имени добавится
    (2), (3) и так далее. Каждый лист сохраняется в отдельный DXF.
+5. Откройте DXFCheck.html, чтобы сравнить единицы измерения и число
+   объектов в двух текстовых DXF. Геометрию сверьте отдельно.
 
 Если рядом появились файлы SP_*.bmp, храните их вместе с DXF. Программа
 работает локально без установки. На русскоязычной Windows она выбирает
 русский язык, на остальных системах — английский. Команда
 SPlan8ToDXF.exe --lang ru в cmd включит русский язык на один запуск.
 
-Чтобы переслать листы вместе с картинками, в командной строке запустите
+В командной строке указывайте параметры перед именами файлов.
+Чтобы собрать листы и изображения в один архив, выполните команду
 SPlan8ToDXF.exe --zip "Плата.spl8". Перед открытием DXF распакуйте
 полученный архив Плата.zip целиком в отдельную папку.
+
+Для выбора третьего и первого листов выполните команду
+SPlan8ToDXF.exe --sheets 3,1 --zip "Плата.spl8"
 
 Поддержка sPlan 7 пока в бета-версии. Если буквы искажены, выберите
 1251 для кириллицы или 1252 для западноевропейского текста в окне

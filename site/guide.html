@@ -34,9 +34,12 @@
       <div class="tag"><i></i>DXF · {units_label}</div>
       <h2 id="inspect-title">{challenge}</h2>
       <p>{inspect_help}</p>
+      <a download="DXFCheck.html" href="{path}DXFCheck.html">{offline_dxf} ↓</a>
       <div id="dxf-actions" class="links" hidden>
         <input type="file" accept=".dxf" id="dxf-input" hidden>
         <button class="primary" id="choose-dxf" data-new="{new_original}">{local_file}</button>
+        <input type="file" accept=".dxf" id="second-dxf" hidden>
+        <button id="compare-dxf" class="primary" hidden>{compare_dxf}</button>
         <button id="try-dxf">{run_demo}</button>
       </div>
       <noscript>{noscript}</noscript>
@@ -44,6 +47,7 @@
         <p id="dxf-status"></p>
         <div id="dxf-results" hidden>
           <div id="dxf-comparison" hidden data-same="{dxf_same}" data-changed="{dxf_changed}"></div>
+          <ul id="dxf-types" aria-label="{type_changes}" hidden></ul>
           <dl>
             <div><dt>{model}</dt><dd data-field="model"></dd></div>
             <div><dt>{text_count}</dt><dd data-field="text"></dd></div>
@@ -61,8 +65,6 @@
           <p id="has-images">{rasters}</p>
           <p id="check-unit">{unit_warning}</p>
           <div class="links">
-            <input type="file" accept=".dxf" id="second-dxf" hidden>
-            <button id="compare-dxf">{compare_dxf}</button>
             <button id="copy-dxf" data-copied="{copied_stats}">{copy_stats}</button>
             <a href="{repo}/issues/new?template=compatibility.yml">{report} ↗</a>
           </div>

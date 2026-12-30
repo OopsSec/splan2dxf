@@ -3,7 +3,7 @@
 // The portable build prepends the same Go runtime to this worker.
 if (typeof Go === "undefined") importScripts("./wasm_exec.js" + self.location.search);
 
-self.onmessage = async ({data: {buffer, lang, libreCAD, encoding, wasm}}) => {
+self.onmessage = async ({data: {buffer, lang, libreCAD, encoding, wasm, indices, csvLang}}) => {
   try {
     if (!wasm) {
       const response = await fetch("./converter.wasm" + self.location.search);
@@ -14,8 +14,15 @@ self.onmessage = async ({data: {buffer, lang, libreCAD, encoding, wasm}}) => {
     const {instance} = await WebAssembly.instantiate(wasm, go.importObject);
     go.run(instance).catch(() => self.postMessage({failed: true}));
     self.postMessage({phase: "converting"});
-    const result = self.splanConvert(new Uint8Array(buffer), lang, libreCAD, encoding);
-    self.postMessage(result, result.data ? [result.data.buffer] : []);
+    const result = self.splanConvert(new Uint8Array(buffer), lang, libreCAD, encoding, indices, csvLang);
+    const transfer = result.data ? [result.data.buffer] : [];
+    // Keep the exact snapshot that produced this preview, even if a file
+    // on disk is replaced. Transfer its ownership instead of copying it.
+    if (result.previews?.length) {
+      result.sourceBytes = buffer;
+      transfer.push(buffer);
+    }
+    self.postMessage(result, transfer);
   } catch {
     self.postMessage({failed: true});
   }

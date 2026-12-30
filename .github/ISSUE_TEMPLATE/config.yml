@@ -10,5 +10,5 @@ contact_links:
     url: https://github.com/aleksandrgapeev824/splan2dxf/blob/main/SUPPORT.md
     about: "Find output files and check scale and images / Где искать результат и как проверить масштаб и изображения"
   - name: "Security concerns / Вопросы безопасности"
-    url: https://github.com/aleksandrgapeev824/splan2dxf/blob/main/SECURITY.md
+    url: https://github.com/aleksandrgapeev824/splan2dxf/blob/main/.github/SECURITY.md
     about: "Read the private reporting steps before sharing details / Сначала прочтите, как сообщить о проблеме конфиденциально"

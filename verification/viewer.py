@@ -120,7 +120,7 @@ def check_project(tab):
         for item, width in zip(doc, [420, 297, 297]):
             assert abs(item.rect.width * 25.4 / 72 - width) < .4
     assert tab.inner_text("#print-note")
-    for invalid in ("0", "3-1", "1,4", "1,,2", "100000000000000"):
+    for invalid in ("0", "3-0", "1,4", "1,,2", "100000000000000"):
         tab.fill("#print-range", invalid)
         expect(tab.locator("#print-sheet")).to_be_disabled()
         assert tab.inner_text("#print-error") and not tab.locator("#print-output").count()
@@ -226,16 +226,20 @@ def check_drop(tab):
     if not tab.get_attribute("body", "data-viewer"):
         tab.click("#view")
     tab.wait_for_selector("#drawing[open]")
+    view = tab.locator("#view")
+    view_label = view.text_content()
     previous = tab.locator("#save-cad").get_attribute("href")
     drop("bad.spl8", b"")
     expect(tab.locator("#drawing")).to_be_hidden()
     expect(tab.locator("#status.error")).to_be_visible()
     expect(tab.locator("#previous a")).to_have_attribute("href", previous)
+    expect(view).to_have_text(view.get_attribute("data-previous") + " ↗")
     tab.click("#view")
     expect(tab.locator("#save-cad")).to_have_attribute("href", previous)
     drop("new.spl8", project(page(label("REPLACEMENT"))))
     expect(tab.locator("#drawing[open] #drawing-file")).to_have_text("new.spl8")
     expect(tab.locator("#save-cad")).not_to_have_attribute("href", previous)
+    expect(view).to_have_text(view_label)
     with pdf(tab) as doc:
         assert doc[0].get_text().strip() == "REPLACEMENT"
     tab.click("#close")

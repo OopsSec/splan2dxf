@@ -79,11 +79,18 @@ python -m pip install -r verification/requirements.txt playwright pymupdf
 python -m playwright install chromium
 python site/build.py
 python verification/viewer.py
+python verification/workspace.py
+python verification/dxf_ui.py
+python verification/offline_check.py build/pages/DXFCheck.html
 python verification/indicator.py
 python verification/printing.py
 python verification/compare.py
 python verification/folder.py
 ```
+
+The workspace check runs offline at 320, 390 and 1366 px. It checks zoom, keyboard navigation, the ruler and print range validation. Pass a path to test a standalone HTML build.
+
+Для проверки автономной сборки передайте путь к HTML-файлу в `verification/workspace.py`. Тест сверяет положение чертежа при смене масштаба, работу клавиш, линейки и выбор листов для печати.
 
 The comparison and folder checks exercise a single copied HTML file offline. They cover preserving A after an invalid B, object multiplicity, page count, drawing order, code pages, PDF and filtered navigation across result pages. The Node smoke test separately verifies the matcher against WebAssembly output.
 

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="870" height="284" viewBox="0 0 870 284">
+  <title>variants.spl8 · R1</title>
+  <rect width="870" height="284" fill="#102e47"/>
+  <svg xmlns="http://www.w3.org/2000/svg" x="0" y="0" width="568" height="284" viewBox="0 0 160 80">
+  <title>5 V LED indicator · Светодиодный индикатор 5 В</title>
+  <defs>
+    <pattern id="grid" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r=".11" fill="#c7d9ee"/>
+    </pattern>
+  </defs>
+  <rect width="160" height="80" fill="#f8fbff"/>
+  <rect width="160" height="80" fill="url(#grid)"/>
+  <g stroke-linecap="round" stroke-linejoin="round" font-family="Arial, Liberation Sans, sans-serif">
+    <path d="M16,26 L32.5,26" stroke="#1164bc" stroke-width="0.6" fill="none"/>
+    <path d="M55.5,26 L74,26" stroke="#1164bc" stroke-width="0.6" fill="none"/>
+    <polyline points="94,26 127,26 127,37" stroke="#1164bc" stroke-width="0.6" fill="none"/>
+    <polyline points="127,49 127,60 16,60" stroke="#1164bc" stroke-width="0.6" fill="none"/>
+    <circle cx="14" cy="26" r="2" stroke="#193554" stroke-width="0.7" fill="none"/>
+    <circle cx="14" cy="60" r="2" stroke="#193554" stroke-width="0.7" fill="none"/>
+    <text x="6.98" y="17.6" fill="#1164bc" font-weight="700" font-size="5.94286" textLength="14.04" lengthAdjust="spacingAndGlyphs">+5 В</text>
+    <text x="6.98" y="71.6" fill="#1164bc" font-weight="700" font-size="5.94286" textLength="14.04" lengthAdjust="spacingAndGlyphs">GND</text>
+    <circle cx="34" cy="26" r="1.5" stroke="#193554" stroke-width="0.7" fill="none"/>
+    <circle cx="54" cy="26" r="1.5" stroke="#193554" stroke-width="0.7" fill="none"/>
+    <path d="M35.3,25.3 L52,15.6" stroke="#193554" stroke-width="0.8" fill="none"/>
+    <text x="39.98" y="11.6" fill="#193554" font-weight="700" font-size="5.94286" textLength="8.04" lengthAdjust="spacingAndGlyphs">S1</text>
+    <text x="36.48" y="38.6" fill="#193554" font-weight="400" font-size="5.94286" textLength="15.04" lengthAdjust="spacingAndGlyphs">Ключ</text>
+    <polygon points="74,22 94,22 94,30 74,30" fill="#e5f1ff"/>
+    <polygon points="74,22 94,22 94,30 74,30" stroke="#193554" stroke-width="0.7" fill="none"/>
+    <text x="79.98" y="11.6" fill="#193554" font-weight="700" font-size="5.94286" textLength="8.04" lengthAdjust="spacingAndGlyphs">R1</text>
+    <text x="75.48" y="38.6" fill="#193554" font-weight="400" font-size="5.94286" textLength="17.04" lengthAdjust="spacingAndGlyphs">330 Ω</text>
+    <polygon points="120,37 134,37 127,49" fill="#d53838"/>
+    <polygon points="120,37 134,37 127,49" stroke="#d53838" stroke-width="0.6" fill="none"/>
+    <path d="M120,49 L134,49" stroke="#193554" stroke-width="0.8" fill="none"/>
+    <path d="M135,40 L144,31" stroke="#d53838" stroke-width="0.5" fill="none"/>
+    <polygon points="144,31 141.879,34.6487 140.351,33.1213" fill="#d53838"/>
+    <path d="M139,45 L148,36" stroke="#d53838" stroke-width="0.5" fill="none"/>
+    <polygon points="148,36 145.879,39.6487 144.351,38.1213" fill="#d53838"/>
+    <text x="120.98" y="13.6" fill="#193554" font-weight="700" font-size="5.94286" textLength="12.04" lengthAdjust="spacingAndGlyphs">VD1</text>
+    <text x="92.48" y="47.6" fill="#d53838" font-weight="400" font-size="5.94286" textLength="25.04" lengthAdjust="spacingAndGlyphs">Красный</text>
+  </g>
+</svg>
+  <g font-family="DejaVu Sans Mono,monospace" font-size="20" fill="#f5f9ff">
+    <text x="612" y="57" fill="#87e9dc">variants.spl8</text>
+    <text x="827" y="57" text-anchor="end" font-weight="bold">R1</text>
+    <path d="M610 76h222m-222 50h222m-222 48h222m-222 48h222" stroke="#43627b"/>
+    <path d="M615 95h12l5 5v15h-17z M627 95v6h5" fill="none" stroke="#55d5c1" stroke-width="1.6"/>
+    <text x="648" y="112">001</text><text x="827" y="112" text-anchor="end">330 Ω</text><path d="M615 143h12l5 5v15h-17z M627 143v6h5" fill="none" stroke="#55d5c1" stroke-width="1.6"/>
+    <text x="648" y="160">002</text><text x="827" y="160" text-anchor="end">470 Ω</text><path d="M615 191h12l5 5v15h-17z M627 191v6h5" fill="none" stroke="#55d5c1" stroke-width="1.6"/>
+    <text x="648" y="208">003</text><text x="827" y="208" text-anchor="end">680 Ω</text>
+  </g>
+</svg>

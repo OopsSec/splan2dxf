@@ -11,6 +11,7 @@
   const save = byId("save-svg");
   const less = byId("smaller");
   const more = byId("larger");
+  const expand = byId("expand");
   const search = byId("find-label");
   const match = byId("match");
   const next = byId("next-match");
@@ -32,7 +33,38 @@
     results = [];
     note.hidden = true;
   }
+  // Keep the same drawing point under the centre of the viewport. The
+  // letterbox around a portrait page changes when the toolbars disappear.
+  function setExpanded(on, keepPosition = true) {
+    if (on === dialog.classList.contains("expanded")) return;
+    const page = pages[select.selectedIndex];
+    const ratio = () => Math.min(image.clientWidth / page.width, image.clientHeight / page.height);
+    const k = keepPosition && zoom && ratio();
+    const x = k && (pane.scrollLeft + (pane.clientWidth - image.clientWidth) / 2) / k;
+    const y = k && (pane.scrollTop + (pane.clientHeight - image.clientHeight) / 2) / k;
+    dialog.classList.toggle("expanded", on);
+    const label = on ? expand.dataset.close : expand.dataset.open;
+    expand.setAttribute("aria-label", label);
+    expand.setAttribute("aria-pressed", String(on));
+    expand.title = label + " (F)";
+    if (!keepPosition) return;
+    dialog.scrollTop = 0;
+    if (k) {
+      const nextRatio = ratio();
+      pane.scrollLeft = left = (image.clientWidth - pane.clientWidth) / 2 + x * nextRatio;
+      pane.scrollTop = top = (image.clientHeight - pane.clientHeight) / 2 + y * nextRatio;
+    }
+    expand.focus({preventScroll:true});
+  }
+  expand.onclick = () => setExpanded(!dialog.classList.contains("expanded"));
+  dialog.addEventListener("cancel", event => {
+    if (event.defaultPrevented || !dialog.classList.contains("expanded")) return;
+    event.preventDefault();
+    setExpanded(false);
+  });
+
   function clearImage() {
+    setExpanded(false, false);
     window.splanPrintSheet?.();
     window.splanRuler?.();
     image.removeAttribute("src");
@@ -82,6 +114,7 @@
     byId("no-images").hidden = !available || !page.skipped;
     byId("has-images").hidden = !available || !page.images || !!page.skipped;
     save.hidden = !available || !!page.images;
+    window.splanPrintSheet?.(pages, i);
     if (!available) return;
     blob = makeImage(page.svg);
     image.src = blob;
@@ -90,7 +123,6 @@
       save.download = filename + (pages.length > 1 ? "_" + String(i+1).padStart(3, "0") : "") + ".svg";
     }
     scale(0);
-    window.splanPrintSheet?.(pages, i);
     window.splanRuler?.(page, activeDoc);
   }
 
@@ -162,11 +194,24 @@
   }
   all.onchange = find;
   dialog.addEventListener("keydown", event => {
-    if ((event.ctrlKey || event.metaKey) && (event.code === "KeyF" || event.key.toLowerCase() === "f") && !byId("find-tools").hidden && !window.splanCompare?.active) {
+    if (event.isComposing || event.defaultPrevented || event.altKey || window.splanCompare?.active) return;
+    if ((event.ctrlKey || event.metaKey) && (event.code === "KeyF" || event.key.toLowerCase() === "f") && !byId("find-tools").hidden) {
       event.preventDefault();
+      setExpanded(false);
       search.focus();
       search.select();
+      return;
     }
+    // Leave native shortcuts, form editing and the sheet list alone.
+    if (event.ctrlKey || event.metaKey || pane.hidden ||
+        event.target.closest("input, select, textarea, [contenteditable]")) return;
+    if (event.code === "KeyF" && !event.shiftKey) {
+      if (!event.repeat) expand.click();
+    } else if (event.key === "+" || event.key === "=") more.click();
+    else if (event.key === "-") less.click();
+    else if (event.key === "0") scale(0);
+    else return;
+    event.preventDefault();
   });
   search.oninput = () => { clearTimeout(timer); timer = setTimeout(find, 180); };
   search.onkeydown = event => {
@@ -271,9 +316,10 @@
     const cad = byId("save-cad");
     cad.href = href;
     cad.download = name;
-    cad.textContent = JSON.parse(byId("convert").dataset.messages).download + " " + name.slice(-3).toUpperCase() + " ↓";
+    cad.textContent = pages.length > 1 ? cad.dataset.all + " ↓" : JSON.parse(byId("convert").dataset.messages).download + " " + name.slice(-3).toUpperCase() + " ↓";
     filename = name.slice(0, -4);
-    byId("drawing-file").textContent = sourceName || filename + ".spl8";
+    const caption = byId("drawing-file");
+    caption.title = caption.textContent = sourceName || filename + ".spl8";
     select.replaceChildren();
     all.checked = true;
     byId("scope").hidden = pages.length < 2;
@@ -281,7 +327,8 @@
       const title = (i+1) + " / " + pages.length + (page.name ? " · " + page.name : "");
       select.add(new Option(title, String(i)));
     });
-    select.selectedIndex = sheet;
+    select.selectedIndex = sheet >= 0 && sheet < pages.length ? sheet : 0;
+    select.parentElement.hidden = pages.length === 1 && !pages[0].name;
     const review = byId("review");
     review.open = false;
     review.hidden = !warnings.length;

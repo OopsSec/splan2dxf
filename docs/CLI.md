@@ -16,6 +16,16 @@ echo %ERRORLEVEL%
 - `--quiet` disables dialogs and reports every output path and every error. `-o` selects the output folder. `--help` and `--version` work without input.
 - Exit status is 0 for success or cancelling the picker, 1 for a conversion or file error and 2 for invalid arguments.
 
+### Export selected sheets
+
+```bat
+start "" /wait SPlan8ToDXF.exe --quiet --sheets "3,1-2" --zip "Board.spl8"
+```
+
+`Board.zip` will contain `Sheet_003.dxf`, `Sheet_001.dxf` and `Sheet_002.dxf` in that order, plus any images used by those sheets. Without `--zip`, selecting sheet 3 of a three-sheet project writes `Board_003.dxf`.
+
+Numbers start at 1. Use `"5-3"` for descending order or `"*"` for all sheets (the default). Repeated numbers and invalid ranges stop the command with exit code 2. The converter reads each whole project before exporting. If a sheet is missing, it skips that project, processes the remaining files and returns 1.
+
 ## Русский
 
 В командной строке Windows используйте `start /wait`, чтобы дождаться завершения графической программы. Указывайте параметры перед путями.
@@ -31,3 +41,13 @@ echo %ERRORLEVEL%
 - `--zip` создаёт отдельный архив для каждого проекта. Существующие архивы сохраняются.
 - `--quiet` отключает окна и выводит все пути и ошибки. Параметр `-o` задаёт папку результата. `--help` и `--version` работают без входного файла.
 - Код 0 означает успешное завершение или отмену выбора, 1 — ошибку файла или конвертации, 2 — ошибку параметров.
+
+### Как выгрузить отдельные листы
+
+```bat
+start "" /wait SPlan8ToDXF.exe --quiet --sheets "3,1-2" --zip "Плата.spl8"
+```
+
+В архиве `Плата.zip` будут файлы `Sheet_003.dxf`, `Sheet_001.dxf`, `Sheet_002.dxf` в указанном порядке и изображения с этих листов. При выборе только третьего листа из трёх без `--zip` получится `Плата_003.dxf`.
+
+Нумерация начинается с 1. Для обратного порядка укажите `"5-3"`, для всех листов — `"*"` или опустите параметр. Повтор номера и ошибка в записи диапазона останавливают команду с кодом 2. Перед экспортом программа читает каждый проект целиком. Если нужного листа нет, программа пропустит этот проект, обработает остальные файлы и вернёт код 1.

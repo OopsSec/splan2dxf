@@ -16,7 +16,7 @@
       <noscript>{noscript}</noscript>
       <div id="status" role="status" aria-live="polite" aria-atomic="true"></div>
       <div id="previous" hidden></div>
-      <button type="button" id="view" aria-haspopup="dialog" hidden>{preview_open} ↗</button>
+      <button type="button" id="view" data-previous="{preview_previous}" aria-haspopup="dialog" hidden>{preview_open} ↗</button>
       <div id="feedback" hidden>
         <strong>{reaction}</strong>
         <a href="{repo}/issues/new?template=compatibility.yml">{report} ↗</a>
@@ -83,6 +83,13 @@
           <button type="button" id="fit">{fit}</button>
           <button type="button" id="larger" aria-label="{zoom_in}">+</button>
           <button type="button" id="measure" aria-pressed="false" hidden>{measure}</button>
+          <button type="button" id="expand" data-open="{expand}" data-close="{shrink}"
+                  aria-label="{expand}" title="{expand} (F)" aria-keyshortcuts="F" aria-pressed="false">
+            <svg width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true">
+              <path d="M2 8V2h6m4 0h6v6m0 4v6h-6M8 18H2v-6"/>
+              <path d="M8 2v6H2m10-6v6h6m0 4h-6v6M8 18v-6H2"/>
+            </svg>
+          </button>
         </div>
       </div>
       <label id="legacy-options" hidden>{encoding_label}
@@ -120,9 +127,14 @@
       <p class="small" id="has-images" hidden>{photo}</p>
       <p class="small" id="no-images" hidden>{no_images}</p>
       <div class="sheet-files">
-        <a id="save-cad"></a>
+        <a id="save-cad" data-all="{save_all}"></a>
         <a id="save-svg" hidden>{save_svg} ↓</a>
         <div class="print-tools">
+          <label id="print-pages" hidden>{print_pages}
+            <input id="print-range" type="text" spellcheck="false" autocomplete="off" maxlength="400" placeholder="{print_hint}" aria-label="{print_help}" title="{print_help}">
+          </label>
+          <button type="button" id="save-selection" hidden data-one="{save_one}" data-many="{save_many}"></button>
+          <button type="button" id="save-parts" hidden title="{parts_help}">{parts_button} ↓</button>
           <label id="stock" hidden>{paper}
             <select id="paper-size">
               <option value="source">{actual}</option>
@@ -134,12 +146,10 @@
           <label id="margin-setting" hidden>{margin}
             <input id="paper-margin" type="number" min="0" max="50" step="0.1" value="5" inputmode="decimal" aria-describedby="print-error">
           </label>
-          <label id="print-pages" hidden>{print_pages}
-            <input id="print-range" type="text" spellcheck="false" autocomplete="off" maxlength="400" placeholder="{print_hint}" aria-label="{print_help}" title="{print_help}">
-          </label>
           <button type="button" id="print-sheet" hidden>{print_sheet}</button>
         </div>
       </div>
+      <div id="export-status" role="status" hidden data-empty="{parts_empty}" data-limit="{parts_limit}" data-count="{parts_count}"></div>
       <output id="print-scale" data-caption="{scale_caption}" data-count="{selected_count}"></output>
       <span id="print-note" role="status" data-mixed="{print_mixed}" data-images="{print_images}"></span>
       <span id="print-error" role="status" data-margin="{margin_invalid}" data-invalid="{print_invalid}" data-missing="{print_missing}"></span>

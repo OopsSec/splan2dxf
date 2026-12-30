@@ -6,8 +6,11 @@
 |---|---|---|---|
 | sPlan → DXF | [Convert](https://aleksandrgapeev824.github.io/splan2dxf/) | [Конвертер](https://aleksandrgapeev824.github.io/splan2dxf/ru/) | [Konvertieren](https://aleksandrgapeev824.github.io/splan2dxf/de/) |
 | SPL8 / SPL7 β | [Viewer](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/) · [Example](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#a4) | [Просмотр](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/) · [Пример](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/#a4) | [Ansehen](https://aleksandrgapeev824.github.io/splan2dxf/de/spl8-oeffnen/) · [Beispiel](https://aleksandrgapeev824.github.io/splan2dxf/de/spl8-oeffnen/#a4) |
+| CSV · DXF | [Select sheets](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#sheets) | [Выбрать листы](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/#sheets) | [Blätter auswählen](https://aleksandrgapeev824.github.io/splan2dxf/de/spl8-oeffnen/#sheets) |
 | PDF | [Print](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-pdf/) | [Печать](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-pdf/) | [Drucken](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-als-pdf/) |
 | DXF | [Inspect](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#inspect) | [Проверить](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/#inspect) | [Prüfen](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-in-dxf/#inspect) |
+
+[Практикум для занятия](PRACTICE.md#русский) · [Quick lab](PRACTICE.md#english) · [Kurzübung](PRACTICE.md#deutsch)
 
 ## Русский
 

@@ -1,38 +1,35 @@
 # sPlan to DXF
 
-[Русский — sPlan в DXF](README.ru.md) · [Deutsch — sPlan in DXF](docs/QUICKSTART.de.md)
+[**Open a drawing**](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/) · [**Download for Windows x64**](https://github.com/aleksandrgapeev824/splan2dxf/releases/latest/download/SPlan8ToDXF_Win64.zip) · [Русский](README.ru.md) · [Deutsch](docs/QUICKSTART.de.md)
 
-Open an ABACOM sPlan schematic and save it as an editable AutoCAD DXF. **splan2dxf** reads `.spl8` and `.spl7` (beta) directly. Files stay on your device.
+**splan2dxf** converts ABACOM sPlan 8 (`.spl8`) and supported sPlan 7 (`.spl7`, beta) schematics directly to editable AutoCAD DXF. Drawings stay on your device.
 
-[Convert a drawing](https://aleksandrgapeev824.github.io/splan2dxf/) · [Open the viewer](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/) · [Download for Windows x64](https://github.com/aleksandrgapeev824/splan2dxf/releases/latest/download/SPlan8ToDXF_Win64.zip)
+<a href="https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#sheets"><img src="docs/overview.svg" width="840" alt="Open the three-sheet example. Compare the 330, 470 and 680 ohm versions of the same circuit."></a>
 
 ## Quick start
 
-- **Browser** — choose a file, then download the DXF or ZIP. You can [compare revisions](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#compare), search across sheets, measure distances and [print to PDF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-pdf/) at 1:1 or on A4, A3 or Letter.
-- **Windows** — extract the ZIP. Drop files or a folder onto `SPlan8ToDXF.exe`. Each sheet gets its own DXF next to the source. Existing files are kept. Open `SPlanViewer.html` to view drawings offline.
+| I want to… | How |
+| --- | --- |
+| [Convert a drawing](https://aleksandrgapeev824.github.io/splan2dxf/) | Choose a file. Extract the entire ZIP if the drawing has multiple sheets or BMP images. |
+| [Export a selection](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#sheets) | Enter `3,1` in **Sheets**. Save the selected DXFs, a component CSV or a [PDF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-pdf/). |
+| Work offline | Extract the Windows ZIP. Drop files or folders on `SPlan8ToDXF.exe`, or open `SPlanViewer.html` in a browser. |
+| [Check a DXF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#inspect) | Compare object counts before and after a CAD save. `DXFCheck.html` does this offline. Check geometry separately. |
 
-The viewer accepts up to 16 MiB and 100 sheets per project. The EXE accepts up to 256 MiB and 10,000 sheets. [Other limits](docs/LIMITS.md#english) · [sPlan 7 encodings](docs/SPLAN7.md#english)
+**Try the [two-minute lab](docs/PRACTICE.md#english).** Measure XT1 to XT2 on the [A4 circuit](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#a4). Expect **102 mm**. In CAD, check that the labels are editable and move with their symbols.
 
-## Check the result
+[Limits](docs/LIMITS.md#english) · [SPL7 encodings](docs/SPLAN7.md#english) · [CLI](docs/CLI.md#english) · [CAD compatibility](docs/COMPATIBILITY.md#english) · [Other tools](docs/COMPARISON.md#english)
 
-[![Three independently switched indicators](examples/circuit.svg)](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#a4)
-
-[Open the A4 example](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#a4) · [SPL8](https://aleksandrgapeev824.github.io/splan2dxf/indicator.spl8) · [DXF](https://aleksandrgapeev824.github.io/splan2dxf/indicator.dxf) · [PDF](examples/indicator.pdf)
-
-Measure between the centres of XT1 and XT2. The distance is **102 mm**. Select R1 to move the symbol with its labels. The DXF contains drawing objects, layers and groups. Electrical connectivity is outside the export.
-
-Before plotting, compare text, fills and line ends with the original. Keep any BMP files beside the DXF. [Compare DXF counts](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#inspect) · [Compatibility](docs/COMPATIBILITY.md#english) · [Other tools](docs/COMPARISON.md#english)
-
-## Development
+<details>
+<summary><strong>Build, test and contribute</strong></summary>
 
 ```sh
 go test ./...
 go build -trimpath -o splan2dxf .
-./splan2dxf --quiet -o out examples/indicator.spl8
+./splan2dxf --quiet --sheets 3,1 -o out examples/variants.spl8
 ```
 
-[Build](docs/BUILD.md#english) · [CLI](docs/CLI.md#english) · [Tests](verification/README.md) · [Format](docs/FORMAT.md#english) · [Changes](CHANGELOG.md)
+[Build](docs/BUILD.md#english) · [Tests](verification/README.md) · [Format notes](docs/FORMAT.md#english) · [Contributing](.github/CONTRIBUTING.md#english) · [Changes](docs/CHANGELOG.md) · [MIT](LICENSE) · [Notices](docs/NOTICES.txt)
 
-[Report a bug](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=bug.yml) · [Suggest a feature](https://github.com/aleksandrgapeev824/splan2dxf/discussions/categories/ideas) · [Contribute](CONTRIBUTING.md) · [Help](SUPPORT.md#english)
+</details>
 
-[MIT](LICENSE) · [Notices](NOTICES.txt). Independent of ABACOM and Autodesk.
+[Report a CAD result](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=compatibility.yml) · [Suggest a feature](https://github.com/aleksandrgapeev824/splan2dxf/discussions/categories/ideas) · [Get help](SUPPORT.md#english)

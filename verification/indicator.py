@@ -52,6 +52,9 @@ def crop(svg):
     # Reuse the rendered geometry without the form or parts list.
     root = ET.fromstring(svg)
     root.set("viewBox", "26 22 165 137")
+    # Percentage-sized backgrounds start at 0,0. Match the crop origin
+    # explicitly so the right and bottom edges stay white in dark themes.
+    root[0].attrib.update(x="26", y="22", width="165", height="137")
     root.set("width", "660")
     root.set("height", "548")
     start = next(i for i, e in enumerate(root) if e.tag.endswith("}circle"))

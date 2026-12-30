@@ -27,7 +27,7 @@ def main():
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
         raise SystemExit("Invalid VERSION")
     for path, pattern in [
-        ("main.go", f'const version = "{version}"'),
+        ("internal/converter/main.go", f'const version = "{version}"'),
         ("res/app.rc", f'VALUE "FileVersion", "{version}\\0"'),
         ("res/app.manifest", f'assemblyIdentity version="{version}.0"'),
     ]:
@@ -48,12 +48,17 @@ def main():
         subprocess.run([sys.executable, "site/build.py", "--offline", str(viewer)], cwd=ROOT, check=True)
         if not viewer.read_bytes().startswith(b"<!doctype html>"):
             raise SystemExit("Invalid offline viewer")
+        check = Path(folder) / "DXFCheck.html"
+        subprocess.run([sys.executable, "site/offline_check.py", str(check)], cwd=ROOT, check=True)
+        if not check.read_bytes().lower().startswith(b"<!doctype html>"):
+            raise SystemExit("Invalid offline DXF checker")
         files = {
+            check.name: check.read_bytes(),
             viewer.name: viewer.read_bytes(),
             EXE: data,
             "START_HERE.txt": b"\xef\xbb\xbf" + windows_text("docs/START_HERE.txt"),
             "LICENSE.txt": windows_text("LICENSE"),
-            "NOTICES.txt": windows_text("NOTICES.txt"),
+            "NOTICES.txt": windows_text("docs/NOTICES.txt"),
             "SHA256.txt": f"{sha256(data)}  {EXE}\r\n".encode("ascii"),
         }
         archive = Path(folder) / PACKAGE
@@ -70,6 +75,7 @@ def main():
         archive.replace(OUT / PACKAGE)
         binary.replace(OUT / EXE)
         viewer.replace(OUT / viewer.name)
+        check.replace(OUT / check.name)
         (OUT / "SHA256SUMS.txt").write_bytes(digest.encode("ascii"))
         print(f"v{version}\n{digest}{sha256(data)}  {EXE}")
 

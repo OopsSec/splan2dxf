@@ -1,21 +1,17 @@
-### sPlan to PDF · Печать схем · Schaltpläne drucken
+### Selected sheets, component CSV and offline DXF checks
 
-[English](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-pdf/) · [Русский](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-pdf/) · [Deutsch](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-als-pdf/)
+Extract `SPlan8ToDXF_Win64.zip`. Drop files or a folder onto `SPlan8ToDXF.exe` to convert all sheets. The executable is unsigned. SPL7 support is in beta.
 
-Extract `SPlan8ToDXF_Win64.zip` and drop drawings onto `SPlan8ToDXF.exe`. For offline printing, open `SPlanViewer.html`. The Windows executable is unsigned. SPL7 support is in beta.
+- In `SPlanViewer.html`, enter `3,1` to export those sheets in that order as DXF, CSV or PDF. [Try it on three sheets](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#sheets). For the command line, use `SPlan8ToDXF.exe --sheets 3,1 --zip "Board.spl8"`.
+- CSV lists each recorded component separately. Check repeated designators and blank values before ordering parts.
+- Open `DXFCheck.html` and drop two text DXFs to compare units and object counts by type. Check geometry separately.
 
-- Print at original size or fit sheets to A4, A3 or Letter with a margin. Check the scale before saving as PDF.
-- Changing the SPL7 encoding keeps the selected sheets and print order. Narrow pages print without extra blank sheets.
-- Hiding `SP_FRAME` now hides the frame’s fills, images, line ends and labels too.
-- [Compare DXF counts](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#inspect) before and after saving in CAD.
+### Выбор листов, перечень компонентов и проверка DXF без интернета
 
-### Русский
+Распакуйте `SPlan8ToDXF_Win64.zip`. Для конвертации всех листов перетащите файлы или папку на `SPlan8ToDXF.exe`. У EXE нет цифровой подписи. Поддержка SPL7 пока в бета-версии.
 
-Распакуйте `SPlan8ToDXF_Win64.zip` и перетащите схемы на `SPlan8ToDXF.exe`. Для печати без интернета откройте `SPlanViewer.html`. EXE без цифровой подписи. Поддержка SPL7 в бета-версии.
+- В `SPlanViewer.html` введите `3,1`, чтобы выгрузить третий и первый листы в DXF, CSV или PDF. [Открыть пример](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/#sheets). В командной строке выполните `SPlan8ToDXF.exe --sheets 3,1 --zip "Плата.spl8"`.
+- В CSV каждое вхождение компонента занимает отдельную строку. Перед закупкой проверьте повторные обозначения и пустые значения.
+- Откройте `DXFCheck.html` и перетащите два текстовых DXF. Программа сравнит единицы измерения и число объектов каждого типа. Геометрию сверьте отдельно.
 
-- Печатайте в исходном размере или выберите А4, А3 либо Letter и укажите поля. Перед сохранением PDF проверьте масштаб.
-- При смене кодировки SPL7 сохраняются выбранные листы и порядок печати. Устранили пустые страницы при печати узких листов в Chromium.
-- Вместе со слоем `SP_FRAME` скрываются заливки, изображения, концы линий и надписи рамки.
-- [Сравните состав двух DXF](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/#inspect) до и после сохранения в САПР.
-
-[Tests / Проверки](https://github.com/aleksandrgapeev824/splan2dxf/tree/v1.8.0/verification) · [Support / Помощь](https://github.com/aleksandrgapeev824/splan2dxf/blob/main/SUPPORT.md)
+[Практикум · Quick lab · Kurzübung](https://github.com/aleksandrgapeev824/splan2dxf/blob/v1.9.0/docs/PRACTICE.md) · [Tests / Проверки](https://github.com/aleksandrgapeev824/splan2dxf/tree/v1.9.0/verification) · [Help / Помощь](https://github.com/aleksandrgapeev824/splan2dxf/blob/main/SUPPORT.md)

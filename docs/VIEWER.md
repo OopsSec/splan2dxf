@@ -4,6 +4,8 @@
 
 ## English
 
+**[Export selected sheets](PRACTICE.md#english)**. Use the same range for DXF, PDF and CSV. Leave it blank for the current sheet or enter `*` for all sheets. The viewer keeps the first occurrence of each sheet number. The full-project download is separate. CSV contains one row per recorded component, including repeated designators. Hidden fields stay blank. Drawn symbols made from plain lines and text have no component record. If no records are present, the viewer explains why there is no CSV.
+
 **[Print to PDF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-pdf/)** from the single drawing view. Keep the original size or choose paper and a minimum margin of 0–50 mm. The scale applies to the PDF only. For multiple sheets, enter the print order, e.g. `3,1–2`. The viewer keeps these settings when you change the text encoding. Check the scale again in the print dialog.
 
 **[Try the comparison](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#compare)**. The example shows a 330 Ω resistor in A and 470 Ω in B. Press the right arrow twice to see the original label and its replacement in their actual positions. Click **Changes** to return to the overlay.
@@ -25,6 +27,8 @@ The comparison pairs identical preview primitives one for one, including positio
 These checks cover the visible preview. They cannot establish electrical equivalence, verify hidden attributes, or rule out changes below rendering precision. Bitmaps use the generated preview, which may be reduced or missing. Inspect originals for critical details, especially where a mask overlaps other graphics. A failed read of B keeps the previous valid pair. Verify both names before printing.
 
 ## Русский
+
+**[Выгрузка выбранных листов](PRACTICE.md#русский)**. Для DXF, PDF и CSV действует общий выбор. Пустое поле означает текущий лист, `*` выбирает все. Если номер листа встречается дважды, просмотрщик учитывает его один раз, на первой позиции. Весь проект можно скачать отдельно. В CSV каждая запись компонента занимает свою строку, даже если обозначения совпадают. Скрытые поля остаются пустыми. Обозначения из отдельных линий и текста в перечень не попадают. Если записей нет, просмотрщик объяснит, почему CSV не создан.
 
 **[Печать в PDF](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-pdf/)** доступна при просмотре чертежа. Оставьте исходный размер или задайте формат бумаги и минимальные поля от 0 до 50 мм. Масштаб DXF сохранится. Для нескольких листов укажите порядок печати, например `3,1–2`. Он сохраняется при смене кодировки. Сверьте масштаб в окне печати.
 

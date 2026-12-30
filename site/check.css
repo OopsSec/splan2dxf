@@ -18,6 +18,8 @@
   #dxf-results dl div:last-child {grid-column:1/-1}
   #dxf-actions button {width:100%}
 }
+#dxf-types:not([hidden]) {display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;margin:.7rem 0;padding:0;list-style:none}
+#dxf-types li {margin:0;font:600 .92rem/1.5 ui-monospace,monospace;color:#86450c}
 #dxf-comparison {margin:.6rem 0;color:var(--body)}
 #dxf-results dl .changed {border-color:#ad610e;background:#fff6e6}
 #dxf-results .changed dd {font-size:1.08rem}

@@ -12,6 +12,7 @@ from html import escape
 from pathlib import Path
 
 from offline import make_viewer
+from offline_check import make_check
 from check import CHECK
 from guides import GUIDES
 from routes import GUIDE, HOME, PDF, VIEW
@@ -103,6 +104,7 @@ def render(lang, routes, template, schema_type, alternates, assets):
         de_windows=(' <a href="' + REPO + '/blob/main/docs/QUICKSTART.de.md">Windows-Anleitung ↗</a>' if lang == "de" else ""),
         choices="".join(choices), alternates=alternates, schema=schema, digest=digest,
         anchor="русский" if lang == "ru" else "english",
+        lab_anchor={"en":"english", "ru":"русский", "de":"deutsch"}[lang],
         locale={"en": "en_US", "ru": "ru_RU", "de": "de_DE"}[lang],
         units_label={"ru": "до 32 МиБ", "en": "up to 32 MiB", "de": "bis 32 MiB"}[lang],
         verification=verification_tag(lang, routes),
@@ -131,8 +133,7 @@ def compile_engine(folder):
     shutil.copyfile(goroot / "lib/wasm/wasm_exec.js", folder / "wasm_exec.js")
     subprocess.run([
         "go", "build", "-trimpath", "-buildvcs=false", "-ldflags=-s -w",
-        "-o", str(folder / "converter.wasm"), "reader.go", "legacy7.go", "bitmap.go", "dxf.go",
-        "markers.go", "preview.go", "locale.go", "web_wasm.go",
+        "-o", str(folder / "converter.wasm"), ".",
     ], env={**os.environ, "GOOS": "js", "GOARCH": "wasm", "CGO_ENABLED": "0", "GOFLAGS": ""}, check=True)
     make_viewer(folder, REPO)
 
@@ -146,11 +147,12 @@ def build():
                 "site/check.css", "site/check.js", "site/inspect.mjs",
                 "site/social.png", "site/viewer-card.png", "examples/demo.spl8", "examples/variants.spl8", "examples/demo.dxf",
                 "examples/indicator.spl8", "examples/indicator.dxf", "examples/indicator.pdf", "examples/indicator.svg",
-                "examples/demo.svg", "docs/splan2dxf-ru.png", "docs/splan2dxf-ru.svg", "NOTICES.txt", "LICENSE"):
+                "examples/demo.svg", "docs/splan2dxf-ru.png", "docs/splan2dxf-ru.svg", "docs/NOTICES.txt", "LICENSE"):
         shutil.copyfile(src, OUT / Path(src).name)
     css = "\n".join(Path("site/" + name + ".css").read_text(encoding="utf-8") for name in ("site", "folder", "compare"))
     (OUT / "site.css").write_text(css, encoding="utf-8", newline="\n")
     compile_engine(OUT)
+    make_check(OUT / "DXFCheck.html")
     assets = dict(inspector=revision("inspect.mjs"), check_js=revision("check.js"), check_css=revision("check.css"),
                   diff_js=revision("diff.js"), compare_js=revision("compare.js"), folder_js=revision("folder.js"),
                   print_js=revision("print.js"), ruler_js=revision("ruler.js"),

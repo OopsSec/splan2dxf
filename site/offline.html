@@ -8,23 +8,28 @@
   </select>
 </div></header>
 <main>
-  <div class="hero"><div class="wrap pair">
+  <div class="workbench wrap">
     {picker}
-    <section class="lead">
-      <div class="tag"><i></i>{sample}</div>
-      <h2>{project}</h2>
-      <button type="button" id="variants" disabled>
-        <img src="{circuit}" alt="{alt}" width="1200" height="600">
-        <span>{variants_label} <b aria-hidden="true">↗</b></span>
+    <section class="samples" aria-labelledby="samples-title">
+      <h2 id="samples-title">{samples}</h2>
+      <button id="indicator" type="button" disabled>
+        <span class="sheet-caption"><span>{example_title}</span><small>A4 · 210 × 297 {mm}</small></span>
+        <img src="{circuit}" alt="{card_alt}" width="660" height="548">
+        <span class="sheet-caption"><span>{a4_label}</span>
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M2 10h15m-6-6 6 6-6 6"/>
+          </svg>
+        </span>
       </button>
-      <button id="compare-demo" type="button" disabled>{compare_demo}</button>
-      <p class="small">{task}</p>
-      <button id="indicator" type="button" disabled>{a4_label}</button>
+      <div class="sample-list">
+        <button type="button" id="variants" disabled>{variants_label}</button>
+        <button type="button" id="compare-demo" disabled>{compare_demo}</button>
+      </div>
     </section>
-  </div></div>
-  <div class="wrap">
+  </div>
+  <div class="wrap help-files">
     <details><summary>{help}</summary>
-      <p>{view_next}</p><p>{compare_help}</p><p>{view_measure}</p><p>{view_print}</p><p>{view_last}</p>
+      <p>{view_next}</p><p>{shortcuts}</p><p>{compare_help}</p><p>{view_measure}</p><p>{subset_help}</p><p>{view_print}</p><p>{view_last}</p>
     </details>
     <details><summary>{licenses}</summary><pre>{notices}</pre></details>
   </div>

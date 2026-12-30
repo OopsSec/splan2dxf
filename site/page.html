@@ -22,7 +22,7 @@
       <p>{intro}</p>
       <a class="win" href="{zip}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path d="M0 0h8v8H0zM10 0h8v8h-8zM0 10h8v8H0zM10 10h8v8h-8z"/></svg>{desktop} ↓</a>
       <p class="small">{offline}{de_windows}</p>
-      <div id="preview-link" class="links"><a href="{view_path}">{view_link} →</a><a href="{pdf_path}">{pdf_link} →</a></div>
+      <div id="preview-link" class="links"><a href="{view_path}">{view_link} →</a><a href="{pdf_path}">{pdf_link} →</a><a href="{view_path}#sheets">{csv_link} →</a></div>
       <div><a class="portable" download="SPlanViewer.html" href="{path}SPlanViewer.html">{portable} ↓</a></div>
     </div>
 {picker}
@@ -37,6 +37,7 @@
         <a download href="{path}indicator.dxf">DXF</a>
         <a download href="{path}indicator.pdf">PDF</a>
       </div>
+      <a href="{repo}/blob/main/docs/PRACTICE.md#{lab_anchor}">{practice} ↗</a>
       <p class="small">{demo_note}</p>
       <a class="small" href="{repo}/blob/main/examples/README.md#{anchor}">{example_info}</a>
     </div>

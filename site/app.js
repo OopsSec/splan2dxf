@@ -7,6 +7,7 @@
   const choose = document.getElementById("choose");
   const demo = document.getElementById("demo");
   const view = document.getElementById("view");
+  const viewLabel = view?.textContent;
   const compareDemo = document.getElementById("compare-demo");
   const sampleSheet = document.getElementById("sample-sheet");
   const indicator = document.getElementById("indicator");
@@ -76,18 +77,30 @@
     if (download) URL.revokeObjectURL(download.href);
     previous.replaceChildren();
     previous.hidden = true;
+    if (view) view.textContent = viewLabel;
     download = link;
     output.sourceName = inputName;
+    const bytes = output.sourceBytes;
+    delete output.sourceBytes;
+    const mode = output.libreCAD;
+    const code = output.encoding || "auto";
+    // Export a selection from this snapshot, not a changed file or the
+    // current state of the LibreCAD checkbox on the landing page.
+    window.splanSubset = bytes ? (indices, csv, phase, controller) => {
+      const original = {name:inputName, size:bytes.byteLength, arrayBuffer:() => bytes.slice(0)};
+      return run([original], "", code, mode, phase, controller, indices,
+        csv ? document.documentElement.lang : "");
+    } : null;
     const encoding = document.getElementById("encoding");
     if (encoding) {
       encoding.parentElement.hidden = !output.encoding;
       encoding.value = output.encoding || "";
-      // Keep a File only for the current legacy drawing, never persist the bytes.
+      // Reuse the same bytes when switching a legacy code page.
       encoding.onchange = output.encoding && source ? () => {
         const selected = encoding.value;
         encoding.value = output.encoding;
         document.getElementById("drawing").close();
-        void convert([source], "", selected);
+        void convert([source], "", selected, false, bytes);
       } : null;
     }
     notes = details;
@@ -108,7 +121,7 @@
   }
 
   // Use a fresh worker per drawing to release the Go heap and all file data.
-  async function run(files, sample, encoding, libreCAD, phase, controller) {
+  async function run(files, sample, encoding, libreCAD, phase, controller, indices, csvLang) {
     const source = files[0];
     const fail = error => ({error});
     if (!sample) {
@@ -141,7 +154,7 @@
         };
         worker.onerror = worker.onmessageerror = reject;
         const wasm = local?.read("wasm");
-        worker.postMessage({buffer, lang, libreCAD, encoding, wasm}, wasm ? [buffer, wasm] : [buffer]);
+        worker.postMessage({buffer, lang, libreCAD, encoding, wasm, indices, csvLang}, wasm ? [buffer, wasm] : [buffer]);
       });
       return await Promise.race([result, stopped]);
     } catch {
@@ -162,12 +175,13 @@
     return {pages:result.previews, encoding:result.encoding, warnings:result.warnings};
   };
 
-  async function convert(files, sample = "", encoding = "auto", reopen = false) {
+  async function convert(files, sample = "", encoding = "auto", reopen = false, snapshot) {
     if (choose.disabled) return;
     if (download && previous.hidden) {
       download.textContent = copy.previous + " " + download.download + " ↓";
       previous.replaceChildren(download, notes);
       previous.hidden = false;
+      if (view) view.textContent = view.dataset.previous + " ↗";
     }
     // A drop's FileList is only available during the synchronous event.
     const source = files[0];
@@ -194,7 +208,9 @@
     status.append(phase, document.createElement("br"), progress, document.createElement("br"), cancel);
     status.scrollIntoView({block: "nearest"});
     try {
-      const result = await run(files, sample, encoding, libreCAD, phase, controller);
+      const inputs = snapshot ? [{name: source.name, size: snapshot.byteLength,
+        arrayBuffer: () => snapshot.slice(0)}] : files;
+      const result = await run(inputs, sample, encoding, libreCAD, phase, controller);
       if (result.cancelled) {
         message(copy.cancelled);
         choose.focus();

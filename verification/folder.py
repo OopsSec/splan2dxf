@@ -55,13 +55,16 @@ def check(browser, tmp):
     expect(tab.locator("#drawing[open] #drawing-file")).to_have_text("2.SPL7")
     expect(tab.locator("#folder-prev")).to_be_disabled()
     assert tab.evaluate("window.reads") == ["Папка/Архив/2.SPL7"]
+    # Recode the first snapshot even if the file on disk has been replaced.
+    (sub / "2.SPL7").write_bytes(b"changed on disk")
     tab.select_option("#encoding", "1252")
     expect(tab.locator("#drawing[open] #encoding")).to_have_value("1252")
+    assert tab.evaluate("window.reads") == ["Папка/Архив/2.SPL7"]
     tab.click("#folder-next")
     expect(tab.locator("#drawing[open] #drawing-file")).to_have_text("10.spl8")
     expect(tab.locator("#folder-next")).to_be_disabled()
     expect(tab.locator("#encoding")).to_be_hidden()
-    assert tab.evaluate("window.reads") == ["Папка/Архив/2.SPL7"] * 2 + ["Папка/Архив/10.spl8"]
+    assert tab.evaluate("window.reads") == ["Папка/Архив/2.SPL7", "Папка/Архив/10.spl8"]
     assert tab.locator("#drawing").evaluate("d => d.scrollWidth <= d.clientWidth + 1")
     tab.click("#close")
 
@@ -74,7 +77,7 @@ def check(browser, tmp):
     expect(rows).to_have_count(25)
     tab.click("#folder-more")
     expect(rows).to_have_count(5)
-    assert len(tab.evaluate("window.reads")) == 4
+    assert tab.evaluate("window.reads") == ["Папка/Архив/2.SPL7", "Папка/Архив/10.spl8", "Папка/bad.spl8"]
     rows.first.click()
     expect(tab.locator("#drawing[open] #drawing-file")).to_have_text("26.spl8")
     tab.click("#folder-prev")

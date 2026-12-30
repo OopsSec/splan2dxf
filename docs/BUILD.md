@@ -31,7 +31,7 @@ Run `python scripts/package.py` on Windows or Linux. The script sets `GOOS=windo
 go build -buildvcs=false -trimpath "-ldflags=-H=windowsgui -s -w" -o SPlan8ToDXF.exe .
 ```
 
-The script checks the version and embedded resources, verifies the ZIP contents, and writes `SPlan8ToDXF.exe`, `SPlanViewer.html`, `SPlan8ToDXF_Win64.zip` and `SHA256SUMS.txt` to `dist/`. The external checksum covers the archive. The enclosed `SHA256.txt` covers the executable. Test the extracted GUI build on Windows from PowerShell, using a fresh destination directory.
+The script checks the version and embedded resources, verifies the ZIP contents, and writes `SPlan8ToDXF.exe`, `SPlanViewer.html`, `DXFCheck.html`, `SPlan8ToDXF_Win64.zip` and `SHA256SUMS.txt` to `dist/`. The external checksum covers the archive. The enclosed `SHA256.txt` covers the executable. Test the extracted GUI build on Windows from PowerShell, using a fresh destination directory.
 
 ```powershell
 Expand-Archive -LiteralPath dist/SPlan8ToDXF_Win64.zip -DestinationPath build
@@ -54,7 +54,7 @@ The repository includes `app_windows_amd64.syso`. To reproduce it on Ubuntu with
 
 After intentional changes to the icon, manifest or resource script, regenerate the tracked file from `res/` with the same `windres` command using `-o ../app_windows_amd64.syso`. Include both the sources and the rebuilt resource in the pull request. Format changed Go files with `gofmt -w`, check that `gofmt -l .` prints nothing, add a synthetic regression case and run the tests. Keep private drawings and local exports out of commits.
 
-For a release, update `VERSION` and the version constant in `main.go` to `X.Y.Z`. Update both string and numeric versions in `res/app.rc` and the application identity in `res/app.manifest`. Numeric and manifest versions use a fourth zero. Rebuild the resource and review [release notes](RELEASE.md).
+For a release, update `VERSION` and the version constant in [main.go](../internal/converter/main.go) to `X.Y.Z`. Update both string and numeric versions in `res/app.rc` and the application identity in `res/app.manifest`. Numeric and manifest versions use a fourth zero. Rebuild the resource and review [release notes](RELEASE.md).
 
 After Linux and Windows pass, [CI](../.github/workflows/ci.yml) publishes a new release on a push to `main` when the tip changes `VERSION` relative to its first parent. An initial commit can also publish. A matching `vX.Y.Z` tag push or a manual run on `main` can trigger publication independently. Pull requests only run tests. Existing releases are preserved. A branch run fails if the tag already exists without a release.
 
@@ -89,7 +89,7 @@ python verification/verify.py ./splan2dxf
 go build -buildvcs=false -trimpath "-ldflags=-H=windowsgui -s -w" -o SPlan8ToDXF.exe .
 ```
 
-Скрипт проверяет версию, встроенные ресурсы и содержимое архива. В папке `dist/` появятся `SPlan8ToDXF.exe`, `SPlanViewer.html`, `SPlan8ToDXF_Win64.zip` и `SHA256SUMS.txt`. Внешняя контрольная сумма относится к ZIP, а `SHA256.txt` внутри архива — к EXE. Для проверки в Windows откройте PowerShell и распакуйте архив в новую папку.
+Скрипт проверяет версию, встроенные ресурсы и содержимое архива. В папке `dist/` появятся `SPlan8ToDXF.exe`, `SPlanViewer.html`, `DXFCheck.html`, `SPlan8ToDXF_Win64.zip` и `SHA256SUMS.txt`. Внешняя контрольная сумма относится к ZIP, а `SHA256.txt` внутри архива — к EXE. Для проверки в Windows откройте PowerShell и распакуйте архив в новую папку.
 
 ```powershell
 Expand-Archive -LiteralPath dist/SPlan8ToDXF_Win64.zip -DestinationPath build
@@ -112,6 +112,6 @@ python verification/verify.py ./build/SPlan8ToDXF.exe
 
 Если меняли значок, манифест или описание ресурсов, повторите команду `windres` из папки `res/` с параметром `-o ../app_windows_amd64.syso`. Включите в pull request исходники и пересобранный ресурс. Обработайте изменённые файлы Go командой `gofmt -w` и убедитесь, что `gofmt -l .` ничего не выводит. Добавьте синтетический пример для проверки изменения и запустите тесты. Не включайте в коммиты личные схемы и локальные результаты конвертации.
 
-Для выпуска обновите `VERSION` и константу версии в `main.go` до `X.Y.Z`. В `res/app.rc` измените обе строковые и обе числовые версии, в `res/app.manifest` — версию приложения. В числовых полях и манифесте четвёртая часть версии равна нулю. Пересоберите ресурс и проверьте [описание релиза](RELEASE.md).
+Для выпуска обновите `VERSION` и константу версии в [main.go](../internal/converter/main.go) до `X.Y.Z`. В `res/app.rc` измените обе строковые и обе числовые версии, в `res/app.manifest` — версию приложения. В числовых полях и манифесте четвёртая часть версии равна нулю. Пересоберите ресурс и проверьте [описание релиза](RELEASE.md).
 
 После успешных тестов в Linux и Windows [CI](../.github/workflows/ci.yml) публикует релиз при отправке в `main`, если последний коммит изменил `VERSION` по сравнению с первым родительским коммитом. Первая публикация возможна и при начальном коммите. Отправка тега `vX.Y.Z`, совпадающего с версией, или ручной запуск на `main` также позволяют выпустить релиз. Для pull request запускаются только тесты. Существующие релизы сохраняются. Если тег уже есть, а релиз отсутствует, публикация из ветки завершится ошибкой.

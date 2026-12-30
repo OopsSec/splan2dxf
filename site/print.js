@@ -14,7 +14,88 @@
   const note = document.getElementById("print-note");
   // The portable viewer embeds the same CSS into its single HTML file.
   const css = document.getElementById("viewer-style")?.sheet ?? document.querySelector('link[rel="stylesheet"]')?.sheet;
-  if (!button || !group || !range || !error || !css || !window.print) return;
+  if (!button || !group || !range || !error) return;
+  const canPrint = Boolean(css && window.print);
+  const subset = document.getElementById("save-selection");
+  const parts = document.getElementById("save-parts");
+  const status = document.getElementById("export-status");
+  const copy = JSON.parse(document.getElementById("convert").dataset.messages);
+  let pending, lastDownload;
+  function resetExport() {
+    pending?.abort();
+    pending = null;
+    if (lastDownload) URL.revokeObjectURL(lastDownload);
+    lastDownload = null;
+    status.hidden = true;
+    status.replaceChildren();
+  }
+
+  // The export link is valid only for the visible selection. A change of
+  // drawing, sheet, range or comparison mode also cancels a slow worker.
+  function exportsFor(pages, selected) {
+    resetExport();
+    const enabled = Boolean(pages && window.splanSubset);
+    subset.hidden = !enabled || pages.length < 2;
+    parts.hidden = !enabled;
+    subset.disabled = parts.disabled = !selected;
+    subset.onclick = parts.onclick = null;
+    if (!enabled) return;
+    if (!selected) {
+      subset.textContent = subset.dataset.many;
+      return;
+    }
+    const one = selected.length === 1;
+    const number = selected[0] + 1;
+    const label = one ? subset.dataset.one + " " + number : subset.dataset.many + " (" + selected.length + ")";
+    const zip = !one || pages[selected[0]].images > 0;
+    subset.textContent = label + (zip ? " · ZIP ↓" : " · DXF ↓");
+    async function download(csv) {
+      if (pending) return;
+      resetExport();
+      const controller = pending = new AbortController();
+      subset.disabled = parts.disabled = true;
+      status.hidden = false;
+      const phase = document.createElement("span");
+      const cancel = document.createElement("button");
+      cancel.type = "button";
+      cancel.textContent = copy.cancel;
+      cancel.onclick = () => controller.abort();
+      status.append(phase, " ", cancel);
+      try {
+        const result = await window.splanSubset(selected, csv, phase, controller);
+        if (pending !== controller || !document.getElementById("drawing").open) return;
+        if (result.cancelled || controller.signal.aborted) { status.textContent = copy.cancelled; return; }
+        if (result.partsLimit) { status.textContent = status.dataset.limit; return; }
+        if (csv && result.rows === 0) { status.textContent = status.dataset.empty; return; }
+        const {data, ext, sheets} = result;
+        if (sheets !== selected.length || !data?.byteLength ||
+            (csv ? ext !== "csv" : !["dxf", "zip"].includes(ext))) {
+          status.textContent = result.error || copy.failed;
+          return;
+        }
+        const original = document.getElementById("save-cad").download.slice(0, -4);
+        const suffix = one ? "_" + String(number).padStart(3, "0") : "_selected";
+        const link = document.createElement("a");
+        const type = {csv:"text/csv;charset=utf-8", dxf:"image/vnd.dxf", zip:"application/zip"}[ext];
+        link.href = lastDownload = URL.createObjectURL(new Blob([data], {type}));
+        link.download = original + suffix + (csv ? "_parts" : "") + "." + ext;
+        link.textContent = link.download + " ↓";
+        status.replaceChildren(link);
+        if (csv) status.append(" · " + status.dataset.count + " " + result.rows + ". " + parts.title);
+        if (ext === "zip") status.append(" " + copy.zip);
+        link.click();
+      } catch {
+        if (pending === controller) status.textContent = copy.failed;
+      } finally {
+        if (pending === controller) {
+          pending = null;
+          subset.disabled = parts.disabled = false;
+        }
+      }
+    }
+    subset.onclick = () => download(false);
+    parts.onclick = () => download(true);
+  }
 
   const output = document.createElement("div");
   output.id = "print-output";
@@ -32,8 +113,12 @@
       if (!pair) return null;
       const first = Number(pair[1]);
       const last = Number(pair[2] || pair[1]);
-      if (first < 1 || last < first || last > count) return null;
-      for (let i = first; i <= last; i++) sheets.add(i - 1);
+      if (first < 1 || last < 1 || first > count || last > count) return null;
+      const step = first > last ? -1 : 1;
+      for (let i = first; ; i += step) {
+        sheets.add(i - 1);
+        if (i === last) break;
+      }
     }
     return Array.from(sheets);
   }
@@ -92,7 +177,7 @@
     error.textContent = index === undefined ? error.dataset.invalid : error.dataset.missing + " " + (index + 1);
   }
 
-  function prepare(pages, current) {
+  function prepare(pages, selected) {
     clear();
     marginBox.hidden = paper.value === "source";
     if (!marginBox.hidden && (!margin.validity.valid || !Number.isFinite(margin.valueAsNumber))) {
@@ -100,8 +185,7 @@
       error.textContent = error.dataset.margin;
       return;
     }
-    const selected = selection(range.value.trim(), pages.length, current);
-    if (!selected) return fail();
+
     // Check the entire selection before preparing anything. Never silently
     // omit a sheet. Cap each side at 200 inches for PDF compatibility.
     for (const i of selected) {
@@ -169,7 +253,12 @@
 
   // Do not let the keyboard shortcut print a stale or incomplete selection.
   document.getElementById("drawing").addEventListener("keydown", event => {
-    if ((event.ctrlKey || event.metaKey) && event.code === "KeyP" && (button.hidden || button.disabled)) {
+    if (!(event.ctrlKey || event.metaKey) || event.code !== "KeyP" || window.splanCompare?.active) return;
+    // Reveal the selected pages and any validation errors before printing.
+    if (document.getElementById("drawing").classList.contains("expanded")) {
+      document.getElementById("expand").click();
+    }
+    if (button.hidden || button.disabled) {
       event.preventDefault();
       if (margin.hasAttribute("aria-invalid")) margin.focus();
       else if (!group.hidden) range.focus();
@@ -178,14 +267,22 @@
   button.onclick = () => window.print();
   window.splanPrintSheet = (pages, current) => {
     clear();
-    stock.hidden = button.hidden = !pages;
+    stock.hidden = button.hidden = !pages || !canPrint;
     marginBox.hidden = true;
     group.hidden = !pages || pages.length < 2;
     paper.onchange = margin.oninput = range.oninput = null;
-    if (!pages) return;
-    paper.onchange = margin.oninput = range.oninput = () => {
-      try { prepare(pages, current); }
+    if (!pages) { exportsFor(null, null); return; }
+    const refresh = selected => {
+      if (!selected) return fail();
+      if (!canPrint) { clear(); return; }
+      try { prepare(pages, selected); }
       catch { fail(current); }
+    };
+    range.oninput = () => {
+      const selected = selection(range.value.trim(), pages.length, current);
+      exportsFor(pages, selected);
+      paper.onchange = margin.oninput = () => refresh(selected);
+      refresh(selected);
     };
     range.oninput();
   };

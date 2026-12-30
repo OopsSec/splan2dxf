@@ -14,7 +14,7 @@ SPlan8ToDXF.exe --encoding 1252 "Western.spl7"
 SPlan8ToDXF.exe --encoding auto --zip "Drawings"
 ```
 
-**Geometry.** The [reader](../legacy7.go) handles observed layouts of types 1–12. Short text fields have a 32-bit byte count and a repeated single-byte length. Sheet names use at most 30 bytes. A junction disk uses 1.2 mm plus the pen width when outlined. The DXF application ID `SPLAN8` stays the same for consumers of source offsets and object types in XDATA. Use the original header to identify the format.
+**Geometry.** The [reader](../internal/converter/legacy7.go) handles observed layouts of types 1–12. Short text fields have a 32-bit byte count and a repeated single-byte length. Sheet names use at most 30 bytes. A junction disk uses 1.2 mm plus the pen width when outlined. The DXF application ID `SPLAN8` stays the same for consumers of source offsets and object types in XDATA. Use the original header to identify the format.
 
 Check line ends, arcs, masks, fonts and junctions against the original before production use. Unknown types, invalid lengths, unsupported images or an unreadable later sheet stop export of that project. Keep the diagnostic and the offset for a [bug report](../SUPPORT.md#english). For an older `.spl` or unsupported file, try saving a separate copy from sPlan 8. Renaming the file does not change its structure.
 
@@ -30,7 +30,7 @@ SPlan8ToDXF.exe --encoding 1252 "Größe.spl7"
 SPlan8ToDXF.exe --encoding auto --zip "Проекты"
 ```
 
-**Геометрия.** [Модуль импорта](../legacy7.go) читает изученные варианты записей типов 1–12. Короткие строки содержат длину в четырёх байтах и её однобайтовый повтор. В имени листа допускается до 30 байт. Диаметр узла составляет 1,2 мм, при видимой обводке добавляется ширина линии. В XDATA чертежа сохранено имя приложения `SPLAN8` для совместимости со скриптами, читающими адреса и типы объектов. Версию определяйте по заголовку исходника.
+**Геометрия.** [Модуль импорта](../internal/converter/legacy7.go) читает изученные варианты записей типов 1–12. Короткие строки содержат длину в четырёх байтах и её однобайтовый повтор. В имени листа допускается до 30 байт. Диаметр узла составляет 1,2 мм, при видимой обводке добавляется ширина линии. В XDATA чертежа сохранено имя приложения `SPLAN8` для совместимости со скриптами, читающими адреса и типы объектов. Версию определяйте по заголовку исходника.
 
 До печати сверьте окончания линий, дуги, маски, шрифты и узлы с оригиналом. При неизвестном типе записи, неверной длине, неподдерживаемой картинке или ошибке чтения следующего листа экспорт проекта прекращается. Сохраните текст ошибки и позицию в файле для [сообщения об ошибке](../SUPPORT.md#русский). Для старого `.spl` или неподдерживаемого файла попробуйте сохранить отдельную копию из sPlan 8. Переименование файла не меняет его структуру.
 
@@ -53,7 +53,7 @@ Both exports share a Go reader. Byte comparisons test consistency. For an indepe
 
 Обе версии используют один модуль чтения на Go, поэтому побайтовое сравнение проверяет согласованность результатов. Для независимого контроля открыли 11 оригиналов в ABACOM Viewer под Wine 10 и выборочно сверили размеры и надписи. В PDF проверили число страниц. Сплошного визуального сравнения и приёмки в AutoCAD не было. Выборка неоднородна, 65 файлов относятся к двум проектам Karat одного автора.
 
-[Reader tests / Тесты чтения](../legacy7_test.go) · [Offline test / Проверка без сети](../verification/viewer.py) · [Reproduction / Запуск](../verification/README.md#browser)
+[Reader tests / Тесты чтения](../internal/converter/legacy7_test.go) · [Offline test / Проверка без сети](../verification/viewer.py) · [Reproduction / Запуск](../verification/README.md#browser)
 
 | Source at tested revision / Источник на момент проверки | SPL7 |
 | --- | ---: |

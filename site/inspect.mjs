@@ -1,7 +1,14 @@
 // A record inventory, not a geometry parser. Never follow image or XREF paths.
 // Keep one record at a time, even for DXFs with millions of short lines.
 const limit = 32 * 1024 * 1024;
-export function inspect(bytes) {
+// Track standard entity types whose substitution can be invisible in the
+// summary. Only fixed DXF names may enter the clipboard, never custom names.
+const detail = new Set([
+  "3DFACE", "3DSOLID", "ARC", "ATTDEF", "BODY", "CIRCLE", "DIMENSION", "ELLIPSE",
+  "LEADER", "LINE", "LWPOLYLINE", "MESH", "MLINE", "MTEXT", "MULTILEADER",
+  "POINT", "POLYLINE", "RAY", "REGION", "SHAPE", "SPLINE", "TEXT", "TRACE", "XLINE"
+]);
+export function inspect(bytes, types) {
   const fail = reason => { throw new Error(reason); };
   if (bytes.byteLength > limit) fail("large");
   const src = new TextDecoder().decode(bytes);
@@ -24,6 +31,7 @@ export function inspect(bytes) {
     if (section !== "ENTITIES" || paper || !record ||
         ["VERTEX", "SEQEND", "ATTRIB"].includes(record)) return;
     stats.model++;
+    if (types && detail.has(record)) types[record] = (types[record] || 0) + 1;
     if (record === "TEXT" || record === "MTEXT") stats.text++;
     if (record === "HATCH") stats.hatches++;
     if (record === "SOLID") stats.solids++;
@@ -37,7 +45,7 @@ export function inspect(bytes) {
     if (!/^\d{1,4}$/.test(key)) fail("invalid");
     const code = Number(key), value = line();
     if (code === 999) continue;
-    if (done) fail("invalid");
+    if (done || (variable === "$INSUNITS" && code !== 70)) fail("invalid");
     if (section === "?") {
       if (code !== 2 || !/^[A-Z0-9_]+$/.test(value)) fail("invalid");
       section = value;
@@ -62,7 +70,11 @@ export function inspect(bytes) {
         variable = "";
       }
     } else if (!section || (section === "ENTITIES" && !record)) fail("invalid");
-    else if (section === "ENTITIES" && code === 67 && Number(value) === 1) paper = true;
+    else if (section === "ENTITIES" && code === 67) {
+      // A corrupt space flag must not make a paper entity look like model data.
+      if (!/^\+?0*[01]$/.test(value)) fail("invalid");
+      paper = Number(value) === 1;
+    }
   }
   if (!done || !entities) fail("invalid");
   return stats;
@@ -72,7 +84,9 @@ if (typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScop
   self.onmessage = async ({data}) => {
     if (data.size > limit) return self.postMessage({error:"large"});
     try {
-      self.postMessage({stats:inspect(await data.arrayBuffer())});
+      const types = {};
+      const stats = inspect(await data.arrayBuffer(), types);
+      self.postMessage({stats, types});
     } catch (err) {
       self.postMessage({error:["binary", "large", "invalid"].includes(err.message) ? err.message : "failed"});
     }

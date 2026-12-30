@@ -43,6 +43,8 @@ for (const [lang, path] of Object.entries(routes)) {
   }
   assert.ok(view.includes(papers[lang] + '"') && page.includes(papers[lang] + '"'));
   for (const html of [view, page, print]) {
+    assert.match(html, /id="expand"[^>]*aria-pressed="false"/);
+    assert.match(html, /id="view" data-previous="[^"]+"/);
     for (const id of ["file","view","drawing","find-label","sheet","drawing-image","paper","save-cad","save-svg","librecad",
                       "all-sheets","measure","snap","ruler","length","print-sheet","print-pages","print-range","print-note","print-error",
                       "paper-size","paper-margin","print-scale"]) {
@@ -306,6 +308,47 @@ assert.deepEqual(Array.from(refs, match => match[1]).sort(), names);
 assert.equal(entities(rasterDXF).split("\nIMAGE\n").length - 1, raster.objects);
 console.log("PASS  Single raster sheet with sorted, deduplicated BMP assets");
 
+// Selected DXF, PDF and CSV use the same page order. A file with an
+// unselected bitmap must not silently include it in the exported archive.
+const subset = (data, indices, csv) => convert(data, "en", false, "auto", indices, csv);
+const chosen = subset(read("variants.spl8"), [2,0]);
+checkResult(chosen, "zip", 2);
+const chosenZip = readZip(chosen.data);
+assert.deepEqual([...chosenZip.keys()], ["Sheet_003.dxf", "Sheet_001.dxf"]);
+const fullZip = readZip(variations.data);
+for (const [name, contents] of chosenZip) {
+  assert.equal(entities(contents), entities(fullZip.get(name)));
+}
+const chosenOne = subset(read("variants.spl8"), [1]);
+checkResult(chosenOne, "dxf", 1);
+assert.equal(entities(chosenOne.data), entities(fullZip.get("Sheet_002.dxf")));
+const combine = (...pages) => {
+  const bytes = Buffer.concat([input.subarray(0, offset+4), ...pages.map(p => p.subarray(offset+4))]);
+  bytes.writeInt32LE(pages.length - 1, offset);
+  return bytes;
+};
+const mixed = combine(input, withImages([records[0]]), withImages([records[1]]));
+checkResult(subset(mixed, [0]), "dxf", 1);
+const pickedBMP = readZip(subset(mixed, [1]).data);
+assert.deepEqual([...pickedBMP.keys()], ["Sheet_002.dxf", [...assets.keys()][0]]);
+assert.deepEqual([...pickedBMP.values()][1], pixel(0));
+for (const invalid of [[], [-1], [0, 0], [3], [2.5], [NaN], ["0"], [2**32], null, "1"]) {
+  assert.deepEqual(Object.keys(subset(mixed, invalid)), ["error"]);
+}
+for (const lang of ["en", "ru", "de"]) {
+  const csv = subset(read("variants.spl8"), [2,0], lang);
+  assert.equal(csv.ext, "csv");
+  assert.equal(csv.rows, 6);
+  const text = Buffer.from(csv.data).toString("utf8");
+  assert.ok(text.startsWith("\ufeff"));
+  const rows = text.trimEnd().split("\r\n").slice(1).map(row => row.split(lang === "en" ? "," : ";"));
+  assert.deepEqual(rows.map(c => c[0]), ["3", "3", "3", "1", "1", "1"]);
+  assert.deepEqual(rows.filter(c => c[2] === "R1").map(c => c[3]), ["680 Ω", "330 Ω"]);
+  assert.ok(!text.includes("470 Ω"));
+}
+assert.equal(subset(input, [0], "en").rows, 0);
+console.log("PASS  Ordered DXF, selected BMP assets, component CSV in three languages, invalid selections");
+
 function rejected(data, lang, pattern) {
   const result = convert(data, lang);
   assert.deepEqual(Object.keys(result), ["error"]);
@@ -365,6 +408,12 @@ const tail = "0\nENDSEC\n0\nEOF";
 const inputDXF = body => Buffer.from(mini + body + tail);
 const unknown = {model:0, text:0, hatches:0, masks:0, solids:0, groups:0, inserts:0, images:0, units:null};
 assert.deepEqual(inspect(inputDXF("")), unknown);
+const types = {};
+inspect(inputDXF("0\nARC\n0\nARC\n0\nLINE\n67\n1\n0\nMTEXT\n0\nTEXT\n0\nPRIVATE_CUSTOM\n"), types);
+assert.deepEqual(types, {ARC:2, MTEXT:1, TEXT:1});
+for (const flag of ["-1", "2", "1.5", ""]) {
+  assert.throws(() => inspect(inputDXF("0\nARC\n67\n" + flag + "\n")), /invalid/);
+}
 assert.deepEqual(inspect(inputDXF("0\nWIPEOUT\n0\nSOLID\n")), {...unknown, model:2, masks:1, solids:1});
 assert.deepEqual(inspect(inputDXF("0\nTEXT\n1\nHATCH\n0\nMTEXT\n1\n\n0\nTEXT\n67\n1\n")), {...unknown, model:2, text:2});
 assert.deepEqual(inspect(inputDXF("0\nPOLYLINE\n0\nVERTEX\n0\nSEQEND\n0\nINSERT\n0\nATTRIB\n0\nSEQEND\n")), {...unknown, model:2, inserts:1});
