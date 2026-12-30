@@ -14,9 +14,11 @@ Funktioniert ein älterer Link nicht mehr? Speichern Sie die [neue Adresse des V
 
 **[sPlan als PDF speichern](https://oopssec.github.io/splan2dxf/de/splan-als-pdf/)** · Behalten Sie für 1:1 das Originalformat bei oder wählen Sie A4, A3 oder Letter mit Rand. Stellen Sie im Druckdialog 100 % ohne zusätzliche Ränder ein.
 
-**sPlan 7 (Beta)** · Prüfen Sie Beschriftungen und Linienenden. Wählen Sie bei Bedarf über der Zeichnung Windows-1252 für westeuropäische Zeichen oder Windows-1251 für Kyrillisch. Für die Konvertierung per Kommandozeile verwenden Sie z. B. `SPlan8ToDXF.exe --encoding 1252 "Plan.spl7"`.
+**sPlan 7 (Beta)** · Prüfen Sie Beschriftungen und Linienenden. Wählen Sie bei Bedarf über der Zeichnung Windows-1252 für westeuropäische Zeichen oder Windows-1251 für Kyrillisch. Öffnen Sie PowerShell im entpackten Programmordner. Für eine westeuropäisch kodierte Datei verwenden Sie zum Beispiel `.\SPlan8ToDXF.exe --encoding 1252 "C:\Projekte\Plan.spl7"`. Ersetzen Sie den Beispielpfad durch den Pfad zu Ihrer Zeichnung.
 
 Sie möchten eine Zeichnung nur ansehen? [SPL7 oder SPL8 im Browser öffnen](https://oopssec.github.io/splan2dxf/de/spl8-oeffnen/). Für den [DXF-Export im Browser](https://oopssec.github.io/splan2dxf/de/) brauchen Sie ebenfalls keine Installation. Die Zeichnung bleibt auf Ihrem Gerät.
+
+**Textsuche ausprobieren** · Klicken Sie im Viewer auf **Beispielschaltung öffnen** und geben Sie im Feld **Text suchen** die Zahl `330` ein. Die Anzeige `1 / 1` bedeutet, dass die Beispielschaltung genau einen Treffer enthält.
 
 [3-Minuten-Übung](https://oopssec.github.io/splan2dxf/de/splan-uebung/) · [Text im PDF suchen](https://oopssec.github.io/splan2dxf/de/splan-als-pdf/#search)
 
