@@ -24,6 +24,7 @@
 #diff-pages button {min-height:34px;font-size:.86rem}
 #diff-out,#diff-note,#diff-status {color:#7e4107;font-size:.87rem;overflow-wrap:anywhere}
 #diff-note:not(:empty),#diff-status:not(:empty) {padding-top:.35rem}
+#diff-note,#diff-report .diff-notes {white-space:pre-line}
 #diff-status.problem {color:#a31d39}
 #diff-counts span,#diff-report span,#diff-text bdi,#diff-report bdi {display:inline-block;border-radius:6px;padding:.23rem .52rem;font-size:.87rem;overflow-wrap:anywhere;font-weight:620}
 #diff-switch,#diff-steps {flex-wrap:nowrap;gap:.18rem}

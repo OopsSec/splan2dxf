@@ -65,7 +65,8 @@ def public_links(lang, routes, text):
         (GUIDE, "#autocad", "cad_link"),
     )
     if routes is KOMPAS:
-        links += ((KOMPAS, "#a4", "a4_label"), (KOMPAS, "#trial", "try_import"))
+        links += ((KOMPAS, "#a4", "a4_label"), (KOMPAS, "#trial", "try_import"),
+                  (KOMPAS, "#steps", "guide_short"), (KOMPAS, "#formats", "formats_label"))
     else:
         links += ((KOMPAS, "", "kompas_link"),)
     if routes is GUIDE:

@@ -4,7 +4,7 @@
 
 ## English
 
-**31 December 2026 · Stabilization.** The focus is reliability in the current version. First, address the three reproducible problems below and verify the CAD workflows. No release date is set.
+**31 December 2026 · Stabilization.** Tasks 13–15 are fixed in the current source. Use the website or its [standalone viewer][webviewer] for the comparison fix. Windows 1.13.2 predates it. CAD and device checks remain open.
 
 | Available now | Verified | Still open |
 | --- | --- | --- |
@@ -12,11 +12,11 @@
 | [Windows 1.13.2][win] and [Scoop][scoop-run] | Matching ZIP checksum, installation, shortcut and five DXF sheets | The bundled viewer predates the separate DXF copy without frame objects and the binding margin. Use the site or its standalone HTML for both |
 | [A4 sample][trial-en] | 162 model entities, 66 labels, 11 groups. Terminal spacing is 102 mm in DXF and 102.042 mm in the [reference PDF](../examples/indicator.pdf) | KOMPAS import and physical print. The [AutoCAD report](AUTOCAD.md#english) covers an earlier A4 revision |
 
-### 1. Fix first
+### 1. Fixes and regression checks
 
-- [ ] **13 · Comparison warnings.** A UI test with identical previews and an injected unknown line end warning on B showed no changes. The warning was missing from the screen and report content. Check both files separately for now. Test warnings on A only, B only and both. The [comparison view](../site/compare.js) and PDF must identify the affected file and warning. Two identical clean sheets should still match.
-- [ ] **14 · FreeCAD literal text.** Reopening an [experimental FCStd file](../verification/README.md#fcstd) with FreeCAD 1.0.0 on Debian 13 gave `x^ 2` for `x^2` and `100%%%%%%` for `100%%`. Test from SPL8 through DXF to a reopened FCStd file. Compare with the source text, including spaces, Cyrillic and a single percent sign. Preserve all 66 A4 label angles, four junctions and six arrowheads. Check other versions separately.
-- [ ] **15 · Links to KOMPAS sections.** Direct links work. Share and the language switcher drop `#steps` and `#formats`. Copy the browser address for now. Verify both sections in English, Russian and German. Keep `#trial` and `#a4` working and continue to exclude arbitrary fragments, query strings and file names.
+- [x] **13 · Comparison warnings.** The [comparison test](../verification/compare.py) uses unsupported line ends that leave identical previews. It checks A, B and both files on screen and in the PDF, then replaces them with a clean pair.
+- [x] **14 · FreeCAD literal text.** The [experimental importer](../verification/README.md#fcstd) preserves `x^2`, `100%%`, spaces, Cyrillic and single percent signs. Reopened the FCStd in FreeCAD 1.0.0 on Debian 13. The A4 check covers 66 labels and their angles, four junctions and six arrowheads. Other versions remain untested.
+- [x] **15 · KOMPAS section links.** [Sharing](../verification/sharing.py) and language changes keep `#steps` and `#formats` in English, Russian and German. Opening A4 from `#trial` keeps the guide section and gives the drawing its own `#a4` link. Unknown fragments and query strings are excluded.
 
 ### 2. Verify in CAD and on devices
 
@@ -38,7 +38,7 @@ Start with [one public A4 sheet][trial-en]. Report FRW and CDW separately in [is
 
 ## Русский
 
-**31 декабря 2026 · Стабилизация.** Сейчас проверяем надёжность текущей версии. Сначала нужно устранить три воспроизводимые проблемы и проверить перенос в САПР. Срок следующей версии пока не назначен.
+**31 декабря 2026 · Стабилизация.** Задачи 13–15 закрыты в исходном коде. Исправление сравнения доступно на сайте и в [автономном HTML][webviewer]. Архив Windows 1.13.2 вышел раньше. Остаются проверки в САПР и на устройствах.
 
 | Что доступно | Что проверено | Что ещё нужно |
 | --- | --- | --- |
@@ -46,11 +46,11 @@ Start with [one public A4 sheet][trial-en]. Report FRW and CDW separately in [is
 | [Windows 1.13.2][win] и [Scoop][scoop-run] | Совпала контрольная сумма ZIP. Проверены установка, ярлык и пять листов DXF | В просмотрщике из архива ещё нет копии без рамки и дополнительного поля слева. Они есть на сайте и в HTML с сайта |
 | [Пример А4][trial-ru] | 162 объекта, 66 надписей, 11 групп. Между центрами XT1 и XT2 в DXF 102 мм, в [эталонном PDF](../examples/indicator.pdf) 102,042 мм | Проверить импорт в КОМПАС и распечатку на бумаге. [Отчёт AutoCAD](AUTOCAD.md#русский) относится к прежней редакции А4 |
 
-### 1. Что исправить в первую очередь
+### 1. Исправления и проверки
 
-- [ ] **13 · Предупреждения при сравнении.** В тесте интерфейса подставили предупреждение о неизвестном наконечнике в файле B. При одинаковых изображениях получили ответ «В объектах предпросмотра различий нет». Предупреждение пропало и в данных для отчёта. До исправления открывайте файлы по отдельности. Для приёмки проверить три варианта с предупреждениями у A, у B и у обоих файлов. [Окно сравнения](../site/compare.js) и PDF должны показывать, какой файл и что именно требует проверки. Два чистых одинаковых листа должны по-прежнему совпадать.
-- [ ] **14 · Спецсимволы в FreeCAD.** При повторном открытии [экспериментального FCStd](../verification/README.md#fcstd) на Debian 13 с FreeCAD 1.0.0 получили `x^ 2` вместо `x^2` и `100%%%%%%` вместо `100%%`. Проверить перенос из SPL8 через DXF до повторного открытия FCStd. Сверять результат с исходной надписью, включая пробелы, кириллицу и одиночный процент. На А4 сохранить углы всех 66 надписей, четыре точки и шесть наконечников. Поддержку других версий оценивать отдельно.
-- [ ] **15 · Ссылки на разделы КОМПАС.** Прямые ссылки работают. «Поделиться» и смена языка теряют `#steps` и `#formats`. Пока можно копировать адрес из браузера. Проверить оба раздела на русском, английском и немецком, сохранить работу `#trial` и `#a4`. Произвольные фрагменты, параметры и имена файлов должны по-прежнему отбрасываться.
+- [x] **13 · Предупреждения при сравнении.** В [тесте](../verification/compare.py) неизвестные окончания линий дают одинаковые изображения. Проверяем предупреждения для A, B и обоих файлов на экране и в PDF. После замены на два одинаковых файла без предупреждений они снова отмечаются как совпадающие.
+- [x] **14 · Спецсимволы в FreeCAD.** После [импорта](../verification/README.md#fcstd) и повторного открытия FCStd в FreeCAD 1.0.0 на Debian 13 сохранились `x^2`, `100%%`, пробелы, кириллица и одиночный процент. На А4 проверены 66 надписей и их углы, четыре узла и шесть наконечников. Другие версии ещё не проверяли.
+- [x] **15 · Ссылки на разделы КОМПАС.** [«Поделиться»](../verification/sharing.py) и смена языка сохраняют `#steps` и `#formats` на русском, английском и немецком. При открытии А4 из `#trial` ссылка на раздел сохраняется. У самого примера остаётся `#a4`. Неизвестные фрагменты и параметры запроса отбрасываются.
 
 ### 2. Что проверить на реальных схемах и устройствах
 

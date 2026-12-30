@@ -15,20 +15,30 @@
   const page = document.querySelector('link[rel="canonical"]').href;
   const destinations = Array.from(target.options, option => option.value);
   const langs = Array.from(document.querySelectorAll(".languages a"), link => [link, link.href]);
+  const kompas = !!document.querySelector(".kompas-hero");
   let selected = 0;
+  let selectedExample = 0;
 
-  function selectPublicLink(hash) {
-    selected = Math.max(0, destinations.indexOf(page + hash));
-    const safeHash = new URL(destinations[selected]).hash;
-    for (const [link, url] of langs) link.href = url + safeHash;
-    if (example) example.hidden = !["#compare", "#sheets", "#a4", "#demo", "#frame"].includes(safeHash);
+  function selectPublicLink(hash, source) {
+    const index = Math.max(0, destinations.indexOf(page + hash));
+    const safeHash = new URL(destinations[index]).hash;
+    // In the KOMPAS guide the article section and the open drawing can
+    // be shared independently. Loading a local file still resets both.
+    if (!kompas || source !== "section") {
+      selectedExample = index;
+      if (example) example.hidden = !["#compare", "#sheets", "#a4", "#demo", "#frame"].includes(safeHash);
+    }
+    if (!kompas || source !== "example") {
+      selected = index;
+      for (const [link, url] of langs) link.href = url + safeHash;
+    }
   }
   function refresh() {
     field.value = destinations[target.selectedIndex];
     note.textContent = "";
   }
-  function show() {
-    target.selectedIndex = selected;
+  function show(index) {
+    target.selectedIndex = index;
     refresh();
     panel.showModal();
     target.focus();
@@ -42,7 +52,7 @@
   const parts = !!document.querySelector(".parts-hero");
   const review = !!document.querySelector(".review-hero");
   window.addEventListener("hashchange", () => {
-    selectPublicLink(location.hash);
+    selectPublicLink(location.hash, "section");
     if (byId("drawing")?.open || panel.open) return;
     const button = {"#compare":"compare-demo", "#demo":"sample-sheet", "#sheets":"variants", "#a4":"indicator", "#frame":"frame-demo"}[location.hash];
     if (selected && button) byId(button)?.click();
@@ -52,7 +62,7 @@
     : {"compare-demo":"#compare", variants:"#sheets", indicator:"#a4", "frame-demo":"#frame", "sample-sheet":"#demo",
        demo:review ? "#compare" : parts ? "#sheets" : "#demo"};
   for (const [id, hash] of Object.entries(buttons)) {
-    byId(id)?.addEventListener("click", () => selectPublicLink(hash));
+    byId(id)?.addEventListener("click", () => selectPublicLink(hash, "example"));
   }
   document.addEventListener("change", event => {
     if (event.target.type === "file") selectPublicLink("");
@@ -66,8 +76,8 @@
 
   target.onchange = refresh;
   field.onclick = () => field.select();
-  open.onclick = show;
-  if (example) example.onclick = show;
+  open.onclick = () => show(selected);
+  if (example) example.onclick = () => show(selectedExample);
   byId("share-close").onclick = () => panel.close();
   if (navigator.share) {
     send.hidden = false;

@@ -27,7 +27,7 @@ When fitting reduces the active sheet, **Measure** estimates the printed length 
 
 **[Print to PDF](https://oopssec.github.io/splan2dxf/splan-to-pdf/)** from the single drawing view. Keep the original size or choose paper and a minimum margin of 0–50 mm. The scale applies to the PDF only. For multiple sheets, enter the print order, e.g. `3,1–2`. The viewer keeps these settings when you change the text encoding. Check the scale again in the print dialog.
 
-**Before comparing**, open each drawing separately and check its conversion warnings. The comparison view and its PDF can omit those warnings even when the previews match.
+**Conversion warnings** appear beside the file letter in the comparison and its PDF. Each warning applies to the entire file. If the counts are zero, check these warnings before relying on a match. For this behavior use the website or a fresh copy of [SPlanViewer.html](https://oopssec.github.io/splan2dxf/SPlanViewer.html). The Windows 1.13.2 bundle predates the fix.
 
 **[Try the comparison](https://oopssec.github.io/splan2dxf/spl8-viewer/#compare)**. The example shows a 330 Ω resistor in A and 470 Ω in B. Press the right arrow twice to see the original label and its replacement in their actual positions. Click **Changes** to return to the overlay.
 
@@ -35,7 +35,7 @@ When fitting reduces the active sheet, **Measure** estimates the printed length 
 
 1. Open the original drawing A in the [viewer](https://oopssec.github.io/splan2dxf/spl8-viewer/) or `SPlanViewer.html`. Click **Compare**.
 2. Choose a second sheet in the same project or drop another file as B. Each project has its own [browser limits](LIMITS.md#viewer). For sPlan 7 check the encoding in A before entering comparison. B has a separate encoding selector.
-3. For different files, the numbered buttons initially match sheets by position. Use the two selectors if sheets were reordered. The signs = and ≠ compare the preview and sheet name. A plus or minus indicates a missing sheet on one side. A question mark means a preview is unavailable or incomplete.
+3. For different files, the numbered buttons initially match sheets by position. Use the two selectors if sheets were reordered. The signs = and ≠ compare the preview and sheet name. A plus or minus indicates a missing sheet on one side. A question mark means a preview is missing or incomplete, or the previews match but a file has warnings.
 4. Removed drawing objects appear in dashed red, additions in blue. Unchanged objects fade into the background. When two objects coincide, the added object can cover the removed one. Use the arrows or switch between **A** and **B**. The two label lists show up to six removed and six added text snippets per sheet.
 5. **Print comparison / PDF** prints a review of the selected pair, including the overlay and labels. This report is for review, with no physical scale guarantee. **Back** or Escape returns to the original drawing and its DXF. To export B separately, open it as a new drawing.
 
@@ -72,7 +72,7 @@ These checks cover the visible preview. They cannot establish electrical equival
 
 **[Печать в PDF](https://oopssec.github.io/splan2dxf/ru/splan-v-pdf/)** доступна при просмотре чертежа. Оставьте исходный размер или задайте формат бумаги и минимальные поля от 0 до 50 мм. Масштаб DXF сохранится. Для нескольких листов укажите порядок печати, например `3,1–2`. Он сохраняется при смене кодировки. Сверьте масштаб в окне печати.
 
-**Перед сравнением** откройте обе схемы по отдельности и прочитайте предупреждения конвертера. В режиме сравнения и в отчёте PDF эти предупреждения могут отсутствовать даже при совпадении изображений.
+**Предупреждения конвертера** в окне сравнения и в PDF помечены буквой файла. Они относятся ко всему файлу. Даже при нулевых счётчиках проверьте, все ли элементы удалось прочитать. Исправление есть на сайте и в свежем [SPlanViewer.html](https://oopssec.github.io/splan2dxf/SPlanViewer.html). В архив Windows 1.13.2 оно ещё не вошло.
 
 **[Открыть пример сравнения](https://oopssec.github.io/splan2dxf/ru/otkryt-spl8/#compare)**. На схеме A резистор подписан «330 Ω», на схеме B — «470 Ω». Дважды нажмите стрелку вправо. Сначала увидите старую надпись, затем новую на том же месте. Кнопка **Изменения** вернёт совмещённый вид.
 
@@ -80,7 +80,7 @@ These checks cover the visible preview. They cannot establish electrical equival
 
 1. Откройте исходную схему A в [просмотрщике](https://oopssec.github.io/splan2dxf/ru/otkryt-spl8/) или в `SPlanViewer.html`. Нажмите **Сравнить**.
 2. Выберите второй лист того же проекта или перетащите в окно другой файл B. [Лимиты браузера](LIMITS.md#viewer) применяются к каждому проекту отдельно. Для sPlan 7 проверьте кодировку A до начала сравнения. У файла B свой переключатель кодировки.
-3. При сравнении файлов кнопки с номерами сопоставляют листы по порядку. Если листы переставлены, выберите нужные вручную. Знаки = и ≠ учитывают вид листа и его имя. Плюс или минус означает, что у одного из файлов такого листа нет. Знак вопроса указывает на отсутствующий или неполный предпросмотр.
+3. При сравнении файлов кнопки с номерами сопоставляют листы по порядку. Если листы переставлены, выберите нужные вручную. Знаки = и ≠ учитывают вид листа и его имя. Плюс или минус означает, что у одного из файлов такого листа нет. Знак вопроса означает, что предпросмотр отсутствует, неполон или совпал при наличии предупреждений.
 4. Удалённые объекты отмечены красным пунктиром, добавленные — синим. Остальная схема приглушена. Если объекты расположены друг над другом, новая версия может перекрыть старую. Переключайтесь между **A** и **B** или переходите по изменениям стрелками. Под схемой показано до шести фрагментов текста каждого вида.
 5. Нажмите **Отчёт / PDF** для печати выбранной пары с подсветкой и подписями. Масштаб в отчёте не сохраняется. Кнопка **Назад** или Escape вернёт вас к исходному чертежу и его DXF. Для отдельного экспорта B откройте его как новый чертёж.
 
