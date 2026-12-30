@@ -17,10 +17,14 @@
     location.reload();
   };
   const worker = new Blob([node("dxf-worker").textContent], {type:"text/javascript"});
-  const demo = Uint8Array.from(atob(node("dxf-demo").textContent), c => c.charCodeAt(0));
+  function example(name) {
+    const bytes = Uint8Array.from(atob(node("dxf-" + name).textContent), c => c.charCodeAt(0));
+    return new File([bytes], name + ".dxf", {type:"image/vnd.dxf"});
+  }
   window.splanDXFOffline = {
     worker: URL.createObjectURL(worker),
-    demo: new File([demo], "demo.dxf", {type:"image/vnd.dxf"}),
+    demo: example("demo"),
+    indicator: example("indicator"),
     onDrop(read) {
       const note = node("drop-note"), instruction = note.textContent;
       const reset = () => {

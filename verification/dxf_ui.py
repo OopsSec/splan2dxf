@@ -2,6 +2,7 @@
 import functools
 import http.server
 import os
+import re
 from pathlib import Path
 import threading
 
@@ -13,8 +14,77 @@ class Local(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+DEMO = ["26", "8", "2", "3", "0", "0", "2", "0", "mm"]
+INDICATOR = ["162", "66", "4", "11", "0", "0", "6", "0", "mm"]
+
+
+def samples(tab, url):
+    reference = tab.locator("#dxf-reference")
+    stats = tab.locator("#dxf-results dd")
+    status = tab.locator("#dxf-status")
+
+    examples = {"demo": ("#try-dxf", DEMO, "34"), "indicator": ("#try-indicator", INDICATOR, "102")}
+
+    def verify(name):
+        _, counts, distance = examples[name]
+        expect(status).to_have_text(name + ".dxf")
+        expect(stats).to_have_text(counts)
+        expect(reference).to_be_visible()
+        expect(reference).to_have_attribute("data-sample", name)
+        expect(reference).to_have_attribute("data-match", "true")
+        for n in (counts[0], counts[1], counts[3], distance):
+            expect(reference).to_contain_text(re.compile(rf"(?<![0-9]){n}(?![0-9])"))
+        assert tab.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+    canonical = tab.locator('link[rel="canonical"]')
+
+    # Enter each example through a fresh document, then use the other button.
+    # A same-page fragment change alone would not exercise initial loading.
+    for name, other in [("indicator", "demo"), ("demo", "indicator")]:
+        tab.goto("about:blank")
+        tab.goto(url + "#" + name)
+        verify(name)
+        # Downloads must be the exact files whose counts are shown.
+        with tab.expect_download() as received:
+            reference.locator("a[download]").click()
+        assert received.value.suggested_filename == name + ".dxf"
+        assert received.value.path().read_bytes() == Path("examples", name + ".dxf").read_bytes()
+        tab.locator(examples[other][0]).click()
+        verify(other)
+        tab.click("#share-open")
+        expect(tab.locator("#share-url")).to_have_value(canonical.get_attribute("href") + "#" + other)
+        assert tab.locator(".languages a").evaluate_all("a => a.map(x => x.hash)") == ["#" + other] * 3
+        tab.click("#share-close")
+
+    # A comparison belongs to the selected original. A new local original
+    # never inherits a sample's reference, even if it has the same filename.
+    tab.set_input_files("#second-dxf", "examples/demo.dxf")
+    expect(stats.first).to_have_text("162 → 26")
+    expect(reference).to_have_attribute("data-sample", "indicator")
+    tab.set_input_files("#dxf-input", {"name": "indicator.dxf", "mimeType": "application/octet-stream",
+                                      "buffer": Path("examples/demo.dxf").read_bytes()})
+    expect(status).to_have_text("indicator.dxf")
+    expect(stats).to_have_text(DEMO)
+    expect(reference).to_be_hidden()
+    assert reference.get_attribute("data-sample") is None and reference.get_attribute("data-match") is None
+    assert tab.evaluate("!['#demo', '#indicator'].includes(location.hash)")
+
+    tab.click("#share-open")
+    expect(tab.locator("#share-url")).to_have_value(canonical.get_attribute("href"))
+    tab.click("#share-close")
+
+    # A valid DXF at the wrong URL must not get a green reference check.
+    tab.route("**/indicator.dxf*", lambda route: route.fulfill(path="examples/demo.dxf"), times=1)
+    tab.click("#try-indicator")
+    expect(reference).to_be_visible()
+    expect(reference).to_have_attribute("data-match", "false")
+    expect(stats).to_have_text(DEMO)
+
+
 def check(tab, url, width):
     tab.set_viewport_size({"width": width, "height": 850})
+    samples(tab, url)
+    tab.goto("about:blank")
     tab.goto(url + "#inspect")
     compare_button = tab.locator("#compare-dxf")
     expect(compare_button).to_be_hidden()
@@ -22,8 +92,7 @@ def check(tab, url, width):
     expect(compare_button).to_be_visible()
     expect(tab.locator("#dxf-actions .primary:visible")).to_have_id("compare-dxf")
     stats = tab.locator("#dxf-results dd")
-    expected = ["26", "8", "2", "3", "0", "0", "2", "0", "mm"]
-    expect(stats).to_have_text(expected)
+    expect(stats).to_have_text(DEMO)
     expect(tab.locator("#dxf-results")).to_be_visible()
     expect(tab.locator("#dxf-results p:visible")).to_have_count(0)
     assert tab.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -47,7 +116,7 @@ def check(tab, url, width):
         select(demo)
         expect(tab.locator("#dxf-status")).to_have_text("схема.dxf")
         expect(tab.locator("#dxf-results")).to_be_visible()
-        expect(stats).to_have_text(expected)
+        expect(stats).to_have_text(DEMO)
     tab.evaluate("Object.defineProperty(navigator, 'clipboard', {value:undefined})")
     tab.click("#copy-dxf")
     expect(tab.locator("#copy-note")).to_have_text(
@@ -83,7 +152,7 @@ def check(tab, url, width):
         expect(types).to_be_hidden()
         expect(tab.locator("#dxf-status")).to_contain_text("copy.dxf")
         expect(tab.locator("#dxf-status")).to_contain_text("схема.dxf")
-        expect(stats).to_have_text(expected)
+        expect(stats).to_have_text(DEMO)
     select(edited)
     expect(stats.first).to_have_text("1")
     expect(delta).to_be_hidden()
@@ -122,7 +191,7 @@ def check(tab, url, width):
         compare(before)
         expect(delta).to_have_text(delta.get_attribute("data-same"))
     assert all(method == "GET" and "/inspect.mjs?v=" in path for method, path in requests), requests
-    print("PASS ", width, url, "demo, record type changes, retry, keyboard focus, no upload")
+    print("PASS ", width, url, "demo and A4 buttons, deep links, mismatched DXF, record type changes, retry, keyboard focus, no upload")
 
 
 if __name__ == "__main__":

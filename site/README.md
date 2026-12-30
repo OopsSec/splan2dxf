@@ -6,7 +6,7 @@
 
 ## English
 
-The site also builds `DXFCheck.html`. Run `python verification/offline_check.py build/pages/DXFCheck.html` to test two-file comparison without a network.
+The DXF checker opens [demo.dxf (34 mm)](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#demo) and [indicator.dxf (A4, 102 mm)](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#indicator). Both files are built into `DXFCheck.html`. Check dimensions separately in CAD. Run `python verification/offline_check.py build/pages/DXFCheck.html` to test two-file comparison without a network.
 
 `python3 site/build.py --offline dist/SPlanViewer.html` builds just the portable viewer. The normal site build and the Windows package also include it. It embeds the same WebAssembly, worker and demo files. No HTTP server is required to open this file. Check it via `file://` with networking disabled. The Node smoke test verifies the embedded binaries and script/style hashes.
 
@@ -33,7 +33,7 @@ Use translations.py for the converter and guides.py for the export guides. Detai
 
 ## Русский
 
-При сборке сайта создаётся и `DXFCheck.html`. Команда `python verification/offline_check.py build/pages/DXFCheck.html` проверяет сравнение двух файлов без интернета.
+В проверке DXF можно открыть [demo.dxf (34 мм)](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/#demo) и [indicator.dxf (А4, 102 мм)](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/#indicator). Оба примера встроены в `DXFCheck.html`. Размеры сверьте отдельно в САПР. Команда `python verification/offline_check.py build/pages/DXFCheck.html` проверяет сравнение двух файлов без интернета.
 
 [Пример сравнения](https://aleksandrgapeev824.github.io/splan2dxf/ru/sravnit-shemy-splan/#compare) открывает два листа учебного проекта. Меню «Поделиться» использует только публичные адреса из `public_links` в `build.py`. Команда `python verification/sharing.py` проверяет адреса при смене языка, выборе локального файла и отказе в доступе к буферу обмена.
 

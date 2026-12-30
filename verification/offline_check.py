@@ -21,8 +21,28 @@ def drop(tab, *files):
 def check(tab, path, lang):
     tab.goto(path.as_uri() + "#" + lang)
     expect(tab.locator("html")).to_have_attribute("lang", lang)
-    tab.click("#try-dxf")
+    reference = tab.locator("#dxf-reference")
     stats = tab.locator("#dxf-results dd")
+
+    def check_download(name):
+        with tab.expect_download() as received:
+            reference.locator("a[download]").click()
+        assert received.value.suggested_filename == name + ".dxf"
+        assert received.value.path().read_bytes() == Path("examples", name + ".dxf").read_bytes()
+
+    tab.click("#try-indicator")
+    expect(stats).to_have_text(["162", "66", "4", "11", "0", "0", "6", "0", "mm"])
+    expect(reference).to_have_attribute("data-sample", "indicator")
+    expect(reference).to_have_attribute("data-match", "true")
+    expect(reference).to_contain_text("102")
+    check_download("indicator")
+    assert tab.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    tab.click("#try-dxf")
+    expect(reference).to_have_attribute("data-sample", "demo")
+    expect(reference).to_have_attribute("data-match", "true")
+    expect(reference).to_contain_text("34")
+    check_download("demo")
+    assert tab.url.endswith("#" + lang)
     expect(stats).to_have_text(["26", "8", "2", "3", "0", "0", "2", "0", "mm"])
     tab.set_input_files("#second-dxf", "examples/demo.dxf")
     delta = tab.locator("#dxf-comparison")
@@ -37,6 +57,7 @@ def check(tab, path, lang):
     status = tab.locator("#dxf-status")
     drop(tab, a, b)
     expect(status).to_have_text("Исходник.dxf → Copy.DXF")
+    expect(reference).to_be_hidden()
     expect(tab.locator("#dxf-types li")).to_have_text(["ARC 1 → 0", "LINE 0 → 1"])
     expect(delta).to_have_text(delta.get_attribute("data-changed"))
     tab.evaluate("Object.defineProperty(navigator, 'clipboard', {value:undefined})")

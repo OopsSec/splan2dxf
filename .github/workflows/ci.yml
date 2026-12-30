@@ -63,13 +63,14 @@ jobs:
       - name: Compare Windows DXF output with the reference drawings
         if: runner.os == 'Windows'
         run: python verification/dxf_regression.py ./build/SPlan8ToDXF.exe
-      - name: Check XLSX and DXF downloads from the packaged viewer
+      - name: Check viewer downloads and the packaged offline DXF checker
         if: runner.os == 'Windows'
         shell: bash
         run: |
           python -m pip install -r verification/browser.txt
           python -m playwright install --only-shell chromium
           python verification/xlsx.py --downloads build/SPlanViewer.html
+          python verification/offline_check.py build/DXFCheck.html
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: runner.os == 'Windows'
         with:

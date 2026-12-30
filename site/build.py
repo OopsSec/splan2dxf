@@ -13,7 +13,7 @@ from pathlib import Path
 
 from offline import make_viewer
 from offline_check import make_check
-from check import CHECK
+from check import CHECK, sample_buttons
 from guides import GUIDES
 from parts_text import PARTS_TEXT
 from counts_text import COUNTS_TEXT
@@ -55,8 +55,8 @@ def public_links(lang, routes, text):
     links = (
         (routes, "", "share_page"),
         (VIEW if routes is VIEW else COMPARE, "#compare", "compare_example"),
-        (VIEW, "#demo", "simple_example"),
-        (VIEW if routes is VIEW else PDF, "#a4", "print_example"),
+        (GUIDE, "#demo", "sample_demo") if routes is GUIDE else (VIEW, "#demo", "simple_example"),
+        (GUIDE, "#indicator", "sample_indicator") if routes is GUIDE else (VIEW if routes is VIEW else PDF, "#a4", "print_example"),
         (routes if routes in (PDF, VIEW, PARTS) else VIEW, "#sheets", "sheets_example"),
         (PDF, "#search", "pdf_search"),
         (GUIDE, "#inspect", "share_check"),
@@ -162,6 +162,8 @@ def render(lang, routes, template, schema_type, alternates, assets):
         picker = Path("site/picker.html").read_text(encoding="utf-8").format(**params)
         share = '<button type="button" id="share-example" hidden>{share_example}</button>'.format(**params)
         params["picker"] = picker.replace("</dialog>", share + "</dialog>", 1)
+    else:
+        params["dxf_samples"] = sample_buttons(text)
     # Keep the external-link mark visible on systems without diagonal arrows.
     arrow = ('<svg width="0.8em" height="0.8em" viewBox="0 0 16 16" aria-hidden="true">'
              '<path d="M3 13 13 3M4 3h9v9" fill="none" stroke="currentColor" stroke-width="2"/></svg>')

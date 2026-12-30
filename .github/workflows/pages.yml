@@ -53,11 +53,13 @@ jobs:
         run: |
           node site/smoke.mjs
           node site/ui-test.mjs
-      - name: Check XLSX and DXF downloads from the site and offline viewer
+      - name: Check browser downloads and both DXF checkers
         run: |
           python -m pip install -r verification/browser.txt
           python -m playwright install --with-deps --only-shell chromium
           python verification/xlsx.py --downloads build/pages
+          python verification/dxf_ui.py
+          python verification/offline_check.py build/pages/DXFCheck.html
       - name: Compare public pages and prepare the IndexNow key
         id: indexnow
         if: env.PUBLISH == 'true'

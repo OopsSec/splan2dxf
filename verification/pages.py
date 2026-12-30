@@ -71,7 +71,7 @@ class Page(HTMLParser):
                     check(not directives & {"noindex", "none", "nofollow"}, f"{key} blocks indexing or links")
                 if key == "og:image":
                     self.refs.append((tag, value))
-            for attr in ("href", "src", "poster", "data-worker", "data-demo"):
+            for attr in ("href", "src", "poster", "data-worker", "data-demo", "data-indicator"):
                 if attr in a:
                     self.refs.append((tag, a[attr]))
         if tag == "template":
@@ -126,12 +126,16 @@ def audit(root):
     expected = set(urls.values())
     check(BASE in expected and set(sitemap) == expected, f"sitemap mismatch {set(sitemap) ^ expected}")
 
+    practice = (Path(__file__).resolve().parents[1] / "docs/PRACTICE.md").read_text(encoding="utf-8")
     edges = defaultdict(set)
     seen = defaultdict(set)
     for path, page in pages.items():
         url = urls[path]
         try:
             page.one("h1")
+            if "inspect" in page.ids:
+                check({"try-dxf", "try-indicator", "dxf-reference"} <= page.ids, "missing DXF sample controls")
+                check(f"]({url}#indicator)" in practice, "missing A4 deep link in docs/PRACTICE.md")
             for name in ("title", "description"):
                 value = page.one(name)
                 check(value not in seen[name], f"duplicate {name}")
@@ -160,7 +164,9 @@ def audit(root):
                     # These fragments start the bundled examples via app.js.
                     action = {"demo": "sample-sheet", "sheets": "variants", "compare": "compare-demo", "a4": "indicator"}
                     command = "drawing" in dest.ids and action.get(fragment) in dest.ids
-                    check(not fragment or fragment in dest.ids or command, f"missing anchor {ref!r}")
+                    samples = {"demo": "try-dxf", "indicator": "try-indicator"}
+                    inspector = "inspect" in dest.ids and samples.get(fragment) in dest.ids
+                    check(not fragment or fragment in dest.ids or command or inspector, f"missing anchor {ref!r}")
         except ValueError as exc:
             raise ValueError(f"{url}: {exc}") from exc
 
