@@ -53,6 +53,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
           Expand-Archive -LiteralPath dist/SPlan8ToDXF_Win64.zip -DestinationPath build
           python verification/verify.py ./build/SPlan8ToDXF.exe
+      - name: Check XLSX and DXF downloads from the packaged viewer
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          python -m pip install -r verification/browser.txt
+          python -m playwright install --only-shell chromium
+          python verification/xlsx.py --downloads build/SPlanViewer.html
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: runner.os == 'Windows'
         with:

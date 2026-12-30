@@ -37,6 +37,9 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
       - name: Build the static site
         env:
           GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
@@ -47,6 +50,11 @@ jobs:
         run: |
           node site/smoke.mjs
           node site/ui-test.mjs
+      - name: Check XLSX and DXF downloads from the site and offline viewer
+        run: |
+          python -m pip install -r verification/browser.txt
+          python -m playwright install --with-deps --only-shell chromium
+          python verification/xlsx.py --downloads build/pages
       - name: Compare public pages and prepare the IndexNow key
         id: indexnow
         if: env.PUBLISH == 'true'

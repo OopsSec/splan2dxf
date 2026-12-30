@@ -4,7 +4,7 @@
 
 [SPLAN70 fixtures, comparison method and results](../docs/SPLAN7.md#english) · The browser check also opens the standalone HTML offline and verifies code page changes in searches, DXF and PDF.
 
-Run the Go unit tests from the repository root with `go test ./...`. They exercise the reader, DXF writer, file handling and command line. The optional end-to-end test below runs the compiled converter and reads the results with ezdxf. Python 3.10 or later is needed only for this check.
+Run the Go unit tests from the repository root with `go test ./...`. They exercise the reader, DXF writer, file handling and command line. The optional end-to-end test below runs the compiled converter and reads the results with ezdxf. Use Python 3.10 or later for the verification scripts.
 
 ```sh
 go build -o splan2dxf .
@@ -70,14 +70,31 @@ python verification/qet.py ../qelectrotech-source-mirror/tools/splan_import
 
 ## Browser
 
-Optional local check of the built site. In a separate Python environment with Playwright and PyMuPDF, run the following from the repository root. If you have Chromium, set the CHROMIUM environment variable to its executable path and skip the browser installation.
+### Downloads / Выгрузки
 
-Для дополнительной проверки сайта используйте отдельное окружение Python с Playwright и PyMuPDF. Запустите команды из корня репозитория. Если Chromium уже есть, задайте переменную окружения CHROMIUM с путём к программе и пропустите установку браузера.
+The [Pages build](../.github/workflows/pages.yml) checks the Excel page and the standalone HTML. The [Windows build](../.github/workflows/ci.yml) checks the viewer extracted from its ZIP. A failure stops that publication. Chromium opens `variants.spl8` at 390 px and selects sheets 3 and 1. The R1 filter must show 680 Ω then 330 Ω. The workbook must keep all six records. ezdxf checks the two drawings in order, including their labels.
+
+Перед публикацией сайта проверяются страница Excel и автономный HTML. В Windows проверяется просмотрщик из собранного ZIP. Сбой останавливает соответствующую публикацию. В Chromium при ширине 390 пикселей выбираем листы 3 и 1 в примере `variants.spl8`. Поиск R1 должен показать 680 и 330 Ом. В XLSX должны остаться все шесть записей. С помощью ezdxf проверяем порядок и надписи в двух чертежах.
+
+With Chromium already installed, set `CHROMIUM` to its path and skip the installation. Если Chromium уже установлен, укажите путь к нему в переменной `CHROMIUM` и пропустите установку браузера.
 
 ```sh
-python -m pip install -r verification/requirements.txt playwright pymupdf
-python -m playwright install chromium
+python -m pip install -r verification/browser.txt
+python -m playwright install --only-shell chromium
 python site/build.py
+python verification/xlsx.py --downloads build/pages
+```
+
+After [extracting the Windows package](../docs/BUILD.md#english) / После [распаковки архива Windows](../docs/BUILD.md#русский)
+
+```sh
+python verification/xlsx.py --downloads build/SPlanViewer.html
+```
+
+### Additional checks / Дополнительные проверки
+
+```sh
+python -m pip install pymupdf
 python verification/layout.py
 python verification/sharing.py
 python verification/viewer.py

@@ -8,11 +8,11 @@
 
 This plan starts from [v1.11.0][release] on 30 December 2026. Priorities can change as reports come in. There are no promised dates. A useful report includes the task number, a public example, expected result, actual result and app version.
 
-**Start with 01** for development or **09** for a two-minute check in your CAD editor. Take one step at a time. Run 01–03 in order, then 04–08. Anyone can contribute a CAD report now.
+**Start with 02** for development or **09** for a two-minute check in your CAD editor. Take one step at a time. Run the download check after each change. Anyone can contribute a CAD report now.
 
 ### First changes
 
-- [ ] **01 · Protect the two downloads.** Add a short Chromium check before publication. Open `variants.spl8`, select 3 then 1 and search for R1. Expect 680 Ω then 330 Ω, six detail records in XLSX and just `Sheet_003.dxf` and `Sheet_001.dxf` in that order in the ZIP. Run on the website build and offline HTML. A failed check must block the relevant publication.
+- [x] **01 · Check both downloads.** [Chromium checks](../verification/README.md#browser) now run before publishing the site and Windows ZIP. With sheets 3 and 1 selected, R1 shows 680 Ω then 330 Ω. The XLSX keeps all six rows. Both DXFs are checked in order, including their labels.
 - [ ] **02 · Make upgrades comparable.** Turn the [rebuild check](#baseline) into a regression test. Compare parsed DXF headers and all drawing records. Allow only the six named header values to vary. Prove the test notices a changed label, a moved endpoint and a missing group.
 - [ ] **03 · Move both builds to a supported Go release.** Test the latest patch of the supported 1.27 line against the baseline. Run the Windows package on Windows, the CLI on Linux and the matching WebAssembly runtime in a browser. Publish the size difference and compare results using 01–02. Keep the minimum Go version a separate decision.
 - [ ] **04 · Name the sample before checking it.** Offer `demo.dxf` (34 mm) and `indicator.dxf` (A4, 102 mm) by name in the DXF checker. Show the expected numbers of model objects, text labels and groups, respectively 26/8/3 and 162/66/11. The [lab](PRACTICE.md#english) must open the right example directly. Verify both in EN, RU and DE.
@@ -45,11 +45,11 @@ This plan starts from [v1.11.0][release] on 30 December 2026. Priorities can cha
 
 Рабочий план на 30 декабря 2026 года для [версии 1.11.0][release]. Порядок можно менять по результатам проверок. Даты выпусков пока не назначены. Для предложения достаточно номера задачи, открытого примера, ожидаемого и фактического результата, названия и версии программы.
 
-**С чего начать.** Для разработки берём задачу 01. Для двухминутной проверки в САПР подойдёт 09. Работаем по одной задаче, сначала 01–03, затем 04–08. Независимые проверки можно начать сразу.
+**С чего начать.** Для разработки берём задачу 02. Для двухминутной проверки в САПР подойдёт 09. После каждого изменения проверяем выгрузки. Независимые проверки можно начать сразу.
 
 ### Ближайшие изменения
 
-- [ ] **01 · Проверять обе выгрузки до публикации.** В Chromium открыть `variants.spl8`, выбрать листы 3 и 1, найти R1. В таблице должны быть 680 и 330 Ом в этом порядке, в XLSX шесть исходных записей, в ZIP только `Sheet_003.dxf` и `Sheet_001.dxf` в указанном порядке. Проверить сайт и автономный HTML. При сбое остановить соответствующую публикацию.
+- [x] **01 · Проверять обе выгрузки до публикации.** [Тест в Chromium](../verification/README.md#browser) запускается для сайта и просмотрщика из архива Windows. На листах 3 и 1 поиск R1 показывает 680 и 330 Ом. В XLSX остаются все шесть записей. Проверяются порядок и надписи в обоих DXF.
 - [ ] **02 · Ловить изменения в чертеже при обновлении сборки.** Превратить [контрольный прогон](#baseline) в автоматический тест. При сравнении двух DXF разрешить различия только в шести служебных полях заголовка. Убедиться, что тест замечает замену надписи, сдвиг конца линии и потерю группы.
 - [ ] **03 · Обновить Go в обеих сборках.** Начать с последней стабильной версии ветки 1.27, пока она поддерживается. Запустить готовую программу в Windows, консольную версию в Linux и WebAssembly с соответствующей версией загрузчика в браузере. Сопоставить размер сборок и результаты задач 01–02. Минимальную версию Go для разработчиков рассмотреть отдельно.
 - [ ] **04 · Различать два примера в проверке DXF.** Дать выбор между `demo.dxf` (34 мм) и `indicator.dxf` (А4, 102 мм). Показать число объектов модели, надписей и групп. Для первого примера это 26/8/3, для второго 162/66/11. Из [практикума](PRACTICE.md#русский) должен сразу открываться нужный пример. Проверить оба примера на трёх языках.

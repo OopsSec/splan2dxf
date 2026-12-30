@@ -1,13 +1,16 @@
 """Export workbooks in Chromium from the generated website and standalone viewer."""
+import argparse
+from contextlib import contextmanager
 import functools
 import http.server
+import io
 import os
 from pathlib import Path
-import sys
 import threading
 import xml.etree.ElementTree as ET
 import zipfile
 
+import ezdxf
 from playwright.sync_api import expect, sync_playwright
 
 from fixtures import line, page, part, project, text
@@ -76,14 +79,25 @@ def check_fields(tab):
     expect(status.locator("a")).to_have_count(0)
 
 
-def check_selection(tab):
-    expect(tab.locator("#count-total")).to_have_text("9")
-    expect(tab.locator("#save-cad")).to_be_hidden()
-    tab.click("#pick-sheets")
-    tab.click("#pick-none")
-    expect(tab.locator("#pick-apply")).to_be_disabled()
-    tab.click("#pick-cancel")
-    expect(tab.locator("#print-range")).to_have_value("*")
+def check_archive(tab):
+    with tab.expect_download() as result:
+        tab.click("#save-selection")
+    assert result.value.suggested_filename.endswith(".zip")
+    with zipfile.ZipFile(result.value.path()) as archive:
+        names = archive.namelist()
+        assert names == ["Sheet_003.dxf", "Sheet_001.dxf"], names
+        assert archive.testzip() is None
+        for name, value in zip(names, ["680 Ω", "330 Ω"]):
+            with archive.open(name) as raw:
+                doc = ezdxf.read(io.TextIOWrapper(raw, encoding="utf-8"))
+            audit = doc.audit()
+            assert not audit.errors and not audit.fixes, (name, audit.errors, audit.fixes)
+            labels = [e.dxf.text for e in doc.modelspace().query("TEXT")]
+            assert labels.count("R1") == 1, (name, labels)
+            assert [t for t in labels if t.endswith(" Ω")] == [value], (name, labels)
+
+
+def check_downloads(tab, query="R1"):
     tab.click("#pick-sheets")
     tab.click("#pick-none")
     for i in [2, 0]:
@@ -91,14 +105,27 @@ def check_selection(tab):
     tab.click("#pick-apply")
     expect(tab.locator("#print-range")).to_have_value("3,1")
     expect(tab.locator("#count-good")).to_have_text("6")
-    tab.fill("#count-find", "r1")
+    expect(tab.locator("#count-total")).to_have_text("6")
+    tab.fill("#count-find", query)
     expect(tab.locator("#count-body tr")).to_have_count(2)
     expect(tab.locator("#count-filter-note")).to_be_visible()
+    expect(tab.locator("#count-body td:nth-child(1)")).to_have_text(["3", "1"])
+    expect(tab.locator("#count-body td:nth-child(2)")).to_have_text(["R1", "R1"])
+    values = tab.locator("#count-body td:nth-child(3)")
+    expect(values).to_have_text(["680 Ω", "330 Ω"])
+    for cell in values.all():
+        expect(cell).to_be_visible()
     _, rows = workbook(tab)
-    assert [r[0] for r in rows] == ["3"] * 3 + ["1"] * 3, rows
+    # The text filter narrows the view only. Both files must still cover both complete sheets.
+    assert [(r[0], r[2], r[3]) for r in rows] == [
+        (number, ref, value)
+        for number, rating in [("3", "680 Ω"), ("1", "330 Ω")]
+        for ref, value in [("S1", "Ключ"), ("R1", rating), ("VD1", "Красный")]
+    ], rows
     tab.locator("#count-body tr button").first.click()
     expect(tab.locator("#sheet")).to_have_value("2")
     expect(tab.locator("#print-range")).to_have_value("3,1")
+    check_archive(tab)
     tab.click("#parts-toggle")
     expect(tab.locator("#count-body tr")).to_have_count(2)
     tab.click("#count-reset")
@@ -129,51 +156,89 @@ def check_pages(tab):
     expect(tab.locator("#count-body tr")).to_have_count(40)
 
 
-def main():
-    root = Path(sys.argv[1] if len(sys.argv) > 1 else "build/pages").resolve()
+def check_full(tab, lang, base):
+    check_variants(tab, lang)
+    if not base:
+        check_fields(tab)
+        check_pages(tab)
+        return
+    parts_route = {"en": "splan-to-excel/", "ru": "ru/splan-v-excel/", "de": "de/splan-stueckliste/"}
+    tab.goto(base + parts_route[lang])
+    assert tab.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    tab.click("#demo" if tab.viewport_size["width"] < 741 else "#variants")
+    tab.wait_for_selector("#drawing[open] #save-xlsx:enabled")
+    expect(tab.locator("#print-range")).to_have_value("*")
+    _, data = workbook(tab)
+    assert len(data) == 9
+    expect(tab.locator("#count-total")).to_have_text("9")
+    expect(tab.locator("#save-cad")).to_be_hidden()
+    tab.click("#pick-sheets")
+    tab.click("#pick-none")
+    expect(tab.locator("#pick-apply")).to_be_disabled()
+    tab.click("#pick-cancel")
+    expect(tab.locator("#print-range")).to_have_value("*")
+    check_downloads(tab, "r1")
+    tab.click("#share-example")
+    assert tab.input_value("#share-url").endswith(parts_route[lang] + "#sheets")
+
+
+@contextmanager
+def serve(root):
+    if root.is_file():
+        yield None
+        return
     handler = functools.partial(Local, directory=root)
-    with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as pw:
+    with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
-        base = f"http://127.0.0.1:{server.server_port}/"
+        try:
+            yield f"http://127.0.0.1:{server.server_port}/"
+        finally:
+            server.shutdown()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("path", type=Path, nargs="?", default=Path("build/pages"),
+                        help="Site directory or an extracted SPlanViewer.html")
+    parser.add_argument("--downloads", action="store_true", help="Run only the publication check")
+    args = parser.parse_args()
+    root = args.path.resolve(strict=True)
+    viewer = root / "SPlanViewer.html" if root.is_dir() else root
+    routes = [("en", "spl8-viewer/", 1366), ("de", "de/spl8-oeffnen/", 320), ("ru", "ru/otkryt-spl8/", 390)]
+    if args.downloads:
+        routes = [("ru", "ru/splan-v-excel/", 390)]
+    expect.set_options(timeout=25000)
+    with serve(root) as base, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"), args=["--disable-webgl"])
         try:
-            for lang, route, width in [("en", "spl8-viewer/", 1366), ("de", "de/spl8-oeffnen/", 320),
-                                       ("ru", "ru/otkryt-spl8/", 390)]:
-                for offline in (False, True):
+            for lang, route, width in routes:
+                for origin in ([base, None] if base else [None]):
                     tab = browser.new_page(viewport=dict(width=width, height=800), has_touch=width < 600,
-                                           locale=lang, offline=offline)
-                    tab.set_default_timeout(15000)
+                                           locale=lang, offline=not origin)
+                    tab.set_default_timeout(25000)
                     errors = []
+                    allowed = (origin or viewer.as_uri(), "blob:", "data:")
                     tab.on("pageerror", lambda error: errors.append(str(error)))
                     tab.on("request", lambda req: errors.append(req.url) if req.method != "GET" or
-                           not req.url.startswith((base, "file:", "blob:", "data:")) else None)
-                    if offline:
-                        tab.goto((root / "SPlanViewer.html").as_uri() + "#" + lang)
+                           not req.url.startswith(allowed) else None)
+                    if origin:
+                        tab.goto(origin + route + "#sheets")
+                    else:
+                        tab.goto(viewer.as_uri() + "#" + lang)
                         tab.click("#variants")
+                    if args.downloads:
+                        if not origin:
+                            tab.click("#parts-toggle")
+                        expect(tab.locator("#count-total")).to_have_text("9" if origin else "3")
+                        check_downloads(tab)
                     else:
-                        tab.goto(base + route + "#sheets")
-                    check_variants(tab, lang)
-                    if offline:
-                        check_fields(tab)
-                        check_pages(tab)
-                    else:
-                        parts_route = {"en": "splan-to-excel/", "ru": "ru/splan-v-excel/", "de": "de/splan-stueckliste/"}
-                        tab.goto(base + parts_route[lang])
-                        assert tab.evaluate("document.documentElement.scrollWidth <= innerWidth")
-                        tab.click("#demo" if width < 741 else "#variants")
-                        tab.wait_for_selector("#drawing[open] #save-xlsx:enabled")
-                        expect(tab.locator("#print-range")).to_have_value("*")
-                        _, data = workbook(tab)
-                        assert len(data) == 9
-                        check_selection(tab)
-                        tab.click("#share-example")
-                        assert tab.input_value("#share-url").endswith(parts_route[lang] + "#sheets")
+                        check_full(tab, lang, origin)
                     tab.close()
                     assert not errors, errors
-                    print("PASS", lang, "offline" if offline else "web", width, "px, XLSX")
+                    print("PASS", lang, "website" if origin else viewer.name, width, "px",
+                          "R1, XLSX and selected DXFs (3,1)" if args.downloads else "XLSX", flush=True)
         finally:
             browser.close()
-            server.shutdown()
 
 
 if __name__ == "__main__":

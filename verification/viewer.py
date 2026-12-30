@@ -6,7 +6,6 @@ from pathlib import Path
 import tempfile
 import threading
 
-import pymupdf
 from playwright.sync_api import expect, sync_playwright
 
 from fixtures import label, legacy7, legacy7_project, line, page, project, text
@@ -25,6 +24,8 @@ def open_file(tab, data, name="check.spl8"):
 
 
 def pdf(tab):
+    import pymupdf
+
     tab.wait_for_selector("#print-sheet:enabled")
     return pymupdf.open(stream=tab.pdf(prefer_css_page_size=True), filetype="pdf")
 
