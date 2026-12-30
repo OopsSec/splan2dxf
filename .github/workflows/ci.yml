@@ -65,7 +65,7 @@ jobs:
           Get-Item dist/SPlan8ToDXF_Win64.zip, build/SPlanViewer.html, build/SPlan8ToDXF.exe | Select-Object Name, Length
           go version ./build/SPlan8ToDXF.exe
           if ($LASTEXITCODE -ne 0) { exit 1 }
-          python verification/verify.py ./build/SPlan8ToDXF.exe
+          python verification/verify.py --powershell ./build/SPlan8ToDXF.exe
       - name: Compare Windows DXF output with the reference drawings
         if: runner.os == 'Windows'
         run: python verification/dxf_regression.py ./build/SPlan8ToDXF.exe

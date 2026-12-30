@@ -1,6 +1,7 @@
 """Audit generated test projects with an independent DXF reader and XML checks for XLSX."""
 import argparse
 import math
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -13,7 +14,7 @@ import ezdxf
 
 sys.dont_write_bytecode = True
 from eskd import check_dxf
-from fixtures import EDGE_TEXT, PIXEL, ROWS, bitmap, integer, line, malformed, page, part, project, text, valid
+from fixtures import EDGE_TEXT, PIXEL, ROWS, bitmap, integer, legacy7_project, line, malformed, page, part, project, text, valid
 
 
 def check(ok, why):
@@ -328,12 +329,35 @@ def verify_cad_samples(exe, root):
     print("PASS  DXF terminals 34 and 102 mm, R1 gap 5 mm, A4 groups and 66 SVG labels")
 
 
+def verify_powershell(exe, root):
+    """Run the German quick start in the extracted folder, suppressing the GUI dialog."""
+    check(exe.name == "SPlan8ToDXF.exe", "Expected the packaged Windows executable")
+    drawing = root / "Plan mit Leerzeichen.spl7"
+    caption = "Größe 10 µF"
+    source = legacy7_project(("Prüfung", caption), encoding="cp1252")
+    drawing.write_bytes(source)
+    command = (r'.\SPlan8ToDXF.exe --quiet --encoding 1252 "$env:TEST_DRAWING" | Out-Null'
+               r'; exit $LASTEXITCODE')
+    subprocess.run(["pwsh", "-NoProfile", "-NonInteractive", "-Command", command],
+                   cwd=exe.parent, env={**os.environ, "TEST_DRAWING": str(drawing)},
+                   check=True, timeout=30)
+    check(drawing.read_bytes() == source, "Changed SPL7 input")
+    doc = ezdxf.readfile(drawing.with_suffix(".dxf"))
+    labels = [item.dxf.text for item in doc.modelspace().query("TEXT")]
+    check(labels == [caption], f"Wrong CP1252 text in DXF: {labels!r}")
+    print("PASS  PowerShell quick start, quoted SPL7 path with spaces and Windows-1252 DXF text")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("converter", type=Path)
-    exe = parser.parse_args().converter.resolve()
+    parser.add_argument("--powershell", action="store_true", help="Also check the Windows ZIP quick start in pwsh")
+    options = parser.parse_args()
+    exe = options.converter.resolve()
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder)
+        if options.powershell:
+            verify_powershell(exe, root)
         good = dict(valid())
         bad = dict(malformed())
         src = root / "inputs"
