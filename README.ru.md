@@ -33,4 +33,4 @@ go build -trimpath -o splan2dxf .
 
 </details>
 
-[Рассказать о проверке в САПР](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=compatibility.yml) · [Предложить улучшение](https://github.com/aleksandrgapeev824/splan2dxf/discussions/categories/ideas)
+[План развития](docs/ROADMAP.md#русский) · [Рассказать о проверке в САПР](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=compatibility.yml) · [Предложить улучшение](https://github.com/aleksandrgapeev824/splan2dxf/discussions/categories/ideas)
