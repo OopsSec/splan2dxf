@@ -30,6 +30,10 @@ def _check_layout(segments, codes, eps):
     for x in (20, 205):
         edge("frame", x, 5, x, 292)
     edge("title block", 20, 237, 205, 237)
+    # Three full strokes bound field 2 below the shared top edge of Form 1.
+    edge("field 2 left", 85, 237, 85, 292)
+    edge("field 2 right", 195, 237, 195, 252)
+    edge("field 2 bottom", 85, 252, 205, 252)
     edge("field 26", 20, 19, 90, 19)
     edge("field 26", 90, 19, 90, 5)
     # The exercise uses a 14 mm field. Test the two copies in their own cells.
@@ -117,8 +121,12 @@ def check_dxf(doc):
             direction = {0: 1, 180: -1}.get(d.rotation % 360)
             if start[1] != end[1] or direction is None or (end[0] - start[0]) * direction <= 0:
                 raise ValueError("Unexpected document code direction")
-            codes.append(_cell(*start, direction))
+            cell = _cell(*start, direction)
             _cell(*end, direction)
+            expected = 5 if cell == "field 26" else 7
+            if not math.isclose(d.height, expected, abs_tol=TEXT_EPS):
+                raise ValueError(f"Expected {expected} mm for the document code in {cell}")
+            codes.append(cell)
     _check_layout(segments, codes, DXF_EPS)
     _check_parts(doc)
     # DXF 370 records lineweight in hundredths of a millimetre.
@@ -145,6 +153,22 @@ def check_dxf(doc):
         heights[nominal] += 1
     if heights != sizes:
         raise ValueError(f"Distribution of text heights changed: {heights}")
+
+
+def _printed_strokes(page):
+    import pymupdf
+    from terminal_spacing import MM
+
+    # Measure short cross-sections after rendering. A PDF content transform
+    # can change the physical width of a stroke without changing its operand.
+    dpi = 1270  # 50 pixels/mm
+    for x, y, width in ((120, 5, .7), (95, 42, .4), (120, 185, .3)):
+        area = pymupdf.Rect(x - 1, y - 1, x + 1, y + 1) * (1 / MM)
+        pix = page.get_pixmap(clip=area, dpi=dpi, colorspace=pymupdf.csGRAY, alpha=False)
+        column = pix.samples[pix.width // 2::pix.stride]
+        actual = sum(level < 128 for level in column) * 25.4 / dpi
+        if abs(actual - width) > 2 * 25.4 / dpi + 1e-9:  # allow two pixels of rounding
+            raise ValueError(f"Printed stroke at ({x}, {y}) measures {actual:.2f} mm, expected {width} mm")
 
 
 def check_pdf(doc):
@@ -180,6 +204,7 @@ def check_pdf(doc):
                 codes.append(_cell(x0 * MM, y0 * MM, direction))
                 _cell(x1 * MM, y1 * MM, direction)
     _check_layout(segments, codes, PDF_EPS)
+    _printed_strokes(page)
 
 
 if __name__ == "__main__":

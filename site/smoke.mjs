@@ -6,7 +6,7 @@ import { crc32, deflateSync, inflateRawSync } from "node:zlib";
 
 const root = new URL("../build/pages/", import.meta.url);
 const read = name => readFileSync(new URL(name, root));
-const base = "https://aleksandrgapeev824.github.io/splan2dxf/";
+const base = "https://oopssec.github.io/splan2dxf/";
 const routes = { en: "", ru: "ru/", de: "de/" };
 for (const file of ["parts-card.png", "lab-card.png", "compare-card.png", "viewer-card.png", "social.png"]) {
   const png = read(file);
@@ -124,7 +124,7 @@ for (const [lang, path] of Object.entries(routes)) {
   }
   for (const path of ["issues/new?template=compatibility.yml", "discussions/categories/ideas",
     "issues/new?template=bug.yml", "discussions/categories/q-a"]) {
-    assert.ok(page.includes('href="https://github.com/aleksandrgapeev824/splan2dxf/' + path + '"'));
+    assert.ok(page.includes('href="https://github.com/OopsSec/splan2dxf/' + path + '"'));
   }
   assert.match(page, /<title>[^<]*DXF[^<]*<\/title>/i);
   assert.match(page, /<meta name="description" content="[^"]+">/);

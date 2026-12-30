@@ -99,5 +99,5 @@ python verification/compare_svg.py --svg examples/indicator.svg --dxf examples/i
 [qet]: https://github.com/qelectrotech/qelectrotech-source-mirror/blob/369d8f2a11b0ab2ac08b92f65d8aa466693b2916/tools/splan_import/README.md
 [ink]: https://inkscape.org/
 [adsk]: https://help.autodesk.com/cloudhelp/ENU/ADSKVIEWER-Help/files/ADSKVIEWER_Help_AutodeskViewerTools_html.html
-[demo-en]: https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#sheets
-[demo-ru]: https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/#sheets
+[demo-en]: https://oopssec.github.io/splan2dxf/spl8-viewer/#sheets
+[demo-ru]: https://oopssec.github.io/splan2dxf/ru/otkryt-spl8/#sheets

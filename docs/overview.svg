@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="870" height="284" viewBox="0 0 870 284">
-  <title>variants.spl8 · R1</title>
-  <rect width="870" height="284" fill="#102e47"/>
+  <title>variants.spl8 · R1 · 02 / 03 · 470 Ω</title>
+  <rect width="870" height="284" fill="#fff"/>
   <svg xmlns="http://www.w3.org/2000/svg" x="0" y="0" width="568" height="284" viewBox="0 0 160 80">
   <title>5 V LED indicator · Светодиодный индикатор 5 В</title>
   <defs>
@@ -24,10 +24,10 @@
     <path d="M35.3,25.3 L52,15.6" stroke="#193554" stroke-width="0.8" fill="none"/>
     <text x="39.98" y="11.6" fill="#193554" font-weight="700" font-size="5.94286" textLength="8.04" lengthAdjust="spacingAndGlyphs">S1</text>
     <text x="36.48" y="38.6" fill="#193554" font-weight="400" font-size="5.94286" textLength="15.04" lengthAdjust="spacingAndGlyphs">Ключ</text>
-    <polygon points="74,22 94,22 94,30 74,30" fill="#e5f1ff"/>
+    <polygon points="74,22 94,22 94,30 74,30" fill="#ffdf83"/>
     <polygon points="74,22 94,22 94,30 74,30" stroke="#193554" stroke-width="0.7" fill="none"/>
     <text x="79.98" y="11.6" fill="#193554" font-weight="700" font-size="5.94286" textLength="8.04" lengthAdjust="spacingAndGlyphs">R1</text>
-    <text x="75.48" y="38.6" fill="#193554" font-weight="400" font-size="5.94286" textLength="17.04" lengthAdjust="spacingAndGlyphs">330 Ω</text>
+    <rect x="73.5" y="32.55" width="21" height="8" fill="#ffdf83"/><text x="75.48" y="38.6" fill="#193554" font-weight="400" font-size="5.94286" textLength="17.04" lengthAdjust="spacingAndGlyphs">470 Ω</text>
     <polygon points="120,37 134,37 127,49" fill="#d53838"/>
     <polygon points="120,37 134,37 127,49" stroke="#d53838" stroke-width="0.6" fill="none"/>
     <path d="M120,49 L134,49" stroke="#193554" stroke-width="0.8" fill="none"/>
@@ -39,13 +39,16 @@
     <text x="92.48" y="47.6" fill="#d53838" font-weight="400" font-size="5.94286" textLength="25.04" lengthAdjust="spacingAndGlyphs">Красный</text>
   </g>
 </svg>
-  <g font-family="DejaVu Sans Mono,monospace" font-size="20" fill="#f5f9ff">
-    <text x="612" y="57" fill="#87e9dc">variants.spl8</text>
-    <text x="827" y="57" text-anchor="end" font-weight="bold">R1</text>
-    <path d="M610 76h222m-222 50h222m-222 48h222m-222 48h222" stroke="#43627b"/>
-    <path d="M615 95h12l5 5v15h-17z M627 95v6h5" fill="none" stroke="#55d5c1" stroke-width="1.6"/>
-    <text x="648" y="112">001</text><text x="827" y="112" text-anchor="end">330 Ω</text><path d="M615 143h12l5 5v15h-17z M627 143v6h5" fill="none" stroke="#55d5c1" stroke-width="1.6"/>
-    <text x="648" y="160">002</text><text x="827" y="160" text-anchor="end">470 Ω</text><path d="M615 191h12l5 5v15h-17z M627 191v6h5" fill="none" stroke="#55d5c1" stroke-width="1.6"/>
-    <text x="648" y="208">003</text><text x="827" y="208" text-anchor="end">680 Ω</text>
+  <path fill="#ffdf83" d="M569 142H869V213H569Z"/>
+  <path stroke="#193554" fill="none" stroke-width="2" d="M1 1H869V283H1ZM568 1V283M568 71H869"/>
+  <path stroke="#687989" fill="none" d="M568 142H869M568 213H869"/>
+  <path fill="#193554" d="M580 169l10 8-10 8Z"/>
+  <g font-family="Liberation Mono,DejaVu Sans Mono,monospace" font-size="23" fill="#122b41">
+    <text x="591" y="43" font-size="20">variants.spl8</text>
+    <text x="832" y="43" text-anchor="end" font-weight="bold">R1</text>
+    <g font-weight="normal"><text x="611" y="114">01</text>
+      <text x="832" y="114" text-anchor="end">330 Ω</text></g><g font-weight="bold"><text x="611" y="185">02</text>
+      <text x="832" y="185" text-anchor="end">470 Ω</text></g><g font-weight="normal"><text x="611" y="256">03</text>
+      <text x="832" y="256" text-anchor="end">680 Ω</text></g>
   </g>
 </svg>

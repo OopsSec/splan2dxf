@@ -491,7 +491,7 @@ def main():
                 expect(tab.locator("#frame-result")).to_be_in_viewport(ratio=.95)
                 tab.click("#share-example")
                 expect(tab.locator("#share-url")).to_have_value(
-                    "https://aleksandrgapeev824.github.io/splan2dxf/" + route + "#frame")
+                    "https://oopssec.github.io/splan2dxf/" + route + "#frame")
                 tab.click("#share-close")
                 check_frame(tab)
                 check_frame_project(tab)

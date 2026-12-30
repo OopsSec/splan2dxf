@@ -29,7 +29,7 @@ This plan starts from [v1.11.0][release] on 30 December 2026. Priorities can cha
 ### Independent checks
 
 - [x] **09 · Collect one reproducible CAD result.** [Issue #2][cad] now has a [report from magixx259](AUTOCAD.md#english) for `demo.dxf` in AutoCAD 2024 Core Console on Windows 11. The terminals measured 34 mm apart. The report covers PDF labels, a text edit, group movement and reopening the DWG. [Compatibility notes](COMPATIBILITY.md#english) list the scope.
-- [ ] **10 · Test the lab on a real phone.** The [three-minute exercise](https://aleksandrgapeev824.github.io/splan2dxf/splan-lab/) has a share link, classroom QR code and [browser checks](../verification/lab.py). We still need [one first-time user report](https://github.com/aleksandrgapeev824/splan2dxf/issues/17) covering the 102 mm reading and Cyrillic text in an exported PDF.
+- [ ] **10 · Test the lab on a real phone.** The [three-minute exercise](https://oopssec.github.io/splan2dxf/splan-lab/) has a share link, classroom QR code and [browser checks](../verification/lab.py). We still need [one first-time user report](https://github.com/OopsSec/splan2dxf/issues/17) covering the 102 mm reading and Cyrillic text in an exported PDF.
 - [ ] **11 · Check other browsers.** Run a separate scheduled check in Firefox and WebKit. Open an example, find a label, download the selected sheets and check the layout at 320 px. Record actual Safari and physical print tests separately.
 - [ ] **12 · Verify the origin of the Windows archive.** Pilot [GitHub artifact attestations][attest] on a trusted build. Verify the downloaded ZIP against this repository with `gh attestation verify`. Keep the checksum and [Windows signature status](SIGNING.md#english) distinct.
 
@@ -68,7 +68,7 @@ This plan starts from [v1.11.0][release] on 30 December 2026. Priorities can cha
 ### Независимые проверки
 
 - [x] **09 · Получить воспроизводимый результат из САПР.** В [задаче № 2][cad] получен [отчёт magixx259](AUTOCAD.md#русский) о проверке `demo.dxf` в AutoCAD 2024 Core Console под Windows 11. Между клеммами получилось 34 мм. В отчёте описаны надписи в PDF, правка номинала, перемещение группы и повторное открытие DWG. [Границы проверки](COMPATIBILITY.md#русский) указаны в документации.
-- [ ] **10 · Проверить практикум на телефоне.** У [практикума](https://aleksandrgapeev824.github.io/splan2dxf/ru/praktikum-splan/) есть ссылка, QR-код для группы и [автотест](../verification/lab.py). Ждём [отзыва нового пользователя](https://github.com/aleksandrgapeev824/splan2dxf/issues/17) о замере 102 мм и поиске русской надписи в сохранённом PDF.
+- [ ] **10 · Проверить практикум на телефоне.** У [практикума](https://oopssec.github.io/splan2dxf/ru/praktikum-splan/) есть ссылка, QR-код для группы и [автотест](../verification/lab.py). Ждём [отзыва нового пользователя](https://github.com/OopsSec/splan2dxf/issues/17) о замере 102 мм и поиске русской надписи в сохранённом PDF.
 - [ ] **11 · Проверять другие браузеры.** Отдельно по расписанию запускать Firefox и WebKit. Открыть пример, найти надпись, скачать выбранные листы и проверить экран шириной 320 пикселей. Испытания в Safari и печать на бумаге отмечать отдельно.
 - [ ] **12 · Подтвердить происхождение архива Windows.** Попробовать [аттестацию сборки на GitHub][attest]. Проверить скачанный ZIP через `gh attestation verify` с указанием репозитория. Отдельно указывать контрольную сумму и [статус цифровой подписи EXE](SIGNING.md#русский).
 
@@ -142,23 +142,23 @@ One small change per review. Start with a failing example, make it pass, then ru
 - [KiCad 10, symbol fields](https://docs.kicad.org/10.0/en/eeschema/eeschema.html) · [sPlan 8 manual](https://www.abacom-online.de/PDF/sPlan80_UK.pdf#page=66) · [QElectroTech PDF links](https://qelectrotech.org/bugtracker/view.php?id=260) · [PDF portability](https://qelectrotech.org/forum/viewtopic.php?id=3175)
 - [Small changes](https://dora.dev/capabilities/working-in-small-batches/) · [Search reports](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights) · [Playwright browsers](https://playwright.dev/python/docs/browsers) · [Contributing](../.github/CONTRIBUTING.md)
 
-[demo-en]: https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#demo
-[indicator-en]: https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#indicator
-[demo-ru]: https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/#demo
-[indicator-ru]: https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/#indicator
-[pr03]: https://github.com/aleksandrgapeev824/splan2dxf/pull/5
-[native03]: https://github.com/aleksandrgapeev824/splan2dxf/actions/runs/52686910891
-[web03]: https://github.com/aleksandrgapeev824/splan2dxf/actions/runs/52686910860
+[demo-en]: https://oopssec.github.io/splan2dxf/splan-to-dxf/#demo
+[indicator-en]: https://oopssec.github.io/splan2dxf/splan-to-dxf/#indicator
+[demo-ru]: https://oopssec.github.io/splan2dxf/ru/splan-v-dxf/#demo
+[indicator-ru]: https://oopssec.github.io/splan2dxf/ru/splan-v-dxf/#indicator
+[pr03]: https://github.com/OopsSec/splan2dxf/pull/5
+[native03]: https://github.com/OopsSec/splan2dxf/actions/runs/52686910891
+[web03]: https://github.com/OopsSec/splan2dxf/actions/runs/52686910860
 [traffic]: https://docs.github.com/en/repositories/viewing-activity-and-data-for-your-repository/viewing-traffic-to-a-repository
 [search]: ../site/README.md#google-search-console
-[release]: https://github.com/aleksandrgapeev824/splan2dxf/releases/tag/v1.11.0
-[snapshot]: https://github.com/aleksandrgapeev824/splan2dxf/tree/4a102fdb599ec240024d417eb96e55f73555a83d
-[example-en]: https://aleksandrgapeev824.github.io/splan2dxf/splan-to-excel/#sheets
-[example-ru]: https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-excel/#sheets
-[report]: https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=compatibility.yml
-[mouse]: https://github.com/aleksandrgapeev824/splan2dxf/issues/7
-[cad]: https://github.com/aleksandrgapeev824/splan2dxf/issues/2
-[de]: https://github.com/aleksandrgapeev824/splan2dxf/issues/3
-[ideas]: https://github.com/aleksandrgapeev824/splan2dxf/discussions/categories/ideas
+[release]: https://github.com/OopsSec/splan2dxf/releases/tag/v1.11.0
+[snapshot]: https://github.com/OopsSec/splan2dxf/tree/4a102fdb599ec240024d417eb96e55f73555a83d
+[example-en]: https://oopssec.github.io/splan2dxf/splan-to-excel/#sheets
+[example-ru]: https://oopssec.github.io/splan2dxf/ru/splan-v-excel/#sheets
+[report]: https://github.com/OopsSec/splan2dxf/issues/new?template=compatibility.yml
+[mouse]: https://github.com/OopsSec/splan2dxf/issues/7
+[cad]: https://github.com/OopsSec/splan2dxf/issues/2
+[de]: https://github.com/OopsSec/splan2dxf/issues/3
+[ideas]: https://github.com/OopsSec/splan2dxf/discussions/categories/ideas
 [abacom]: https://www.electronic-software-shop.com/lng/en/support/service-updates-for-current-versions/service-update-for-splan-80.html
 [attest]: https://docs.github.com/en/actions/concepts/security/artifact-attestations

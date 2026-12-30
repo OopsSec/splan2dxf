@@ -6,7 +6,7 @@ from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 import xml.etree.ElementTree as ET
 
-BASE = "https://aleksandrgapeev824.github.io/splan2dxf/"
+BASE = "https://oopssec.github.io/splan2dxf/"
 NS = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9", "x": "http://www.w3.org/1999/xhtml"}
 
 

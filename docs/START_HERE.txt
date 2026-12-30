@@ -50,10 +50,10 @@ Output uses editable text with Arial substitution and millimetres
 at 1:1. Check lettering, curves, special line styles and masks before use.
 The app does not verify circuit connections. The executable is unsigned.
 
-Help and ideas: https://github.com/aleksandrgapeev824/splan2dxf/discussions
-Browser viewer: https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/
+Help and ideas: https://github.com/OopsSec/splan2dxf/discussions
+Browser viewer: https://oopssec.github.io/splan2dxf/spl8-viewer/
 For LibreCAD, try SPlan8ToDXF.exe --librecad "Board.spl8".
-Export guide: https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/
+Export guide: https://oopssec.github.io/splan2dxf/splan-to-dxf/
 
 РУССКИЙ
 
@@ -112,9 +112,9 @@ SPlan8ToDXF.exe --encoding 1251 "Плата.spl7"
 Для них используется Arial. До печати проверьте текст, кривые, особые типы
 линий и маски. Программа не проверяет электрические связи. EXE не подписан.
 
-https://github.com/aleksandrgapeev824/splan2dxf
+https://github.com/OopsSec/splan2dxf
 
-Вопросы и идеи: https://github.com/aleksandrgapeev824/splan2dxf/discussions
-Просмотр схем в браузере: https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/
+Вопросы и идеи: https://github.com/OopsSec/splan2dxf/discussions
+Просмотр схем в браузере: https://oopssec.github.io/splan2dxf/ru/otkryt-spl8/
 Для LibreCAD попробуйте SPlan8ToDXF.exe --librecad "Плата.spl8".
-Об экспорте: https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/
+Об экспорте: https://oopssec.github.io/splan2dxf/ru/splan-v-dxf/

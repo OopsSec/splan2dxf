@@ -1,29 +1,41 @@
 # sPlan to DXF
 
-[**Convert**](https://aleksandrgapeev824.github.io/splan2dxf/) · [**Viewer**](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/) · [**Windows x64 ZIP**](https://github.com/aleksandrgapeev824/splan2dxf/releases/latest/download/SPlan8ToDXF_Win64.zip)
-
 [Русский](README.ru.md) · [Deutsch](docs/QUICKSTART.de.md) · [Help](SUPPORT.md#english)
 
-**splan2dxf** converts ABACOM sPlan 8 (`.spl8`) and sPlan 7 (`.spl7`, beta) schematics to editable AutoCAD DXF. Files stay on your device.
-
-<a href="https://aleksandrgapeev824.github.io/splan2dxf/compare-splan/#compare"><img src="docs/overview.svg" width="840" alt="Compare the first two sheets. R1 changed from 330 to 470 ohms."></a>
+**splan2dxf** converts ABACOM sPlan schematics into editable DXF drawings for AutoCAD. It reads sPlan 8 (`.spl8`) and [sPlan 7](docs/SPLAN7.md#english) (`.spl7`, beta). Your drawings stay on your device.
 
 ## Quick start
 
-**[In your browser](https://aleksandrgapeev824.github.io/splan2dxf/)**, choose a drawing and download the DXF. If you get a ZIP, extract the entire archive.
+[**Convert in your browser**](https://oopssec.github.io/splan2dxf/) or [**download the Windows x64 ZIP**](https://github.com/OopsSec/splan2dxf/releases/latest/download/SPlan8ToDXF_Win64.zip).
 
-**On Windows**, extract the ZIP and drop files or folders onto `SPlan8ToDXF.exe`. Look for the DXF beside the original. Open `SPlanViewer.html` to view drawings offline. [Install with Scoop](docs/SCOOP.md#english).
+Unpack the Windows ZIP and drop a file or folder onto `SPlan8ToDXF.exe`. Each sheet gets a DXF beside the original file. Open `SPlanViewer.html` to view drawings offline.
 
-**[Open the parts list](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-excel/#sheets)** and click R1 on sheet 2. The viewer highlights the reference above the 470 Ω resistor. Choose sheets in export order for Excel, CSV, DXF or [PDF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-pdf/).
+<a href="https://oopssec.github.io/splan2dxf/compare-splan/#compare"><img src="docs/overview.svg" width="840" alt="Sheet 2 is selected. R1 is 470 Ω in both the circuit and the parts list. Compare sheets 1 and 2."></a>
 
-[Compare drawings](https://aleksandrgapeev824.github.io/splan2dxf/compare-splan/) · [Check a DXF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#inspect) · [Try the 3-minute lab](https://aleksandrgapeev824.github.io/splan2dxf/splan-lab/) · [Limits](docs/LIMITS.md#english)
+Click the diagram to compare sheets 1 and 2. In the [parts list](https://oopssec.github.io/splan2dxf/splan-to-excel/#sheets), click **R1** on sheet 2 to locate the **470 Ω** resistor.
 
-**[Check an A4 frame](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#frame)**. Open **ESKD frame** below any A0–A4 schematic to check selected lines of the frame and title block. [Scope and limits](docs/VIEWER.md#english).
+## Before you print
 
-**Teaching a class?** [Print the one-page worksheet](https://aleksandrgapeev824.github.io/splan2dxf/splan-lab/#worksheet) and [explore the A4 drawing layout](https://aleksandrgapeev824.github.io/splan2dxf/splan-lab/#eskd). On a phone, [tell us whether the ruler stays put and the PDF is searchable](https://github.com/aleksandrgapeev824/splan2dxf/issues/17).
+In the [A4 example](https://oopssec.github.io/splan2dxf/spl8-viewer/#frame), measure between the centres of XT1 and XT2. The model distance is **102 mm**. Fitting the sheet to A4 with 5 mm margins reduces it to about **97.14 mm** on paper. For a [full-size PDF](https://oopssec.github.io/splan2dxf/splan-to-pdf/), choose **Original** and print at 100%.
+
+The [ESKD frame check](docs/VIEWER.md#english) covers selected lines of the frame and title block on A0–A4 sheets. Check connections after moving a symbol in CAD. Its wires can stay behind.
 
 <details>
-<summary><strong>Build, test and contribute</strong></summary>
+<summary>Viewer, classroom exercises and CAD compatibility</summary>
+
+- [Open a drawing](https://oopssec.github.io/splan2dxf/spl8-viewer/) and use **Choose sheets** to set the export order for DXF, XLSX, CSV or PDF.
+- Extract downloaded ZIPs in full. Keep BMP images beside the DXF.
+- [Check a DXF](https://oopssec.github.io/splan2dxf/splan-to-dxf/#inspect) or look up [results by CAD application](docs/COMPATIBILITY.md#english).
+- [Try the three-minute lab](https://oopssec.github.io/splan2dxf/splan-lab/), [print the worksheet](https://oopssec.github.io/splan2dxf/splan-lab/#worksheet) or [inspect the A4 layout](https://oopssec.github.io/splan2dxf/splan-lab/#eskd).
+- The browser and offline HTML viewer accept up to 16 MiB and 100 sheets per project. [All limits](docs/LIMITS.md#english) · [Other tools](docs/COMPARISON.md#english)
+- The Windows EXE is unsigned. [Verify the download](docs/SIGNING.md#english) · [Install with Scoop](docs/SCOOP.md#english)
+
+</details>
+
+<details>
+<summary>Build and test the command-line converter</summary>
+
+Run from the repository root to export sheet 3 followed by sheet 1.
 
 ```sh
 go test ./...
@@ -31,10 +43,12 @@ go build -buildvcs=false -trimpath -o splan2dxf .
 ./splan2dxf --quiet --sheets 3,1 -o out examples/variants.spl8
 ```
 
-[Build](docs/BUILD.md#english) · [Tests](verification/README.md) · [Format notes](docs/FORMAT.md#english) · [Contributing](.github/CONTRIBUTING.md#english) · [Changes](docs/CHANGELOG.md) · [MIT](LICENSE) · [Notices](docs/NOTICES.txt)
-
-[SPL7 encodings](docs/SPLAN7.md#english) · [CLI](docs/CLI.md#english) · [CAD compatibility](docs/COMPATIBILITY.md#english) · [Other tools](docs/COMPARISON.md#english) · [EXE signing](docs/SIGNING.md#english)
+[Build](docs/BUILD.md#english) · [CLI](docs/CLI.md#english) · [Tests](verification/README.md) · [Format notes](docs/FORMAT.md#english) · [Changes](docs/CHANGELOG.md) · [MIT](LICENSE) · [Notices](docs/NOTICES.txt)
 
 </details>
 
-[Roadmap](docs/ROADMAP.md#english) · [Report a CAD result](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=compatibility.yml) · [Suggest a feature](https://github.com/aleksandrgapeev824/splan2dxf/discussions/categories/ideas)
+## Contribute
+
+[Report a CAD result](https://github.com/OopsSec/splan2dxf/issues/new?template=compatibility.yml) with the application version and the distance you measured. Use the public sample. On a phone, [try the ruler and PDF search](https://github.com/OopsSec/splan2dxf/issues/17).
+
+[Contributing](.github/CONTRIBUTING.md#english) · [Roadmap](docs/ROADMAP.md#english) · [Suggest a feature](https://github.com/OopsSec/splan2dxf/discussions/categories/ideas)

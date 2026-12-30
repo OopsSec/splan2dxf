@@ -1,5 +1,14 @@
 # Changelog · История изменений
 
+## 1.13.1
+
+- Put the 34 mm sample next to the converter and grouped the Windows and offline downloads. On small screens, the file picker comes first.
+- The A4 regression test now detects shifts in the designation cell, swapped label heights in DXF and changes to three stroke widths in PDF.
+- Updated project links in the Windows guide and on the website. Reprint the classroom cards to use the new QR codes. Added an optional FreeCAD import test for both public DXF samples.
+- На главной странице рядом с конвертером показали схему с размером 34 мм. На узком экране выбор файла доступен раньше, обе загрузки собраны вместе.
+- В проверке учебного листа А4 отслеживаем границы графы 2, высоты обозначений в DXF и толщину трёх линий в PDF.
+- Обновили ссылки на сайте и в инструкции для Windows. На карточках для занятий заменили QR-коды. Добавили проверку импорта двух открытых DXF в FreeCAD.
+
 ## 1.13.0
 
 - Compare A0–A4 frames with a paper ESKD template. Zoom to missing strokes and see the projected ruler distance when fitting a sheet to paper. The offline viewer can now locate grouped and repeated parts.

@@ -68,7 +68,7 @@ def check_lab(browser, base, lang, route, width):
     expect(tab.locator("#lab-answer")).to_contain_text("102")
     assert tab.locator("a#lab-pdf").evaluate("a => a.href") == base + "indicator.pdf"
     expect(tab.locator("a#lab-report")).to_have_attribute(
-        "href", "https://github.com/aleksandrgapeev824/splan2dxf/issues/17")
+        "href", "https://github.com/OopsSec/splan2dxf/issues/17")
     tab.click(".lab-class summary")
     qr = tab.locator("#lab-qr")
     expect(qr).to_be_visible()

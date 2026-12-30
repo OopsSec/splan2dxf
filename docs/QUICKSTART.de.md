@@ -2,27 +2,27 @@
 
 **Offline ansehen** · Entpacken Sie das ZIP-Archiv, öffnen Sie `SPlanViewer.html` in einem aktuellen Browser und ziehen Sie eine `.spl8`- oder `.spl7`-Datei auf die Seite. Die HTML-Datei funktioniert auch ohne EXE. Das Limit beträgt 16 MiB und 100 Blätter.
 
-**[ESKD-Rahmen prüfen](https://aleksandrgapeev824.github.io/splan2dxf/de/spl8-oeffnen/#frame)** · Öffnen Sie unter der Zeichnung **ESKD-Rahmen** und wählen Sie Form 1 oder für Folgeblätter Form 2a. Der Viewer prüft ausgewählte Linien auf A0–A4. Klicken Sie auf eine Angabe in mm, um die erste Lücke zu sehen. Bei Verkleinerung zeigt das Lineal auch die geschätzte Länge auf dem Papier. Prüfen Sie Schriften, Einträge und Ausdruck separat.
+**[ESKD-Rahmen prüfen](https://oopssec.github.io/splan2dxf/de/spl8-oeffnen/#frame)** · Öffnen Sie unter der Zeichnung **ESKD-Rahmen** und wählen Sie Form 1 oder für Folgeblätter Form 2a. Der Viewer prüft ausgewählte Linien auf A0–A4. Klicken Sie auf eine Angabe in mm, um die erste Lücke zu sehen. Bei Verkleinerung zeigt das Lineal auch die geschätzte Länge auf dem Papier. Prüfen Sie Schriften, Einträge und Ausdruck separat.
 
 **[Blätter auswählen](PRACTICE.md#deutsch)** · Klicken Sie auf **Blätter wählen**, dann auf **Leeren**. Markieren Sie die Blätter in der gewünschten Reihenfolge und klicken Sie auf **Übernehmen**. Die Auswahl gilt für DXF, Excel, CSV und PDF. Mit `DXFCheck.html` können Sie Einheiten und Objektzahlen zweier Text-DXF-Dateien offline vergleichen.
 
-**[Stückliste als Excel oder CSV](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-stueckliste/)** · Auf der Excel-Seite können Sie die Liste sofort speichern. Der Viewer erstellt die Zeichnung erst beim Öffnen des Plans. Auch nach einem Abbruch bleibt die Liste verfügbar. Im Viewer öffnen Sie die Liste über **Stückliste**. Klicken Sie im [Beispiel](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-stueckliste/#sheets) auf R1 von Blatt 2. Der Viewer markiert R1 über dem Widerstand mit 470 Ω. Mit **Stückliste** kehren Sie zur Zeile zurück. Über die Blattnummer sehen Sie den ganzen Schaltplan. Im Viewer können Sie ein Kennzeichen in einer Gruppe einzeln anklicken. Wiederholungen sind je Blatt in Dateireihenfolge nummeriert. Die Suche ändert nur die Vorschau. Das Excel-Tabellenblatt **Bauteile** und die CSV-Datei enthalten alle Einträge der gewählten Blätter. Unter **Anzahl** sind Bauteile mit gleichem Buchstabenpräfix und identischem Wert pro Blatt zusammengefasst. Prüfen Sie leere Mengenfelder, Gehäuse und Bestückungsvarianten vor der Bestellung.
+**[Stückliste als Excel oder CSV](https://oopssec.github.io/splan2dxf/de/splan-stueckliste/)** · Auf der Excel-Seite können Sie die Liste sofort speichern. Der Viewer erstellt die Zeichnung erst beim Öffnen des Plans. Auch nach einem Abbruch bleibt die Liste verfügbar. Im Viewer öffnen Sie die Liste über **Stückliste**. Klicken Sie im [Beispiel](https://oopssec.github.io/splan2dxf/de/splan-stueckliste/#sheets) auf R1 von Blatt 2. Der Viewer markiert R1 über dem Widerstand mit 470 Ω. Mit **Stückliste** kehren Sie zur Zeile zurück. Über die Blattnummer sehen Sie den ganzen Schaltplan. Im Viewer können Sie ein Kennzeichen in einer Gruppe einzeln anklicken. Wiederholungen sind je Blatt in Dateireihenfolge nummeriert. Die Suche ändert nur die Vorschau. Das Excel-Tabellenblatt **Bauteile** und die CSV-Datei enthalten alle Einträge der gewählten Blätter. Unter **Anzahl** sind Bauteile mit gleichem Buchstabenpräfix und identischem Wert pro Blatt zusammengefasst. Prüfen Sie leere Mengenfelder, Gehäuse und Bestückungsvarianten vor der Bestellung.
 
-**[Zwei Versionen vergleichen](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-vergleichen/#compare)** · Öffnen Sie die erste Zeichnung, wählen Sie **Vergleichen** und ziehen Sie die zweite Datei ins Fenster. Die Pfeile springen zu entfernten und hinzugefügten Objekten. Mit A und B sehen Sie die Originalansichten. Der PDF-Bericht ist nicht maßstäblich. Mit **Ordner öffnen** können Sie in unterstützten Browsern nach Dateinamen und Unterordnern suchen.
+**[Zwei Versionen vergleichen](https://oopssec.github.io/splan2dxf/de/splan-vergleichen/#compare)** · Öffnen Sie die erste Zeichnung, wählen Sie **Vergleichen** und ziehen Sie die zweite Datei ins Fenster. Die Pfeile springen zu entfernten und hinzugefügten Objekten. Mit A und B sehen Sie die Originalansichten. Der PDF-Bericht ist nicht maßstäblich. Mit **Ordner öffnen** können Sie in unterstützten Browsern nach Dateinamen und Unterordnern suchen.
 
-**[sPlan als PDF speichern](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-als-pdf/)** · Behalten Sie für 1:1 das Originalformat bei oder wählen Sie A4, A3 oder Letter mit Rand. Stellen Sie im Druckdialog 100 % ohne zusätzliche Ränder ein.
+**[sPlan als PDF speichern](https://oopssec.github.io/splan2dxf/de/splan-als-pdf/)** · Behalten Sie für 1:1 das Originalformat bei oder wählen Sie A4, A3 oder Letter mit Rand. Stellen Sie im Druckdialog 100 % ohne zusätzliche Ränder ein.
 
 **sPlan 7 (Beta)** · Prüfen Sie Beschriftungen und Linienenden. Wählen Sie bei Bedarf über der Zeichnung Windows-1252 für westeuropäische Zeichen oder Windows-1251 für Kyrillisch. Für die Konvertierung per Kommandozeile verwenden Sie z. B. `SPlan8ToDXF.exe --encoding 1252 "Plan.spl7"`.
 
-Sie möchten eine Zeichnung nur ansehen? [SPL7 oder SPL8 im Browser öffnen](https://aleksandrgapeev824.github.io/splan2dxf/de/spl8-oeffnen/). Für den [DXF-Export im Browser](https://aleksandrgapeev824.github.io/splan2dxf/de/) brauchen Sie ebenfalls keine Installation. Die Zeichnung bleibt auf Ihrem Gerät.
+Sie möchten eine Zeichnung nur ansehen? [SPL7 oder SPL8 im Browser öffnen](https://oopssec.github.io/splan2dxf/de/spl8-oeffnen/). Für den [DXF-Export im Browser](https://oopssec.github.io/splan2dxf/de/) brauchen Sie ebenfalls keine Installation. Die Zeichnung bleibt auf Ihrem Gerät.
 
-[3-Minuten-Übung](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-uebung/) · [Text im PDF suchen](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-als-pdf/#search)
+[3-Minuten-Übung](https://oopssec.github.io/splan2dxf/de/splan-uebung/) · [Text im PDF suchen](https://oopssec.github.io/splan2dxf/de/splan-als-pdf/#search)
 
 ## Windows-Version herunterladen und prüfen
 
 Wer Scoop verwendet, kann das [Paket aus dem Projekt-Repository installieren](SCOOP.md#english).
 
-1. Laden Sie [SPlan8ToDXF_Win64.zip](https://github.com/aleksandrgapeev824/splan2dxf/releases/latest/download/SPlan8ToDXF_Win64.zip) und [SHA256SUMS.txt](https://github.com/aleksandrgapeev824/splan2dxf/releases/latest/download/SHA256SUMS.txt) aus derselben Veröffentlichung herunter. Die EXE für Windows x64 ist **nicht digital signiert**.
+1. Laden Sie [SPlan8ToDXF_Win64.zip](https://github.com/OopsSec/splan2dxf/releases/latest/download/SPlan8ToDXF_Win64.zip) und [SHA256SUMS.txt](https://github.com/OopsSec/splan2dxf/releases/latest/download/SHA256SUMS.txt) aus derselben Veröffentlichung herunter. Die EXE für Windows x64 ist **nicht digital signiert**.
 2. Öffnen Sie PowerShell im Downloadordner und berechnen Sie die Prüfsumme.
 
    ```powershell
@@ -34,7 +34,7 @@ Wer Scoop verwendet, kann das [Paket aus dem Projekt-Repository installieren](SC
 
 ## Erste Zeichnung umwandeln
 
-Laden Sie [demo.spl8](https://raw.githubusercontent.com/aleksandrgapeev824/splan2dxf/main/examples/demo.spl8) herunter und ziehen Sie die Datei auf **SPlan8ToDXF.exe**. Alternativ öffnen Sie die Dateiauswahl per Doppelklick auf die EXE.
+Laden Sie [demo.spl8](https://raw.githubusercontent.com/OopsSec/splan2dxf/main/examples/demo.spl8) herunter und ziehen Sie die Datei auf **SPlan8ToDXF.exe**. Alternativ öffnen Sie die Dateiauswahl per Doppelklick auf die EXE.
 
 Unter deutschem Windows erscheint das Programm auf Englisch. Nur unter russischsprachigem Windows ist Russisch voreingestellt. Mit `--lang en` oder `--lang ru` wählen Sie die Sprache für einen Start.
 

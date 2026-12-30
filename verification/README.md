@@ -115,9 +115,9 @@ python verification/qet.py ../qelectrotech-source-mirror/tools/splan_import
 
 ## A4 layout / Оформление А4
 
-The [paper example](../examples/README.md#english) has its own regression checks. Native builds check fresh DXF output. Before publishing, we check the saved DXF, the saved PDF and a new print from the offline viewer. The values below are numerical comparison thresholds for these files only.
+The [paper example](../examples/README.md#english) has its own regression checks. Native builds check fresh DXF output. Before publishing, we check the saved DXF, the saved PDF and a new print from the offline viewer. The limits for endpoint positions are 0.000001 mm in DXF and 0.2 mm in PDF. The DXF test also checks the individual heights of the two document codes. At 50 pixels/mm we sample the top border, the wire leading to R1 and the first row divider in the rendered PDF. The comparison allows two pixels of rounding. These thresholds apply to the test files only.
 
-В [учебном примере](../examples/README.md#русский) сравниваем координаты концов линий с порогом 0,000001 мм в DXF и 0,2 мм в PDF. Высоты текста в DXF восстановлены из координат SPL8 с одинарной точностью, порог для них 0,00001 мм. Это настройки теста. Применять их как допуски ГОСТ нельзя.
+В [учебном примере](../examples/README.md#русский) сравниваем координаты концов линий с порогом 0,000001 мм в DXF и 0,2 мм в PDF. Высоты текста в DXF восстановлены из координат SPL8 с одинарной точностью, порог для них 0,00001 мм. Отдельно проверяем высоту обозначения документа в графах 2 и 26. В PDF при 50 пикселях на миллиметр измеряем толщину верхней рамки, провода к R1 и разделителя после первой строки перечня. На округление отводим два пикселя. Это настройки теста. Применять их как допуски ГОСТ нельзя.
 
 ```sh
 python verification/test_eskd.py -v
@@ -214,9 +214,9 @@ python verification/terminal_spacing.py examples/indicator.pdf
 python verification/test_terminal_spacing.py
 ```
 
-The [AutoCAD report](https://github.com/aleksandrgapeev824/splan2dxf/pull/4#issuecomment-8211926914) describes four cubic segments per circle. Chromium used 32 in the saved example. The script looks for exactly two vertically aligned paths with at least three cubic segments and both dimensions within 0.2 mm of 3 mm. It prints the distance between their box centres. The browser tests use a tighter 0.02 mm size tolerance and check the expected spacing within 0.1 mm at each scale. These tolerances apply only to this fixture.
+The [AutoCAD report](https://github.com/OopsSec/splan2dxf/pull/4#issuecomment-8211926914) describes four cubic segments per circle. Chromium used 32 in the saved example. The script looks for exactly two vertically aligned paths with at least three cubic segments and both dimensions within 0.2 mm of 3 mm. It prints the distance between their box centres. The browser tests use a tighter 0.02 mm size tolerance and check the expected spacing within 0.1 mm at each scale. These tolerances apply only to this fixture.
 
-В [отчёте по AutoCAD](https://github.com/aleksandrgapeev824/splan2dxf/pull/4#issuecomment-8211926914) у каждой окружности четыре кубических сегмента, в сохранённом примере Chromium их 32. Скрипт ищет ровно два контура на одной вертикали, каждый минимум из трёх кубических сегментов, шириной и высотой 3 ± 0,2 мм. Расстояние измеряется между центрами описывающих прямоугольников. В тестах браузера допуск на размер контура строже, 0,02 мм. Для каждого масштаба расстояние сверяется с расчётом с допуском 0,1 мм. Эти допуски относятся только к данному примеру.
+В [отчёте по AutoCAD](https://github.com/OopsSec/splan2dxf/pull/4#issuecomment-8211926914) у каждой окружности четыре кубических сегмента, в сохранённом примере Chromium их 32. Скрипт ищет ровно два контура на одной вертикали, каждый минимум из трёх кубических сегментов, шириной и высотой 3 ± 0,2 мм. Расстояние измеряется между центрами описывающих прямоугольников. В тестах браузера допуск на размер контура строже, 0,02 мм. Для каждого масштаба расстояние сверяется с расчётом с допуском 0,1 мм. Эти допуски относятся только к данному примеру.
 
 ## Interop
 

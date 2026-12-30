@@ -19,6 +19,9 @@ class PaperLayoutTest(unittest.TestCase):
         lines = doc.modelspace().query('LINE[layer=="SP_FRAME"]')
         for name, origin, delta in (
             ("title block", (20, 60), (0, 1)),
+            ("field 2 left", (85, 60), (1, 0)),
+            ("field 2 right", (195, 60), (1, 0)),
+            ("field 2 bottom", (85, 45), (0, 1)),
             ("parts column", (150, 135), (1, 0)),
             ("parts row", (20, 72), (0, -1)),
             ("parts row", (20, 120), (-1, 0)),
@@ -42,6 +45,19 @@ class PaperLayoutTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "document code"):
             check_dxf(doc)
 
+    def test_swapped_document_code_heights(self):
+        doc = ezdxf.readfile(EXAMPLES / "indicator.dxf")
+        a, b = doc.modelspace().query('TEXT[text=="УЧ.001 Э3"]')
+        a.dxf.height, b.dxf.height = b.dxf.height, a.dxf.height
+        with self.assertRaisesRegex(ValueError, "document code"):
+            check_dxf(doc)
+
+    def test_pdf_stroke_change_with_unchanged_grid(self):
+        with pymupdf.open(EXAMPLES / "indicator.pdf") as doc:
+            doc[0].draw_line((110 / MM, 185 / MM), (145 / MM, 185 / MM), width=.7 / MM)
+            with self.assertRaisesRegex(ValueError, "Printed stroke"):
+                check_pdf(doc)
+
     def test_parts_and_graphics(self):
         doc = ezdxf.readfile(EXAMPLES / "indicator.dxf")
         model = doc.modelspace()
@@ -52,7 +68,8 @@ class PaperLayoutTest(unittest.TestCase):
             ('LINE[layer=="SP_WIRE"]', "lineweight", 70, "lineweight"),
             ('TEXT[text=="HL1"]', "height", 3.2, "text height"),
             ('LINE[layer=="SP_FRAME" & lineweight==30]', "lineweight", 70, "lineweights"),
-            ('TEXT[height>6]', "height", 5, "text heights"),
+            ('TEXT[height>6]', "height", 5, "document code"),
+            ('TEXT[text=="HL1"]', "height", 5, "text heights"),
         ):
             with self.subTest(query=query):
                 d = model.query(query).first.dxf

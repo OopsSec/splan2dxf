@@ -1,6 +1,6 @@
 :root {
   --ink:#102d48; --body:#344f64; --faint:#4b6579; --line:#cfdfe6; --green:#006c5a; --mint:#5ef1c8;
-  color:var(--ink); font:17px/1.54 system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:var(--ink); font:17px/1.54 "Segoe UI",system-ui,-apple-system,sans-serif;
 }
 * {box-sizing:border-box}
 body,h1,h2,p,figure {margin:0}
@@ -20,11 +20,11 @@ button:disabled {cursor:wait;opacity:.62}
 .row,.brand,nav,.links,.notice,.tag,.win {display:flex;align-items:center}
 .row {gap:2rem;min-height:4.65rem}
 .brand,.github,nav a {color:var(--ink)}
-.brand {font-size:1.3rem;letter-spacing:-.05em;gap:.48rem;margin-right:auto;font-weight:700}
+.brand {font-size:1.25rem;letter-spacing:-.025em;gap:.48rem;margin-right:auto;font-weight:700}
 .github {font-size:.91rem}
-.languages {border:1px solid var(--line);border-radius:3px;padding:3px}
+.languages {gap:1px}
 .languages a {padding:.27rem .52rem;font-size:.8rem;border-radius:3px}
-.languages [aria-current] {background:var(--ink);color:white}
+.languages [aria-current] {background:#e1f1ee;color:#03443b;text-decoration:underline;text-decoration-thickness:2px}
 .pair,.questions {display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(2rem,7vw,6rem);align-items:center;padding-block:clamp(2.5rem,4vw,4rem)}
 .hero {
   border-bottom:1px solid var(--line);
@@ -33,17 +33,16 @@ button:disabled {cursor:wait;opacity:.62}
 .hero .pair {padding-block:clamp(1.75rem,3.2vw,3rem)}
 .hero .lead {min-width:0}
 .masthead {border-bottom:1px solid var(--line)}
-.masthead .row {gap:clamp(.6rem,2.4vw,2.1rem);min-height:4.2rem}
+.masthead .row {gap:clamp(.6rem,2.4vw,2.1rem);min-height:3.8rem}
 .tools {gap:clamp(.6rem,1.85vw,1.6rem)}
-.tools a {display:flex;align-items:center;font-size:.93rem;min-height:4.2rem;border-block:3px solid transparent}
+.tools a {display:flex;align-items:center;font-size:.93rem;min-height:3.8rem;border-block:3px solid transparent}
 .tools a[aria-current] {color:var(--green);border-bottom-color:currentColor}
+.masthead a:not(.brand):hover {color:#03443b;text-decoration:underline;text-decoration-thickness:2px}
 .languages a {display:grid;place-items:center;min-height:32px;min-width:34px}
 .masthead .github svg {vertical-align:middle}
 .release-meta {display:flex;align-items:center;flex-wrap:wrap;font-size:.8rem;color:var(--faint);gap:0 .85rem;margin-top:.35rem}
 .release-meta a {display:inline-flex;align-items:center;min-height:32px}
 .release-meta+.small {margin-top:.2rem}
-#preview-link {margin-top:1rem;border-top:1px solid var(--line)}
-#preview-link .portable {margin:.6rem 0 0;font-size:.9rem}
 .examples-bar {border-bottom:1px solid var(--line)}
 .examples-bar .wrap {display:flex;align-items:center;gap:.3rem 1rem;justify-content:space-between;flex-wrap:wrap}
 .examples-bar .wrap :is(#variants,#indicator,#compare-demo) {display:flex;align-items:center;gap:.6rem;margin:0;min-height:60px;font-size:.91rem}
@@ -59,8 +58,6 @@ button:disabled {cursor:wait;opacity:.62}
   .examples-bar .wrap {display:block;padding-block:.35rem}
   .examples-bar .wrap :is(#variants,#indicator,#compare-demo) {width:100%;min-height:46px;text-align:left}
   .examples-bar .wrap button+button {border-top:1px solid var(--line)}
-  #preview-link {margin:.7rem 0 0;order:2}
-  #preview-link .portable {display:flex;min-height:44px;align-items:center;margin:.14rem 0 0}
   .release-meta {gap:0 .7rem;font-size:.76rem}
   .release-meta a {min-height:40px}
   #example .formats {margin-top:.8rem;gap:0}
@@ -162,9 +159,6 @@ footer .row a:first-child {margin-right:auto}
   .lead .tag {display:none}
   .hero .pair {gap:0}
   .hero .lead>p:first-of-type {font-size:.96rem;margin:.1rem 0 1rem;text-wrap:pretty}
-  .downloads {order:1;margin-top:1.35rem}
-  .downloads .win {width:100%}
-  .downloads .small {margin-top:.1rem}
   .zone {padding-top:.7rem;padding-bottom:.5rem}
   .sheet {width:154px;height:auto;margin:0 0 .35rem}
   .small,.notice {font-size:.82rem}
@@ -232,7 +226,6 @@ footer .row a:first-child {margin-right:auto}
 .sheet-files a {display:inline-flex;align-items:center;min-height:44px}
 #match:not(:empty) {margin-left:.4rem}
 #find-label:focus-visible {outline-offset:1px}
-#preview-link {margin-top:.65rem}
 @media(max-width:480px) {
   .zone .primary {min-width:min(11.8rem,100%)}
   .lead h1 {overflow-wrap:anywhere}
@@ -250,7 +243,7 @@ footer .row a:first-child {margin-right:auto}
 #drawing::backdrop {overscroll-behavior:contain}
 body:has(#drawing[open]) {overflow:hidden}
 @media(max-width:740px) {
-  .lead>a:not(.win),#preview-link {order:3;margin-top:1rem}
+  .lead>a:not(.win) {order:3;margin-top:1rem}
   #drawing .row {gap:.36rem}
   #paper {margin:.4rem 0}
   #drawing {width:98%}

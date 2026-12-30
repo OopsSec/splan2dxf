@@ -25,7 +25,7 @@ These are the desktop limits. The [browser converter](../site/README.md#english)
 - Keep BMP files next to the DXF when moving the drawing. Each sheet gets its own DXF. A failed project does not stop the other projects in the batch.
 - The optional `--zip` applies the same limits per input. It includes all sheets by default. With [`--sheets`](CLI.md#english) it keeps the selected sheets and one copy of each BMP they reference. Sheet selection does not raise the input limits. Extract each project into its own folder.
 - A folder includes its top-level drawings only. Long names may be shortened to leave space for sheet numbers and collision suffixes. The converter tries up to 9,999 sets of names. Operating system, filesystem and free space limits still apply.
-- If a file fails, check the sPlan version and the reported byte offset. For a bug report, please share a small, non-confidential reproduction in [Issues](https://github.com/aleksandrgapeev824/splan2dxf/issues).
+- If a file fails, check the sPlan version and the reported byte offset. For a bug report, please share a small, non-confidential reproduction in [Issues](https://github.com/OopsSec/splan2dxf/issues).
 
 ## Русский
 
@@ -52,11 +52,11 @@ These are the desktop limits. The [browser converter](../site/README.md#english)
 - При переносе чертежа держите BMP рядом с DXF. Каждый лист сохраняется отдельно. Если один проект не удалось прочесть, обработка остальных файлов продолжится.
 - В режиме `--zip` действуют те же ограничения. По умолчанию в архив входят все листы. С [`--sheets`](CLI.md#русский) в него попадут только выбранные листы и по одной копии нужных им BMP. Лимиты чтения действуют на исходный проект целиком. Распаковывайте разные проекты в отдельные папки.
 - При выборе папки обрабатываются файлы только на её верхнем уровне. Для номера листа и суффикса при совпадении имён программа может сократить длинное имя. Она проверяет до 9 999 вариантов. Действуют также ограничения ОС, файловой системы и свободного места.
-- При ошибке проверьте версию sPlan и указанную в сообщении позицию в файле. В [Issues](https://github.com/aleksandrgapeev824/splan2dxf/issues) можно приложить небольшой пример без конфиденциальных данных.
+- При ошибке проверьте версию sPlan и указанную в сообщении позицию в файле. В [Issues](https://github.com/OopsSec/splan2dxf/issues) можно приложить небольшой пример без конфиденциальных данных.
 
 ## Viewer
 
-[Open the viewer](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/) · [Открыть просмотрщик](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/)
+[Open the viewer](https://oopssec.github.io/splan2dxf/spl8-viewer/) · [Открыть просмотрщик](https://oopssec.github.io/splan2dxf/ru/otkryt-spl8/)
 
 Preview is optional. A sheet can still be downloaded as DXF when the viewer skips it. Search covers visible labels on all previewable sheets by default. Uncheck All sheets to search the current sheet only. Sheet names are shown up to 80 characters and never used for output paths. A long label split into separate TEXT objects must be searched one part at a time. SVG download is available for vector-only sheets. The browser draws the converted DXF. Check line patterns, fonts and print scale in the target application.
 

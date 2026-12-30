@@ -1,6 +1,6 @@
 # AutoCAD 2024 Core Console · DXF
 
-[English](#english) · [Русский](#русский) · [#2](https://github.com/aleksandrgapeev824/splan2dxf/issues/2) · [Compatibility / Совместимость](COMPATIBILITY.md)
+[English](#english) · [Русский](#русский) · [#2](https://github.com/OopsSec/splan2dxf/issues/2) · [Compatibility / Совместимость](COMPATIBILITY.md)
 
 Windows 11 (10.0.26300), AutoCAD 2024 Core Console (U.61.0.0, `accoreconsole.exe` 24.3.61.0.0, zh-CN).
 
@@ -11,9 +11,9 @@ Windows 11 (10.0.26300), AutoCAD 2024 Core Console (U.61.0.0, `accoreconsole.exe
 
 ## English
 
-### [demo.dxf · 34 mm](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#demo)
+### [demo.dxf · 34 mm](https://oopssec.github.io/splan2dxf/splan-to-dxf/#demo)
 
-[Report by magixx259, PR #4](https://github.com/aleksandrgapeev824/splan2dxf/pull/4). AutoCAD stores [PICKSTYLE](https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-Core/files/GUID-0F1D2321-E474-48AA-9179-98F17CCCA239.htm) in the registry. Record its original value before step 3 and restore it after the test.
+[Report by magixx259, PR #4](https://github.com/OopsSec/splan2dxf/pull/4). AutoCAD stores [PICKSTYLE](https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-Core/files/GUID-0F1D2321-E474-48AA-9179-98F17CCCA239.htm) in the registry. Record its original value before step 3 and restore it after the test.
 
 1. Open a copy of the DXF with `/i`. In model space, `DIST` between the circle centres at (14, 54) for `+5 В` and (14, 20) for `GND` returned **34 mm** (`INSUNITS=4`).
 2. Plot model extents at 1:1 with `DWG To PDF.pc3`. The PDF showed `+5 В`, `Ключ`, `Красный` and `330 Ω` legibly.
@@ -22,7 +22,7 @@ Windows 11 (10.0.26300), AutoCAD 2024 Core Console (U.61.0.0, `accoreconsole.exe
 
 [Before and after plots by magixx259][followup]. The two crops show the same area. Look at the left end of R1 after the move.
 
-### [indicator.dxf · A4, 102 mm](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#indicator)
+### [indicator.dxf · A4, 102 mm](https://oopssec.github.io/splan2dxf/splan-to-dxf/#indicator)
 
 In the [follow-up check][followup], `DIST` between XT1 (circle `164`, centre 36, 255) and XT2 (circle `168`, centre 36, 153) returned **102 mm**. The contributor compared 162 model entities, 11 group names and the text at all 66 TEXT handles with ezdxf.
 
@@ -38,9 +38,9 @@ Our [independent test][test] reads fresh DXF exports, checks both distances, mov
 
 ## Русский
 
-### [demo.dxf · 34 мм](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/#demo)
+### [demo.dxf · 34 мм](https://oopssec.github.io/splan2dxf/ru/splan-v-dxf/#demo)
 
-[Отчёт magixx259, PR № 4](https://github.com/aleksandrgapeev824/splan2dxf/pull/4). AutoCAD хранит значение [PICKSTYLE](https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-Core/files/GUID-0F1D2321-E474-48AA-9179-98F17CCCA239.htm) в реестре. До шага 3 запишите текущее значение и верните его после проверки.
+[Отчёт magixx259, PR № 4](https://github.com/OopsSec/splan2dxf/pull/4). AutoCAD хранит значение [PICKSTYLE](https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-Core/files/GUID-0F1D2321-E474-48AA-9179-98F17CCCA239.htm) в реестре. До шага 3 запишите текущее значение и верните его после проверки.
 
 1. Откройте копию DXF с ключом `/i`. В пространстве модели команда `DIST` показала **34 мм** между центрами окружностей `+5 В` (14, 54) и `GND` (14, 20) при `INSUNITS=4`.
 2. Выведите модель по границам объектов в масштабе 1:1 через `DWG To PDF.pc3`. В PDF хорошо читаются `+5 В`, `Ключ`, `Красный` и `330 Ω`.
@@ -49,7 +49,7 @@ Our [independent test][test] reads fresh DXF exports, checks both distances, mov
 
 На [фрагментах PDF от magixx259][followup] показан один и тот же участок до и после сдвига. Слева от R1 виден разрыв.
 
-### [indicator.dxf · А4, 102 мм](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/#indicator)
+### [indicator.dxf · А4, 102 мм](https://oopssec.github.io/splan2dxf/ru/splan-v-dxf/#indicator)
 
 При [повторной проверке][followup] команда `DIST` показала **102 мм** между XT1 (окружность `164`, центр 36, 255) и XT2 (окружность `168`, центр 36, 153). Автор отчёта сверил с ezdxf число объектов модели (162), имена 11 групп и содержимое всех 66 объектов TEXT по их дескрипторам.
 
@@ -64,7 +64,7 @@ Our [independent test][test] reads fresh DXF exports, checks both distances, mov
 3. В [нашем PDF из Chromium](../examples/indicator.pdf) [замер по центрам][measure] даёт **102,042 мм**. Для А4 с полями 5 мм расчётное расстояние уже **97,14 мм** (102 × 200 / 210). Для печати 1:1 оставьте исходный формат в просмотрщике и 100 % в окне печати. Указывайте замеры в модели, в PDF и на бумаге отдельно.
 
 [measure]: ../verification/README.md#xt1-xt2
-[plot]: https://github.com/aleksandrgapeev824/splan2dxf/pull/4#issuecomment-8211926914
-[followup]: https://github.com/aleksandrgapeev824/splan2dxf/pull/4#issuecomment-8211195077
+[plot]: https://github.com/OopsSec/splan2dxf/pull/4#issuecomment-8211926914
+[followup]: https://github.com/OopsSec/splan2dxf/pull/4#issuecomment-8211195077
 [test]: ../verification/verify.py
-[mouse]: https://github.com/aleksandrgapeev824/splan2dxf/issues/7
+[mouse]: https://github.com/OopsSec/splan2dxf/issues/7
