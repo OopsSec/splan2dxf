@@ -55,6 +55,12 @@ Use translations.py for the converter and guides.py for the export guides. Detai
 
 [English](https://aleksandrgapeev824.github.io/splan2dxf/splan-lab/) · [Русский](https://aleksandrgapeev824.github.io/splan2dxf/ru/praktikum-splan/) · [Deutsch](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-uebung/)
 
+[Worksheet](https://aleksandrgapeev824.github.io/splan2dxf/splan-lab/#worksheet) · [Размеры на листе](https://aleksandrgapeev824.github.io/splan2dxf/ru/praktikum-splan/#eskd)
+
+`PUBLIC_PAGES` in [routes.py](routes.py) supplies paths, templates, schema types and share images. Build the lab card from the checked-in circuit with `inkscape site/lab-card.svg -o site/lab-card.png`. The worksheet uses `lab.css` on the lab pages only. With the viewer open, printing still produces the selected drawing.
+
+В [routes.py](routes.py) у каждой страницы есть адреса, шаблон, тип разметки и картинка для публикации. Список используют сборщик и IndexNow. Стили раздаточного листа из `lab.css` загружаются только в практикуме. Когда открыт просмотрщик, на печать уходит схема.
+
 The lab uses the public A4 drawing. Run `python verification/lab.py` after building the site. If a lab URL changes, regenerate the three QR codes with `python site/lab_qr.py` using `qrcode==8.3.1`. Scan each SVG before publishing. Regular builds use the checked-in codes and need no QR service or library.
 
 Практикум открывает учебный лист А4. После сборки выполните `python verification/lab.py`. При смене адреса запустите `python site/lab_qr.py` с пакетом `qrcode==8.3.1` и считайте каждый код перед публикацией. Для обычной сборки достаточно готовых SVG.

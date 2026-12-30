@@ -149,9 +149,12 @@ def audit(root):
             check(links.get(page.one("lang")) == url, "missing self-referencing hreflang")
             check(all(sitemap.get(v) == links for v in links.values()), "non-reciprocal alternate")
             lab = "lab-report" in page.ids
-            count = 7 if lab else 8  # The lab is its own canonical share link.
+            count = 9 if lab else 8
             check(len(set(page.destinations)) == len(page.destinations) == count, "missing or duplicate share links")
             if lab:
+                check(page.destinations[-2:] == [url + "#worksheet", url + "#eskd"], "missing A4 links")
+                check(page.one("og:image") == page.one("twitter:image") == BASE + "lab-card.png", "wrong lab card")
+                check(page.one("og:image:alt") == page.one("twitter:image:alt"), "inconsistent card description")
                 check(f"]({url})" in practice, "missing lab in docs/PRACTICE.md")
             else:
                 lesson, _ = internal_target(root, url, page.destinations[-1])

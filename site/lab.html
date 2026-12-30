@@ -1,6 +1,13 @@
   <article class="wrap lab" id="steps">
     <div class="tag">{lab_tag}</div>
     <h1>{heading}</h1>
+    <div class="lab-sheet">
+      <img src="{path}lab-{lang}.svg" width="148" height="148" alt="">
+      <div>
+        <p>{lab_scan} <strong>{lab_open}</strong>.</p>
+        <a href="{canonical}">{canonical}</a>
+      </div>
+    </div>
     <div class="lab-grid">
       <figure>
         <svg viewBox="21 22 172 139" role="img" aria-label="{lab_alt}">
@@ -15,11 +22,13 @@
       <div>
         <h2>1. {lab_measure}</h2>
         <p>{lab_how}</p>
+        <p class="lab-field">{lab_distance} <span></span> {lab_mm}</p>
         <button class="primary" type="button" id="indicator" aria-haspopup="dialog" disabled>{lab_open}</button>
 {picker}
         <h2>2. {lab_find}</h2>
         <p>{lab_export} <strong lang="ru">Светодиод красный</strong>. {lab_prompt}</p>
-        <p class="small">{lab_fallback} <a href="{path}indicator.pdf" id="lab-pdf" target="_blank" rel="noopener">{lab_reference} ↗</a>.</p>
+        <p class="small">{lab_fallback} <a href="{path}indicator.pdf" id="lab-pdf" target="_blank" rel="noopener">{lab_reference}<span> ↗</span></a>.</p>
+        <p class="lab-field">{lab_reference_id} <span></span></p>
         <details id="lab-answer">
           <summary>{lab_results}</summary>
           <p><strong>{lab_length}</strong> {lab_units}</p>
@@ -31,7 +40,7 @@
       <div><h2>{lab_invite}</h2><p>{lab_note}</p></div>
       <a id="lab-report" class="win" href="{repo}/issues/17">{lab_reply} ↗</a>
     </section>
-    <details class="lab-class">
+    <details class="lab-class" id="worksheet">
       <summary>{lab_class}</summary>
       <div>
         <a href="{path}lab-{lang}.svg" download="splan-lab-{lang}.svg">
@@ -40,8 +49,61 @@
         </a>
         <div><p>{lab_send}</p>
           <a href="{canonical}">{canonical}</a>
+          <p><button type="button" class="win" id="lab-print" hidden>{lab_print}</button></p>
           <p><a href="{repo}/blob/main/docs/PRACTICE.md#{lab_anchor}">{lab_more} ↗</a></p>
         </div>
       </div>
     </details>
+    <section id="eskd" class="lab-dimensions" aria-labelledby="eskd-title">
+      <h2 id="eskd-title">{eskd_title}</h2>
+      <div class="eskd-grid">
+        <fieldset>
+          <legend>{eskd_choose}</legend>
+          <label><input type="radio" name="detail" value="frame" checked>
+            <span><strong>{eskd_frame}</strong> <span>{eskd_margins}</span></span>
+          </label>
+          <label><input type="radio" name="detail" value="list">
+            <span><strong>{eskd_list}</strong> <span>{eskd_columns}</span></span>
+          </label>
+          <label><input type="radio" name="detail" value="block">
+            <span><strong>{eskd_block}</strong> <span>{eskd_code}</span></span>
+          </label>
+        </fieldset>
+        <figure aria-hidden="true">
+          <svg class="dim-frame" viewBox="-6 -22 242 325">
+            <image href="{path}indicator.svg" width="210" height="297"/>
+            <rect x="20" y="5" width="185" height="287"/>
+            <path d="M20 0V-10H205V0M211 5H220V292H211"/>
+            <text x="112.5" y="-13">185</text>
+            <text transform="translate(231 148.5) rotate(-90)">287</text>
+          </svg>
+          <svg class="dim-list" viewBox="13 139 199 107">
+            <svg x="20" y="162" width="185" height="75.5" viewBox="20 162 185 75.5" overflow="hidden">
+              <image href="{path}indicator.svg" width="210" height="297"/>
+            </svg>
+            <rect x="20" y="162" width="185" height="63"/>
+            <path d="M20 162V154H205V162M40 162V152M150 162V152M160 162V152"/>
+            <text x="30" y="151">20</text><text x="95" y="151">110</text>
+            <text x="155" y="151">10</text><text x="182.5" y="151">45</text>
+            <path d="M105 225V237M102 228L105 225L108 228M102 234L105 237L108 234"/>
+            <text x="116" y="234">12</text>
+          </svg>
+          <svg class="dim-block" viewBox="13 226 212 90">
+            <svg x="20" y="237" width="185" height="55" viewBox="20 237 185 55" overflow="hidden">
+              <image href="{path}indicator.svg" width="210" height="297"/>
+            </svg>
+            <rect x="20" y="237" width="185" height="55"/>
+            <path d="M20 294V301H205V294M207 237H213V292H207"/>
+            <text x="112.5" y="311">185</text>
+            <text transform="translate(222 264.5) rotate(-90)">55</text>
+          </svg>
+        </figure>
+      </div>
+      <p class="small">{eskd_scope} <a href="{repo}/blob/main/examples/README.md#{anchor}">{eskd_sources} ↗</a></p>
+      <div class="links formats">
+        <a href="{path}indicator.dxf" download>DXF ↓</a>
+        <a href="{path}indicator.pdf" download>PDF ↓</a>
+        <a href="{pdf_path}#steps">{eskd_print} →</a>
+      </div>
+    </section>
   </article>

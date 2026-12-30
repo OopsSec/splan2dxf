@@ -7,12 +7,12 @@
 Run the Go unit tests from the repository root with `go test ./...`. They exercise the reader, DXF writer, file handling and command line. The optional end-to-end test below runs the compiled converter and reads the results with ezdxf. Use Python 3.10 or later for the verification scripts.
 
 ```sh
-go build -o splan2dxf .
+go build -buildvcs=false -trimpath -o splan2dxf .
 python -m pip install -r verification/requirements.txt
 python verification/verify.py ./splan2dxf
 ```
 
-On Windows use `go build -o splan2dxf.exe .` and `python verification/verify.py .\splan2dxf.exe`. You can also pass the path to an existing executable. The test supplies `--quiet` automatically.
+On Windows use `go build -buildvcs=false -trimpath -o splan2dxf.exe .` and `python verification/verify.py .\splan2dxf.exe`. You can also pass the path to an existing executable. The test supplies `--quiet` automatically.
 
 The script generates 21 synthetic projects in a temporary directory, runs a batch conversion and reopens all 24 output sheets. It checks the DXF audit, units, paper size, viewport scale, selected coordinates and colors, group membership, Unicode, visibility, image references and source offsets. Another 24 malformed projects must fail individually with exit code 1, unchanged inputs and no partial outputs. A separate two-sheet project is packaged twice. The test checks both ZIPs, reopens all four sheets after moving them and verifies the shared BMP. Malformed projects are rejected in both modes. The directory is removed automatically.
 
@@ -35,7 +35,7 @@ Adjust the paths for your installation. The extension interpreter needs Inkscape
 Запустите модульные тесты из корня репозитория командой `go test ./...`. Они проверяют чтение схемы, запись DXF, работу с файлами и командную строку. Для дополнительной проверки готовой программы нужен Python 3.10 или новее и библиотека ezdxf.
 
 ```powershell
-go build -o splan2dxf.exe .
+go build -buildvcs=false -trimpath -o splan2dxf.exe .
 python -m pip install -r verification/requirements.txt
 python verification/verify.py .\splan2dxf.exe
 ```
@@ -89,6 +89,19 @@ python verification/qet.py ../qelectrotech-source-mirror/tools/splan_import
 ```
 
 [qet]: https://github.com/qelectrotech/qelectrotech-source-mirror/tree/53014f48c6d0643aa807f856b0c6da5eadcc5363/tools/splan_import
+
+## A4 layout / Оформление А4
+
+The [paper example](../examples/README.md#english) has its own regression checks. Native builds check fresh DXF output. Before publishing, we check the saved DXF, the saved PDF and a new print from the offline viewer. The values below are numerical comparison thresholds for these files only.
+
+В [учебном примере](../examples/README.md#русский) сравниваем координаты концов линий с порогом 0,000001 мм в DXF и 0,2 мм в PDF. Высоты текста в DXF восстановлены из координат SPL8 с одинарной точностью, порог для них 0,00001 мм. Это настройки теста. Применять их как допуски ГОСТ нельзя.
+
+```sh
+python verification/test_eskd.py -v
+python site/build.py
+python verification/indicator.py
+python verification/lab.py
+```
 
 ## Browser
 
@@ -181,7 +194,7 @@ The [AutoCAD report](https://github.com/aleksandrgapeev824/splan2dxf/pull/4#issu
 Run these optional checks from the repository root with Node 24, Go 1.27.5 and the Python requirements. The three JavaScript libraries are test dependencies only. Neither the converter nor the web inspector needs npm.
 
 ~~~sh
-go build -trimpath -o build/splan2dxf .
+go build -buildvcs=false -trimpath -o build/splan2dxf .
 python -m pip install -r verification/requirements.txt
 npm install --prefix build/interop --ignore-scripts --no-audit --no-fund autocad-dxf@1.5.0 dxf-parser@1.1.2 dxf@5.3.1
 node verification/interop.mjs

@@ -4,7 +4,7 @@
 
 ## Русский
 
-[**Открыть практикум на телефоне**](https://aleksandrgapeev824.github.io/splan2dxf/ru/praktikum-splan/) · [GitHub #17](https://github.com/aleksandrgapeev824/splan2dxf/issues/17)
+[**Открыть практикум на телефоне**](https://aleksandrgapeev824.github.io/splan2dxf/ru/praktikum-splan/) · [Задание для печати](https://aleksandrgapeev824.github.io/splan2dxf/ru/praktikum-splan/#worksheet) · [Размеры по ЕСКД](https://aleksandrgapeev824.github.io/splan2dxf/ru/praktikum-splan/#eskd) · [GitHub #17](https://github.com/aleksandrgapeev824/splan2dxf/issues/17)
 
 Две задачи на 2–3 минуты. Нужны только открытые примеры проекта.
 
@@ -19,7 +19,7 @@
 
 ## English
 
-[**Open the mobile exercise**](https://aleksandrgapeev824.github.io/splan2dxf/splan-lab/) · [GitHub #17](https://github.com/aleksandrgapeev824/splan2dxf/issues/17)
+[**Open the mobile exercise**](https://aleksandrgapeev824.github.io/splan2dxf/splan-lab/) · [Print the worksheet](https://aleksandrgapeev824.github.io/splan2dxf/splan-lab/#worksheet) · [A4 dimensions](https://aleksandrgapeev824.github.io/splan2dxf/splan-lab/#eskd) · [GitHub #17](https://github.com/aleksandrgapeev824/splan2dxf/issues/17)
 
 Two tasks in 2–3 minutes using only the project's public examples.
 
@@ -34,7 +34,7 @@ Two tasks in 2–3 minutes using only the project's public examples.
 
 ## Deutsch
 
-[**Übung auf dem Smartphone öffnen**](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-uebung/) · [GitHub #17](https://github.com/aleksandrgapeev824/splan2dxf/issues/17)
+[**Übung auf dem Smartphone öffnen**](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-uebung/) · [Arbeitsblatt drucken](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-uebung/#worksheet) · [A4-Maße](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-uebung/#eskd) · [GitHub #17](https://github.com/aleksandrgapeev824/splan2dxf/issues/17)
 
 Zwei Aufgaben in 2–3 Minuten mit den frei verfügbaren Beispielen des Projekts.
 

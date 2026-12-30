@@ -18,14 +18,14 @@
 
 [Compare drawings](https://aleksandrgapeev824.github.io/splan2dxf/compare-splan/) · [Check a DXF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#inspect) · [Try the 3-minute lab](https://aleksandrgapeev824.github.io/splan2dxf/splan-lab/) · [Limits](docs/LIMITS.md#english)
 
-**Try it on a phone.** [Tell us whether the ruler stays put and the PDF is searchable](https://github.com/aleksandrgapeev824/splan2dxf/issues/17). A one-line report helps. No code or personal drawings needed.
+**Teaching a class?** [Print the one-page worksheet](https://aleksandrgapeev824.github.io/splan2dxf/splan-lab/#worksheet) and [explore the A4 drawing layout](https://aleksandrgapeev824.github.io/splan2dxf/splan-lab/#eskd). On a phone, [tell us whether the ruler stays put and the PDF is searchable](https://github.com/aleksandrgapeev824/splan2dxf/issues/17).
 
 <details>
 <summary><strong>Build, test and contribute</strong></summary>
 
 ```sh
 go test ./...
-go build -trimpath -o splan2dxf .
+go build -buildvcs=false -trimpath -o splan2dxf .
 ./splan2dxf --quiet --sheets 3,1 -o out examples/variants.spl8
 ```
 

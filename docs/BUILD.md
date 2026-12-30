@@ -9,12 +9,14 @@ Run commands from the repository root. The module requires Go 1.23 or later. Bot
 ```sh
 go vet ./...
 go test -count=1 -cover ./...
-go build -trimpath -o ./splan2dxf .
+go build -buildvcs=false -trimpath -o ./splan2dxf .
 ./splan2dxf --quiet --lang en --version
 ./splan2dxf --quiet -o output drawing.spl8
 ```
 
-Replace `drawing.spl8` with a file or folder. Put flags before the input paths. On Windows use `go build -trimpath -o splan2dxf.exe .` and run `.\splan2dxf.exe`.
+The `-buildvcs=false` option skips Git metadata, so the same command works in a source archive even when a parent directory contains an inaccessible Git checkout.
+
+Replace `drawing.spl8` with a file or folder. Put flags before the input paths. On Windows use `go build -buildvcs=false -trimpath -o splan2dxf.exe .` and run `.\splan2dxf.exe`.
 
 In a Python virtual environment, run the [synthetic verification suite](../verification/README.md). It generates its own inputs, reopens the DXFs with ezdxf and checks error handling.
 
@@ -69,12 +71,14 @@ After Linux and Windows pass, [CI](../.github/workflows/ci.yml) publishes a new 
 ```sh
 go vet ./...
 go test -count=1 -cover ./...
-go build -trimpath -o ./splan2dxf .
+go build -buildvcs=false -trimpath -o ./splan2dxf .
 ./splan2dxf --quiet --lang ru --version
 ./splan2dxf --quiet -o output drawing.spl8
 ```
 
-Замените `drawing.spl8` на путь к файлу или папке. Указывайте ключи перед путями. В Windows соберите консольную версию командой `go build -trimpath -o splan2dxf.exe .` и запускайте её через `.\splan2dxf.exe`.
+Параметр `-buildvcs=false` отключает запись сведений из Git. Это позволяет собрать программу из архива исходников, даже если Git не может прочитать репозиторий в родительской папке.
+
+Замените `drawing.spl8` на путь к файлу или папке. Указывайте ключи перед путями. В Windows соберите консольную версию командой `go build -buildvcs=false -trimpath -o splan2dxf.exe .` и запускайте её через `.\splan2dxf.exe`.
 
 В виртуальном окружении Python запустите [дополнительные тесты](../verification/README.md). Скрипт создаёт тестовые схемы, открывает полученные DXF через ezdxf и проверяет обработку ошибок.
 

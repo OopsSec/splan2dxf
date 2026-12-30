@@ -1,0 +1,83 @@
+/* Keep the A4 exercise next to its drawing. The full viewer opens in the same tab. */
+.lab {max-width:1000px;padding-block:clamp(1.1rem,3vw,2.5rem);overflow-wrap:anywhere}
+.lab h1 {font-size:clamp(1.9rem,4.2vw,3.05rem);margin:.25em 0 .7em}
+.lab h2 {font-size:1.32rem;letter-spacing:-.02em}
+.lab p {margin:.55rem 0}
+.lab-grid {display:grid;grid-template-columns:1fr 1.15fr;gap:4%;align-items:start}
+.lab-grid figure {border:1px solid var(--line);box-shadow:0 4px 18px #102d480a}
+.lab-grid svg[role=img] {display:block;width:100%}
+.lab #indicator {margin:.85rem 0 0}
+.lab #convert {border:none;padding:0;margin:0 0 1.35rem}
+.lab #convert > :is(#area,.zone,.notice,.cad-mode,#feedback,#folder) {display:none}
+.lab #status:has(a[download]) {font-size:.8rem;background:none;padding:0;text-align:left}
+.lab #status a[download] {min-height:40px;background:none;color:var(--green);padding:0}
+.lab #view {margin:.1rem 0;min-height:44px;width:auto}
+.lab-grid:has(#status a[download="indicator.dxf"]):has(#view:not([hidden])) #indicator {display:none}
+.lab #lab-answer {margin-top:1rem}
+.lab #lab-answer summary {min-height:48px;padding:.65rem 0}
+.lab-help {margin-top:1.5rem;padding:1.25rem;background:#eff8f6;display:flex;align-items:center;gap:1rem}
+.lab-help p {font-size:.95rem;margin-bottom:0}
+.lab-help a {flex-shrink:0}
+.lab-class {scroll-margin:1rem}
+.lab-class > div {display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;padding-bottom:1.25rem}
+.lab-class > div > a {text-align:center;max-width:100%}
+.lab-class > div > div {flex:1 1 19rem;min-width:0}
+#lab-qr {display:block;max-width:100%;height:auto}
+#lab-print {margin-block:.4rem}
+.lab-sheet,.lab-field {display:none}
+/* Keep the worksheet separate from the viewer's full-scale drawing printout. */
+@media print {
+  @page lab-sheet {size:A4 portrait;margin:18mm}
+  body:has(.lab):not(:has(#drawing[open])) > :not(main),
+  .lab :is(figure,#convert,#indicator,#lab-answer,.lab-help,.lab-class,.lab-dimensions,#lab-pdf span) {display:none}
+  .lab {page:lab-sheet;width:100%;padding:0;--ink:#111;--body:#111;--green:#111;--faint:#333;color:#111;font:13pt/1.45 sans-serif}
+  .lab .tag {font:11pt sans-serif;letter-spacing:.05em;text-transform:none}
+  .lab h1 {font-size:22pt;margin:3mm 0 5mm}
+  .lab-sheet {display:flex;gap:6mm;align-items:center;border-block:.35mm solid;padding-block:4mm}
+  .lab-sheet img {width:38mm;height:38mm}
+  .lab-sheet a {font-size:10.5pt;font-weight:400}
+  .lab-sheet strong,#lab-pdf {white-space:nowrap}
+  .lab-grid {display:block}
+  .lab-grid h2 {font-size:16pt;margin:14mm 0 5mm}
+  .lab-grid p {margin:3mm 0}
+  .lab-grid .small {font-size:11pt;color:#222;max-width:none}
+  .lab-grid .lab-field {display:flex;align-items:baseline;gap:3mm;margin:14mm 0 0}
+  .lab-field span {flex:1;border-bottom:.3mm solid}
+}
+@media screen and (max-width:740px) {
+  .lab-grid {display:flex;flex-direction:column;gap:1rem}
+  .lab-grid figure {width:min(75%,270px);align-self:center}
+  .lab-grid > div {width:100%}
+  .lab #indicator,.lab-help a {width:100%}
+  .lab-help {display:block;padding:1rem}
+  .lab-help a {margin-top:.8rem}
+}
+
+/* Highlight the same indicator.svg that is on the page. The drawing is never edited. */
+.lab-dimensions {margin-top:2rem;scroll-margin:1rem}
+.lab-dimensions .small {max-width:72ch}
+.eskd-grid {display:grid;align-items:center;gap:1rem;grid-template-columns:1fr 1.1fr;margin:1rem 0}
+.eskd-grid fieldset {border:none;padding:0;min-width:0;margin:0}
+.eskd-grid legend {font-size:.92rem;color:var(--faint);padding:0 0 .65rem}
+.eskd-grid label {display:flex;align-items:baseline;gap:.7rem;padding:.78rem;cursor:pointer;border-left:3px solid transparent}
+.eskd-grid input {margin:0;accent-color:var(--green);width:1rem;height:1rem;flex:none}
+.eskd-grid label:has(:checked) {background:#eff8f6;border-color:var(--green)}
+.eskd-grid strong {display:block;margin-bottom:.3rem}
+.eskd-grid figure {display:grid;place-items:center;min-height:375px;background:#f3f7f8;padding:.5rem}
+.eskd-grid figure > svg {width:100%;max-height:360px;display:none}
+.eskd-grid rect,.eskd-grid path {stroke:var(--green);stroke-width:.7;fill:none}
+.eskd-grid rect {fill:#009573;fill-opacity:.08;stroke-width:1.3}
+.eskd-grid text {fill:#005546;font-size:8px;font-weight:700;text-anchor:middle}
+.eskd-grid .dim-frame text {font-size:11px}
+.eskd-grid:has([value=frame]:checked) .dim-frame,
+.eskd-grid:has([value=list]:checked) .dim-list,
+.eskd-grid:has([value=block]:checked) .dim-block {display:block}
+@media(max-width:740px) {
+  .eskd-grid {grid-template-columns:1fr;gap:.6rem}
+  .eskd-grid label {padding:.65rem;font-size:.92rem}
+  .eskd-grid input:not(:checked) + span > span {display:none}
+  .lab-dimensions .formats {display:grid;grid-template-columns:1fr 1fr;text-align:center}
+  .lab-dimensions .formats a:last-child {grid-column:1/-1;margin-top:-1px;padding-inline:.25rem}
+  .eskd-grid figure {min-height:235px;padding:.2rem}
+  .eskd-grid figure > svg {max-height:230px}
+}
