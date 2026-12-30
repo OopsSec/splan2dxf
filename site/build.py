@@ -15,9 +15,10 @@ from offline import make_viewer
 from offline_check import make_check
 from check import CHECK, sample_buttons
 from guides import GUIDES
+from lab_text import LAB_TEXT
 from parts_text import PARTS_TEXT
 from counts_text import COUNTS_TEXT
-from routes import COMPARE, GUIDE, HOME, PARTS, PDF, VIEW
+from routes import COMPARE, GUIDE, HOME, LAB, PARTS, PDF, VIEW
 from view import VIEW_TEXT
 from pdf_text import PDF_TEXT
 from translations import PAGES
@@ -61,6 +62,8 @@ def public_links(lang, routes, text):
         (PDF, "#search", "pdf_search"),
         (GUIDE, "#inspect", "share_check"),
     )
+    if routes is not LAB:
+        links += ((LAB, "", "lab_link"),)
     return "".join(f'<option value="{BASE}{path[lang]}{fragment}">{escape(text[key])}</option>'
                    for path, fragment, key in links)
 
@@ -70,10 +73,14 @@ def render(lang, routes, template, schema_type, alternates, assets):
     text = {**VIEW_TEXT[lang], **PAGES[lang], **CHECK[lang]}
     for key in ("pdf_link", "card_alt"):
         text[key] = PDF_TEXT[lang][key]
-    if routes in (VIEW, PDF, COMPARE, PARTS):
+    for key in ("lab_link", "lab_volunteer"):
+        text[key] = LAB_TEXT[lang][key]
+    if routes in (VIEW, PDF, COMPARE, PARTS, LAB):
         text.update(VIEW_TEXT[lang])
         shell = Path("site/view-shell.html").read_text(encoding="utf-8")
         template = shell.replace("{content}", template)
+    if routes is LAB:
+        text.update(LAB_TEXT[lang])
     if routes is PARTS:
         text.update(PARTS_TEXT[lang])
         text["trydemo"] = text["variants_label"]
@@ -99,7 +106,7 @@ def render(lang, routes, template, schema_type, alternates, assets):
         href = prefix + (pages[lang] or "./") + ("#inspect" if pages is GUIDE else "")
         current = ' aria-current="page"' if pages is routes else ""
         tabs.append(f'<a href="{href}"{current}>{escape(text[label])}</a>')
-    card = "viewer-card.png" if routes in (VIEW, PDF) else "social.png"
+    card = "viewer-card.png" if routes in (VIEW, PDF, LAB) else "social.png"
     if routes is PARTS:
         card = "parts-card.png"
     if routes is COMPARE:
@@ -109,7 +116,10 @@ def render(lang, routes, template, schema_type, alternates, assets):
         "url": canonical, "description": text["description"],
         "inLanguage": lang, "image": BASE + card,
     }
-    if is_app:
+    if routes is LAB:
+        meta.update(name=text["heading"], learningResourceType="Exercise",
+                    isAccessibleForFree=True, about="sPlan", timeRequired="PT3M")
+    elif is_app:
         meta.update({
             "name": "splan2dxf" if routes is HOME else "splan2dxf · SPL7 / SPL8 Viewer", "applicationCategory": "DesignApplication",
             "operatingSystem": "Web, Windows x64" if routes is HOME else "Web",
@@ -136,7 +146,8 @@ def render(lang, routes, template, schema_type, alternates, assets):
         lang=lang, base=BASE, card=card, canonical=canonical, repo=REPO, zip=ZIP, path=prefix,
         parts_path=prefix + PARTS[lang], compare_path=prefix + COMPARE[lang], destinations=public_links(lang, routes, text),
         home=prefix + (HOME[lang] or "./"), guide_path=GUIDE[lang].removeprefix(HOME[lang]) if routes is HOME else prefix + GUIDE[lang],
-        view_path=prefix + VIEW[lang], pdf_path=prefix + PDF[lang],
+        skip_target="steps" if routes is LAB else "convert",
+        lab_path=prefix + LAB[lang], view_path=prefix + VIEW[lang], pdf_path=prefix + PDF[lang],
         vendor_viewer="https://www.electronic-software-shop.com/" + ("support/kostenlose-datei-viewer/" if lang == "de" else "lng/en/support/free-viewer-software/"),
         de_windows=(' <a href="' + REPO + '/blob/main/docs/QUICKSTART.de.md">Windows-Anleitung ↗</a>' if lang == "de" else ""),
         tabs="".join(tabs), version=Path("VERSION").read_text().strip(),
@@ -154,7 +165,7 @@ def render(lang, routes, template, schema_type, alternates, assets):
     params["header"] = Path("site/header.html").read_text(encoding="utf-8").format(**params)
     if is_app:
         params.update(
-            handout=('<a href="' + prefix + 'splan2dxf-ru.png" download>Практикум с QR-кодом ↓</a>' if lang == "ru" else ""),
+            handout=('<a href="' + prefix + 'splan2dxf-ru.png" download>Практикум с QR-кодом ↓</a>' if lang == "ru" and routes is not LAB else ""),
             messages=escape(json.dumps(text["status"], ensure_ascii=False)),
             faq_items="\n".join(
                 f"<details><summary>{escape(q)}</summary><p>{escape(a)}</p></details>"
@@ -193,6 +204,11 @@ def build():
                 "examples/indicator.spl8", "examples/indicator.dxf", "examples/indicator.pdf", "examples/indicator.svg",
                 "examples/demo.svg", "docs/splan2dxf-ru.png", "docs/splan2dxf-ru.svg", "docs/NOTICES.txt", "LICENSE"):
         shutil.copyfile(src, OUT / Path(src).name)
+    for lang, route in LAB.items():
+        code = Path(f"site/lab-{lang}.svg")
+        if f"<title>{BASE}{route}</title>" not in code.read_text(encoding="utf-8"):
+            raise ValueError(f"Update {code} using site/lab_qr.py")
+        shutil.copyfile(code, OUT / code.name)
     css = "\n".join(Path("site/" + name + ".css").read_text(encoding="utf-8") for name in ("site", "folder", "compare", "counts", "public"))
     (OUT / "site.css").write_text(css, encoding="utf-8", newline="\n")
     compile_engine(OUT)
@@ -211,6 +227,7 @@ def build():
         (PDF, "pdf.html", "WebApplication"),
         (PARTS, "parts.html", "WebApplication"),
         (COMPARE, "review.html", "WebApplication"),
+        (LAB, "lab.html", "LearningResource"),
         (GUIDE, "guide.html", "TechArticle"),
     ):
         template = (Path("site") / name).read_text(encoding="utf-8")

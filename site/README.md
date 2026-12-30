@@ -51,6 +51,14 @@ Use translations.py for the converter and guides.py for the export guides. Detai
 
 Тексты конвертера хранятся в translations.py, руководств в guides.py, диагностики в [locale.go](../internal/converter/locale.go). На немецкой странице технические сообщения выводятся по-английски. В публикацию попадают только файлы из списка в build.py. После публикации основной ветки IndexNow получает адреса только новых и изменённых страниц.
 
+## Classroom lab / Практикум
+
+[English](https://aleksandrgapeev824.github.io/splan2dxf/splan-lab/) · [Русский](https://aleksandrgapeev824.github.io/splan2dxf/ru/praktikum-splan/) · [Deutsch](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-uebung/)
+
+The lab uses the public A4 drawing. Run `python verification/lab.py` after building the site. If a lab URL changes, regenerate the three QR codes with `python site/lab_qr.py` using `qrcode==8.3.1`. Scan each SVG before publishing. Regular builds use the checked-in codes and need no QR service or library.
+
+Практикум открывает учебный лист А4. После сборки выполните `python verification/lab.py`. При смене адреса запустите `python site/lab_qr.py` с пакетом `qrcode==8.3.1` и считайте каждый код перед публикацией. Для обычной сборки достаточно готовых SVG.
+
 ## Google Search Console
 
 The [URL-prefix property](https://search.google.com/search-console/welcome) for this site is https://aleksandrgapeev824.github.io/splan2dxf/ including the trailing slash. Choose the [HTML tag](https://support.google.com/webmasters/answer/9008080) for your own property. In [Actions variables](https://github.com/aleksandrgapeev824/splan2dxf/settings/variables/actions), set GOOGLE_SITE_VERIFICATION to just its public content value. Run the [Pages workflow](https://github.com/aleksandrgapeev824/splan2dxf/actions/workflows/pages.yml) on main and check the project homepage before clicking Verify. Keep the variable set. Submit the [sitemap](https://aleksandrgapeev824.github.io/splan2dxf/sitemap.xml) in Search Console. IndexNow runs separately.

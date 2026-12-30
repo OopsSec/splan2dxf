@@ -16,7 +16,9 @@
 
 **[Откройте перечень элементов](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-excel/#sheets)** и нажмите R1 на втором листе. На схеме подсветится обозначение резистора 470 Ом. Выберите листы в нужном порядке для выгрузки в Excel, CSV, DXF или [PDF](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-pdf/).
 
-[Сравнить схемы](https://aleksandrgapeev824.github.io/splan2dxf/ru/sravnit-shemy-splan/) · [Проверить DXF](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/#inspect) · [Для занятия](docs/SHARE.md#русский) · [Ограничения](docs/LIMITS.md#русский)
+[Сравнить схемы](https://aleksandrgapeev824.github.io/splan2dxf/ru/sravnit-shemy-splan/) · [Проверить DXF](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/#inspect) · [Практикум на 3 минуты](https://aleksandrgapeev824.github.io/splan2dxf/ru/praktikum-splan/) · [Ограничения](docs/LIMITS.md#русский)
+
+**Помогите с проверкой на телефоне.** [Напишите в одной строке](https://github.com/aleksandrgapeev824/splan2dxf/issues/17), сдвинулась ли схема при замере и нашёлся ли текст в PDF. Свои чертежи не нужны.
 
 <details>
 <summary><strong>Сборка, тесты и участие в разработке</strong></summary>

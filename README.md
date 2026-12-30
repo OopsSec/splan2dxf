@@ -16,7 +16,9 @@
 
 **[Open the parts list](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-excel/#sheets)** and click R1 on sheet 2. The viewer highlights the reference above the 470 Ω resistor. Choose sheets in export order for Excel, CSV, DXF or [PDF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-pdf/).
 
-[Compare drawings](https://aleksandrgapeev824.github.io/splan2dxf/compare-splan/) · [Check a DXF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#inspect) · [Teaching materials](docs/SHARE.md#english) · [Limits](docs/LIMITS.md#english)
+[Compare drawings](https://aleksandrgapeev824.github.io/splan2dxf/compare-splan/) · [Check a DXF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#inspect) · [Try the 3-minute lab](https://aleksandrgapeev824.github.io/splan2dxf/splan-lab/) · [Limits](docs/LIMITS.md#english)
+
+**Try it on a phone.** [Tell us whether the ruler stays put and the PDF is searchable](https://github.com/aleksandrgapeev824/splan2dxf/issues/17). A one-line report helps. No code or personal drawings needed.
 
 <details>
 <summary><strong>Build, test and contribute</strong></summary>

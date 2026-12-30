@@ -12,7 +12,8 @@ const partsCard = read("parts-card.png");
 assert.deepEqual([partsCard.readUInt32BE(16), partsCard.readUInt32BE(20)], [1200, 630]);
 const sitemap = read("sitemap.xml").toString();
 const entries = sitemap.match(/<url>[\s\S]*?<\/url>/g) ?? [];
-assert.equal(entries.length, 18);
+assert.equal(entries.length, 21);
+const labs = {en:"splan-lab/", ru:"ru/praktikum-splan/", de:"de/splan-uebung/"};
 const parts = {en:"splan-to-excel/", ru:"ru/splan-v-excel/", de:"de/splan-stueckliste/"};
 const reviews = {en:"compare-splan/", ru:"ru/sravnit-shemy-splan/", de:"de/splan-vergleichen/"};
 const views = {en:"spl8-viewer/",ru:"ru/otkryt-spl8/",de:"de/spl8-oeffnen/"};
@@ -24,6 +25,11 @@ const engine = createHash("sha256").update(read("worker.js")).update(read("wasm_
 for (const [lang, path] of Object.entries(routes)) {
   const page = read(path + "index.html").toString();
   const url = base + path;
+  const lab = read(labs[lang] + "index.html").toString();
+  const lesson = JSON.parse(lab.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  assert.equal(lesson["@type"], "LearningResource");
+  assert.equal(lesson.url, base + labs[lang]);
+  assert.ok(page.includes(labs[lang] + '"') && lab.includes('id="lab-report"'));
   const view = read(views[lang] + "index.html").toString();
   const viewURL = base + views[lang];
   assert.ok(view.includes('rel="canonical" href="' + viewURL + '"'));
@@ -58,7 +64,7 @@ for (const [lang, path] of Object.entries(routes)) {
   assert.ok(review.includes('id="compare-demo"') && review.includes('data-viewer="auto"'));
   assert.ok(page.includes(reviews[lang] + '"') && view.includes(reviews[lang] + '"'));
   assert.ok(print.includes('id="search"'));
-  for (const html of [view, page, print, table, review]) {
+  for (const html of [view, page, print, table, review, lab]) {
     assert.match(html, /id="expand"[^>]*aria-pressed="false"/);
     assert.match(html, /id="view" data-previous="[^"]+"/);
     for (const id of ["file","view","drawing","find-label","sheet","drawing-image","paper","save-cad","save-svg","librecad",
@@ -76,7 +82,7 @@ for (const [lang, path] of Object.entries(routes)) {
   assert.ok(page.includes('data-engine="' + engine + '"'));
   assert.ok(page.includes('id="previous" hidden'));
   const guide = read(guides[lang] + "index.html").toString();
-  for (const html of [page, view, print, table, review, guide]) {
+  for (const html of [page, view, print, table, review, guide, lab]) {
     for (const id of ["public-links", "share", "share-open", "share-target", "share-url", "share-status"]) {
       assert.equal(html.split('id="' + id + '"').length, 2);
     }

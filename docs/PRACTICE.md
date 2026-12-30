@@ -4,6 +4,8 @@
 
 ## Русский
 
+[**Открыть практикум на телефоне**](https://aleksandrgapeev824.github.io/splan2dxf/ru/praktikum-splan/) · [GitHub #17](https://github.com/aleksandrgapeev824/splan2dxf/issues/17)
+
 Две задачи на 2–3 минуты. Нужны только открытые примеры проекта.
 
 1. **Проверьте масштаб.** На [листе А4](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/#a4) нажмите «Линейка» и укажите центры зажимов XT1 и XT2. Должно получиться **102 мм**. Скачайте [indicator.dxf](https://aleksandrgapeev824.github.io/splan2dxf/indicator.dxf) и [проверьте состав DXF](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/#indicator). В оригинале **162 объекта модели, 66 надписей и 11 групп**. Если есть САПР, сохраните копию в текстовом DXF и нажмите «Сравнить с копией». Даже при совпадении чисел сверьте геометрию и текст отдельно.
@@ -17,6 +19,8 @@
 
 ## English
 
+[**Open the mobile exercise**](https://aleksandrgapeev824.github.io/splan2dxf/splan-lab/) · [GitHub #17](https://github.com/aleksandrgapeev824/splan2dxf/issues/17)
+
 Two tasks in 2–3 minutes using only the project's public examples.
 
 1. **Check the scale.** Open the [A4 sheet](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#a4), choose **Measure** and click the centres of terminals XT1 and XT2. Expect **102 mm**. Download [indicator.dxf](https://aleksandrgapeev824.github.io/splan2dxf/indicator.dxf) and [check the DXF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#indicator). The original has **162 model entities, 66 labels and 11 groups**. If you have CAD software, save a copy as ASCII DXF and choose **Compare with a copy**. Check geometry and text separately even if the counts match.
@@ -29,6 +33,8 @@ Two tasks in 2–3 minutes using only the project's public examples.
 [Report your result](https://github.com/aleksandrgapeev824/splan2dxf/issues/new?template=compatibility.yml). Include the CAD program, version and observations. Reports are public. Omit private drawings.
 
 ## Deutsch
+
+[**Übung auf dem Smartphone öffnen**](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-uebung/) · [GitHub #17](https://github.com/aleksandrgapeev824/splan2dxf/issues/17)
 
 Zwei Aufgaben in 2–3 Minuten mit den frei verfügbaren Beispielen des Projekts.
 

@@ -59,6 +59,7 @@ jobs:
           python -m pip install --only-binary=:all: -r verification/requirements-pdf.txt
           python -m playwright install --with-deps --only-shell chromium
           python verification/viewer.py
+          python verification/lab.py
           python verification/listing.py --runs 1
           python verification/xlsx.py --downloads build/pages
           python verification/dxf_ui.py

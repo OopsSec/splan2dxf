@@ -4,6 +4,12 @@
 
 ## Русский
 
+> Какое расстояние между XT1 и XT2? Откройте схему на телефоне, измерьте его и найдите в PDF красный светодиод. Если лист сдвинулся или не удалось сохранить PDF, напишите, на каком шаге.
+>
+> https://aleksandrgapeev824.github.io/splan2dxf/ru/praktikum-splan/
+
+[QR · SVG](https://aleksandrgapeev824.github.io/splan2dxf/lab-ru.svg) · [Рассказать о проверке](https://github.com/aleksandrgapeev824/splan2dxf/issues/17)
+
 > В схеме sPlan три листа, и на каждом свой R1. Какой номинал у второго? Откройте перечень и нажмите R1 на листе 2. Проверьте ответ на схеме и сохраните таблицу в Excel.
 >
 > https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-excel/#sheets
@@ -30,6 +36,12 @@ splan2dxf открывает `.spl8` и `.spl7` (бета) на вашем ус�
 
 ## English
 
+> How far apart are XT1 and XT2? Measure the gap on your phone, then find the red LED in the saved PDF. If the page shifts or you cannot save a PDF, tell us which step stopped you.
+>
+> https://aleksandrgapeev824.github.io/splan2dxf/splan-lab/
+
+[QR · SVG](https://aleksandrgapeev824.github.io/splan2dxf/lab-en.svg) · [Report your result](https://github.com/aleksandrgapeev824/splan2dxf/issues/17)
+
 > Three sheets, three different values for R1. Which one is on sheet 2? Open the sPlan parts list, click R1 on that sheet and check the drawing. You can save the list as an Excel file.
 >
 > https://aleksandrgapeev824.github.io/splan2dxf/splan-to-excel/#sheets
@@ -53,6 +65,12 @@ splan2dxf opens `.spl8` and `.spl7` (beta) on your device and exports editable D
 [Viewer](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/) · [Convert to DXF](https://aleksandrgapeev824.github.io/splan2dxf/) · [Parts list in Excel](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-excel/#sheets) · [Select sheets for CSV and DXF](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#sheets) · [Check DXF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#inspect) · [Quick lab](PRACTICE.md#english)
 
 ## Deutsch
+
+> Wie weit liegen XT1 und XT2 auseinander? Messen Sie den Abstand auf dem Smartphone und suchen Sie die rote LED im PDF. Schreiben Sie uns, falls sich der Plan verschiebt oder das Speichern nicht klappt.
+>
+> https://aleksandrgapeev824.github.io/splan2dxf/de/splan-uebung/
+
+[QR · SVG](https://aleksandrgapeev824.github.io/splan2dxf/lab-de.svg) · [Ergebnis melden](https://github.com/aleksandrgapeev824/splan2dxf/issues/17)
 
 > Drei Blätter, drei verschiedene Werte für R1. Welchen Wert hat R1 auf Blatt 2? Öffnen Sie die sPlan-Stückliste, klicken Sie auf R1 von Blatt 2 und prüfen Sie den Wert im Schaltplan. Sie können die Liste als Excel-Datei speichern.
 >

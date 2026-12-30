@@ -14,7 +14,7 @@
 
 Sie möchten eine Zeichnung nur ansehen? [SPL7 oder SPL8 im Browser öffnen](https://aleksandrgapeev824.github.io/splan2dxf/de/spl8-oeffnen/). Für den [DXF-Export im Browser](https://aleksandrgapeev824.github.io/splan2dxf/de/) brauchen Sie ebenfalls keine Installation. Die Zeichnung bleibt auf Ihrem Gerät.
 
-[Unterrichtsmaterial](SHARE.md#deutsch) · [Text im PDF suchen](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-als-pdf/#search)
+[3-Minuten-Übung](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-uebung/) · [Text im PDF suchen](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-als-pdf/#search)
 
 ## Windows-Version herunterladen und prüfen
 
