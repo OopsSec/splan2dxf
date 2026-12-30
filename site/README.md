@@ -14,6 +14,7 @@ From the project root, use Go 1.27.5, Python 3.12 and Node 24. No package instal
 
 ~~~sh
 python3 site/build.py
+python3 verification/pages.py
 node site/smoke.mjs
 node site/ui-test.mjs
 python3 -m http.server 8000 --bind 127.0.0.1 --directory build/pages
@@ -50,6 +51,12 @@ Use translations.py for the converter and guides.py for the export guides. Detai
 Откройте /ru/otkryt-spl8/ и запустите пример. Найдите 330, увеличьте масштаб, верните весь лист и скачайте SVG. Подсветка не должна попадать в файл. Тексты просмотрщика хранятся в view.py. В /ru/splan-v-excel/#sheets нажмите R1 на втором листе, проверьте номинал 470 Ом и вернитесь к строке через «Перечень». Для печати всех листов введите *. Поиск и линейка не должны попадать в PDF.
 
 Тексты конвертера хранятся в translations.py, руководств в guides.py, диагностики в [locale.go](../internal/converter/locale.go). На немецкой странице технические сообщения выводятся по-английски. В публикацию попадают только файлы из списка в build.py. После публикации основной ветки IndexNow получает адреса только новых и изменённых страниц.
+
+## Project links / Адреса проекта
+
+Set the site owner in [routes.py](routes.py). Before deployment, [pages.py](../verification/pages.py) independently checks the owner, published paths, sample links in the guides and the ZIP URL pinned by Scoop. If the project moves, update the expected owner in that check and scan the printed QR codes again.
+
+Владелец сайта задан в [routes.py](routes.py). Перед публикацией [pages.py](../verification/pages.py) отдельно проверяет владельца, адреса страниц, ссылки на примеры в инструкциях и адрес архива для Scoop. При переезде обновите ожидаемое имя в проверке и заново считайте QR-коды с раздаточных материалов.
 
 ## Classroom lab / Практикум
 

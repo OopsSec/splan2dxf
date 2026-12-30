@@ -12,6 +12,7 @@ Extract `SPlan8ToDXF_Win64.zip` and drop a `.spl8` or `.spl7` drawing onto `SPla
 
 | What happened? | What to check |
 | --- | --- |
+| An old bookmark or QR code no longer works | Save the [current viewer](https://oopssec.github.io/splan2dxf/spl8-viewer/) and reprint the [worksheet with its new QR code](https://oopssec.github.io/splan2dxf/splan-lab/#worksheet). ZIPs through 1.13.0 contain earlier links. Use the [current guide](docs/START_HERE.txt) or [update your Scoop source](docs/SCOOP.md#existing-bucket). |
 | No DXF appeared | Check the folder containing the drawing. Repeated exports add `(2)`, `(3)` and so on. Multiple sheets get `_001`, `_002` and so on. With `--zip`, look for a ZIP instead. |
 | Garbled sPlan 7 text | Change the encoding above the drawing to 1251 for Cyrillic or 1252 for Western text. Check [known limits](docs/SPLAN7.md#english). |
 | The file was rejected | Try `.spl7` directly (beta). For `.spl` and unsupported layouts save a copy in sPlan 8. Renaming the extension does not convert the file. For a failed `.spl8`, keep the error message and sheet number. |
@@ -42,6 +43,7 @@ To find the converter version, right-click `SPlan8ToDXF.exe` and open **Properti
 
 | Что случилось? | Что проверить |
 | --- | --- |
+| Не открывается закладка или QR-код | Сохраните [новый адрес просмотрщика](https://oopssec.github.io/splan2dxf/ru/otkryt-spl8/) и распечатайте [задание с новым QR-кодом](https://oopssec.github.io/splan2dxf/ru/praktikum-splan/#worksheet). В ZIP до версии 1.13.0 включительно остались прежние ссылки. Откройте [актуальную инструкцию](docs/START_HERE.txt). Если ставили через Scoop, [проверьте источник обновлений](docs/SCOOP.md#обновление-источника). |
 | Не видно DXF | Загляните в папку с исходником. При повторной конвертации к имени добавляется `(2)`, `(3)` и так далее. У отдельных листов есть номера `_001`, `_002`. Если использовали `--zip`, ищите архив ZIP. |
 | Искажены буквы в sPlan 7 | Выберите над схемой 1251 для кириллицы или 1252 для западноевропейского текста. См. [ограничения](docs/SPLAN7.md#русский). |
 | Программа отклонила файл | Откройте `.spl7` напрямую (бета). Для `.spl` и неподдерживаемых вариантов сохраните копию в sPlan 8. Смена расширения не меняет формат. Если возникла ошибка с `.spl8`, запишите её текст и номер листа. |
