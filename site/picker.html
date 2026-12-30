@@ -166,6 +166,7 @@
       <span id="print-note" role="status" data-mixed="{print_mixed}" data-images="{print_images}"></span>
       <span id="print-error" role="status" data-margin="{margin_invalid}" data-invalid="{print_invalid}" data-missing="{print_missing}"></span>
       <section id="parts-panel" hidden aria-label="{table_title}">
+        <p id="drawing-error" role="status" tabindex="-1" hidden></p>
         <div id="count-message" role="status" data-wait="{table_wait}" data-print="{table_print}"></div>
         <button id="count-retry" type="button" hidden>{table_retry}</button>
         <div id="count-view" hidden>
@@ -201,6 +202,11 @@
       </section>
       <details id="review" hidden><summary>{review}</summary><ul id="review-list"></ul></details>
       <p class="small">{approx}</p>
+    </dialog>
+
+    <dialog id="drawing-progress" aria-labelledby="drawing-phase">
+      <span id="drawing-phase" role="status"></span>
+      <button type="button" id="drawing-cancel" autofocus></button>
     </dialog>
 
     <dialog id="sheet-selector" aria-labelledby="sheet-selector-title" aria-describedby="pick-help">

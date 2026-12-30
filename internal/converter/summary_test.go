@@ -90,7 +90,9 @@ func TestComponentTablesSplitLongReferences(t *testing.T) {
 	}
 	var view partsView
 	_, _, err := componentTables([]Sheet{{Items: items}}, []int{0}, "de", &view)
-	if err != nil || !reflect.DeepEqual(view.targets, []listingTarget{{[]int{1, 2}, 0}, {[]int{3}, 0}}) {
+	// The two long labels would span many text nodes. They still occupy
+	// their slots in the group, with no direct links to the drawing.
+	if err != nil || !reflect.DeepEqual(view.targets, []listingTarget{{[]int{0, 0}, 0}, {[]int{3}, 0}}) {
 		t.Fatalf("split misaligned source fields: %+v, %v", view.targets, err)
 	}
 	data, n, err := partsXLSX([]Sheet{{Items: items}}, []int{0}, "de")
@@ -101,6 +103,34 @@ func TestComponentTablesSplitLongReferences(t *testing.T) {
 	if len(counts) != 3 || counts[1][4] != first+", "+second || counts[1][3] != "2" ||
 		counts[2][4] != last || counts[2][3] != "1" {
 		t.Fatal("split changed or lost a reference")
+	}
+}
+
+func TestPartsViewBeforePreview(t *testing.T) {
+	for _, tc := range []struct {
+		ref string
+		pos int
+	}{
+		{strings.Repeat("R", 125), 33},
+		{strings.Repeat("R", 126), 0},
+		{strings.Repeat("^", 63), 0},
+		{"R1\rR2", 0},
+		{"R1\x00", 0},
+		{"R1\x1b", 0},
+		{"R1\uffff", 0},
+		{"R1\tR2", 33},
+		{"\t ", 0},
+	} {
+		part := workbookPart(tc.ref, "47 Ω")
+		part.Kids[0].Pos = 33
+		var view partsView
+		rows, counts, err := componentTables([]Sheet{{Items: []*Item{part}}}, []int{0}, "en", &view)
+		if err != nil || !reflect.DeepEqual(view.targets, []listingTarget{{[]int{tc.pos}, 0}}) {
+			t.Fatalf("reference %q, targets=%+v, err=%v", tc.ref, view.targets, err)
+		}
+		if rows[1][2] != tc.ref || counts[1][4] != tc.ref {
+			t.Fatalf("listing changed reference %q", tc.ref)
+		}
 	}
 }
 

@@ -91,6 +91,10 @@ func webSheetName(name string) string {
 	return strings.TrimSpace(label.String())
 }
 
+func webSheetInfo(sheet Sheet) map[string]any {
+	return map[string]any{"name": webSheetName(sheet.Name), "width": sheet.W, "height": sheet.H}
+}
+
 // A requested subset always uses the original sheet numbers. Do not
 // silently fall back to the full drawing on a bad selection.
 func webIndices(request js.Value, count int) ([]int, error) {
@@ -129,12 +133,24 @@ func webConvert(l language, data []byte, libreCAD bool, encoding string, request
 		return nil, err
 	}
 	if partsLang != "" {
+		reply := make(map[string]any)
 		var table []byte
 		var rows int
 		var preview bytes.Buffer
 		var targets []byte
 		switch format {
 		case "listing":
+			// The Excel page opens the full list before a drawing exists.
+			// Keep sheet selection available even for an empty or oversized list.
+			if request.IsUndefined() {
+				info := make([]any, len(sheets))
+				for i, sheet := range sheets {
+					info[i] = webSheetInfo(sheet)
+				}
+				reply["sheetInfo"] = info
+				reply["sheets"] = len(sheets)
+				reply["encoding"] = sheets[0].LegacyEncoding
+			}
 			// The preview and download must refer to exactly the same rows.
 			var detail, counts [][]string
 			var view partsView
@@ -165,15 +181,18 @@ func webConvert(l language, data []byte, libreCAD bool, encoding string, request
 		}
 		switch {
 		case errors.Is(err, errPartsXLSXCell):
-			return map[string]any{"cellLimit": true}, nil
+			reply["cellLimit"] = true
+			return reply, nil
 		case errors.Is(err, errPartsXLSXLimit), errors.Is(err, errPartsCSVLimit):
-			return map[string]any{"partsLimit": true}, nil
+			reply["partsLimit"] = true
+			return reply, nil
 		case err != nil:
 			return map[string]any{"failed": true}, nil
 		}
 		result := js.Global().Get("Uint8Array").New(len(table))
 		js.CopyBytesToJS(result, table)
-		reply := map[string]any{"data": result, "ext": format, "rows": rows, "sheets": len(indices)}
+		reply["data"], reply["ext"] = result, format
+		reply["rows"], reply["sheets"] = rows, len(indices)
 		if preview.Len() != 0 {
 			reply["counts"] = preview.String()
 			reply["targets"] = string(targets)
@@ -221,7 +240,8 @@ func webConvert(l language, data []byte, libreCAD bool, encoding string, request
 		if request.IsUndefined() {
 			svg, skipped := d.previewWithImages(left, &imageBudget)
 			left -= len(svg)
-			page := map[string]any{"name": webSheetName(sheet.Name), "width": sheet.W, "height": sheet.H, "images": d.nimages, "skipped": skipped, "svg": svg}
+			page := webSheetInfo(sheet)
+			page["images"], page["skipped"], page["svg"] = d.nimages, skipped, svg
 			if svg != "" && d.previewLabels != nil && len(d.previewLabels.refs) != 0 {
 				// Each sheet maps source field positions to SVG text nodes.
 				refs, err := json.Marshal(d.previewLabels.refs)

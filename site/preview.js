@@ -103,6 +103,11 @@
     clearImage();
     const i = select.selectedIndex;
     const page = pages[i];
+    // The Excel page starts with sheet metadata, without an SVG or a DXF.
+    if (page.svg === undefined && window.splanParts?.active()) {
+      window.splanPrintSheet(pages, i);
+      return;
+    }
     byId("dimensions").textContent = page.width + " × " + page.height + " " + byId("length").dataset.unit;
     pane.classList.toggle("wide", page.width >= page.height);
     const available = Boolean(page.svg);
@@ -312,14 +317,28 @@
     });
   };
   open.onclick = () => { dialog.showModal(); show(); };
-  window.splanPreview = ({previews, warnings = [], sourceName, encoding, libreCAD, recoded}, name, href, reopen) => {
+  function installDrawing(output, name, href) {
+    pages = primary.pages = output.previews;
+    const cad = byId("save-cad");
+    cad.href = href;
+    cad.download = name;
+    cad.textContent = pages.length > 1 ? cad.dataset.all + " ↓" : JSON.parse(byId("convert").dataset.messages).download + " " + name.slice(-3).toUpperCase() + " ↓";
+    const warnings = output.warnings || [];
+    byId("review").hidden = !warnings.length;
+    byId("review-list").replaceChildren(...warnings.map(message => {
+      const row = document.createElement("li");
+      row.textContent = message;
+      return row;
+    }));
+  }
+  window.splanPreview = (output, name, href, reopen, publish) => {
+    const {previews, sheetInfo, sourceName, encoding, libreCAD, recoded} = output;
     window.splanCompare?.close();
     if (dialog.open) dialog.close();
     open.hidden = true;
     clearSearch();
     clearImage();
-    pages = previews;
-    window.splanParts?.start(recoded);
+    pages = sheetInfo || previews;
     // A code page change decodes the same project. A different file,
     // even with an identical name, must start with a fresh selection.
     const sheet = recoded ? select.selectedIndex : 0;
@@ -328,10 +347,23 @@
     index = [];
     if (!pages?.length || !dialog.showModal) return;
     const cad = byId("save-cad");
-    cad.href = href;
-    cad.download = name;
-    cad.textContent = pages.length > 1 ? cad.dataset.all + " ↓" : JSON.parse(byId("convert").dataset.messages).download + " " + name.slice(-3).toUpperCase() + " ↓";
-    filename = name.slice(0, -4);
+    filename = cad.dataset.base = sourceName.slice(0, -5) || "sPlan";
+    byId("review").open = false;
+    if (sheetInfo) {
+      cad.removeAttribute("href");
+      cad.removeAttribute("download");
+      cad.textContent = "";
+      byId("review").hidden = true;
+      byId("review-list").replaceChildren();
+      window.splanParts.start(recoded, output, result => {
+        const link = publish(result);
+        installDrawing(result, link.download, link.href);
+        return pages;
+      });
+    } else {
+      installDrawing(output, name, href);
+      window.splanParts?.start(recoded);
+    }
     const caption = byId("drawing-file");
     caption.title = caption.textContent = sourceName || filename + ".spl8";
     select.replaceChildren();
@@ -343,14 +375,6 @@
     });
     select.selectedIndex = sheet >= 0 && sheet < pages.length ? sheet : 0;
     select.parentElement.hidden = pages.length === 1 && !pages[0].name;
-    const review = byId("review");
-    review.open = false;
-    review.hidden = !warnings.length;
-    byId("review-list").replaceChildren(...warnings.map(message => {
-      const row = document.createElement("li");
-      row.textContent = message;
-      return row;
-    }));
     open.hidden = false;
     if (reopen || document.body.dataset.viewer === "auto") open.click();
   };

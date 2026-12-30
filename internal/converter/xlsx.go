@@ -50,6 +50,20 @@ func workbookUnits(s string) int {
 	return n
 }
 
+// Before a preview exists, omit links to split labels and to characters
+// that DXF rejects or SVG replaces. The actual preview verifies the target.
+func canLocateReference(ref string) bool {
+	if len(ref) > textTagBytes {
+		return false
+	}
+	for _, r := range ref {
+		if (r < 32 && r != '\t') || r == 0xfffe || r == 0xffff {
+			return false
+		}
+	}
+	return len(textSpans(ref)) == 1
+}
+
 // The viewer and workbook share the same traversal, duplicate detection
 // and grouping. Both tables include a header, or both are nil when empty.
 // Only the viewer requests source positions and secondary review reasons.
@@ -83,6 +97,9 @@ func componentTables(sheets []Sheet, indices []int, lang string, view *partsView
 		}
 		review := ""
 		if view != nil {
+			if tagPos > 0 && !canLocateReference(row[2]) {
+				tagPos = 0
+			}
 			view.tags = append(view.tags, sourceTag{pos: tagPos})
 		}
 		if !hiddenRef {

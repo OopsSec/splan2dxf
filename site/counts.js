@@ -29,7 +29,13 @@
   const next = byId("count-next");
   const copy = JSON.parse(byId("convert").dataset.messages);
   const active = () => dialog.classList.contains("listing");
+  const progress = byId("drawing-progress");
+  const phase = byId("drawing-phase");
+  const cancel = byId("drawing-cancel");
+  const drawingError = byId("drawing-error");
+  const sheet = byId("sheet");
   const perPage = 40;
+  let firstList, attach, drawingJob;
   let returnTo;
   const references = new WeakMap();
   let lastSelection, draft, controller, timer, filterTimer, book, pages, rows = [], matches = [], offset = 0;
@@ -92,7 +98,48 @@
     toggle.textContent = on ? toggle.dataset.back : toggle.dataset.open;
     dialog.scrollTop = 0;
   }
-  toggle.onclick = () => {
+  cancel.textContent = copy.cancel;
+  cancel.onclick = () => drawingJob?.abort();
+  progress.oncancel = event => { event.preventDefault(); cancel.click(); };
+  // Keep the table usable after a cancelled or failed DXF conversion. Only
+  // the current file can attach a new download and replace its sheet metadata.
+  async function buildDrawing() {
+    if (drawingJob || !dialog.open) return false;
+    const job = drawingJob = new AbortController();
+    drawingError.hidden = true;
+    phase.textContent = copy.loading;
+    progress.showModal();
+    try {
+      const result = await window.splanSubset(undefined, undefined, phase, job);
+      if (drawingJob !== job || !dialog.open) return false;
+      // A timeout also aborts the worker, but must show its error.
+      if (result.error) throw new Error(result.error);
+      if (job.signal.aborted || result.cancelled) return false;
+      if (result.previews?.length !== pages.length) throw new Error(copy.failed);
+      pages = attach(result);
+      attach = null;
+      return true;
+    } catch (err) {
+      if (drawingJob === job && dialog.open) {
+        drawingError.textContent = err.message || copy.failed;
+        drawingError.hidden = false;
+      }
+      return false;
+    } finally {
+      if (drawingJob === job) {
+        drawingJob = null;
+        progress.close();
+        if (!drawingError.hidden) drawingError.focus();
+      }
+    }
+  }
+  toggle.onclick = async () => {
+    if (attach) {
+      if (!await buildDrawing()) return;
+      setMode(false);
+      sheet.dispatchEvent(new Event("change", {bubbles:true}));
+      return;
+    }
     setMode(!active());
     range.dispatchEvent(new Event("input", {bubbles:true}));
   };
@@ -104,11 +151,13 @@
     const index = references.get(page)[position];
     if (Number.isInteger(index) && index >= 0) return index;
   }
-  function openSheet(index, button, ref, target) {
-    const sheet = byId("sheet");
+  async function openSheet(index, button, ref, position) {
     const row = button.closest("tr");
-    returnTo = {row:row.sectionRowIndex, id:row.dataset.id, column:button.parentElement.cellIndex,
-                part:button.dataset.part, tableTop:scroll.scrollTop, dialogTop:dialog.scrollTop};
+    const origin = {row:row.sectionRowIndex, id:row.dataset.id, column:button.parentElement.cellIndex,
+                    part:button.dataset.part, tableTop:scroll.scrollTop, dialogTop:dialog.scrollTop};
+    if (attach && !await buildDrawing()) return;
+    const target = referenceIndex(pages[index], position);
+    returnTo = origin;
     setMode(false);
     sheet.selectedIndex = index;
     sheet.dispatchEvent(new Event("change", {bubbles:true}));
@@ -149,8 +198,8 @@
       const end = Math.min(names.length, start + groupSize);
       for (let i = start; i < end; i++) {
         const ref = names[i];
-        const target = referenceIndex(pages[index], positions[i]);
-        if (target === undefined || !ref.trim()) {
+        const position = positions[i];
+        if (!position || !ref.trim() || (!attach && referenceIndex(pages[index], position) === undefined)) {
           const label = document.createElement("span");
           label.textContent = ref.trim() ? ref : "—";
           field.append(label);
@@ -162,7 +211,7 @@
         locate.dataset.part = String(i);
         locate.title = body.dataset.locate + " " + ref + suffix;
         locate.setAttribute("aria-label", locate.title + " · " + sheetTitle);
-        locate.onclick = () => openSheet(index, locate, ref, target);
+        locate.onclick = () => openSheet(index, locate, ref, position);
         field.append(locate);
       }
       if (names.length <= groupSize) return;
@@ -268,6 +317,11 @@
   function clear() {
     clearTimeout(timer);
     clearTimeout(filterTimer);
+    drawingJob?.abort();
+    drawingJob = null;
+    if (progress.open) progress.close();
+    drawingError.hidden = true;
+    drawingError.textContent = "";
     controller?.abort();
     controller = book = pages = null;
     rows = matches = [];
@@ -278,10 +332,10 @@
     if (picker.open) picker.close();
     message.textContent = "";
   }
-  async function load(selected) {
+  async function load(selected, ready) {
     const job = controller = new AbortController();
     try {
-      const result = await window.splanSubset(selected, "listing", document.createElement("span"), job);
+      const result = ready || await window.splanSubset(selected, "listing", document.createElement("span"), job);
       if (controller !== job || !dialog.open || !active()) return;
       message.textContent = "";
       if (result.cellLimit) { message.textContent = xlsx.dataset.cell; return; }
@@ -355,7 +409,9 @@
   }
   window.splanParts = {
     active, clear, workbook:() => book,
-    start(recoded) {
+    start(recoded, initial, onDrawing) {
+      firstList = initial;
+      attach = onDrawing;
       returnTo = null;
       lastSelection = null;
       search.value = "";
@@ -365,6 +421,8 @@
     },
     update(sheets, selected, current) {
       clear();
+      const ready = firstList;
+      firstList = null;
       if (selected?.join(",") !== lastSelection) returnTo = null;
       pages = sheets;
       setupChooser(selected, current);
@@ -372,6 +430,11 @@
       xlsx.disabled = true;
       message.textContent = message.dataset.wait;
       retry.onclick = () => range.dispatchEvent(new Event("input", {bubbles:true}));
+      // A code page change can retain a smaller or reordered selection.
+      if (ready && selected.length === sheets.length && selected.every((n, i) => n === i)) {
+        void load(selected, ready);
+        return;
+      }
       timer = setTimeout(() => load(selected), 140);
     },
     printing() {

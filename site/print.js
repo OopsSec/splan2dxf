@@ -80,7 +80,7 @@
           status.textContent = result.error || copy.failed;
           return;
         }
-        const original = document.getElementById("save-cad").download.slice(0, -4);
+        const original = document.getElementById("save-cad").dataset.base;
         const suffix = one ? "_" + String(number).padStart(3, "0") : "_selected";
         const link = document.createElement("a");
         const type = {
