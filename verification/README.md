@@ -78,6 +78,29 @@ Before updating a reference, convert the same inputs into two empty folders with
 python verification/dxf_regression.py --compare old new
 ```
 
+## FreeCAD
+
+On Debian 13 with FreeCAD 1.0.0 installed, run the [optional import check](check_freecad.py) from the repository root in a separate process. It uses the system Python and a temporary profile. It does not run in CI.
+
+На Debian 13 с установленным FreeCAD 1.0.0 запустите проверку из корня репозитория отдельным процессом. Скрипт использует системный Python и временный профиль. В CI эта проверка не входит.
+
+```sh
+/usr/bin/python3 -I verification/check_freecad.py examples
+```
+
+| Example / Пример | Terminal centres / Центры клемм, mm | Distance / Расстояние, mm | Matching labels / Совпавшие надписи |
+| --- | --- | ---: | ---: |
+| [demo.dxf](../examples/demo.dxf) | (14, 20), (14, 54) | 34 | 8/8 |
+| [indicator.dxf](../examples/indicator.dxf) | (36, 153), (36, 255) | 102 | 66/66 |
+
+The C++ importer reads each file twice with text enabled. With the Draft scale multiplier set to 10 instead of 1, all 74 Coin scene font sizes grew tenfold. Base font sizes and terminal centres stayed the same. See [FreeCAD #30043](https://github.com/FreeCAD/FreeCAD/issues/30043). The script reports the ratio so a fix in a later importer can be distinguished from a geometry or text error. The 0.001 mm tolerance applies only to these fixtures.
+
+Импортёр C++ дважды читает каждый файл с включённым текстом. При смене множителя Draft с 1 на 10 размер шрифта в графе сцены Coin вырос в десять раз у всех 74 надписей. Базовые размеры шрифтов и центры клемм не изменились. Скрипт выводит отношение размеров, чтобы отличить исправление в новой версии от ошибки в геометрии или содержимом текста. Порог 0,001 мм выбран для этих примеров.
+
+FreeCAD reported unsupported HATCH, SOLID, VIEWPORT and hidden layers. The test checks string values with duplicates and terminal positions. Text placement, fills, grouping, rendering and paper scale need a separate check.
+
+FreeCAD предупредил об ограничениях для HATCH, SOLID, VIEWPORT и скрытых слоёв. Проверяются строки с учётом повторов и координаты клемм. Расположение надписей, заливки, группы, внешний вид и масштаб печати нужно проверить отдельно.
+
 ## A4 · QElectroTech
 
 With ezdxf installed, pass the directory containing `splan8.py` and `splan_analysis.py` from [QElectroTech, revision 53014f4][qet]. The test reads [indicator.spl8](../examples/indicator.spl8) with QET and checks the matching DXF for geometry, lineweights, labels and groups. The tolerance is 0.00001 mm. The eight nets with terminals are checked in the source schematic only.

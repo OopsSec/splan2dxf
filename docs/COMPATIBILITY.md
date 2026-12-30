@@ -18,6 +18,8 @@
 
 **AutoCAD 2024 Core Console.** Terminal spacing was 34 mm in [demo.dxf](../examples/demo.dxf) and 102 mm in [indicator.dxf](../examples/indicator.dxf). Moving R1 left a 5 mm gap at the wire. The [two reports](AUTOCAD.md#english) cover command-line selection and PDF plots.
 
+**FreeCAD 1.0.0 · Debian 13.** If labels look too large, set the Draft annotation scale multiplier to **1** and import a fresh copy with text enabled. In our [two example imports](../verification/README.md#freecad), all 8 and 66 strings matched and the terminal distances stayed at 34 and 102 mm. Changing the multiplier from 1 to 10 enlarged the scene font size tenfold. Inspect fills and layout separately.
+
 ### Independent DXF readers
 
 Version 1.2.1 converted eight public SPL8 files into 24 DXF sheets. We compared the reader outputs against the DXF records, including 8,502 model-space entities and 3,229 text labels. The counts below exclude paper-space viewports and image definitions.
@@ -61,6 +63,8 @@ python verification/check_gdal.py
 [Автоматические тесты](../verification/README.md) заново открывают чертежи и архивы, сверяют геометрию, надписи, служебные записи и обработку ошибок. Для проверки вида в настольном AutoCAD и качества печати нужен визуальный контроль.
 
 **AutoCAD 2024 Core Console.** Между центрами клемм в [demo.dxf](../examples/demo.dxf) получилось 34 мм, в [indicator.dxf](../examples/indicator.dxf) — 102 мм. После сдвига R1 между проводом и резистором остался зазор 5 мм. В [обоих отчётах](AUTOCAD.md#русский) описаны проверки через командную строку и вывод в PDF.
+
+**FreeCAD 1.0.0 · Debian 13.** Если надписи слишком крупные, задайте в Draft множитель масштаба аннотаций **1** и заново импортируйте копию с включённым чтением текста. В [двух примерах](../verification/README.md#freecad) совпали все 8 и 66 надписей. При смене множителя с 1 на 10 расстояния между клеммами остались 34 и 102 мм, а размер шрифта в сцене вырос в десять раз. Отдельно проверьте заливки и оформление листа.
 
 ### Независимые программы чтения DXF
 
