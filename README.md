@@ -12,7 +12,7 @@
 
 **[In your browser](https://aleksandrgapeev824.github.io/splan2dxf/)**, choose a drawing and download the DXF. If you get a ZIP, extract the entire archive.
 
-**On Windows**, extract the ZIP and drop files or folders onto `SPlan8ToDXF.exe`. Look for the DXF beside the original. Open `SPlanViewer.html` to view drawings offline.
+**On Windows**, extract the ZIP and drop files or folders onto `SPlan8ToDXF.exe`. Look for the DXF beside the original. Open `SPlanViewer.html` to view drawings offline. [Install with Scoop](docs/SCOOP.md#english).
 
 **[Open the parts list](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-excel/#sheets)** and click R1 on sheet 2. The viewer highlights the reference above the 470 Ω resistor. Choose sheets in export order for Excel, CSV, DXF or [PDF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-pdf/).
 

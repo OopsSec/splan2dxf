@@ -12,7 +12,7 @@
 
 **[В браузере](https://aleksandrgapeev824.github.io/splan2dxf/ru/)** выберите схему и скачайте DXF. Если получили ZIP, распакуйте его целиком.
 
-**В Windows** распакуйте архив и перетащите файл или папку на `SPlan8ToDXF.exe`. DXF появится рядом с исходником. Для просмотра без интернета откройте `SPlanViewer.html`.
+**В Windows** распакуйте архив и перетащите файл или папку на `SPlan8ToDXF.exe`. DXF появится рядом с исходником. Для просмотра без интернета откройте `SPlanViewer.html`. [Установка через Scoop](docs/SCOOP.md#русский).
 
 **[Откройте перечень элементов](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-excel/#sheets)** и нажмите R1 на втором листе. На схеме подсветится обозначение резистора 470 Ом. Выберите листы в нужном порядке для выгрузки в Excel, CSV, DXF или [PDF](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-pdf/).
 

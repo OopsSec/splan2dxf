@@ -18,6 +18,8 @@ Sie möchten eine Zeichnung nur ansehen? [SPL7 oder SPL8 im Browser öffnen](htt
 
 ## Windows-Version herunterladen und prüfen
 
+Wer Scoop verwendet, kann das [Paket aus dem Projekt-Repository installieren](SCOOP.md#english).
+
 1. Laden Sie [SPlan8ToDXF_Win64.zip](https://github.com/aleksandrgapeev824/splan2dxf/releases/latest/download/SPlan8ToDXF_Win64.zip) und [SHA256SUMS.txt](https://github.com/aleksandrgapeev824/splan2dxf/releases/latest/download/SHA256SUMS.txt) aus derselben Veröffentlichung herunter. Die EXE für Windows x64 ist **nicht digital signiert**.
 2. Öffnen Sie PowerShell im Downloadordner und berechnen Sie die Prüfsumme.
 
