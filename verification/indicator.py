@@ -10,10 +10,11 @@ import ezdxf
 from playwright.sync_api import sync_playwright
 import pymupdf
 
+from terminal_spacing import MM, check_spacing
+
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
 VIEWER = EXAMPLES.parent / "build/pages/SPlanViewer.html"
-MM = 25.4 / 72
 
 
 def check_print(doc, labels):
@@ -26,11 +27,11 @@ def check_print(doc, labels):
     # The print guide uses these queries on both the saved and freshly generated PDF.
     assert len(page.search_for("HL1")) == 2
     assert len(page.search_for("Светодиод красный")) == 1
-    paths = [p["rect"] for p in page.get_drawings() if p["type"] == "s"]
-    assert all(page.rect.contains(r) for r in paths if not r.is_empty)
-    assert any(abs(r.width * MM - 185) < .2 and abs(r.height * MM - 287) < .2 for r in paths)
-    circles = [r for r in paths if abs(r.width * MM - 3) < .02 and abs(r.height * MM - 3) < .02]
-    assert len(circles) == 2 and abs(abs(circles[1].y0 - circles[0].y0) * MM - 102) < .1
+    paths = [p for p in page.get_drawings() if p["type"] == "s"]
+    boxes = [p["rect"] for p in paths]
+    assert all(page.rect.contains(r) for r in boxes if not r.is_empty)
+    assert any(abs(r.width * MM - 185) < .2 and abs(r.height * MM - 287) < .2 for r in boxes)
+    return check_spacing(paths)
 
 
 def check_cad():
@@ -82,7 +83,7 @@ def main():
             tab.click("#save-svg")
         svg = download.value.path().read_bytes()
         with pymupdf.open(stream=tab.pdf(prefer_css_page_size=True), filetype="pdf") as doc:
-            check_print(doc, labels)
+            fresh_spacing = check_print(doc, labels)
             if args.refresh:
                 doc.set_metadata({"title": "Блок индикации. Схема электрическая принципиальная",
                                   "author": "splan2dxf"})
@@ -94,8 +95,9 @@ def main():
     assert (EXAMPLES / "indicator.svg").read_bytes() == svg
     assert (EXAMPLES / "circuit.svg").read_bytes() == crop(svg)
     with pymupdf.open(EXAMPLES / "indicator.pdf") as saved:
-        check_print(saved, labels)
-    print("PASS  A4, 66 labels, 11 groups, vector PDF, Latin and Cyrillic search, 185 x 287 mm frame and 102 mm terminal spacing")
+        saved_spacing = check_print(saved, labels)
+    print("PASS  A4, 66 labels, 11 groups, vector PDF, Latin and Cyrillic search, 185 x 287 mm frame")
+    print(f"PASS  XT1 to XT2 in mm: DXF 102, saved PDF {saved_spacing:.3f}, fresh PDF {fresh_spacing:.3f}")
 
 
 if __name__ == "__main__":

@@ -24,9 +24,17 @@ Windows 11 (10.0.26300), AutoCAD 2024 Core Console (U.61.0.0, `accoreconsole.exe
 
 ### [indicator.dxf · A4, 102 mm](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#indicator)
 
-In the [follow-up check][followup], `DIST` between XT1 (circle `164`, centre 36, 255) and XT2 (circle `168`, centre 36, 153) returned **102 mm**. The contributor compared 162 model entities, 11 group names and the text at all 66 TEXT handles with ezdxf. The distance in their 1:1 vector PDF was approximately **102.02 mm**.
+In the [follow-up check][followup], `DIST` between XT1 (circle `164`, centre 36, 255) and XT2 (circle `168`, centre 36, 153) returned **102 mm**. The contributor compared 162 model entities, 11 group names and the text at all 66 TEXT handles with ezdxf.
 
-Our [independent test][test] reads fresh DXF exports, checks both distances, moves R1 in a temporary DXF and compares the 66 labels with the reference SVG. The PDF measurement comes from the contributor. [Mouse selection][mouse] and physical print scale remain untested.
+Our [independent test][test] reads fresh DXF exports, checks both distances, moves R1 in a temporary DXF and compares the 66 labels with the reference SVG. [Mouse selection][mouse] and physical print scale remain untested.
+
+#### Measuring the PDF
+
+[magixx259 shared the plot settings and coordinates][plot] for this check.
+
+1. After `REGENALL`, choose model-space Extents (`_E` in `-PLOT`). The reported bounds were (7.988, 4.999) to (205.008, 292.001) mm. Centre the plot with `DWG To PDF.pc3`, ISO full bleed A4 portrait, millimetres, fixed scale `1=1`.
+2. In the vector PDF, find the two 3 mm terminal outlines and take the centre of each bounding box. On the contributor’s 595 × 842 pt page, these were (97.74, 119.18) and (97.74, 408.38) pt from the top left. The calculation gives 289.20 × 25.4 / 72 ≈ **102.023 mm**. We checked the arithmetic from the report. We did not have the AutoCAD PDF.
+3. Our [saved Chromium PDF](../examples/indicator.pdf) measures **102.042 mm** with the [same centre method][measure]. A4 with 5 mm margins gives a different target of **97.14 mm** (102 × 200 / 210). For 1:1, choose Original in the viewer and 100% in the print dialog. Keep model, PDF and paper measurements separate.
 
 ## Русский
 
@@ -43,10 +51,20 @@ Our [independent test][test] reads fresh DXF exports, checks both distances, mov
 
 ### [indicator.dxf · А4, 102 мм](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/#indicator)
 
-При [повторной проверке][followup] команда `DIST` показала **102 мм** между XT1 (окружность `164`, центр 36, 255) и XT2 (окружность `168`, центр 36, 153). Автор отчёта сверил с ezdxf число объектов модели (162), имена 11 групп и содержимое всех 66 объектов TEXT по их дескрипторам. В векторном PDF при масштабе 1:1 он измерил около **102,02 мм**.
+При [повторной проверке][followup] команда `DIST` показала **102 мм** между XT1 (окружность `164`, центр 36, 255) и XT2 (окружность `168`, центр 36, 153). Автор отчёта сверил с ezdxf число объектов модели (162), имена 11 групп и содержимое всех 66 объектов TEXT по их дескрипторам.
 
-Наш [независимый тест][test] проверяет оба расстояния в заново созданных DXF, перемещает R1 во временной копии и сравнивает 66 надписей с эталонным SVG. Замер в PDF приведён по отчёту автора. [Выбор группы мышью][mouse] и масштаб на бумаге ещё не проверены.
+Наш [независимый тест][test] проверяет оба расстояния в заново созданных DXF, перемещает R1 во временной копии и сравнивает 66 надписей с эталонным SVG. [Выбор группы мышью][mouse] и масштаб на бумаге ещё не проверены.
 
+#### Как измерить расстояние в PDF
+
+[magixx259 описал настройки печати и координаты][plot]. По ним можно сверить расчёт.
+
+1. После `REGENALL` выберите границы объектов модели (Extents, `_E` в `-PLOT`). В отчёте они проходят от (7.988, 4.999) до (205.008, 292.001) мм. Укажите `DWG To PDF.pc3`, ISO full bleed A4, книжную ориентацию, миллиметры, центрирование и фиксированный масштаб `1=1`.
+2. Найдите в векторном PDF два контура клемм диаметром 3 мм. Возьмите центр описывающего прямоугольника каждого контура. На странице автора размером 595 × 842 пт центры находятся в точках (97.74, 119.18) и (97.74, 408.38) пт от левого верхнего угла. Получается 289,20 × 25,4 / 72 ≈ **102,023 мм**. Мы проверили расчёт по координатам из отчёта. Самого PDF из AutoCAD у нас нет.
+3. В [нашем PDF из Chromium](../examples/indicator.pdf) [замер по центрам][measure] даёт **102,042 мм**. Для А4 с полями 5 мм расчётное расстояние уже **97,14 мм** (102 × 200 / 210). Для печати 1:1 оставьте исходный формат в просмотрщике и 100 % в окне печати. Указывайте замеры в модели, в PDF и на бумаге отдельно.
+
+[measure]: ../verification/README.md#xt1-xt2
+[plot]: https://github.com/aleksandrgapeev824/splan2dxf/pull/4#issuecomment-8211926914
 [followup]: https://github.com/aleksandrgapeev824/splan2dxf/pull/4#issuecomment-8211195077
 [test]: ../verification/verify.py
 [mouse]: https://github.com/aleksandrgapeev824/splan2dxf/issues/7

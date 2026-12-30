@@ -32,6 +32,6 @@ body:
     attributes:
       label: "What did you check? / Что проверили?"
       description: |
-        Mention any known converter and sPlan versions. Did you check text, a known distance, images or print preview? Remove personal details from any warning.
+        Include the example name and any known versions. For distances, say where you measured them (model, PDF or paper), the scale and the method. Remove personal details from warnings.
 
-        Укажите версии конвертера и sPlan, если знаете. Сверили надписи, известный размер, изображения или вид при печати? Удалите личные данные из текста предупреждения.
+        Укажите название примера и известные версии программ. Для замеров уточните, где измеряли расстояние (модель, PDF или бумага), каким способом и при каком масштабе. Удалите личные данные из предупреждений.
