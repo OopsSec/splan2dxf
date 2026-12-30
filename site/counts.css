@@ -1,0 +1,100 @@
+/* One selection is shared by CAD, parts and printing. */
+#drawing #print-pages {display:flex;align-items:stretch;gap:.42rem}
+#drawing #print-pages label {min-width:0;flex:1}
+#drawing #pick-sheets {white-space:normal;min-width:6.2rem;line-height:1.15}
+#drawing #parts-toggle {background:#ecf7f5;border-color:#9dc6bc;white-space:nowrap}
+#drawing.comparing #parts-toggle {display:none}
+#sheet-selector {
+  width:min(27rem,96vw);max-width:97vw;max-height:92dvh;margin:auto;padding:1rem;
+  border:0;border-radius:12px;color:var(--ink);font-size:.94rem;
+}
+#sheet-selector[open] {display:flex;flex-direction:column;gap:.58rem}
+#sheet-selector::backdrop {background:#061e3480}
+#sheet-selector strong {font-size:1.12rem}
+#sheet-selector p {font-size:.88rem;line-height:1.4;margin:0}
+#sheet-selector button {min-height:44px;flex:auto;border:1px solid #99b5ba;border-radius:6px;font-size:.91rem;padding:.25rem}
+.pick-presets,.pick-actions {display:flex;gap:.4rem}
+#sheet-selector #pick-apply {color:white;background:var(--green);border-color:var(--green)}
+#sheet-selector #pick-apply:disabled {opacity:.45;cursor:default}
+#pick-list {border-block:1px solid var(--line);overflow:auto;min-height:3rem;overscroll-behavior:contain}
+#pick-list label {display:flex;gap:.55rem;align-items:center;min-height:47px;padding:.32rem;cursor:pointer}
+#pick-list label:has(:checked) {background:#edf8f5}
+#pick-list input,#count-flag {accent-color:var(--green);width:18px;height:18px;flex:none}
+#pick-list span {overflow-wrap:anywhere}
+#pick-list b {margin-left:auto;color:var(--green);font-variant-numeric:tabular-nums}
+#pick-count {font-size:.86rem}
+#drawing.listing {width:min(96%,1030px)}
+#drawing.listing :is(.viewer-tools,#paper,#dimensions,#scope-note,#ruler-tools,#unavailable,#has-images,#no-images,
+  #save-cad,#save-svg,#save-selection,#stock,#margin-setting,#print-sheet,#print-scale,#print-note,#review),
+#drawing.listing > .small {display:none!important}
+#drawing.listing .sheet-files {margin:.8rem 0 .5rem}
+#drawing.listing .print-tools {width:100%;margin:0}
+#drawing.listing #print-pages {margin-right:auto}
+#drawing.listing #save-xlsx {color:white;background:var(--green);border-color:var(--green);padding-inline:1.15rem}
+#drawing.listing #save-xlsx:hover:enabled {background:#005343}
+#parts-panel {font-size:.92rem}
+#count-message:not(:empty) {margin-block:1rem;color:var(--body)}
+.count-stats,.count-queries,#count-nav {display:flex;align-items:center;gap:.36rem 1rem;flex-wrap:wrap}
+.count-stats {font-variant-numeric:tabular-nums;padding:.5rem 0}
+.count-stats span {white-space:nowrap;color:var(--body)}
+.count-stats b {color:var(--ink)}
+#count-issues {color:#924c03}
+#count-find {min-width:0;width:100%;max-width:22rem;min-height:44px;border:1px solid #99b5ba;border-radius:6px;padding:.35rem .55rem;font:inherit;font-size:1rem}
+.count-queries label {display:flex;align-items:center;gap:.36rem;min-height:44px;cursor:pointer}
+#drawing #count-reset {border:0;padding:0;font-size:.87rem}
+#parts-panel p {margin:.55rem 0;font-size:.84rem}
+#count-scroll {margin-top:.55rem;overflow:auto;max-height:min(48dvh,30rem);border:1px solid var(--line);border-radius:6px}
+#count-scroll table {width:100%;table-layout:fixed;border-spacing:0;text-align:left;line-height:1.3}
+#count-scroll th {position:sticky;top:0;background:#153c50;color:white;padding:.5rem;font-size:.84rem}
+#count-scroll th:first-child {width:4rem}
+#count-scroll th:nth-child(4) {width:5.3rem}
+#count-scroll td {padding:.16rem .5rem;border-top:1px solid var(--line);overflow-wrap:anywhere;white-space:pre-wrap}
+#count-scroll td:first-child {padding:0}
+#count-scroll :is(th,td):is(:first-child,:nth-child(4)) {text-align:center;font-variant-numeric:tabular-nums}
+#count-scroll tr:nth-child(even) {background:#f4f8fa}
+#count-scroll .check td:last-child {color:#803500;background:#fff0d4;font-size:.85rem}
+#count-scroll small {display:none}
+#drawing #count-body button {border:0;text-decoration:underline;width:100%}
+#drawing #count-body button:focus-visible {outline-offset:-3px}
+#count-nav {justify-content:center;margin-top:.52rem}
+#count-position {font-size:.82rem}
+@media(max-width:900px) {
+  #drawing:not(.comparing) .viewer-heading {display:flex;flex-wrap:wrap;gap:.3rem .5rem}
+  #drawing:not(.comparing) #drawing-file {flex:1 1 50%;order:3}
+  #drawing:not(.comparing) #dimensions {order:4}
+  #drawing:not(.comparing) #parts-toggle {margin-left:auto}
+  #drawing:not(.comparing) #drawing-label {margin-right:auto}
+  #drawing.listing #drawing-file {flex-basis:100%}
+}
+@media(max-width:650px) {
+  #drawing #print-pages label {flex:1 1 45%}
+  #drawing #print-pages input {width:0}
+  #drawing #pick-sheets {max-width:50%;padding-inline:.34rem;font-size:.8rem}
+  #drawing.listing #print-pages {margin-right:0}
+  #drawing.listing .print-tools {grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+  #drawing.listing .sheet-files {margin:.55rem 0 .25rem}
+  .count-stats {gap:.15rem .62rem;font-size:.8rem;padding:.25rem 0 .48rem}
+  #count-find {max-width:none}
+  .count-queries {gap:0 .65rem;font-size:.83rem}
+  #count-scroll {margin-top:.05rem;max-height:45dvh}
+  #count-scroll table {font-size:.83rem}
+  #count-scroll th {font-size:.77rem;padding:.43rem .12rem;overflow-wrap:anywhere}
+  #count-scroll th:first-child {width:2.72rem}
+  #count-scroll th:nth-child(4) {width:3.25rem}
+  #count-scroll td {padding:.26rem .18rem}
+  #count-scroll small {display:block;color:#803500;margin-top:.22rem;font-size:.74rem}
+  #count-scroll .check td:nth-child(2) {background:#fff0d4}
+  #count-scroll tr > :last-child {display:none}
+  #parts-panel .count-help {font-size:.78rem}
+  #count-nav {gap:.4rem}
+  #drawing #count-nav button {font-size:.82rem}
+}
+@media(max-width:540px) {
+  #drawing:not(.comparing) #drawing-label {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #drawing:not(.comparing) #parts-toggle {margin-left:0}
+  #drawing:not(.comparing) #folder-nav:not([hidden]) {order:5}
+  #drawing:not(.comparing) .viewer-heading:has(#folder-nav:not([hidden])) #drawing-file {flex-basis:58%}
+  #drawing:not(.comparing) #drawing-file {flex-basis:52%}
+  #drawing:not(.comparing) #close {margin-left:auto}
+  #sheet-selector {padding:.8rem}
+}

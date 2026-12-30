@@ -5,6 +5,7 @@ package converter
 import (
 	"archive/zip"
 	"bytes"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -128,13 +129,31 @@ func webConvert(l language, data []byte, libreCAD bool, encoding string, request
 		return nil, err
 	}
 	if partsLang != "" {
-		export := partsCSV
-		if format == "xlsx" {
-			export = partsXLSX
-		} else if format != "csv" {
+		var table []byte
+		var rows int
+		var preview bytes.Buffer
+		switch format {
+		case "listing":
+			// The preview and download must refer to exactly the same rows.
+			var detail, counts [][]string
+			detail, counts, err = componentTables(sheets, indices, partsLang)
+			if err == nil && len(detail) > 1 {
+				rows = len(detail) - 1
+				table, err = encodePartsWorkbook(detail, counts, partsLang)
+				if err == nil {
+					encoder := json.NewEncoder(&preview)
+					encoder.SetEscapeHTML(false)
+					err = encoder.Encode(counts[1:])
+				}
+			}
+			format = "xlsx"
+		case "xlsx":
+			table, rows, err = partsXLSX(sheets, indices, partsLang)
+		case "csv":
+			table, rows, err = partsCSV(sheets, indices, partsLang)
+		default:
 			return nil, errors.New("unknown component format")
 		}
-		table, rows, err := export(sheets, indices, partsLang)
 		switch {
 		case errors.Is(err, errPartsXLSXCell):
 			return map[string]any{"cellLimit": true}, nil
@@ -145,7 +164,11 @@ func webConvert(l language, data []byte, libreCAD bool, encoding string, request
 		}
 		result := js.Global().Get("Uint8Array").New(len(table))
 		js.CopyBytesToJS(result, table)
-		return map[string]any{"data": result, "ext": format, "rows": rows, "sheets": len(indices)}, nil
+		reply := map[string]any{"data": result, "ext": format, "rows": rows, "sheets": len(indices)}
+		if preview.Len() != 0 {
+			reply["counts"] = preview.String()
+		}
+		return reply, nil
 	}
 	hasImages := false
 	for _, i := range indices {

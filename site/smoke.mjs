@@ -59,11 +59,11 @@ for (const [lang, path] of Object.entries(routes)) {
     assert.match(html, /id="view" data-previous="[^"]+"/);
     for (const id of ["file","view","drawing","find-label","sheet","drawing-image","paper","save-cad","save-svg","librecad",
                       "all-sheets","measure","snap","ruler","length","print-sheet","print-pages","print-range","print-note","print-error",
-                      "paper-size","paper-margin","print-scale","save-parts","save-xlsx"]) {
+                      "paper-size","paper-margin","print-scale","save-parts","save-xlsx","pick-sheets","sheet-selector","parts-panel","parts-toggle"]) {
       assert.equal(html.split('id="' + id + '"').length, 2);
     }
     for (const key of ["reading","loading","cancel","cancelled"]) assert.ok(html.includes("&quot;" + key + "&quot;:"));
-    for (const script of ["ruler.js", "print.js", "preview.js", "diff.js", "compare.js", "folder.js"]) {
+    for (const script of ["counts.js", "ruler.js", "print.js", "preview.js", "diff.js", "compare.js", "folder.js"]) {
       assert.ok(html.includes(script + "?v=" + createHash("sha256").update(read(script)).digest("hex").slice(0,12)));
     }
     assert.ok(html.includes('data-engine="' + engine + '"'));
@@ -358,6 +358,12 @@ for (const lang of ["en", "ru", "de"]) {
   assert.equal(workbook.ext, "xlsx");
   assert.equal(workbook.rows, 6);
   const parts = readZip(workbook.data);
+  const listing = convert(read("variants.spl8"), "en", false, "auto", [2,0], lang, "listing");
+  assert.deepEqual(listing.data, workbook.data);
+  const counts = JSON.parse(listing.counts);
+  assert.deepEqual(counts.map(row => row[0]), ["3", "3", "3", "1", "1", "1"]);
+  assert.ok(counts.every(row => row[3] === "1" && !row[5]));
+  assert.match(parts.get("xl/worksheets/sheet2.xml").toString(), /680 Ω[\s\S]*330 Ω/);
   const xml = parts.get("xl/worksheets/sheet1.xml").toString();
   assert.ok(xml.includes({en:"Reference", ru:"Обозначение", de:"Kennzeichen"}[lang]));
   assert.match(xml, /680 Ω[\s\S]*330 Ω/);

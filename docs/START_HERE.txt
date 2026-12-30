@@ -13,9 +13,11 @@ English  •  Русский ниже
    Drop the second onto the window. Use A and B to inspect the originals.
    To browse a folder, click Open folder and choose a drawing from the list.
    Folder selection depends on browser support.
-   Enter 3,1 in Sheets to export sheets 3 and 1 as DXF, XLSX, CSV or PDF.
-   Leave it blank for the current sheet or enter * for all sheets.
-   Click Excel · XLSX and filter Review for blank or repeated references.
+   Click Choose sheets, then Clear. Tick sheets in export order and click Apply.
+   This selection applies to DXF, XLSX, CSV and PDF.
+   Click Parts list to review quantities. Click a sheet number to see
+   the drawing. Excel · XLSX saves Components and Counts. Check rows
+   with blank quantities and verify packages before ordering.
    To export a folder, run SPlan8ToDXF.exe --xlsx -o out projects
 3. To convert directly, drop a file onto SPlan8ToDXF.exe, or double-click the program
    and select one or more drawings. You can also drop a folder.
@@ -65,10 +67,12 @@ Export guide: https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/
    второй в окно. Кнопки A и B показывают исходные виды.
    Для просмотра каталога нажмите «Открыть папку» и выберите чертёж
    из списка. Выбор папки доступен в поддерживающих его браузерах.
-   В поле «Листы» введите 3,1 для выгрузки третьего и первого листов
-   в DXF, XLSX, CSV или PDF. Пустое поле означает текущий лист, * выбирает все.
-   Нажмите «Excel · XLSX». Столбец «Проверка» покажет пропуски и повторы
-   обозначений на одном листе. Для выгрузки папки с проектами используйте
+   Нажмите «Выбрать листы», затем «Снять все». Отметьте листы в нужном
+   порядке и нажмите «Применить». Выбор общий для DXF, XLSX, CSV и PDF.
+   Нажмите «Перечень». Номер листа откроет схему для сверки.
+   Кнопка «Excel · XLSX» сохранит вкладки «Компоненты» и «Количество».
+   Перед заказом проверьте строки без количества и сверьте корпуса.
+   Для выгрузки папки с проектами используйте
    SPlan8ToDXF.exe --xlsx -o out projects
 3. Для конвертации перетащите файл на SPlan8ToDXF.exe или запустите его
    двойным щелчком и выберите чертежи. Можно перетащить целую папку.

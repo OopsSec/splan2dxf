@@ -16,6 +16,7 @@ from offline_check import make_check
 from check import CHECK
 from guides import GUIDES
 from parts_text import PARTS_TEXT
+from counts_text import COUNTS_TEXT
 from routes import COMPARE, GUIDE, HOME, PARTS, PDF, VIEW
 from view import VIEW_TEXT
 from pdf_text import PDF_TEXT
@@ -82,6 +83,7 @@ def render(lang, routes, template, schema_type, alternates, assets):
         text.update(REVIEW[lang])
         text["trydemo"] = text["compare_demo"]
     text.update(SHARE[lang])
+    text.update(COUNTS_TEXT[lang])
     text["status"] = {**text["status"], **{k: text[k] for k in ("reading","loading","cancel","cancelled")}}
     if not is_app:
         text.update(GUIDES[lang])
@@ -159,7 +161,7 @@ def render(lang, routes, template, schema_type, alternates, assets):
         )
         picker = Path("site/picker.html").read_text(encoding="utf-8").format(**params)
         share = '<button type="button" id="share-example" hidden>{share_example}</button>'.format(**params)
-        params["picker"] = picker.replace("</dialog>", share + "</dialog>")
+        params["picker"] = picker.replace("</dialog>", share + "</dialog>", 1)
     # Keep the external-link mark visible on systems without diagonal arrows.
     arrow = ('<svg width="0.8em" height="0.8em" viewBox="0 0 16 16" aria-hidden="true">'
              '<path d="M3 13 13 3M4 3h9v9" fill="none" stroke="currentColor" stroke-width="2"/></svg>')
@@ -181,19 +183,19 @@ def build():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
     for src in ("res/icon.svg", "site/diff.js", "site/compare.js", "site/folder.js", "site/app.js", "site/worker.js", "site/preview.js",
-                "site/print.js", "site/ruler.js",
+                "site/counts.js", "site/print.js", "site/ruler.js",
                 "site/check.css", "site/check.js", "site/inspect.mjs",
                 "site/share.js", "site/compare-card.png", "site/social.png", "site/viewer-card.png", "examples/demo.spl8", "examples/variants.spl8", "examples/demo.dxf",
                 "examples/indicator.spl8", "examples/indicator.dxf", "examples/indicator.pdf", "examples/indicator.svg",
                 "examples/demo.svg", "docs/splan2dxf-ru.png", "docs/splan2dxf-ru.svg", "docs/NOTICES.txt", "LICENSE"):
         shutil.copyfile(src, OUT / Path(src).name)
-    css = "\n".join(Path("site/" + name + ".css").read_text(encoding="utf-8") for name in ("site", "folder", "compare", "public"))
+    css = "\n".join(Path("site/" + name + ".css").read_text(encoding="utf-8") for name in ("site", "folder", "compare", "counts", "public"))
     (OUT / "site.css").write_text(css, encoding="utf-8", newline="\n")
     compile_engine(OUT)
     make_check(OUT / "DXFCheck.html")
     assets = dict(share_js=revision("share.js"), inspector=revision("inspect.mjs"), check_js=revision("check.js"), check_css=revision("check.css"),
                   diff_js=revision("diff.js"), compare_js=revision("compare.js"), folder_js=revision("folder.js"),
-                  print_js=revision("print.js"), ruler_js=revision("ruler.js"),
+                  counts_js=revision("counts.js"), print_js=revision("print.js"), ruler_js=revision("ruler.js"),
                   preview=revision("preview.js"), css=revision("site.css"), app=revision("app.js"),
                   engine=revision("worker.js", "wasm_exec.js", "converter.wasm"))
     sitemap = ['<?xml version="1.0" encoding="UTF-8"?>',

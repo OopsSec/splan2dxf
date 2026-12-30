@@ -13,6 +13,12 @@ import (
 
 func readWorkbook(t *testing.T, data []byte, name string) [][]string {
 	t.Helper()
+	detail, _ := readTables(t, data, name)
+	return detail
+}
+
+func readTables(t *testing.T, data []byte, name string) ([][]string, [][]string) {
+	t.Helper()
 	zr, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
 	if err != nil {
 		t.Fatal(err)
@@ -36,9 +42,23 @@ func readWorkbook(t *testing.T, data []byte, name string) [][]string {
 		}
 		entries[f.Name] = raw
 	}
-	if len(entries) != 6 || !bytes.Contains(entries["xl/workbook.xml"], []byte(`sheet name="`+name+`"`)) {
+	if len(entries) != 7 || !bytes.Contains(entries["xl/workbook.xml"], []byte(`sheet name="`+name+`"`)) {
 		t.Fatal("unexpected package or worksheet name")
 	}
+	countName := map[string]string{"Components": "Counts", "Компоненты": "Количество", "Bauteile": "Anzahl"}[name]
+	for _, needle := range []string{
+		`<sheet name="` + countName + `" sheetId="2" r:id="rId3"/>`,
+		`localSheetId="0">'` + name + `'!$1:$1`, `localSheetId="1">'` + countName + `'!$1:$1`,
+	} {
+		if !bytes.Contains(entries["xl/workbook.xml"], []byte(needle)) {
+			t.Fatalf("missing sheet metadata: %s", needle)
+		}
+	}
+	return readTable(t, entries["xl/worksheets/sheet1.xml"], 7), readTable(t, entries["xl/worksheets/sheet2.xml"], 6)
+}
+
+func readTable(t *testing.T, data []byte, width int) [][]string {
+	t.Helper()
 	var sheet struct {
 		Rows []struct {
 			Cells []struct {
@@ -58,7 +78,7 @@ func readWorkbook(t *testing.T, data []byte, name string) [][]string {
 			State string `xml:"state,attr"`
 		} `xml:"sheetViews>sheetView>pane"`
 	}
-	if err := xml.Unmarshal(entries["xl/worksheets/sheet1.xml"], &sheet); err != nil {
+	if err := xml.Unmarshal(data, &sheet); err != nil {
 		t.Fatal(err)
 	}
 	if sheet.Dimension.Ref == "" || sheet.Filter.Ref != sheet.Dimension.Ref || sheet.Pane.State != "frozen" {
@@ -66,7 +86,7 @@ func readWorkbook(t *testing.T, data []byte, name string) [][]string {
 	}
 	var rows [][]string
 	for i, row := range sheet.Rows {
-		if len(row.Cells) != 7 {
+		if len(row.Cells) != width {
 			t.Fatalf("invalid row %d", i)
 		}
 		var values []string
@@ -74,9 +94,9 @@ func readWorkbook(t *testing.T, data []byte, name string) [][]string {
 			if c.Formula != nil {
 				t.Fatal("formula written")
 			}
-			if i > 0 && j == 0 {
+			if i > 0 && (j == 0 || (width == 6 && j == 3 && row.Cells[5].Text == "")) {
 				if c.Number == "" || c.Type != "" {
-					t.Fatal("missing numeric sheet number")
+					t.Fatal("missing numeric sheet number or count")
 				}
 				values = append(values, c.Number)
 			} else {

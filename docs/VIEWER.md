@@ -4,9 +4,12 @@
 
 ## English
 
-**[Export selected sheets](PRACTICE.md#english)**. Use the same range for DXF, PDF, XLSX and CSV. Leave it blank for the current sheet or enter `*` for all sheets. The viewer keeps the first occurrence of each sheet number. The full-project download is separate. Both spreadsheets contain one row per recorded component, including repeated designators. Hidden fields stay blank. Drawn symbols made from plain lines and text have no component record. If no records are present, the viewer explains why the table is empty.
+**[Export selected sheets](PRACTICE.md#english)**. Click **Choose sheets**, clear the selection, tick sheets in export order and click **Apply**. The same selection controls DXF, PDF, XLSX and CSV. You can also enter `3,1`, leave the field blank for the current sheet or enter `*` for all. Repeated numbers count once, in order of first appearance. The full-project download is separate.
 
-**[Export to Excel](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-excel/)**. On the dedicated export page, `*` is preselected for multi-sheet projects. Use **Review** to filter missing references and duplicates within a sheet. Case and surrounding spaces are ignored for matching. Text, including leading zeros, is preserved.
+**[Export to Excel](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-excel/)**. The export page opens the parts list for all sheets. In the viewer or `SPlanViewer.html`, click **Parts list**. Use **Needs review only** to find uncertain entries. Click a sheet number to inspect the drawing. Filters change only the preview. Downloads include every record on the selected sheets.
+
+- **Components** and CSV show one row per component record. Hidden fields stay blank. Plain lines and text have no component record. The Excel **Review** column flags missing and repeated references on the same sheet, ignoring case and surrounding spaces.
+- **Counts** groups references like R1 and R2 by exact letter prefix and value on each sheet. A dash in the preview or a blank quantity in Excel means the record needs review. Check packages and assembly variants before ordering.
 
 **[Print to PDF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-pdf/)** from the single drawing view. Keep the original size or choose paper and a minimum margin of 0–50 mm. The scale applies to the PDF only. For multiple sheets, enter the print order, e.g. `3,1–2`. The viewer keeps these settings when you change the text encoding. Check the scale again in the print dialog.
 
@@ -30,9 +33,12 @@ These checks cover the visible preview. They cannot establish electrical equival
 
 ## Русский
 
-**[Выгрузка выбранных листов](PRACTICE.md#русский)**. Для DXF, PDF, XLSX и CSV действует общий выбор. Пустое поле означает текущий лист, `*` выбирает все. Если номер листа встречается дважды, просмотрщик учитывает его один раз, на первой позиции. Весь проект можно скачать отдельно. В обеих таблицах каждая запись компонента занимает свою строку, даже если обозначения совпадают. Скрытые поля остаются пустыми. Обозначения из отдельных линий и текста в перечень не попадают. Если записей нет, просмотрщик объяснит, почему таблица пуста.
+**[Выгрузка выбранных листов](PRACTICE.md#русский)**. Нажмите **Выбрать листы**, затем **Снять все**. Отметьте листы в нужном порядке и нажмите **Применить**. Выбор общий для DXF, PDF, XLSX и CSV. Можно ввести номера вручную, например `3,1`. Пустое поле означает текущий лист, `*` выбирает все. Из повторяющихся номеров учитывается первый. Весь проект можно скачать отдельно.
 
-**[Выгрузка в Excel](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-excel/)**. На странице экспорта для многостраничных проектов сразу выбраны все листы (`*`). В столбце «Проверка» можно отфильтровать пустые и повторяющиеся на листе обозначения. Регистр и пробелы по краям при сравнении не учитываются. Исходный текст сохраняется вместе с начальными нулями.
+**[Выгрузка в Excel](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-excel/)**. Страница экспорта открывает перечень по всем листам. В просмотрщике на сайте или в `SPlanViewer.html` нажмите **Перечень**. Включите **Только на проверку** и нажмите номер листа, чтобы сверить позицию со схемой. Фильтр и поиск меняют только вид таблицы. В файл попадут все записи выбранных листов.
+
+- На вкладке **Компоненты** и в CSV каждая запись занимает отдельную строку. Скрытые поля остаются пустыми. Символы из отдельных линий и текста в перечень не попадают. В Excel столбец **Проверка** отмечает пропуски и повторы обозначений на одном листе без учёта регистра и пробелов по краям.
+- Вкладка **Количество** объединяет позиции на одном листе, если буквенная часть обозначения и значение совпадают в точности. Например, R1 и R2 с одинаковым номиналом попадут в одну строку. Прочерк в просмотрщике или пустая ячейка количества в Excel означают, что запись требует проверки. Перед заказом сверьте корпуса и варианты сборки.
 
 **[Печать в PDF](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-pdf/)** доступна при просмотре чертежа. Оставьте исходный размер или задайте формат бумаги и минимальные поля от 0 до 50 мм. Масштаб DXF сохранится. Для нескольких листов укажите порядок печати, например `3,1–2`. Он сохраняется при смене кодировки. Сверьте масштаб в окне печати.
 

@@ -22,6 +22,7 @@
   const status = document.getElementById("export-status");
   const copy = JSON.parse(document.getElementById("convert").dataset.messages);
   let pending, lastDownload;
+  window.splanExportBusy = () => Boolean(pending);
   function resetExport() {
     pending?.abort();
     pending = null;
@@ -63,7 +64,8 @@
       cancel.onclick = () => controller.abort();
       status.append(phase, " ", cancel);
       try {
-        const result = await window.splanSubset(selected, format, phase, controller);
+        const ready = format === "xlsx" && window.splanParts?.workbook();
+        const result = ready || await window.splanSubset(selected, format, phase, controller);
         if (pending !== controller || !document.getElementById("drawing").open) return;
         if (result.cancelled || controller.signal.aborted) { status.textContent = copy.cancelled; return; }
         if (result.cellLimit) { status.textContent = excel.dataset.cell; return; }
@@ -100,7 +102,8 @@
       } finally {
         if (pending === controller) {
           pending = null;
-          subset.disabled = parts.disabled = excel.disabled = false;
+          subset.disabled = parts.disabled = false;
+          excel.disabled = Boolean(window.splanParts?.active() && !window.splanParts.workbook());
         }
       }
     }
@@ -267,6 +270,10 @@
   document.getElementById("drawing").addEventListener("keydown", event => {
     if (!(event.ctrlKey || event.metaKey) || event.code !== "KeyP" || window.splanCompare?.active) return;
     // Reveal the selected pages and any validation errors before printing.
+    if (window.splanParts?.printing()) {
+      event.preventDefault();
+      return;
+    }
     if (document.getElementById("drawing").classList.contains("expanded")) {
       document.getElementById("expand").click();
     }
@@ -283,16 +290,21 @@
     marginBox.hidden = true;
     group.hidden = !pages || pages.length < 2;
     paper.onchange = margin.oninput = range.oninput = null;
-    if (!pages) { exportsFor(null, null); return; }
+    if (!pages) {
+      exportsFor(null, null);
+      window.splanParts?.clear();
+      return;
+    }
     const refresh = selected => {
       if (!selected) return fail();
-      if (!canPrint) { clear(); return; }
+      if (!canPrint || window.splanParts?.active()) { clear(); return; }
       try { prepare(pages, selected); }
       catch { fail(current); }
     };
     range.oninput = () => {
       const selected = selection(range.value.trim(), pages.length, current);
       exportsFor(pages, selected);
+      window.splanParts?.update(pages, selected, current);
       paper.onchange = margin.oninput = () => refresh(selected);
       refresh(selected);
     };

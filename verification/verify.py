@@ -1,4 +1,4 @@
-"""Audit generated test projects using an independent DXF reader."""
+"""Audit generated test projects with an independent DXF reader and XML checks for XLSX."""
 import argparse
 import math
 from pathlib import Path
@@ -223,6 +223,63 @@ def verify(path, source):
                           "Пример с пробелом": "Файл с пробелами"}[name]], "Sheet label")
 
 
+def verify_workbook(exe, root):
+    """Check the actual executable, including the packaged Windows build in CI."""
+    def component(ref, value, visible=True):
+        return part(visible).replace(text("K8"), text(ref)).replace(text("24 В"), text(value))
+
+    literal = component("0012", "=1+1")
+    first = page(part(), component("R1", "0010"), component("PRIVATE1", "PRIVATE2", False),
+                 component("", "10"), component("X?", "10"), component("Z1", ""),
+                 component("D1", "02/03"), component("d1", "02/03"), component("R5", "DNP"))
+    third = page(literal, literal, component("R2", "0010"), component("C1", "0010"),
+                 component("R1", "0010"), component("R3", "02/03"), component("R4", "10"))
+    asset = root / "схема.spl8"
+    asset.write_bytes(project(first, page(component("OMITTED1", "OMITTED2")), third))
+    subprocess.run([exe, "--quiet", "--lang", "ru", "--xlsx", "--sheets", "3,1", asset],
+                   cwd=root, capture_output=True, check=True, timeout=30)
+    with zipfile.ZipFile(root / "схема_parts.xlsx") as book:
+        check(book.testzip() is None, "Workbook CRC")
+        for path in book.namelist():
+            data = book.read(path)
+            check(b"PRIVATE" not in data and b"OMITTED" not in data, f"Hidden or unselected field in {path}")
+        names = ET.fromstring(book.read("xl/workbook.xml")).findall("{*}sheets/{*}sheet")
+        check([s.get("name") for s in names] == ["Компоненты", "Количество"], "Workbook tabs")
+        detail, counts = (ET.fromstring(book.read(f"xl/worksheets/sheet{i}.xml")) for i in (1, 2))
+
+    for sheet in (detail, counts):
+        check(sheet.find(".//{*}f") is None, "Formula in component text")
+    cells = {c.get("r"): "".join(c.itertext()) for c in detail.findall(".//{*}c")}
+    check([cells[f"A{i}"] for i in range(2, 18)] == ["3"] * 7 + ["1"] * 9, "Workbook sheet order")
+    check(cells["C2"] == "0012" and cells["D2"] == "=1+1", "Literal component fields changed")
+    check(cells["G2"] == cells["G3"] == "Повтор обозначения" and not cells["G4"], "Review flags")
+
+    # Quantities must be numbers. References and date-like values must remain strings.
+    rows = []
+    for row in counts.findall("{*}sheetData/{*}row")[1:]:
+        values = {}
+        for cell in row.findall("{*}c"):
+            col = cell.get("r")[0]
+            value = "".join(cell.itertext())
+            if value:
+                kind = "n" if col in "AD" else "inlineStr"
+                check(cell.get("t", "n") == kind, f"Wrong data type at {cell.get('r')}")
+            values[col] = value
+        rows.append(tuple(values.get(c, "") for c in "ABCDEF"))
+    check([row[:5] for row in rows if not row[5]] == [
+        ("3", "R", "0010", "2", "R2, R1"),
+        ("3", "C", "0010", "1", "C1"),
+        ("3", "R", "02/03", "1", "R3"),
+        ("3", "R", "10", "1", "R4"),
+        ("1", "K", "24 В", "1", "K8"),
+        ("1", "R", "0010", "1", "R1"),
+    ], "Unexpected grouping, value or sheet order")
+    flagged = [row for row in rows if row[5]]
+    check([row[4] for row in flagged] == ["0012", "0012", "", "", "X?", "Z1", "D1", "d1", "R5"]
+          and all(not row[3] for row in flagged), "Ambiguous components must be listed separately without quantity")
+    check(rows[0][2] == rows[1][2] == "=1+1" and not flagged[2][2], "Changed text or hidden value")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("converter", type=Path)
@@ -298,20 +355,7 @@ def main():
                 picture, = [e for e in entities if e.dxftype() == "IMAGE"]
                 check(picture.image_def.dxf.filename == image.name, "Broken archive reference")
         check(archive_src.read_bytes() == payload, "Changed ZIP input")
-        # Open the actual CLI workbook, including the Windows build in CI.
-        asset = root / "схема.spl8"
-        literal = part().replace(text("K8"), text("0012")).replace(text("24 В"), text("=1+1"))
-        asset.write_bytes(project(page(part()), page(line()), page(literal, literal)))
-        subprocess.run([exe, "--quiet", "--lang", "ru", "--xlsx", "--sheets", "3,1", asset],
-                       cwd=root, capture_output=True, check=True, timeout=30)
-        with zipfile.ZipFile(root / "схема_parts.xlsx") as book:
-            check(book.testzip() is None, "Workbook CRC")
-            sheet = ET.fromstring(book.read("xl/worksheets/sheet1.xml"))
-        check(sheet.find(".//{*}f") is None, "Formula in component text")
-        cells = {c.get("r"): "".join(c.itertext()) for c in sheet.findall(".//{*}c")}
-        check([cells[k] for k in ("A2", "A3", "A4")] == ["3", "3", "1"], "Workbook sheet order")
-        check(cells["C2"] == "0012" and cells["D2"] == "=1+1", "Literal component fields changed")
-        check(cells["G2"] == cells["G3"] == "Повтор обозначения" and not cells["G4"], "Review flags")
+        verify_workbook(exe, root)
         for name, data in bad.items():
             folder = root / name
             folder.mkdir()

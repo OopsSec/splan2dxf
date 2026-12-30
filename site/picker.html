@@ -42,6 +42,7 @@
         <bdi id="drawing-file"></bdi>
         <span id="folder-nav" hidden></span>
         <span id="dimensions" aria-live="polite"></span>
+        <button type="button" id="parts-toggle" hidden data-open="{open_table}" data-back="{open_drawing}" data-title="{table_title}" aria-controls="parts-panel">{open_table}</button>
         <button id="close" type="button" autofocus>{close} ×</button>
       </div>
       <div id="diff-bar" hidden>
@@ -137,9 +138,12 @@
         <a id="save-cad" data-all="{save_all}"></a>
         <a id="save-svg" hidden>{save_svg} ↓</a>
         <div class="print-tools">
-          <label id="print-pages" hidden>{print_pages}
+          <div id="print-pages" hidden>
+            <label>{print_pages}
             <input id="print-range" type="text" spellcheck="false" autocomplete="off" maxlength="400" placeholder="{print_hint}" aria-label="{print_help}" title="{print_help}">
-          </label>
+            </label>
+            <button type="button" id="pick-sheets" aria-haspopup="dialog" aria-controls="sheet-selector">{choose_sheets}</button>
+          </div>
           <button type="button" id="save-selection" hidden data-one="{save_one}" data-many="{save_many}"></button>
           <button type="button" id="save-xlsx" hidden title="{xlsx_help}" data-limit="{xlsx_limit}" data-cell="{xlsx_cell}">{xlsx_button} ↓</button>
           <button type="button" id="save-parts" hidden title="{parts_help}">{parts_button} ↓</button>
@@ -161,6 +165,52 @@
       <output id="print-scale" data-caption="{scale_caption}" data-count="{selected_count}"></output>
       <span id="print-note" role="status" data-mixed="{print_mixed}" data-images="{print_images}"></span>
       <span id="print-error" role="status" data-margin="{margin_invalid}" data-invalid="{print_invalid}" data-missing="{print_missing}"></span>
+      <section id="parts-panel" hidden aria-label="{table_title}">
+        <div id="count-message" role="status" data-wait="{table_wait}" data-print="{table_print}"></div>
+        <button id="count-retry" type="button" hidden>{table_retry}</button>
+        <div id="count-view" hidden>
+          <div class="count-stats">
+            <span>{table_rows} <b id="count-total"></b></span>
+            <span>{counted} <b id="count-good"></b></span>
+            <span>{to_check} <b id="count-issues"></b></span>
+          </div>
+          <div class="count-queries">
+            <input id="count-find" type="search" aria-label="{table_search}" placeholder="{table_search}" maxlength="120" autocomplete="off" spellcheck="false">
+            <label><input type="checkbox" id="count-flag"> {only_review}</label>
+            <button type="button" id="count-reset" hidden>{table_reset}</button>
+          </div>
+          <p id="count-filter-note" hidden>{table_filter_note}</p>
+          <div id="count-scroll" role="region" aria-label="{table_title}" tabindex="0">
+            <table>
+              <thead><tr><th scope="col">{table_sheet}</th><th scope="col">{table_ref}</th><th scope="col">{table_value}</th><th scope="col">{table_qty}</th><th scope="col">{table_review}</th></tr></thead>
+              <tbody id="count-body" data-open="{sheet_link}"></tbody>
+            </table>
+          </div>
+          <p id="count-empty" hidden>{empty_filter}</p>
+          <div id="count-nav">
+            <button id="count-prev" type="button">{table_less}</button>
+            <output id="count-position"></output>
+            <button id="count-next" type="button">{table_more}</button>
+          </div>
+          <p class="count-help">{table_go} {table_help}</p>
+        </div>
+      </section>
       <details id="review" hidden><summary>{review}</summary><ul id="review-list"></ul></details>
       <p class="small">{approx}</p>
+    </dialog>
+
+    <dialog id="sheet-selector" aria-labelledby="sheet-selector-title" aria-describedby="pick-help">
+      <strong id="sheet-selector-title">{choose_sheets}</strong>
+      <p id="pick-help">{pick_hint}</p>
+      <div class="pick-presets">
+        <button type="button" id="pick-all">{pick_all}</button>
+        <button type="button" id="pick-current">{this_sheet}</button>
+        <button type="button" id="pick-none">{pick_none}</button>
+      </div>
+      <div id="pick-list"></div>
+      <output id="pick-count" data-none="{choose_one}" data-label="{selected_sheets}"></output>
+      <div class="pick-actions">
+        <button type="button" id="pick-cancel">{pick_cancel}</button>
+        <button type="button" id="pick-apply">{pick_apply}</button>
+      </div>
     </dialog>

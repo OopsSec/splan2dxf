@@ -194,7 +194,7 @@
   }
   all.onchange = find;
   dialog.addEventListener("keydown", event => {
-    if (event.isComposing || event.defaultPrevented || event.altKey || window.splanCompare?.active) return;
+    if (event.isComposing || event.defaultPrevented || event.altKey || dialog.classList.contains("listing") || window.splanCompare?.active) return;
     if ((event.ctrlKey || event.metaKey) && (event.code === "KeyF" || event.key.toLowerCase() === "f") && !byId("find-tools").hidden) {
       event.preventDefault();
       setExpanded(false);
@@ -306,6 +306,7 @@
     clearSearch();
     clearImage();
     pages = previews;
+    window.splanParts?.start(recoded);
     // A code page change decodes the same project. A different file,
     // even with an identical name, must start with a fresh selection.
     const sheet = recoded ? select.selectedIndex : 0;

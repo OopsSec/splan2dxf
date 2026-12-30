@@ -1,5 +1,10 @@
 # Changelog · История изменений
 
+## 1.11.0
+
+- Choose sheets with checkboxes. Preview the parts list, filter entries that need review and open the corresponding drawing sheet. Excel now includes a Counts tab for per-sheet quantities.
+- Отметьте нужные листы галочками. В перечне можно отобрать записи для проверки и перейти к нужному листу схемы. В Excel появилась вкладка «Количество» с отдельным подсчётом для каждого листа.
+
 ## 1.10.0
 
 - Export component records to XLSX from the viewer or with `--xlsx`. Filter by sheet, missing references or duplicates. Labels stay text, including leading zeros.

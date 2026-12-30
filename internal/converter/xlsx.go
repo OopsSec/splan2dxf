@@ -17,7 +17,7 @@ const (
 )
 
 var (
-	errPartsXLSXLimit = errors.New("component workbook exceeds 20,000 rows or 16 MiB of XML")
+	errPartsXLSXLimit = errors.New("component workbook exceeds 20,000 rows or 16 MiB of XML per worksheet")
 	errPartsXLSXCell  = errors.New("component field exceeds 32,767 UTF-16 code units")
 )
 
@@ -25,7 +25,7 @@ type workbookLabels struct {
 	sheet, review, duplicate, missing string
 }
 
-func partsXLSX(sheets []Sheet, indices []int, lang string) ([]byte, int, error) {
+func workbookLanguage(lang string) workbookLabels {
 	labels := workbookLabels{"Components", "Review", "Duplicate reference", "Missing reference"}
 	switch lang {
 	case "ru":
@@ -33,6 +33,27 @@ func partsXLSX(sheets []Sheet, indices []int, lang string) ([]byte, int, error) 
 	case "de":
 		labels = workbookLabels{"Bauteile", "Prüfung", "Kennzeichen doppelt", "Kennzeichen fehlt"}
 	}
+	return labels
+}
+
+func workbookUnits(s string) int {
+	n := 0
+	for _, r := range s {
+		n++
+		if r > 0xffff {
+			n++
+		}
+		if n > partsXLSXUnits {
+			return n
+		}
+	}
+	return n
+}
+
+// The viewer and workbook share the same traversal, duplicate detection
+// and grouping. Both tables include a header, or both are nil when empty.
+func componentTables(sheets []Sheet, indices []int, lang string) (detail, summary [][]string, err error) {
+	labels := workbookLanguage(lang)
 	header := partsHeader(lang)
 	rows := [][]string{append(header, labels.review)}
 
@@ -40,20 +61,13 @@ func partsXLSX(sheets []Sheet, indices []int, lang string) ([]byte, int, error) 
 	type reference struct{ sheet, id string }
 	first := make(map[reference]int)
 	remaining := partsXLSXBytes
-	err := walkComponents(sheets, indices, header, func(row []string, hiddenRef bool) error {
+	err = walkComponents(sheets, indices, header, func(row []string, hiddenRef bool) error {
 		if len(rows) > partsXLSXRows {
 			return errPartsXLSXLimit
 		}
 		for _, s := range row {
-			units := 0
-			for _, r := range s {
-				units++
-				if r > 0xffff {
-					units++
-				}
-				if units > partsXLSXUnits {
-					return errPartsXLSXCell
-				}
+			if workbookUnits(s) > partsXLSXUnits {
+				return errPartsXLSXCell
 			}
 			// Bound the duplicate index before allocating normalized keys.
 			// The full encoded size (including markup) is checked on write.
@@ -78,18 +92,26 @@ func partsXLSX(sheets []Sheet, indices []int, lang string) ([]byte, int, error) 
 		return nil
 	})
 	if err != nil || len(rows) == 1 {
+		return nil, nil, err
+	}
+	return rows, componentCounts(rows, countsLanguage(lang)), nil
+}
+
+func partsXLSX(sheets []Sheet, indices []int, lang string) ([]byte, int, error) {
+	rows, counts, err := componentTables(sheets, indices, lang)
+	if err != nil || len(rows) == 0 {
 		return nil, 0, err
 	}
-	data, err := writeWorkbook(rows, labels.sheet)
+	data, err := encodePartsWorkbook(rows, counts, lang)
 	if err != nil {
 		return nil, 0, err
 	}
 	return data, len(rows) - 1, nil
 }
 
-// Stream a single worksheet into the archive. Count uncompressed bytes,
-// including the fixed metadata, independently of the compression ratio.
-func writeWorkbook(rows [][]string, name string) ([]byte, error) {
+// The detailed table and all workbook metadata share the original 16 MiB
+// XML budget. The count sheet has its own budget of the same size.
+func encodePartsWorkbook(rows, counts [][]string, lang string) ([]byte, error) {
 	var out bytes.Buffer
 	zw := zip.NewWriter(&out)
 	remaining := partsXLSXBytes
@@ -102,30 +124,48 @@ func writeWorkbook(rows [][]string, name string) ([]byte, error) {
 		_, err := io.WriteString(entry, s)
 		return err
 	}
+	start := func(path, data string) error {
+		var err error
+		entry, err = zw.Create(path)
+		if err != nil {
+			return err
+		}
+		return write(data)
+	}
 	for _, file := range []struct{ path, data string }{
 		{"[Content_Types].xml", workbookTypes},
 		{"_rels/.rels", workbookRoot},
-		{"xl/workbook.xml", fmt.Sprintf(workbookBook, name, name)},
+		{"xl/workbook.xml", fmt.Sprintf(workbookBook, workbookLanguage(lang).sheet, countsLanguage(lang).sheet)},
 		{"xl/_rels/workbook.xml.rels", workbookLinks},
 		{"xl/styles.xml", workbookStyles},
-		{"xl/worksheets/sheet1.xml", fmt.Sprintf(workbookSheet, len(rows))},
 	} {
-		var err error
-		entry, err = zw.Create(file.path)
-		if err != nil {
-			return nil, err
-		}
-		if err := write(file.data); err != nil {
+		if err := start(file.path, file.data); err != nil {
 			return nil, err
 		}
 	}
-	for i, row := range rows {
-		if err := write(workbookRow(i+1, row)); err != nil {
+	for i, sheet := range []struct {
+		rows   [][]string
+		widths string
+	}{
+		{rows, detailWidths},
+		{counts, countWidths},
+	} {
+		if i == 1 {
+			remaining = partsXLSXBytes
+		}
+		path := fmt.Sprintf("xl/worksheets/sheet%d.xml", i+1)
+		dim := fmt.Sprintf("A1:%c%d", 'A'+len(sheet.rows[0])-1, len(sheet.rows))
+		if err := start(path, fmt.Sprintf(workbookSheet, dim, sheet.widths)); err != nil {
 			return nil, err
 		}
-	}
-	if err := write(fmt.Sprintf(workbookEnd, len(rows))); err != nil {
-		return nil, err
+		for j, row := range sheet.rows {
+			if err := write(workbookRow(j+1, row, i == 1)); err != nil {
+				return nil, err
+			}
+		}
+		if err := write(fmt.Sprintf(workbookEnd, dim)); err != nil {
+			return nil, err
+		}
 	}
 	if err := zw.Close(); err != nil {
 		return nil, err
@@ -133,7 +173,7 @@ func writeWorkbook(rows [][]string, name string) ([]byte, error) {
 	return out.Bytes(), nil
 }
 
-func workbookRow(number int, row []string) string {
+func workbookRow(number int, row []string, counts bool) string {
 	var b strings.Builder
 	b.Grow(640)
 	if number == 1 {
@@ -145,12 +185,12 @@ func workbookRow(number int, row []string) string {
 		style := 1 + number%2
 		if number == 1 {
 			style = 3
-		} else if i == 6 && s != "" {
+		} else if i == len(row)-1 && s != "" {
 			style = 4
 		}
 		fmt.Fprintf(&b, `<c r="%c%d" s="%d"`, 'A'+i, number, style)
-		if i == 0 && number > 1 {
-			// Only the generated sheet number can be interpreted as a number.
+		if number > 1 && (i == 0 || (counts && i == 3 && s != "")) {
+			// Only generated sheet numbers and quantities are numeric.
 			b.WriteString(`><v>` + s + `</v></c>`)
 		} else if s == "" {
 			b.WriteString("/>")
@@ -201,6 +241,7 @@ const workbookTypes = `<Types xmlns="http://schemas.openxmlformats.org/package/2
 <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
 <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
 <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+<Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
 </Types>`
 
 const workbookRoot = `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
@@ -209,32 +250,46 @@ const workbookRoot = `<Relationships xmlns="http://schemas.openxmlformats.org/pa
 
 const workbookBook = `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
 <bookViews><workbookView/></bookViews>
-<sheets><sheet name="%s" sheetId="1" r:id="rId1"/></sheets>
-<definedNames><definedName name="_xlnm.Print_Titles" localSheetId="0">'%s'!$1:$1</definedName></definedNames>
+<sheets>
+<sheet name="%[1]s" sheetId="1" r:id="rId1"/>
+<sheet name="%[2]s" sheetId="2" r:id="rId3"/>
+</sheets>
+<definedNames>
+<definedName name="_xlnm.Print_Titles" localSheetId="0">'%[1]s'!$1:$1</definedName>
+<definedName name="_xlnm.Print_Titles" localSheetId="1">'%[2]s'!$1:$1</definedName>
+</definedNames>
 </workbook>`
 
 const workbookLinks = `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
 <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
 <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>
 </Relationships>`
 
 const workbookSheet = `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
 <sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>
-<dimension ref="A1:G%d"/>
+<dimension ref="%s"/>
 <sheetViews><sheetView showGridLines="0" workbookViewId="0">
 <pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>
 <selection pane="bottomLeft" activeCell="A2" sqref="A2"/>
 </sheetView></sheetViews>
 <sheetFormatPr defaultRowHeight="19"/>
-<cols>
-<col min="1" max="1" width="14" customWidth="1"/>
+<cols>%s</cols><sheetData>`
+
+const detailWidths = `<col min="1" max="1" width="14" customWidth="1"/>
 <col min="2" max="2" width="25" customWidth="1"/>
 <col min="3" max="3" width="20" customWidth="1"/>
 <col min="4" max="5" width="25" customWidth="1"/>
-<col min="6" max="7" width="29" customWidth="1"/>
-</cols><sheetData>`
+<col min="6" max="7" width="29" customWidth="1"/>`
 
-const workbookEnd = `</sheetData><autoFilter ref="A1:G%d"/>
+const countWidths = `<col min="1" max="1" width="14" customWidth="1"/>
+<col min="2" max="2" width="16" customWidth="1"/>
+<col min="3" max="3" width="26" customWidth="1"/>
+<col min="4" max="4" width="20" customWidth="1"/>
+<col min="5" max="5" width="48" customWidth="1"/>
+<col min="6" max="6" width="30" customWidth="1"/>`
+
+const workbookEnd = `</sheetData><autoFilter ref="%s"/>
 <pageMargins left="0.25" right="0.25" top="0.5" bottom="0.5" header="0.2" footer="0.2"/>
 <pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>
 </worksheet>`

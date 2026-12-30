@@ -32,7 +32,12 @@ Numbers start at 1. Use `"5-3"` for descending order or `"*"` for all sheets (th
 start "" /wait SPlan8ToDXF.exe --quiet --xlsx --sheets "3,1" -o out "Board.spl8"
 ```
 
-The command writes `out\Board_parts.xlsx` with sheet 3 first. Omit `--sheets` for the entire project. A folder produces one workbook per project with component records. Projects without records have no output and set the final exit code to 1. Existing files are kept. Combining `--xlsx` with `--zip` or `--librecad` returns 2. The workbook uses the CLI language. [Workbook limits](LIMITS.md#viewer)
+The command writes `out\Board_parts.xlsx` with sheet 3 first. Omit `--sheets` for the entire project.
+
+- **Components** lists each record and flags missing or repeated references on the same sheet.
+- **Counts** groups matching letter prefixes and exact values separately for each sheet. A blank quantity means the row needs review. Check packages and assembly variants before ordering.
+
+A folder produces one workbook per project with component records. Projects without records have no output and set the final exit code to 1. Existing files are kept. Combining `--xlsx` with `--zip` or `--librecad` returns 2. The workbook uses the CLI language. [Workbook limits](LIMITS.md#viewer)
 
 ## Русский
 
@@ -66,4 +71,9 @@ start "" /wait SPlan8ToDXF.exe --quiet --sheets "3,1-2" --zip "Плата.spl8"
 start "" /wait SPlan8ToDXF.exe --quiet --xlsx --sheets "3,1" -o out "Плата.spl8"
 ```
 
-Команда запишет `out\Плата_parts.xlsx`, начиная с третьего листа. Для всего проекта опустите `--sheets`. Если передать папку, программа создаст по книге на каждый проект с компонентами. Проекты без записей компонентов пропускаются с итоговым кодом 1. Существующие файлы сохраняются. Сочетание `--xlsx` с `--zip` или `--librecad` даёт код 2. Язык таблицы совпадает с языком программы. [Ограничения](LIMITS.md#viewer)
+Команда запишет `out\Плата_parts.xlsx`, начиная с третьего листа. Для всего проекта опустите `--sheets`.
+
+- На вкладке **Компоненты** видны все записи, пропуски и повторы обозначений в пределах листа.
+- На вкладке **Количество** для каждого листа отдельно подсчитаны позиции с одинаковой буквенной частью обозначения и значением. Пустое количество означает, что запись нужно проверить. Перед заказом сверьте корпуса и варианты сборки.
+
+Если передать папку, программа создаст по книге на каждый проект с компонентами. Проекты без записей компонентов пропускаются с итоговым кодом 1. Существующие файлы сохраняются. Сочетание `--xlsx` с `--zip` или `--librecad` даёт код 2. Язык таблицы совпадает с языком программы. [Ограничения](LIMITS.md#viewer)

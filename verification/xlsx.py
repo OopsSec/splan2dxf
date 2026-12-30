@@ -21,6 +21,11 @@ def workbook(tab):
     with zipfile.ZipFile(result.value.path()) as book:
         assert book.testzip() is None
         sheet = ET.fromstring(book.read("xl/worksheets/sheet1.xml"))
+        counts = ET.fromstring(book.read("xl/worksheets/sheet2.xml"))
+    assert counts.find(".//{*}f") is None
+    groups = counts.findall("{*}sheetData/{*}row")[1:]
+    assert sum(int(r.find("{*}c[4]/{*}v").text) if r.find("{*}c[4]/{*}v") is not None
+               else 1 for r in groups) == len(sheet.findall("{*}sheetData/{*}row")) - 1
     assert sheet.find(".//{*}f") is None
     rows = []
     for row in sheet.findall("{*}sheetData/{*}row"):
@@ -56,11 +61,72 @@ def check_fields(tab):
     assert all(r[2:4] == ["0008", "=1+1"] and r[6] for r in rows[:2]), rows
     assert rows[2][2:5] == ["", "", ""] and not rows[2][6], rows
     assert all(name in rows[2][5] for name in header[2:4]), rows
+    tab.click("#parts-toggle")
+    expect(tab.locator("#count-issues")).to_have_text("3")
+    expect(tab.locator("#count-good")).to_have_text("0")
+    tab.check("#count-flag")
+    expect(tab.locator("#count-body tr.check")).to_have_count(3)
     tab.fill("#print-range", "2")
+    expect(tab.locator("#count-message")).to_have_text(tab.locator("#export-status").get_attribute("data-empty"))
+    expect(tab.locator("#save-xlsx")).to_be_disabled()
+    tab.click("#parts-toggle")
     tab.click("#save-xlsx")
     status = tab.locator("#export-status")
     expect(status).to_have_text(status.get_attribute("data-empty"))
     expect(status.locator("a")).to_have_count(0)
+
+
+def check_selection(tab):
+    expect(tab.locator("#count-total")).to_have_text("9")
+    expect(tab.locator("#save-cad")).to_be_hidden()
+    tab.click("#pick-sheets")
+    tab.click("#pick-none")
+    expect(tab.locator("#pick-apply")).to_be_disabled()
+    tab.click("#pick-cancel")
+    expect(tab.locator("#print-range")).to_have_value("*")
+    tab.click("#pick-sheets")
+    tab.click("#pick-none")
+    for i in [2, 0]:
+        tab.locator("#pick-list label").nth(i).click()
+    tab.click("#pick-apply")
+    expect(tab.locator("#print-range")).to_have_value("3,1")
+    expect(tab.locator("#count-good")).to_have_text("6")
+    tab.fill("#count-find", "r1")
+    expect(tab.locator("#count-body tr")).to_have_count(2)
+    expect(tab.locator("#count-filter-note")).to_be_visible()
+    _, rows = workbook(tab)
+    assert [r[0] for r in rows] == ["3"] * 3 + ["1"] * 3, rows
+    tab.locator("#count-body tr button").first.click()
+    expect(tab.locator("#sheet")).to_have_value("2")
+    expect(tab.locator("#print-range")).to_have_value("3,1")
+    tab.click("#parts-toggle")
+    expect(tab.locator("#count-body tr")).to_have_count(2)
+    tab.click("#count-reset")
+    expect(tab.locator("#count-body tr")).to_have_count(6)
+
+
+def check_pages(tab):
+    def item(n, value):
+        return part().replace(text("K8"), text(f"R{n}")).replace(text("24 В"), text(value))
+
+    different = [item(n, str(n)) for n in range(3, 43)]
+    open_file(tab, project(page(item(1, "330 Ω"), item(2, "330 Ω"), *different, part(visible=False))))
+    tab.click("#parts-toggle")
+    expect(tab.locator("#count-good")).to_have_text("42")
+    expect(tab.locator("#count-issues")).to_have_text("1")
+    expect(tab.locator("#count-body tr")).to_have_count(40)
+    expect(tab.locator("#count-body tr:first-child td:nth-child(4)")).to_have_text("2")
+    _, rows = workbook(tab)
+    assert len(rows) == 43
+    tab.click("#count-next")
+    expect(tab.locator("#count-body tr")).to_have_count(2)
+    tab.check("#count-flag")
+    expect(tab.locator("#count-body tr")).to_have_count(1)
+    expect(tab.locator("#count-nav")).to_be_hidden()
+    tab.fill("#count-find", "not present")
+    expect(tab.locator("#count-empty")).to_be_visible()
+    tab.click("#count-reset")
+    expect(tab.locator("#count-body tr")).to_have_count(40)
 
 
 def main():
@@ -89,6 +155,7 @@ def main():
                     check_variants(tab, lang)
                     if offline:
                         check_fields(tab)
+                        check_pages(tab)
                     else:
                         parts_route = {"en": "splan-to-excel/", "ru": "ru/splan-v-excel/", "de": "de/splan-stueckliste/"}
                         tab.goto(base + parts_route[lang])
@@ -98,6 +165,7 @@ def main():
                         expect(tab.locator("#print-range")).to_have_value("*")
                         _, data = workbook(tab)
                         assert len(data) == 9
+                        check_selection(tab)
                         tab.click("#share-example")
                         assert tab.input_value("#share-url").endswith(parts_route[lang] + "#sheets")
                     tab.close()

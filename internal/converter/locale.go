@@ -238,7 +238,7 @@ var messages = [messageCount][2]string{
 	msgXLSXConflict:   {"--xlsx cannot be combined with --zip or --librecad.", "Нельзя сочетать --xlsx с --zip или --librecad."},
 	msgXLSXName:       {"Could not find an unused XLSX filename", "Не найдено свободное имя для XLSX"},
 	msgXLSXSaved:      {"XLSX files saved: %d. Component rows: %d.\r\n", "Создано файлов XLSX: %d. Строк с компонентами: %d.\r\n"},
-	msgXLSXLimit:      {"XLSX exceeds 20,000 components or 16 MiB of uncompressed workbook XML. Select fewer sheets with --sheets.", "Превышен лимит XLSX в 20 000 компонентов или 16 МиБ несжатого XML для книги. Выберите меньше листов с помощью --sheets."},
+	msgXLSXLimit:      {"XLSX exceeds 20,000 components or 16 MiB of uncompressed XML per worksheet. Select fewer sheets with --sheets.", "Превышен лимит XLSX в 20 000 компонентов или 16 МиБ несжатого XML на вкладку. Выберите меньше листов с помощью --sheets."},
 	msgXLSXCell:       {"An XLSX cell exceeds 32,767 UTF-16 code units. Shorten the source field or use CSV in the viewer.", "В ячейке XLSX больше 32 767 единиц UTF-16. Сократите исходное поле или сохраните CSV в просмотрщике."},
 	msgXLSXEmpty:      {"No components on the selected sheets. No XLSX file created.", "На выбранных листах нет компонентов. Файл XLSX не создан."},
 	msgXLSXEncoding:   {"sPlan 7 (beta) · Windows-%s. Check the component text.", "sPlan 7 (бета) · Windows-%s. Проверьте текст в таблице."},

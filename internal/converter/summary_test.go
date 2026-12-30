@@ -1,0 +1,117 @@
+package converter
+
+import (
+	"errors"
+	"reflect"
+	"strings"
+	"testing"
+)
+
+func TestComponentTablesOrder(t *testing.T) {
+	sheets := []Sheet{
+		{Name: "A", Items: []*Item{workbookPart("R1", "1k")}},
+		{Name: "B", Items: []*Item{workbookPart("PRIVATE", "PRIVATE")}},
+		{Name: "A", Items: []*Item{
+			workbookPart("R11", "1k"), workbookPart("C1", "1k"), workbookPart("R2", "1k"),
+			workbookPart("R3", "1K"), workbookPart("R4", "1k "), workbookPart("r5", "1k"),
+			{Kind: 6, Kids: []*Item{workbookPart("R06", "1k"), workbookPart("КМ1", "+5 В")}},
+			workbookPart("КМ2", "+5 В"),
+		}},
+	}
+	detail, summary, err := componentTables(sheets, []int{2, 0}, "ru")
+	if err != nil || len(detail) != 11 {
+		t.Fatalf("rows=%d err=%v", len(detail), err)
+	}
+	want := [][]string{
+		{"№ листа", "Префикс", "Значение", "Количество", "Обозначения", "Проверка"},
+		{"3", "R", "1k", "3", "R11, R2, R06", ""},
+		{"3", "C", "1k", "1", "C1", ""},
+		{"3", "R", "1K", "1", "R3", ""},
+		{"3", "R", "1k ", "1", "R4", ""},
+		{"3", "r", "1k", "1", "r5", ""},
+		{"3", "КМ", "+5 В", "2", "КМ1, КМ2", ""},
+		{"1", "R", "1k", "1", "R1", ""},
+	}
+	data, err := encodePartsWorkbook(detail, summary, "ru")
+	if err != nil {
+		t.Fatal(err)
+	}
+	first, second := readTables(t, data, "Компоненты")
+	if !reflect.DeepEqual(first, detail) || !reflect.DeepEqual(second, want) || !reflect.DeepEqual(summary, want) {
+		t.Fatalf("summary %#v, workbook %#v", summary, second)
+	}
+}
+
+func TestComponentTablesManualReview(t *testing.T) {
+	hideID, hideVal := workbookPart("PRIVATE", "01/02"), workbookPart("R3", "PRIVATE")
+	hideID.Kids[0].Hidden = true
+	hideVal.Kids[1].Hidden = true
+	parts := []*Item{
+		workbookPart("R1", "330"), workbookPart(" r1 ", "470"), workbookPart("", "24 V"), hideID, hideVal,
+		workbookPart("K4711.1", "24 V"), workbookPart("K4711.2", "24 V"),
+		workbookPart("R4", "  "), workbookPart("R5", "=1+1"),
+	}
+	data, n, err := partsXLSX([]Sheet{{Items: parts}}, []int{0}, "en")
+	if err != nil || n != len(parts) {
+		t.Fatalf("rows=%d err=%v", n, err)
+	}
+	_, counts := readTables(t, data, "Components")
+	want := [][]string{
+		{"Sheet", "Prefix", "Value", "Quantity", "References", "Review"},
+		{"1", "R", "330", "", "R1", "Duplicate reference"},
+		{"1", "", "470", "", " r1 ", "Duplicate reference"},
+		{"1", "", "24 V", "", "", "Missing reference"},
+		{"1", "", "01/02", "", "", "Hidden fields"},
+		{"1", "R", "", "", "R3", "Hidden fields"},
+		{"1", "", "24 V", "", "K4711.1", "Check reference"},
+		{"1", "", "24 V", "", "K4711.2", "Check reference"},
+		{"1", "R", "  ", "", "R4", "Missing value"},
+		{"1", "R", "=1+1", "", "R5", "Check value"},
+	}
+	if !reflect.DeepEqual(counts, want) {
+		t.Fatalf("unexpected counts: %#v", counts)
+	}
+	for _, value := range []string{"DNP", "dnf", " DNI ", "N/A", "tbd", "TBC", "nC", "?", "10?", " - ", "<VALUE>", "5 <TBD>"} {
+		row := []string{"1", "A", "R1", value, "", "", ""}
+		if reason := countReview(row, "R", countsLanguage("de")); reason != "Wert prüfen" {
+			t.Errorf("unexpected review of %q: %q", value, reason)
+		}
+	}
+}
+
+func TestComponentTablesSplitLongReferences(t *testing.T) {
+	// The first pair exactly fills one Excel cell. The non-BMP letter
+	// takes two UTF-16 code units in each reference.
+	first := "𐐀" + strings.Repeat("1", 16380)
+	second := "𐐀" + strings.Repeat("2", 16381)
+	last := "𐐀3"
+	items := []*Item{workbookPart(first, "0"), workbookPart(second, "0"), workbookPart(last, "0")}
+	data, n, err := partsXLSX([]Sheet{{Items: items}}, []int{0}, "de")
+	if err != nil || n != 3 {
+		t.Fatalf("rows=%d err=%v", n, err)
+	}
+	_, counts := readTables(t, data, "Bauteile")
+	if len(counts) != 3 || counts[1][4] != first+", "+second || counts[1][3] != "2" ||
+		counts[2][4] != last || counts[2][3] != "1" {
+		t.Fatal("split changed or lost a reference")
+	}
+}
+
+func TestComponentTablesIndependentBudgets(t *testing.T) {
+	// Shared plain text in the raw tables may be well below 16 MiB but
+	// consume more after XML encoding. Each worksheet has its own cap.
+	value := strings.Repeat("&", 30000)
+	detail := [][]string{append(partsHeader("en"), "Review")}
+	counts := [][]string{{"Sheet", "Prefix", "Value", "Quantity", "References", "Review"}}
+	for i := 0; i < 60; i++ {
+		detail = append(detail, []string{"1", "A", "R1", value, "", "", ""})
+		counts = append(counts, []string{"1", "R", value, "1", "R1", ""})
+	}
+	if _, err := encodePartsWorkbook(detail, counts, "en"); err != nil {
+		t.Fatalf("independent budgets combined: %v", err)
+	}
+	counts = append(counts, counts[1:]...)
+	if data, err := encodePartsWorkbook(detail[:2], counts, "en"); !errors.Is(err, errPartsXLSXLimit) || data != nil {
+		t.Fatalf("partial workbook %d bytes, error=%v", len(data), err)
+	}
+}
