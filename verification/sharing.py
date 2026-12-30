@@ -90,6 +90,8 @@ def main():
                 assert not issues, issues
             tab = browser.new_page()
             for path, fragment in [("ru/splan-v-dxf/", "#inspect"), ("splan-to-pdf/", "#search"),
+                                   ("ru/splan-v-kompas/", "#steps"), ("splan-to-kompas/", "#formats"),
+                                   ("de/splan-in-kompas/", "#a4"), ("splan-to-kompas/", "#steps?file=test"),
                                    ("de/", "#unrecognised"), ("ru/otkryt-spl8/", "#sheets"), ("spl8-viewer/", "#a4")]:
                 tab.goto(base + path + "?file=test" + fragment)
                 tab.wait_for_selector("#share-open")
@@ -97,9 +99,9 @@ def main():
                     tab.wait_for_selector("#drawing[open]")
                     tab.click("#close")
                 tab.click("#share-open")
-                safe = "" if fragment == "#unrecognised" else fragment
+                safe = "" if fragment in ("#unrecognised", "#steps?file=test") else fragment
                 expect(tab.locator("#share-url")).to_have_value(BASE + path + safe)
-                assert tab.locator(".languages a").evaluate_all("a => a.map(x => x.hash)") == [safe] * 3
+                assert tab.locator(".languages a").evaluate_all("a => a.map(x => x.search + x.hash)") == [safe] * 3
             print("PASS  Support links, language changes and unknown URL fragments")
         finally:
             browser.close()

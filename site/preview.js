@@ -326,6 +326,7 @@
     cad.download = name;
     cad.textContent = pages.length > 1 ? cad.dataset.all + " ↓" : JSON.parse(byId("convert").dataset.messages).download + " " + name.slice(-3).toUpperCase() + " ↓";
     const warnings = output.warnings || [];
+    primary.warnings = warnings;
     byId("review").hidden = !warnings.length;
     byId("review-list").replaceChildren(...warnings.map(message => {
       const row = document.createElement("li");

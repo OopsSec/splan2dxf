@@ -113,7 +113,12 @@ def prepare(source, filtered):
             continue
         if kind == "TEXT" and role == "text":
             require(71 not in v and v[72] == "5", "mirrored or non-FIT text")
-            key = label_key(v[1], v[10], v[20])
+            require(sum(k == 1 for k, _ in geo) == 1, "expected one TEXT value")
+            # FreeCAD 1.0 imports group 1 verbatim. Undo escapeLabel exactly once
+            # in the temporary DXF, preserving any literal spaces and percent runs.
+            text = v[1].replace("^ ", "^").replace("%%%%%%", "%%")
+            geo = [(k, text if k == 1 else s) for k, s in geo]
+            key = label_key(text, v[10], v[20])
             require(key not in labels, "ambiguous text anchor")
             angle = float(v.get(50, 0))
             dx, dy = float(v[11])-float(v[10]), float(v[21])-float(v[20])

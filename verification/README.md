@@ -103,9 +103,9 @@ FreeCAD предупредил об ограничениях для HATCH, SOLID
 
 ## FCStd
 
-**Check literal text.** On Debian 13 with FreeCAD 1.0.0, a synthetic DXF test using the writer’s escapes for `x^2` and `100%%` produced `x^ 2` and `100%%%%%%` after reopening the FCStd file. The number `987` was unchanged. The two examples below do not cover these strings. Check formulas against the source before reuse.
+**Literal text.** The importer decodes the converter’s caret and percent escapes once in the temporary DXF. The [regression test](test_splan_freecad.py) reopens the FCStd and checks text, anchors and angles, including `x^2`, `U^ 2`, `100%%`, `%%D`, `10%` and Cyrillic.
 
-**Проверьте спецсимволы.** В контрольном DXF использовали запись строк `x^2` и `100%%` с экранированием конвертера. После повторного открытия FCStd в FreeCAD 1.0.0 на Debian 13 получили `x^ 2` и `100%%%%%%`. Число `987` сохранилось. В двух примерах ниже этих строк нет. Формулы нужно сверять с оригиналом.
+**Спецсимволы.** Импортёр один раз снимает экранирование знаков `^` и `%` во временном DXF. [Тест](test_splan_freecad.py) повторно открывает FCStd и сверяет надписи, координаты и углы, в том числе для `x^2`, `U^ 2`, `100%%`, `%%D`, `10%` и кириллицы.
 
 **Experimental · Debian 13 and FreeCAD 1.0.0 only.** The optional [local importer](splan_freecad.py) reads a trusted, unmodified text DXF from splan2dxf (AC1024, mm, up to 8 MiB). From the repository root, choose an unused output name. The script creates a new FreeCAD document in a temporary profile. It never edits the DXF or replaces the target. This tool runs separately from the browser and Windows releases.
 
@@ -182,6 +182,8 @@ python -m pip install --only-binary=:all: -r verification/requirements-pdf.txt
 python -m playwright install --only-shell chromium
 python site/build.py
 python verification/viewer.py
+python verification/compare.py
+python verification/sharing.py
 python verification/lab.py
 python verification/listing.py --runs 1
 python verification/xlsx.py --downloads build/pages
@@ -217,14 +219,12 @@ python verification/cross_browser.py webkit
 
 ```sh
 python verification/layout.py
-python verification/sharing.py
 python verification/workspace.py
 python verification/xlsx.py
 python verification/dxf_ui.py
 python verification/offline_check.py build/pages/DXFCheck.html
 python verification/indicator.py
 python verification/printing.py
-python verification/compare.py
 python verification/folder.py
 ```
 
@@ -238,9 +238,13 @@ The XLSX check opens the site and the offline viewer in all three languages. It 
 
 The comparison and folder checks exercise a single copied HTML file offline. They cover preserving A after an invalid B, object multiplicity, page count, drawing order, code pages, PDF and filtered navigation across result pages. The Node smoke test separately verifies the matcher against WebAssembly output.
 
+Before deployment, Chromium checks conversion warnings for A, B and both files on screen and in the comparison PDF. It also checks section links in the KOMPAS guide across all three languages.
+
 The viewer check serves the generated pages on loopback. It exercises touch and mouse input, measures the demo, checks a clean SVG and PDF, repeats a cross-sheet search on three locales and verifies missing previews and invalid print ranges.
 
 Тесты сравнения и папок открывают копию одного HTML-файла без сети. Они проверяют возврат к A при ошибке в B, совпадающие объекты, число листов, порядок отрисовки, кодировки, PDF и переходы между страницами списка после фильтрации. Тест Node отдельно проверяет сравнение на данных WebAssembly.
+
+Перед публикацией Chromium сверяет предупреждения для A, B и обоих файлов на экране и в PDF сравнения. Также проверяются ссылки на разделы инструкции КОМПАС на трёх языках.
 
 Тест просмотрщика запускает локальный сервер на петлевом интерфейсе. Он проверяет касания и мышь, размер на примере, отсутствие разметки в SVG и PDF, поиск на трёх языках, пропуски предпросмотра и ошибочные диапазоны печати.
 

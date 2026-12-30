@@ -12,6 +12,7 @@
       prev:"Previous object", next:"Next object", none:"No changes in the preview objects.", more:"More labels",
       order:"Drawing order changed. Check overlaps in A and B.", size:"Different paper sizes. Aligned at the top left.",
       raster:"Only image previews are compared.", skipped:"Some images are missing. Comparison is incomplete.",
+      warnings:"File warnings. The comparison may be incomplete.",
       unavailable:"Sheet preview unavailable. This pair cannot be compared.", failed:"Cannot compare this pair.",
       note:"Counts refer to visible drawing objects. A move or edit can count as a removal and an addition. Hidden data and electrical connections are outside the comparison.",
       report:"Comparison of visible objects · not to scale", reset:"Use two sheets from A", outside:"This object extends beyond the sheet."
@@ -22,6 +23,7 @@
       prev:"Предыдущий объект", next:"Следующий объект", none:"В объектах предпросмотра различий нет.", more:"Ещё надписей",
       order:"Порядок отрисовки изменился. Проверьте перекрытия в A и B.", size:"Размеры листов различаются. Совмещение по левому верхнему углу.",
       raster:"Сравниваются только миниатюры картинок.", skipped:"Часть изображений пропущена. Сравнение неполное.",
+      warnings:"Предупреждения по файлам. Сравнение может быть неполным.",
       unavailable:"Нет предпросмотра листа. Сравнить эту пару нельзя.", failed:"Не удалось сравнить эту пару.",
       note:"Считаются видимые объекты. Правка или перенос могут дать одно удаление и одно добавление. Скрытые данные и электрические связи не проверяются.",
       report:"Сравнение видимых объектов · без сохранения масштаба", reset:"Два листа из A", outside:"Объект выходит за границы листа."
@@ -32,6 +34,7 @@
       prev:"Vorheriges Objekt", next:"Nächstes Objekt", none:"Keine Unterschiede in den Vorschauobjekten.", more:"Weitere Texte",
       order:"Zeichenreihenfolge geändert. Überlagerungen in A und B prüfen.", size:"Unterschiedliche Blattgrößen. Oben links ausgerichtet.",
       raster:"Nur die Bildvorschau wird verglichen.", skipped:"Bilder fehlen. Der Vergleich ist unvollständig.",
+      warnings:"Dateiwarnungen. Der Vergleich kann unvollständig sein.",
       unavailable:"Blattvorschau fehlt. Dieses Paar kann nicht verglichen werden.", failed:"Vergleich fehlgeschlagen.",
       note:"Gezählt werden sichtbare Objekte. Ändern oder Verschieben kann als Entfernen und Hinzufügen zählen. Verdeckte Daten und elektrische Verbindungen werden nicht geprüft.",
       report:"Vergleich sichtbarer Objekte · nicht maßstäblich", reset:"Zwei Blätter aus A", outside:"Das Objekt liegt teilweise oder ganz außerhalb des Blatts."
@@ -66,6 +69,7 @@
   const heading = document.getElementById("drawing-label");
   const originalTitle = heading.textContent;
   let primary, second, draw, restore, request, delta, parts, mark, reportURL, combined, mode;
+  let warnings = [];
 
   function name(select, project, k) {
     const caption = id("name-" + k);
@@ -101,7 +105,7 @@
     };
     report.append(node("strong", t.title + "   /   splan2dxf"),
       node("div",label("a"),"old"),node("div",label("b"),"new"),id("counts").cloneNode(true),
-      node("div",id("note").textContent), img, id("text").cloneNode(true), node("small", t.report + ". " + t.note));
+      node("div",id("note").textContent,"diff-notes"), img, id("text").cloneNode(true), node("small", t.report + ". " + t.note));
     // Avoid duplicate IDs while the original controls remain in the document.
     for (const el of report.querySelectorAll("[id]")) el.removeAttribute("id");
     img.onload = () => { document.body.append(report); button.disabled = false; };
@@ -117,10 +121,16 @@
     mark = -1;
     draw(null);
   }
+  function setNote(message = "", unchanged = false) {
+    const lines = message ? [message] : [];
+    if (warnings.length) lines.push(t.warnings, ...warnings);
+    else if (!message && unchanged) lines.push(t.none);
+    id("note").textContent = lines.join("\n");
+    id("note").hidden = !lines.length;
+  }
   function fail(message = t.failed) {
     discard();
-    id("note").textContent = message;
-    id("note").hidden = false;
+    setNote(message);
   }
 
   function show(next, fit = false, focus) {
@@ -171,6 +181,7 @@
   function compare() {
     discard();
     if (!second) {
+      setNote();
       const first = primary.pages[+a.value];
       if (first?.svg) draw(first.svg,first.width,first.height,true);
       return;
@@ -201,10 +212,8 @@
       if (primary !== second && left?.name !== right?.name && left && right) {
         messages.push("A · " + clean(left.name || "—") + " → B · " + clean(right.name || "—"));
       }
-      if (!messages.length && !parts.length) messages.push(t.none);
-      id("note").textContent = messages.join(" ");
+      setNote(messages.join(" "), !parts.length);
       visible(["tools","footer"],true);
-      id("note").hidden = !messages.length;
       labels();
       combined = overlay(delta);
       show("both",true);
@@ -222,6 +231,11 @@
     id("status").textContent = "";
     id("status").className = "";
     second = project;
+    // Conversion warnings describe whole files. Two sheets of A share one list.
+    warnings = (primary.warnings || []).map(text => "A · " + clean(text));
+    if (second !== primary) {
+      for (const text of second?.warnings || []) warnings.push("B · " + clean(text));
+    }
     name(b,project,"b");
     reset.hidden = !second || primary === second || primary.pages.length < 2;
     code.hidden = !second?.source || !second.encoding;
@@ -247,7 +261,7 @@
         if (!l) a.add(new Option(t.absent + " · " + (i+1),i));
         if (!r) b.add(new Option(t.absent + " · " + (i+1),i));
         const sign = !l ? "+" : !r ? "−" : !l.svg || !r.svg || l.skipped || r.skipped ? "?" :
-          l.svg === r.svg && l.name === r.name ? "=" : "≠";
+          l.svg !== r.svg || l.name !== r.name ? "≠" : warnings.length ? "?" : "=";
         const btn = node("button", (i+1) + " " + sign);
         btn.type = "button";
         btn.value = i;
@@ -305,6 +319,7 @@
     a.replaceChildren();
     b.replaceChildren();
     primary = second = draw = restore = null;
+    warnings = [];
   }
   function open(project, selected, display, back) {
     primary = project;
