@@ -14,6 +14,8 @@ Unpack the Windows ZIP and drop a file or folder onto `SPlan8ToDXF.exe`. Each sh
 
 Click the diagram to compare sheets 1 and 2. In the [parts list](https://oopssec.github.io/splan2dxf/splan-to-excel/#sheets), click **R1** on sheet 2 to locate the **470 Ω** resistor.
 
+**For the classroom.** [Download the offline lab (ZIP)](https://oopssec.github.io/splan2dxf/splan-lab-en.zip), extract it in full and open `START.html` in a desktop browser. The pack includes a viewer, a DXF checker and a printable worksheet. For a phone exercise, [copy the two online tasks for your class](https://oopssec.github.io/splan2dxf/splan-lab/#worksheet).
+
 ## Before you print
 
 In the [A4 example](https://oopssec.github.io/splan2dxf/spl8-viewer/#frame), measure between the centres of XT1 and XT2. The model distance is **102 mm**. Fitting the sheet to A4 with 5 mm margins reduces it to about **97.14 mm** on paper. For a [full-size PDF](https://oopssec.github.io/splan2dxf/splan-to-pdf/), choose **Original** and print at 100%.

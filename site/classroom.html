@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="{lang}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; style-src 'sha256-{digest}'">
+  <title>{title} · splan2dxf</title>
+  <style>{css}</style>
+</head>
+<body>
+  <main>
+    <header><b>splan2dxf · v{version}</b> <span>A4 &nbsp; / &nbsp; indicator.spl8</span></header>
+    <h1>{title}</h1>
+    <p class="field name">{name} <i></i></p>
+    <section>
+      <img src="data:image/svg+xml;base64,{circuit}" alt="{card_alt}" width="660" height="548">
+      <h2>1. {lab_measure}</h2>
+      <p>{start} {lab_how}</p>
+      <a class="tool" id="viewer" href="SPlanViewer.html#{lang}" target="_blank" rel="noopener">{viewer} ↗</a>
+      <p class="filename">SPlanViewer.html</p>
+      <p class="field">{lab_distance} <i></i> {lab_mm}</p>
+    </section>
+    <section>
+      <h2>2. {lab_find}</h2>
+      <p>{lab_export} <strong lang="ru">Светодиод красный</strong>. {lab_prompt}</p>
+      <p>{lab_fallback} <a href="indicator.pdf" target="_blank" rel="noopener">indicator.pdf</a>.</p>
+      <p class="field">{lab_reference_id} <i></i></p>
+    </section>
+    <section>
+      <h2>3. {inspect}</h2>
+      <p>{how}</p>
+      <a class="tool" id="checker" href="DXFCheck.html#{lang}" target="_blank" rel="noopener">{checker} ↗</a>
+      <div class="counts">
+        <p class="field">{model} <i></i></p>
+        <p class="field">{text_count} <i></i></p>
+        <p class="field">{groups} <i></i></p>
+      </div>
+    </section>
+    <details>
+      <summary>{lab_results}</summary>
+      <p><b>{lab_length}</b> {lab_units}</p>
+      <p><b>HL1</b> — {lab_label}</p>
+      <p>{model} — <b>{entities}</b>, {text_count} — <b>{texts}</b>, {groups} — <b>{group_count}</b>.</p>
+    </details>
+    <footer>
+      <p>{more}</p>
+      <a href="{canonical}" target="_blank" rel="noopener">{online} ↗</a>
+    </footer>
+  </main>
+</body>
+</html>

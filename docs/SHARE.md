@@ -4,6 +4,14 @@
 
 ## Русский
 
+**Преподавателям · занятие без интернета**
+
+> Перед занятием скачайте комплект, распакуйте архив целиком и откройте START.html в браузере на компьютере. Студенты измерят расстояние между клеммами, найдут деталь в PDF и проверят свой DXF по образцу. Лист заданий печатается без ответов.
+>
+> https://oopssec.github.io/splan2dxf/splan-lab-ru.zip
+
+**Практикум на телефоне**
+
 > Какое расстояние между XT1 и XT2? Откройте схему на телефоне, измерьте его и найдите в PDF красный светодиод. Если лист сдвинулся или не удалось сохранить PDF, напишите, на каком шаге.
 >
 > https://oopssec.github.io/splan2dxf/ru/praktikum-splan/
@@ -36,6 +44,14 @@ splan2dxf открывает `.spl8` и `.spl7` (бета) на вашем ус�
 
 ## English
 
+**For teachers · offline lab**
+
+> Download the pack before class, extract the entire ZIP and open START.html in a desktop browser. Students measure the distance between terminals, find a component in a PDF and check their DXF against a reference file. The worksheet prints without answers.
+>
+> https://oopssec.github.io/splan2dxf/splan-lab-en.zip
+
+**Phone exercise**
+
 > How far apart are XT1 and XT2? Measure the gap on your phone, then find the red LED in the saved PDF. If the page shifts or you cannot save a PDF, tell us which step stopped you.
 >
 > https://oopssec.github.io/splan2dxf/splan-lab/
@@ -65,6 +81,14 @@ splan2dxf opens `.spl8` and `.spl7` (beta) on your device and exports editable D
 [Viewer](https://oopssec.github.io/splan2dxf/spl8-viewer/) · [Convert to DXF](https://oopssec.github.io/splan2dxf/) · [Parts list in Excel](https://oopssec.github.io/splan2dxf/splan-to-excel/#sheets) · [Select sheets for CSV and DXF](https://oopssec.github.io/splan2dxf/spl8-viewer/#sheets) · [Check DXF](https://oopssec.github.io/splan2dxf/splan-to-dxf/#inspect) · [Quick lab](PRACTICE.md#english)
 
 ## Deutsch
+
+**Für Lehrkräfte · Übung ohne Internet**
+
+> Laden Sie das Paket vor dem Unterricht herunter, entpacken Sie das Archiv vollständig und öffnen Sie START.html am PC im Browser. Die Gruppe misst den Klemmenabstand, sucht ein Bauteil im PDF und vergleicht die eigene DXF-Datei mit der Vorlage. Das Arbeitsblatt wird ohne Lösungen gedruckt.
+>
+> https://oopssec.github.io/splan2dxf/splan-lab-de.zip
+
+**Übung auf dem Smartphone**
 
 > Wie weit liegen XT1 und XT2 auseinander? Messen Sie den Abstand auf dem Smartphone und suchen Sie die rote LED im PDF. Schreiben Sie uns, falls sich der Plan verschiebt oder das Speichern nicht klappt.
 >

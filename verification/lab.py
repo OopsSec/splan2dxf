@@ -2,6 +2,8 @@
 import os
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
 
 import pymupdf
 from playwright.sync_api import expect, sync_playwright
@@ -28,6 +30,81 @@ def check_worksheet(tab, url):
         assert not any(s in text for s in ("102", "HL1", "private", "GitHub", "185 ×"))
         for prompt in tab.locator(".lab-field").all_text_contents():
             assert "".join(prompt.split()) in "".join(text.split())
+
+
+def check_copy(tab, url):
+    task = tab.locator("#lab-task")
+    text = task.input_value()
+    assert text.splitlines()[-1] == url and text.count("https://") == 1
+    assert "XT1" in text and "XT2" in text and "Светодиод красный" in text
+    assert all(s not in text for s in ("private", "#worksheet", "102", "HL1"))
+    button = tab.locator("#lab-copy")
+    status = tab.locator("#lab-copy-status")
+    tab.evaluate("""Object.defineProperty(navigator, 'clipboard', {configurable:true,
+        value:{writeText: async text => { window.copied = text; }}})""")
+    button.click()
+    expect(status).to_have_text(button.get_attribute("data-copied"))
+    assert tab.evaluate("window.copied") == text
+    tab.evaluate("navigator.clipboard.writeText = async () => { throw new Error('denied') }")
+    button.click()
+    expect(status).to_have_text(button.get_attribute("data-manual"))
+    assert task.evaluate("t => t.value.slice(t.selectionStart, t.selectionEnd)") == text
+    assert tab.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def check_handout(tab, lang, url):
+    expect(tab.locator("html")).to_have_attribute("lang", lang)
+    expect(tab.locator("footer a")).to_have_attribute("href", url)
+    assert tab.locator("img").evaluate("e => e.naturalWidth > 0")
+    assert tab.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    tab.click("summary")
+    expect(tab.locator("details")).to_contain_text("HL1")
+    with pymupdf.open(stream=tab.pdf(prefer_css_page_size=True), filetype="pdf") as doc:
+        assert len(doc) == 1, (lang, len(doc))
+        page = doc[0]
+        assert abs(page.rect.width * MM - 210) < .25 and abs(page.rect.height * MM - 297) < .25
+        text = " ".join(page.get_text().split())
+        assert all(s in text for s in ("Светодиод красный", "SPlanViewer.html", "DXFCheck.html", "MTEXT", "GROUP")), text
+        assert all(s not in text for s in ("102", "HL1", "162", "66")), text
+
+
+def check_kit(browser, tab, lang, url):
+    with tab.expect_download() as download:
+        tab.click("#lab-kit")
+    assert download.value.suggested_filename == f"splan-lab-{lang}.zip"
+    with TemporaryDirectory() as temp, ZipFile(download.value.path()) as kit:
+        names = {"START.html", "SPlanViewer.html", "DXFCheck.html", "indicator.spl8",
+                 "indicator.pdf", "indicator.dxf", "variants.spl8", "LICENSE", "NOTICES.txt"}
+        assert len(kit.namelist()) == len(names) and set(kit.namelist()) == names
+        assert kit.testzip() is None
+        kit.extractall(temp)
+        root = Path(temp).resolve()
+        offline = browser.new_page(offline=True, viewport={"width": 320, "height": 820})
+        errors = []
+        offline.on("pageerror", lambda error: errors.append(str(error)))
+        offline.on("request", lambda r: errors.append(r.url) if r.url.startswith(("http:", "https:")) else None)
+        offline.goto((root / "START.html").as_uri())
+        check_handout(offline, lang, url)
+        viewer = offline.locator("#viewer").evaluate("a => a.href")
+        checker = offline.locator("#checker").evaluate("a => a.href")
+        assert viewer == (root / "SPlanViewer.html").as_uri() + "#" + lang
+        assert checker == (root / "DXFCheck.html").as_uri() + "#" + lang
+        offline.goto(viewer)
+        expect(offline.locator("html")).to_have_attribute("lang", lang)
+        offline.click("#indicator")
+        expect(offline.locator("#drawing[open] #drawing-file")).to_have_text("indicator.spl8")
+        with offline.expect_download() as exported:
+            offline.click("#save-cad")
+        assert exported.value.suggested_filename == "indicator.dxf"
+        exported.value.save_as(root / "export.dxf")
+        offline.goto(checker)
+        expect(offline.locator("html")).to_have_attribute("lang", lang)
+        offline.set_input_files("#dxf-input", root / "export.dxf")
+        for field, count in (("model", "162"), ("text", "66"), ("groups", "11")):
+            expect(offline.locator(f'dd[data-field="{field}"]')).to_have_text(count)
+        offline.close()
+        assert not errors, errors
+        print("PASS", lang, "offline ZIP, A4 worksheet, local export and DXF counts 162/66/11")
 
 
 def check_lab(browser, base, lang, route, width):
@@ -81,6 +158,8 @@ def check_lab(browser, base, lang, route, width):
     tab.goto(base + route + "?file=private.spl8#worksheet")
     expect(tab.locator("#lab-print")).to_be_visible()
     check_share("#worksheet")
+    check_copy(tab, BASE + route)
+    check_kit(browser, tab, lang, BASE + route)
     tab.goto(base + route + "?file=private.spl8#eskd")
     check_share("#eskd")
     assert tab.locator(".languages a").evaluate_all("links => links.every(a => a.hash === '#eskd' && !a.search)")

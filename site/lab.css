@@ -19,11 +19,15 @@
 .lab-help p {font-size:.95rem;margin-bottom:0}
 .lab-help a {flex-shrink:0}
 .lab-class {scroll-margin:1rem}
-.lab-class > div {display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;padding-bottom:1.25rem}
-.lab-class > div > a {text-align:center;max-width:100%}
-.lab-class > div > div {flex:1 1 19rem;min-width:0}
-#lab-qr {display:block;max-width:100%;height:auto}
-#lab-print {margin-block:.4rem}
+.lab-materials {display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:1.5rem;padding-top:1rem}
+.lab-materials :is(.win,.primary) {max-width:100%;min-height:44px;padding:.55rem .85rem;font-size:.94rem}
+.lab-materials label {display:block;font-weight:650;margin-top:1rem}
+#lab-task {display:block;width:100%;resize:vertical;min-height:7em;margin:.4rem 0 .6rem;padding:.6rem;
+  border:1px solid #86a6b5;border-radius:3px;font:inherit;font-size:max(16px,.94rem);line-height:1.4;
+  color:var(--ink);background:#f5f8f9;overflow-wrap:anywhere}
+#lab-copy-status {display:block;margin-top:.35rem;color:var(--green);font-size:.9rem}
+.lab-paper {display:flex;flex-direction:column;align-items:center;gap:.9rem;text-align:center}
+#lab-qr {display:block;width:100%;max-width:12rem;height:auto;margin:auto}
 .lab-sheet,.lab-field {display:none}
 /* Keep the worksheet separate from the viewer's full-scale drawing printout. */
 @media print {
@@ -51,6 +55,10 @@
   .lab #indicator,.lab-help a {width:100%}
   .lab-help {display:block;padding:1rem}
   .lab-help a {margin-top:.8rem}
+  .lab-materials {grid-template-columns:minmax(0,1fr);gap:.6rem}
+  .lab-materials :is(.win,.primary) {width:100%}
+  #lab-task {height:12em}
+  .lab-paper {gap:.6rem}
 }
 
 /* Highlight the same indicator.svg that is on the page. The drawing is never edited. */
