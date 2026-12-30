@@ -11,8 +11,8 @@
 Заранее скачайте [комплект для занятия (ZIP)](https://oopssec.github.io/splan2dxf/splan-lab-ru.zip). Распакуйте архив целиком и откройте `START.html` в браузере на компьютере. Ответы видны только на экране. Лист заданий можно распечатать для группы.
 
 1. Откройте `indicator.spl8` в просмотрщике из комплекта. Измерьте расстояние между центрами клемм XT1 и XT2.
-2. В `indicator.pdf` найдите «Светодиод красный». Запишите обозначение детали.
-3. Выгрузите схему в DXF. В программе проверки из комплекта сравните число объектов, надписей и групп с образцом `indicator.dxf`.
+2. В `indicator-reference.pdf` найдите «Светодиод красный». Запишите обозначение детали.
+3. Выгрузите схему в DXF. В программе проверки из комплекта сравните число объектов, надписей и групп с образцом `indicator-reference.dxf`.
 
 ### Дополнительная практика
 
@@ -36,8 +36,8 @@
 [Download the classroom pack (ZIP)](https://oopssec.github.io/splan2dxf/splan-lab-en.zip) before class. Extract the entire archive and open `START.html` in a desktop browser. The answers appear on screen only, so you can print the worksheet for students.
 
 1. Open `indicator.spl8` in the included viewer. Measure the distance between the centres of terminals XT1 and XT2.
-2. Search `indicator.pdf` for “Светодиод красный” (red LED). Write down its reference.
-3. Export the drawing as DXF. Use the included DXF checker to compare the entity, label and group counts with `indicator.dxf`.
+2. Search `indicator-reference.pdf` for “Светодиод красный” (red LED). Write down its reference.
+3. Export the drawing as DXF. Use the included DXF checker to compare the entity, label and group counts with `indicator-reference.dxf`.
 
 ### Further practice
 
@@ -61,8 +61,8 @@ For the second exercise you can open `variants.spl8` in the same viewer.
 [Übungspaket (ZIP)](https://oopssec.github.io/splan2dxf/splan-lab-de.zip) vor dem Unterricht herunterladen. Das Archiv vollständig entpacken und `START.html` am PC im Browser öffnen. Die Lösungen erscheinen nur am Bildschirm. Das Arbeitsblatt kann für die Gruppe ausgedruckt werden.
 
 1. `indicator.spl8` im mitgelieferten Viewer öffnen. Den Abstand zwischen den Mittelpunkten der Klemmen XT1 und XT2 messen.
-2. In `indicator.pdf` nach „Светодиод красный“ (rote LED) suchen und das Betriebsmittelkennzeichen notieren.
-3. Den Schaltplan als DXF exportieren. Mit dem mitgelieferten DXF-Prüfer die Anzahl der Objekte, Texte und Gruppen mit den Werten aus `indicator.dxf` vergleichen.
+2. In `indicator-reference.pdf` nach „Светодиод красный“ (rote LED) suchen und das Betriebsmittelkennzeichen notieren.
+3. Den Schaltplan als DXF exportieren. Mit dem mitgelieferten DXF-Prüfer die Anzahl der Objekte, Texte und Gruppen mit den Werten aus `indicator-reference.dxf` vergleichen.
 
 ### Weitere Übungen
 

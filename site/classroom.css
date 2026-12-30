@@ -5,7 +5,7 @@ header {display:flex;flex-wrap:wrap;justify-content:space-between;gap:.35rem;col
 h1 {font-size:clamp(1.7rem,5vw,2.7rem);letter-spacing:-.025em;margin:.4em 0}
 h2 {font-size:1.3rem;margin:0 0 .5em}
 p {margin:.5rem 0}
-section {display:flow-root;border-top:1px solid #a6b9c2;padding:1.3rem 0}
+section,aside {display:flow-root;border-top:1px solid #a6b9c2;padding:1.3rem 0}
 img {float:right;width:40%;height:auto;margin-left:2rem}
 a,summary {color:#006456;font-weight:600;text-underline-offset:.2em}
 .tool {display:inline-block;background:#006456;color:white;text-decoration:none;border-radius:.35rem;padding:.7rem 1rem;margin:.4rem 0}
@@ -25,7 +25,7 @@ footer {margin-top:1.5rem}
 }
 @page {size:A4 portrait;margin:16mm 18mm}
 @media print {
-  body {color:#111;font:12pt/1.35 sans-serif}
+  body {color:#111;font:11.5pt/1.3 sans-serif}
   main {margin:0;padding:0;max-width:none}
   a,header {color:inherit;text-decoration:none}
   h1 {font-size:21pt}
@@ -36,6 +36,7 @@ footer {margin-top:1.5rem}
   .counts {display:block}
   .counts p {max-width:100mm}
   .filename {font-size:10pt}
-  section {padding:4mm 0;border-color:currentColor}
-  footer {margin:0;border-top:1px solid}
+  section,aside {padding:3mm 0;border-color:currentColor}
+  footer {display:none}
+  p {margin:1.6mm 0}
 }

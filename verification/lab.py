@@ -17,7 +17,8 @@ from xlsx import serve
 def check_worksheet(tab, url):
     # Answers and classroom controls are deliberately expanded on screen.
     expect(tab.locator("#lab-print")).to_be_visible()
-    tab.evaluate("window.print = () => { window.printCalled = true }")
+    tab.evaluate("() => { window.print = () => { window.printCalled = true }; }")
+    assert not tab.evaluate("window.printCalled")
     tab.click("#lab-print")
     assert tab.evaluate("window.printCalled")
     with pymupdf.open(stream=tab.pdf(prefer_css_page_size=True), filetype="pdf") as doc:
@@ -45,7 +46,7 @@ def check_copy(tab, url):
     button.click()
     expect(status).to_have_text(button.get_attribute("data-copied"))
     assert tab.evaluate("window.copied") == text
-    tab.evaluate("navigator.clipboard.writeText = async () => { throw new Error('denied') }")
+    tab.evaluate("() => { navigator.clipboard.writeText = async () => { throw new Error('denied') }; }")
     button.click()
     expect(status).to_have_text(button.get_attribute("data-manual"))
     assert task.evaluate("t => t.value.slice(t.selectionStart, t.selectionEnd)") == text
@@ -54,18 +55,20 @@ def check_copy(tab, url):
 
 def check_handout(tab, lang, url):
     expect(tab.locator("html")).to_have_attribute("lang", lang)
-    expect(tab.locator("footer a")).to_have_attribute("href", url)
+    expect(tab.locator("footer a")).to_have_attribute("href", url + "#worksheet")
     assert tab.locator("img").evaluate("e => e.naturalWidth > 0")
     assert tab.evaluate("document.documentElement.scrollWidth <= innerWidth")
     tab.click("summary")
     expect(tab.locator("details")).to_contain_text("HL1")
+    expect(tab.locator("details")).to_contain_text("680")
+    expect(tab.locator("section a[href$='.pdf']")).to_have_attribute("href", "indicator-reference.pdf")
     with pymupdf.open(stream=tab.pdf(prefer_css_page_size=True), filetype="pdf") as doc:
         assert len(doc) == 1, (lang, len(doc))
         page = doc[0]
         assert abs(page.rect.width * MM - 210) < .25 and abs(page.rect.height * MM - 297) < .25
         text = " ".join(page.get_text().split())
         assert all(s in text for s in ("Светодиод красный", "SPlanViewer.html", "DXFCheck.html", "MTEXT", "GROUP")), text
-        assert all(s not in text for s in ("102", "HL1", "162", "66")), text
+        assert all(s not in text for s in ("102", "HL1", "162", "66", "680")), text
 
 
 def check_kit(browser, tab, lang, url):
@@ -74,9 +77,11 @@ def check_kit(browser, tab, lang, url):
     assert download.value.suggested_filename == f"splan-lab-{lang}.zip"
     with TemporaryDirectory() as temp, ZipFile(download.value.path()) as kit:
         names = {"START.html", "SPlanViewer.html", "DXFCheck.html", "indicator.spl8",
-                 "indicator.pdf", "indicator.dxf", "variants.spl8", "LICENSE", "NOTICES.txt"}
+                 "indicator-reference.pdf", "indicator-reference.dxf", "variants.spl8", "LICENSE", "NOTICES.txt"}
         assert len(kit.namelist()) == len(names) and set(kit.namelist()) == names
         assert kit.testzip() is None
+        for ext in ("dxf", "pdf"):
+            assert kit.read(f"indicator-reference.{ext}") == Path(f"examples/indicator.{ext}").read_bytes()
         kit.extractall(temp)
         root = Path(temp).resolve()
         offline = browser.new_page(offline=True, viewport={"width": 320, "height": 820})
@@ -96,10 +101,10 @@ def check_kit(browser, tab, lang, url):
         with offline.expect_download() as exported:
             offline.click("#save-cad")
         assert exported.value.suggested_filename == "indicator.dxf"
-        exported.value.save_as(root / "export.dxf")
+        exported.value.save_as(root / "indicator.dxf")
         offline.goto(checker)
         expect(offline.locator("html")).to_have_attribute("lang", lang)
-        offline.set_input_files("#dxf-input", root / "export.dxf")
+        offline.set_input_files("#dxf-input", root / "indicator.dxf")
         for field, count in (("model", "162"), ("text", "66"), ("groups", "11")):
             expect(offline.locator(f'dd[data-field="{field}"]')).to_have_text(count)
         offline.close()

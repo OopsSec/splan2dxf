@@ -38,7 +38,7 @@ LAB_TEXT = {
         lab_scan="Отсканируйте QR-код или перейдите по ссылке. Нажмите",
         lab_distance="Расстояние между XT1 и XT2", lab_mm="мм", lab_reference_id="Позиционное обозначение",
         lab_send="Задание для группы",
-        lab_task=("Откройте схему А4 по ссылке. Устанавливать sPlan не нужно.\n"
+        lab_task=("Перейдите по ссылке и нажмите «Открыть схему А4». Устанавливать sPlan не нужно.\n"
                   "1. Измерьте линейкой расстояние между центрами клемм XT1 и XT2. Сколько получилось миллиметров?\n"
                   "2. Сохраните схему в PDF и найдите «Светодиод красный». Какое обозначение стоит слева в этой строке?"),
         lab_copy="Скопировать задание", lab_copied="Задание со ссылкой скопировано.",
@@ -81,7 +81,7 @@ LAB_TEXT = {
         lab_scan="Scan the QR code or follow the link. Select",
         lab_distance="Distance between XT1 and XT2", lab_mm="mm", lab_reference_id="Reference designator",
         lab_send="Exercise to share with your class",
-        lab_task=("Open the A4 drawing at the link below. You don’t need to install sPlan.\n"
+        lab_task=("Follow the link and choose “Open the A4 drawing”. You don’t need to install sPlan.\n"
                   "1. Use Measure to check the distance between the centres of XT1 and XT2. How many millimetres apart are they?\n"
                   "2. Save the drawing as a PDF and search for “Светодиод красный”. Which reference appears to the left in that row?"),
         lab_copy="Copy exercise", lab_copied="Exercise and link copied.",
@@ -124,7 +124,7 @@ LAB_TEXT = {
         lab_scan="Scannen Sie den QR-Code oder folgen Sie dem Link. Wählen Sie",
         lab_distance="Abstand zwischen XT1 und XT2", lab_mm="mm", lab_reference_id="Betriebsmittelkennzeichen",
         lab_send="Aufgabe für den Kurs",
-        lab_task=("Öffnen Sie den A4-Schaltplan über den Link unten. Sie brauchen sPlan nicht zu installieren.\n"
+        lab_task=("Folgen Sie dem Link und wählen Sie „A4-Schaltplan öffnen“. Sie brauchen sPlan nicht zu installieren.\n"
                   "1. Wählen Sie „Messen“. Wie viele Millimeter liegen zwischen den Mittelpunkten der Klemmen XT1 und XT2?\n"
                   "2. Speichern Sie den Plan als PDF und suchen Sie nach „Светодиод красный“. Welches Kennzeichen steht in der Zeile links daneben?"),
         lab_copy="Aufgabe kopieren", lab_copied="Aufgabe mit Link kopiert.",
