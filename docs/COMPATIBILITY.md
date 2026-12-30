@@ -16,6 +16,8 @@
 
 [Automated checks](../verification/README.md) read back generated drawings and archives. They verify a selection of geometry, text, metadata and error paths. Desktop AutoCAD and exact print fidelity require a separate visual check.
 
+**AutoCAD 2024 Core Console.** In [demo.dxf](../examples/demo.dxf), the terminal centres were 34 mm apart. Cyrillic and Ω were legible in PDF plots. Moving the R1 group left the wire end in place. See the [sample report](AUTOCAD.md#english) for the build, commands and limits.
+
 ### Independent DXF readers
 
 Version 1.2.1 converted eight public SPL8 files into 24 DXF sheets. We compared the reader outputs against the DXF records, including 8,502 model-space entities and 3,229 text labels. The counts below exclude paper-space viewports and image definitions.
@@ -57,6 +59,8 @@ python verification/check_gdal.py
 ### Что проверяется
 
 [Автоматические тесты](../verification/README.md) заново открывают чертежи и архивы, сверяют геометрию, надписи, служебные записи и обработку ошибок. Для проверки вида в настольном AutoCAD и качества печати нужен визуальный контроль.
+
+**AutoCAD 2024 Core Console.** В [demo.dxf](../examples/demo.dxf) расстояние между центрами клемм составило 34 мм. В PDF кириллица и Ω читаются. При перемещении группы R1 конец провода остался на месте. Версия, команды и ограничения приведены в [отчёте о проверке примера](AUTOCAD.md#русский).
 
 ### Независимые программы чтения DXF
 
