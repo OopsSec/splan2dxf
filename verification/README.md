@@ -56,6 +56,28 @@ python verification/compare_svg.py --python /usr/bin/python3 --extensions /usr/s
 
 Укажите свои пути к Python с зависимостями Inkscape и к каталогу расширений. Параметр `--pythonpath` задаёт каталог модулей только для двух дочерних процессов. До аудита ezdxf насчитал в исходном DXF **8 объектов TEXT в модели и 3 группы GROUP**. После обработки SVG расширениями R12 (`dxf12_outlines.py`) и R14 (`dxf_outlines.py`) оба значения в каждом файле равны **нулю**. Результат относится только к этому примеру и этим настройкам.
 
+## DXF regression
+
+[The test](dxf_regression.py) runs the built converter on `demo.spl8`, `indicator.spl8` and `variants.spl8`. It compares all five sheets and both published DXF examples with v1.11.0. The browser check uses the same references for sheets 3 and 1. Only the [six generated HEADER values](../docs/ROADMAP.md#baseline) may vary. Group codes, other sections, whitespace and line endings remain part of the comparison.
+
+[Скрипт](dxf_regression.py) запускает собранную программу на примерах `demo.spl8`, `indicator.spl8` и `variants.spl8`. Он сверяет все пять листов и два опубликованных примера DXF с версией 1.11.0. Браузерный тест использует те же эталоны для листов 3 и 1. Меняться могут только [шесть значений в HEADER](../docs/ROADMAP.md#baseline). Коды групп, остальные разделы, пробелы и переводы строк учитываются.
+
+```sh
+python verification/dxf_regression.py ./splan2dxf
+```
+
+```powershell
+python verification/dxf_regression.py ./build/SPlan8ToDXF.exe
+```
+
+Before updating a reference, convert the same inputs into two empty folders with the old and new builds. Compare the DXF and BMP files by relative path. For a changed DXF the script reports the first differing line. Review each change before replacing a digest.
+
+Перед обновлением эталона обработайте одни и те же схемы старой и новой сборкой в двух пустых папках. Скрипт сравнит DXF и BMP по относительным путям и укажет первую отличающуюся строку DXF. Проверьте каждое изменение до замены контрольной суммы.
+
+```sh
+python verification/dxf_regression.py --compare old new
+```
+
 ## A4 · QElectroTech
 
 With ezdxf installed, pass the directory containing `splan8.py` and `splan_analysis.py` from [QElectroTech, revision 53014f4][qet]. The test reads [indicator.spl8](../examples/indicator.spl8) with QET and checks the matching DXF for geometry, lineweights, labels and groups. The tolerance is 0.00001 mm. The eight nets with terminals are checked in the source schematic only.

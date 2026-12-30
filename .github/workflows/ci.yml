@@ -38,6 +38,7 @@ jobs:
           test -z "$(gofmt -l .)"
           go build -trimpath -o ./splan2dxf .
           python verification/verify.py ./splan2dxf
+          python verification/dxf_regression.py ./splan2dxf
       - name: Rebuild Windows resources from their sources
         if: runner.os == 'Linux'
         run: |
@@ -53,6 +54,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
           Expand-Archive -LiteralPath dist/SPlan8ToDXF_Win64.zip -DestinationPath build
           python verification/verify.py ./build/SPlan8ToDXF.exe
+      - name: Compare Windows DXF output with the reference drawings
+        if: runner.os == 'Windows'
+        run: python verification/dxf_regression.py ./build/SPlan8ToDXF.exe
       - name: Check XLSX and DXF downloads from the packaged viewer
         if: runner.os == 'Windows'
         shell: bash

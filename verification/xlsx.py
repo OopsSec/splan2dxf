@@ -13,6 +13,7 @@ import zipfile
 import ezdxf
 from playwright.sync_api import expect, sync_playwright
 
+from dxf_regression import check_reference
 from fixtures import line, page, part, project, text
 from viewer import Local, open_file
 
@@ -88,13 +89,14 @@ def check_archive(tab):
         assert names == ["Sheet_003.dxf", "Sheet_001.dxf"], names
         assert archive.testzip() is None
         for name, value in zip(names, ["680 Ω", "330 Ω"]):
-            with archive.open(name) as raw:
-                doc = ezdxf.read(io.TextIOWrapper(raw, encoding="utf-8"))
+            data = archive.read(name)
+            doc = ezdxf.read(io.StringIO(data.decode("utf-8"), newline=None))
             audit = doc.audit()
             assert not audit.errors and not audit.fixes, (name, audit.errors, audit.fixes)
             labels = [e.dxf.text for e in doc.modelspace().query("TEXT")]
             assert labels.count("R1") == 1, (name, labels)
             assert [t for t in labels if t.endswith(" Ω")] == [value], (name, labels)
+            check_reference(name.replace("Sheet_", "variants_"), data)
 
 
 def check_downloads(tab, query="R1"):
