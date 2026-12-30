@@ -19,6 +19,16 @@ For offline viewing, run `scoop prefix splan2dxf`, open the printed folder and d
 
 The Windows executable is unsigned. Scoop checks the archive against the SHA-256 in the manifest. If verification fails, stop and [report the mismatch](https://github.com/OopsSec/splan2dxf/issues).
 
+### Existing bucket
+
+Run `scoop bucket list`. If the source for `splan2dxf` already points to `OopsSec/splan2dxf`, no change is needed. If you added this project before the account rename, open its bucket folder in PowerShell (normally `$HOME\scoop\buckets\splan2dxf`) and run `git remote get-url origin`. Only change the URL if it points to the former project repository. Leave custom forks alone.
+
+```powershell
+git remote set-url origin https://github.com/OopsSec/splan2dxf.git
+git remote get-url origin
+scoop update splan2dxf
+```
+
 ### Update the manifest (maintainers only)
 
 1. After publishing a [stable release](https://github.com/OopsSec/splan2dxf/releases), download its `SPlan8ToDXF_Win64.zip` and `SHA256SUMS.txt`. Compare `Get-FileHash .\SPlan8ToDXF_Win64.zip -Algorithm SHA256` with the ZIP entry in that file. Stop on a mismatch. The internal `SHA256.txt` covers only the EXE.
@@ -41,6 +51,16 @@ scoop install splan2dxf/splan2dxf
 Для просмотра без интернета выполните `scoop prefix splan2dxf`. Откройте папку, которую покажет команда, и дважды щёлкните по `SPlanViewer.html`. Перетащите файл `.spl8` или `.spl7` (бета) в окно браузера.
 
 У программы для Windows нет цифровой подписи. Scoop сверяет SHA-256 архива со значением в манифесте. Если проверка не прошла, остановите установку и [сообщите о расхождении](https://github.com/OopsSec/splan2dxf/issues).
+
+### Обновление источника
+
+Выполните `scoop bucket list`. Если у `splan2dxf` уже указан `OopsSec/splan2dxf`, менять ничего не нужно. Если вы добавили источник до переименования, откройте в PowerShell его папку (обычно `$HOME\scoop\buckets\splan2dxf`) и выполните `git remote get-url origin`. Следующие команды подходят только для прежнего адреса этого проекта. Если вы используете собственный форк, сохраните его адрес.
+
+```powershell
+git remote set-url origin https://github.com/OopsSec/splan2dxf.git
+git remote get-url origin
+scoop update splan2dxf
+```
 
 ### Обновление манифеста (только для сопровождающих проекта)
 

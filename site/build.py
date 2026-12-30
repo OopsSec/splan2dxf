@@ -18,14 +18,13 @@ from guides import GUIDES
 from lab_text import LAB_TEXT
 from parts_text import PARTS_TEXT
 from counts_text import COUNTS_TEXT
-from routes import BASE, COMPARE, GUIDE, HOME, LAB, PARTS, PDF, PUBLIC_PAGES, VIEW
+from routes import BASE, COMPARE, GUIDE, HOME, LAB, PARTS, PDF, PUBLIC_PAGES, REPO, VIEW
 from view import VIEW_TEXT
 from viewer_assets import SCRIPTS, styles
 from pdf_text import PDF_TEXT
 from translations import PAGES
 from public_text import REVIEW, SHARE
 
-REPO = "https://github.com/OopsSec/splan2dxf"
 ZIP = REPO + "/releases/latest/download/SPlan8ToDXF_Win64.zip"
 OUT = Path("build/pages")
 HEAD = Path("site/head.html").read_text(encoding="utf-8")

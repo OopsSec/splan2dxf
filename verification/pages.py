@@ -2,11 +2,20 @@
 import argparse
 from collections import defaultdict
 from html.parser import HTMLParser
+import json
 from pathlib import Path
+import re
 from urllib.parse import unquote, urljoin, urlsplit
 import xml.etree.ElementTree as ET
 
-BASE = "https://oopssec.github.io/splan2dxf/"
+SOURCE = Path(__file__).resolve().parents[1]
+OWNER = "OopsSec"
+REPO = f"https://github.com/{OWNER}/splan2dxf"
+BASE = f"https://{OWNER.lower()}.github.io/splan2dxf/"
+PROJECT_LINK = re.compile(
+    r"(?<![\w.-])(?:github\.com[/:]|raw\.githubusercontent\.com/|img\.shields\.io/github/stars/)"
+    r"([\w-]+)/splan2dxf\b", re.I)
+SITE_LINK = re.compile(r"""(?<![\w.-])(?:https?://)?[\w-]+\.github\.io/splan2dxf\b[^\s<>"')\x60\]]*""", re.I)
 NS = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9", "x": "http://www.w3.org/1999/xhtml"}
 
 
@@ -99,6 +108,9 @@ def internal_target(root, url, ref):
     check(ref and ref.strip(), "empty static URL")
     target = urlsplit(urljoin(url, ref))
     if target.hostname != urlsplit(BASE).hostname:
+        # A previous Pages host would otherwise be skipped as an external link.
+        if (target.hostname or "").endswith(".github.io"):
+            check(target.path.strip("/").split("/")[0] != "splan2dxf", f"wrong project host {ref!r}")
         return None, ""
     path = target._replace(query="", fragment="").geturl()
     check(path.startswith(BASE), f"URL outside project {ref!r}")
@@ -107,6 +119,52 @@ def internal_target(root, url, ref):
         local /= "index.html"
     check(local.resolve().is_relative_to(root) and local.is_file(), f"missing local target {ref!r}")
     return local, unquote(target.fragment)
+
+
+def check_fragment(dest, fragment, ref):
+    # Some fragments trigger the built-in samples instead of scrolling to an ID.
+    action = {"demo": "sample-sheet", "sheets": "variants", "compare": "compare-demo",
+              "a4": "indicator", "frame": "frame-demo"}
+    command = "drawing" in dest.ids and action.get(fragment) in dest.ids
+    samples = {"demo": "try-dxf", "indicator": "try-indicator"}
+    inspector = "inspect" in dest.ids and samples.get(fragment) in dest.ids
+    check(not fragment or fragment in dest.ids or command or inspector, f"missing anchor {ref!r}")
+
+
+def audit_project_links(root, pages):
+    # Check published material as well as links inside rendered navigation.
+    files = [SOURCE / "go.mod", SOURCE / "main.go", *SOURCE.glob("*.md")]
+    for folder in (".github", "docs", "examples", "site", "verification", "bucket"):
+        files.extend(p for p in (SOURCE / folder).rglob("*")
+                     if p.suffix in {".md", ".txt", ".yml", ".json", ".svg"})
+    files.extend(root.rglob("*.html"))
+    destinations = set()
+    for path in files:
+        content = path.read_text(encoding="utf-8")
+        for match in PROJECT_LINK.finditer(content):
+            check(match[1] == OWNER, f"{path}: wrong repository owner in {match[0]!r}")
+        for ref in SITE_LINK.findall(content):
+            # Printed handouts may omit the protocol in the visible address.
+            ref = ref.rstrip(".,")
+            if "://" not in ref:
+                ref = "https://" + ref
+            if ref in destinations:
+                continue
+            check(ref.startswith(BASE), f"{path}: expected {BASE} in {ref!r}")
+            try:
+                target, fragment = internal_target(root, BASE, ref)
+                if target in pages:
+                    check_fragment(pages[target], fragment, ref)
+            except ValueError as exc:
+                raise ValueError(f"{path}: {exc}") from exc
+            destinations.add(ref)
+
+    manifest = json.loads((SOURCE / "bucket/splan2dxf.json").read_text(encoding="utf-8"))
+    # Scoop may lag VERSION until the release ZIP has been independently verified.
+    archive = f"{REPO}/releases/download/v{manifest['version']}/SPlan8ToDXF_Win64.zip"
+    check(manifest["homepage"] == REPO, "wrong Scoop homepage")
+    check(manifest["architecture"]["64bit"]["url"] == archive, "wrong Scoop release URL")
+    print(f"PASS  project links in {len(files)} files, {len(destinations)} distinct Pages URLs and Scoop")
 
 
 def audit(root):
@@ -126,7 +184,8 @@ def audit(root):
     expected = set(urls.values())
     check(BASE in expected and set(sitemap) == expected, f"sitemap mismatch {set(sitemap) ^ expected}")
 
-    practice = (Path(__file__).resolve().parents[1] / "docs/PRACTICE.md").read_text(encoding="utf-8")
+    audit_project_links(root, pages)
+    practice = (SOURCE / "docs/PRACTICE.md").read_text(encoding="utf-8")
     edges = defaultdict(set)
     seen = defaultdict(set)
     for path, page in pages.items():
@@ -170,13 +229,7 @@ def audit(root):
                 if target in pages:
                     if tag == "a":
                         edges[path].add(target)
-                    dest = pages[target]
-                    # These fragments start the bundled examples via app.js.
-                    action = {"demo": "sample-sheet", "sheets": "variants", "compare": "compare-demo", "a4": "indicator", "frame": "frame-demo"}
-                    command = "drawing" in dest.ids and action.get(fragment) in dest.ids
-                    samples = {"demo": "try-dxf", "indicator": "try-indicator"}
-                    inspector = "inspect" in dest.ids and samples.get(fragment) in dest.ids
-                    check(not fragment or fragment in dest.ids or command or inspector, f"missing anchor {ref!r}")
+                    check_fragment(pages[target], fragment, ref)
         except ValueError as exc:
             raise ValueError(f"{url}: {exc}") from exc
 
