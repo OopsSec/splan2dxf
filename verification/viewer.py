@@ -39,10 +39,80 @@ def point(tab, x, y, width=160, height=80):
             box["y"] + box["height"] / 2 + (y - height / 2) * k)
 
 
+def check_frame(tab):
+    panel = tab.locator("#frame-check")
+    layer = tab.locator("#frame-layer")
+    result = tab.locator("#frame-result")
+    expect(layer.locator("line")).to_have_count(8)
+    expect(result).to_have_text(result.get_attribute("data-match"))
+    expect(panel.locator("#frame-size")).to_have_text("A4")
+    # Form 1 has a horizontal row at the Form 2a boundary. Box 2 distinguishes them.
+    tab.select_option("#frame-form", "2a")
+    expect(layer.locator(".gap")).to_have_count(1)
+    expect(tab.locator("#frame-gaps button")).to_contain_text("15")
+    tab.select_option("#frame-form", "1")
+    expect(layer.locator(".gap")).to_have_count(0)
+    assert panel.evaluate("e => e.scrollWidth <= e.clientWidth + 1")
+    tab.click("#parts-toggle")
+    expect(panel).to_be_hidden()
+    tab.click("#parts-toggle")
+    expect(layer).to_be_visible()
+    tab.click("#compare")
+    expect(panel).to_be_hidden()
+    expect(layer).to_be_hidden()
+    tab.click("#diff-back")
+    expect(panel).to_be_visible()
+    expect(layer).to_be_hidden()
+
+
+def check_frame_project(tab):
+    # A3 with a split top edge, a later A3 sheet with Form 2a, A4 in
+    # landscape and a custom page. sPlan records are in tenths of a mm.
+    outline = line((200, 50), (200, 2920), (4150, 2920), (4150, 50), (1400, 50))
+    first = page(outline, line((200, 50), (1300, 50)),
+                 line((2300, 2920), (2300, 2370), (4150, 2370)),
+                 line((2950, 2370), (2950, 2520), (4050, 2520), (4050, 2370)),
+                 width=420, height=297)
+    second = page(outline, line((1400, 50), (200, 50)),
+                  line((2300, 2920), (2300, 2770), (4150, 2770)),
+                  line((2950, 2770), (2950, 2920)), line((3950, 2770), (3950, 2920)),
+                  width=420, height=297)
+    open_file(tab, project(first, second, page(line()), page(line(), width=200, height=120)))
+    panel = tab.locator("#frame-check")
+    expect(tab.locator("#share-example")).to_be_hidden()
+    expect(tab.locator("#frame-size")).to_have_text("A3")
+    tab.click("#frame-check summary")
+    gap = tab.locator("#frame-gaps button")
+    expect(gap).to_have_count(1)
+    expect(gap).to_contain_text("10")
+    gap.click()
+    assert int(tab.get_attribute("#paper", "data-zoom")) > 0
+    box = tab.locator("#paper").bounding_box()
+    x, y = point(tab, 135, 5, 420, 297)
+    assert box["x"] <= x <= box["x"] + box["width"] and box["y"] <= y <= box["y"] + box["height"]
+    tab.select_option("#sheet", "1")
+    expect(tab.locator("#frame-layer")).to_be_hidden()
+    tab.click("#frame-check summary")
+    expect(tab.locator("#frame-form")).to_have_value("2a")
+    expect(tab.locator("#frame-layer line")).to_have_count(8)
+    expect(gap).to_have_count(0)
+    tab.select_option("#sheet", "2")
+    tab.click("#frame-check summary")
+    expect(tab.locator("#frame-orientation")).to_be_visible()
+    expect(tab.locator("#frame-layer")).to_be_hidden()
+    tab.select_option("#sheet", "3")
+    expect(panel).to_be_hidden()
+
+
 def check_a4(tab, touch):
     expect(tab.locator("#drawing[open] #drawing-file")).to_have_text("indicator.spl8")
     with pdf(tab) as doc:
         clean = doc[0].get_pixmap().samples
+    tab.click("#frame-check summary")
+    expect(tab.locator("#frame-layer line")).to_have_count(8)
+    with tab.expect_download() as saved:
+        tab.click("#save-svg")
+    assert saved.value.path().read_bytes() == Path("examples/indicator.svg").read_bytes()
     for button in ("#fit", "#measure"):
         assert tab.locator(button).evaluate("el => el.scrollWidth <= el.clientWidth + 1"), button
     tab.click("#measure")
@@ -60,6 +130,26 @@ def check_a4(tab, touch):
     with pdf(tab) as doc:
         assert len(doc) == 1 and doc[0].search_for("Светодиод красный")
         assert doc[0].get_pixmap().samples == clean
+    tab.select_option("#paper-size", "a4")
+    actual = tab.locator("#paper-length")
+    expect(actual).to_be_visible()
+    assert "97.14" in actual.inner_text().replace(",", ".")
+    tab.locator("#paper").scroll_into_view_if_needed()
+    # A second measurement must stay under the pointer on narrow screens.
+    terminals = [point(tab, 36, y, 210, 297) for y in (42, 144)]
+    for target in terminals:
+        (tab.touchscreen.tap if touch else tab.mouse.click)(*target)
+        now = point(tab, 36, 42, 210, 297)
+        assert math.dist(terminals[0], now) < 1, (target, terminals[0], now, actual.inner_text())
+    assert "97.14" in actual.inner_text().replace(",", ".")
+    tab.fill("#paper-margin", "")
+    expect(actual).to_be_hidden()
+    tab.fill("#paper-margin", "0")
+    expect(tab.locator("#print-sheet")).to_be_enabled()
+    expect(actual).to_be_hidden()
+    tab.fill("#paper-margin", "5")
+    tab.select_option("#paper-size", "source")
+    expect(actual).to_be_hidden()
 
 
 def check_demo(tab, touch):
@@ -327,6 +417,10 @@ def check_offline(browser, root):
         check_print_selection(tab)
         check_recode_selection(tab)
         check_drop(tab)
+        tab.click("#indicator")
+        tab.click("#frame-check summary")
+        check_frame(tab)
+        check_frame_project(tab)
         tab.close()
         assert not errors, errors
         print("PASS  Offline SPL7 encoding, SPL8, DXF, PDF selections and file replacement")
@@ -377,6 +471,7 @@ def main():
             tab = browser.new_page(viewport={"width": 320, "height": 820}, has_touch=True)
             tab.goto(base + "ru/otkryt-spl8/#a4")
             tab.evaluate("document.documentElement.style.fontSize = '24px'")
+            tab.locator("#paper-length").evaluate("e => e.style.letterSpacing = '1.3px'")
             check_a4(tab, touch=True)
             tab.close()
             print("PASS  320 px, large text, A4 ruler and PDF")
@@ -391,7 +486,16 @@ def main():
                 tab.on("request", lambda req: errors.append(req.method) if req.method != "GET" or
                        not req.url.startswith((base, "data:", "blob:")) else None)
                 check_print_guide(tab, base + guide)
-                tab.goto(base + route + "#a4")
+                tab.goto(base + route + "?local=private.spl8#frame")
+                tab.wait_for_selector("#frame-check[open]")
+                expect(tab.locator("#frame-result")).to_be_in_viewport(ratio=.95)
+                tab.click("#share-example")
+                expect(tab.locator("#share-url")).to_have_value(
+                    "https://aleksandrgapeev824.github.io/splan2dxf/" + route + "#frame")
+                tab.click("#share-close")
+                check_frame(tab)
+                check_frame_project(tab)
+                tab.goto(base + route + "?test=paper#a4")
                 check_a4(tab, touch)
                 tab.goto(base + route + "?test=demo#demo")
                 check_demo(tab, touch)

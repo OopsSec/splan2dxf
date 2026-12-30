@@ -110,6 +110,7 @@
       <div id="ruler-tools" hidden>
         <label><input id="snap" type="checkbox" checked> {snap}</label>
         <output id="length" data-start="{measure_help}" data-end="{measure_end}" data-unit="{mm}"></output>
+        <output id="paper-length" data-caption="{paper_length}" hidden></output>
       </div>
       <div id="diff-note" role="status" hidden></div>
       <div id="diff-out" role="status" hidden></div>
@@ -120,6 +121,7 @@
           <svg xmlns="http://www.w3.org/2000/svg" id="diff-focus" aria-hidden="true" hidden>
             <rect stroke="#a75800" fill="none" stroke-width="2" vector-effect="non-scaling-stroke"/>
           </svg>
+          <svg xmlns="http://www.w3.org/2000/svg" id="frame-layer" aria-hidden="true" hidden></svg>
           <svg xmlns="http://www.w3.org/2000/svg" id="ruler" aria-hidden="true" hidden>
             <line id="segment" vector-effect="non-scaling-stroke" />
             <circle id="start-point" vector-effect="non-scaling-stroke" />
@@ -127,6 +129,23 @@
           </svg>
         </div>
       </div>
+      <details id="frame-check" hidden>
+        <summary><span>{frame_name} · <span id="frame-size"></span></span></summary>
+        <p id="frame-orientation" hidden>{frame_landscape}</p>
+        <div id="frame-tools">
+          <label>{frame_form}
+            <select id="frame-form">
+              <option value="1">{frame_full}</option>
+              <option value="2a">{frame_short}</option>
+            </select>
+          </label>
+          <output id="frame-result" data-match="{frame_match}" data-gap="{frame_gap}"></output>
+          <div id="frame-gaps" data-zoom="{frame_zoom}" data-left="{frame_left}" data-right="{frame_right}"
+               data-top="{frame_top}" data-bottom="{frame_bottom}" data-title-top="{frame_title_top}" data-title-left="{frame_title_left}"
+               data-code-left="{code_left}" data-code-right="{code_right}" data-code-bottom="{code_bottom}"></div>
+          <p>{frame_hint}</p>
+        </div>
+      </details>
       <div id="diff-footer" hidden>
         <div id="diff-text"></div>
         <button type="button" id="diff-print">{print_sheet}</button>

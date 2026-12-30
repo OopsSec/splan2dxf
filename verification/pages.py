@@ -149,7 +149,7 @@ def audit(root):
             check(links.get(page.one("lang")) == url, "missing self-referencing hreflang")
             check(all(sitemap.get(v) == links for v in links.values()), "non-reciprocal alternate")
             lab = "lab-report" in page.ids
-            count = 9 if lab else 8
+            count = 9 if lab or "frame-demo" in page.ids else 8
             check(len(set(page.destinations)) == len(page.destinations) == count, "missing or duplicate share links")
             if lab:
                 check(page.destinations[-2:] == [url + "#worksheet", url + "#eskd"], "missing A4 links")
@@ -172,7 +172,7 @@ def audit(root):
                         edges[path].add(target)
                     dest = pages[target]
                     # These fragments start the bundled examples via app.js.
-                    action = {"demo": "sample-sheet", "sheets": "variants", "compare": "compare-demo", "a4": "indicator"}
+                    action = {"demo": "sample-sheet", "sheets": "variants", "compare": "compare-demo", "a4": "indicator", "frame": "frame-demo"}
                     command = "drawing" in dest.ids and action.get(fragment) in dest.ids
                     samples = {"demo": "try-dxf", "indicator": "try-indicator"}
                     inspector = "inspect" in dest.ids and samples.get(fragment) in dest.ids

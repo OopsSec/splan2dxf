@@ -10,6 +10,7 @@
   const viewLabel = view?.textContent;
   const compareDemo = document.getElementById("compare-demo");
   const sampleSheet = document.getElementById("sample-sheet");
+  const frameDemo = document.getElementById("frame-demo");
   const indicator = document.getElementById("indicator");
   const variants = document.getElementById("variants");
   const partsFirst = Boolean(document.getElementById("parts-example"));
@@ -233,6 +234,7 @@
     if (sampleSheet) sampleSheet.disabled = true;
     if (variants) variants.disabled = true;
     if (indicator) indicator.disabled = true;
+    if (frameDemo) frameDemo.disabled = true;
     if (cadMode) cadMode.disabled = true;
     message("");
     status.append(phase, document.createElement("br"), progress, document.createElement("br"), cancel);
@@ -259,6 +261,7 @@
       if (sampleSheet) sampleSheet.disabled = false;
       if (variants) variants.disabled = false;
       if (indicator) indicator.disabled = false;
+      if (frameDemo) frameDemo.disabled = false;
       if (cadMode) cadMode.disabled = false;
     }
   }
@@ -275,6 +278,15 @@
   if (indicator) {
     indicator.disabled = false;
     indicator.onclick = () => convert([], "indicator.spl8");
+  }
+  if (frameDemo) {
+    frameDemo.disabled = false;
+    frameDemo.onclick = async () => {
+      if (await convert([], "indicator.spl8")) {
+        const check = document.getElementById("frame-check");
+        if (!check.hidden) check.open = true;
+      }
+    };
   }
   if (variants) {
     variants.disabled = false;
@@ -310,6 +322,7 @@
   choose.disabled = demo.disabled = false;
   // Only the bundled public examples can be opened through shared links.
   if (sampleSheet && location.hash === "#demo") demo.click();
+  if (frameDemo && location.hash === "#frame") frameDemo.click();
   if (indicator && location.hash === "#a4") indicator.click();
   if (variants && location.hash === "#sheets") variants.click();
   if (compareDemo && location.hash === "#compare") compareDemo.click();

@@ -15,6 +15,23 @@
     minimumFractionDigits:2, maximumFractionDigits:2
   });
   let sheet, anchors, load, first, last, down;
+  const onPaper = get("paper-length");
+  // The largest fitted paper is A3. Its diagonal is under 1,000 mm.
+  // Reserve the longest reading even when a large font wraps the units.
+  onPaper.dataset.reserve = onPaper.dataset.caption + " ≈ " + format.format(999.99) + " " + length.dataset.unit;
+  let printScale;
+  function updatePrintLength() {
+    onPaper.hidden = !(printScale > 0 && printScale < 1);
+    // Reserve the same space before and after picking the second point.
+    const value = first && last
+      ? " ≈ " + format.format(Math.hypot(last.x - first.x, last.y - first.y) * printScale) + " " + length.dataset.unit
+      : " · " + format.format(printScale * 100) + " %";
+    onPaper.value = onPaper.hidden ? "" : onPaper.dataset.caption + value;
+  }
+  window.splanRulerScale = scale => {
+    printScale = scale;
+    updatePrintLength();
+  };
   const active = () => toggle.getAttribute("aria-pressed") === "true";
 
   // Only our converter's absolute M/L paths and circles are indexed. Do
@@ -81,6 +98,7 @@
     get("ruler-tools").hidden = !on;
     layer.toggleAttribute("hidden", !on);
     length.value = on ? length.dataset.start : "";
+    updatePrintLength();
     draw();
   }
   toggle.onclick = () => change(!active());
@@ -116,6 +134,7 @@
       const mm = n => format.format(Math.abs(n) < .005 ? 0 : n) + " " + length.dataset.unit;
       length.value = mm(Math.hypot(dx,dy)) + "   ·   ΔX " + mm(dx) + "   ·   ΔY " + mm(dy);
     }
+    updatePrintLength();
     draw();
   });
   if (window.ResizeObserver) new ResizeObserver(() => draw()).observe(get("stage"));

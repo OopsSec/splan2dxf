@@ -21,7 +21,7 @@
     selected = Math.max(0, destinations.indexOf(page + hash));
     const safeHash = new URL(destinations[selected]).hash;
     for (const [link, url] of langs) link.href = url + safeHash;
-    if (example) example.hidden = !["#compare", "#sheets", "#a4", "#demo"].includes(safeHash);
+    if (example) example.hidden = !["#compare", "#sheets", "#a4", "#demo", "#frame"].includes(safeHash);
   }
   function refresh() {
     field.value = destinations[target.selectedIndex];
@@ -44,12 +44,12 @@
   window.addEventListener("hashchange", () => {
     selectPublicLink(location.hash);
     if (byId("drawing")?.open || panel.open) return;
-    const button = {"#compare":"compare-demo", "#demo":"sample-sheet", "#sheets":"variants", "#a4":"indicator"}[location.hash];
+    const button = {"#compare":"compare-demo", "#demo":"sample-sheet", "#sheets":"variants", "#a4":"indicator", "#frame":"frame-demo"}[location.hash];
     if (selected && button) byId(button)?.click();
   });
   const buttons = byId("dxf-samples")
     ? {"try-dxf":"#demo", "try-indicator":"#indicator"}
-    : {"compare-demo":"#compare", variants:"#sheets", indicator:"#a4", "sample-sheet":"#demo",
+    : {"compare-demo":"#compare", variants:"#sheets", indicator:"#a4", "frame-demo":"#frame", "sample-sheet":"#demo",
        demo:review ? "#compare" : parts ? "#sheets" : "#demo"};
   for (const [id, hash] of Object.entries(buttons)) {
     byId(id)?.addEventListener("click", () => selectPublicLink(hash));

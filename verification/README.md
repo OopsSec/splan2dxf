@@ -105,6 +105,12 @@ python verification/lab.py
 
 ## Browser
 
+### Frame overlay / Проверка рамки
+
+After building the site, run `node verification/frame_geometry.mjs` for the numeric checks. The same tests run inside `node site/smoke.mjs`. In `python verification/viewer.py`, a synthetic A3 drawing has a 10 mm break at the top. The test zooms to the gap, checks the next sheet against Form 2a and excludes landscape A4 and custom sizes. A real conversion of the [A4 example](../examples/indicator.spl8) must preserve SVG bytes and rendered PDF pixels with the overlay on.
+
+После сборки сайта `node verification/frame_geometry.mjs` проверяет размеры А0–А4, стыки отрезков, перекрытия и пропуски. Команда `python verification/viewer.py` открывает лист А3 с разрывом 10 мм и проверяет переход к нему. В [образце А4](../examples/indicator.spl8) горизонталь формы 1 совпадает с верхней стороной формы 2а. При выборе формы 2а просмотрщик должен заметить, что у графы 2 справа нет линии длиной 15 мм. Повторный замер после подгонки под А4 с полями 5 мм должен показать 102 мм на схеме и около 97,14 мм на бумаге.
+
 ### Ruler / Линейка
 
 Before deployment, Chromium opens the [A4 drawing](../examples/indicator.spl8) and records the screen positions of XT1 and XT2. The test taps or clicks those positions, checks that neither terminal moves by a pixel and expects 102 mm. It compares the rendered PDF before and after measuring and searches the PDF for `Светодиод красный`.

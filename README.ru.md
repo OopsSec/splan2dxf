@@ -18,6 +18,8 @@
 
 [Сравнить схемы](https://aleksandrgapeev824.github.io/splan2dxf/ru/sravnit-shemy-splan/) · [Проверить DXF](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/#inspect) · [Практикум на 3 минуты](https://aleksandrgapeev824.github.io/splan2dxf/ru/praktikum-splan/) · [Ограничения](docs/LIMITS.md#русский)
 
+**[Проверить рамку А4](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/#frame)**. Под своей схемой А0–А4 откройте «Рамка ЕСКД». Нажмите на строку с разрывом, чтобы приблизить его. [Что проверяется](docs/VIEWER.md#русский).
+
 **Для занятия** [распечатайте задание с QR-кодом](https://aleksandrgapeev824.github.io/splan2dxf/ru/praktikum-splan/#worksheet) и [разберите размеры рамки и перечня по ЕСКД](https://aleksandrgapeev824.github.io/splan2dxf/ru/praktikum-splan/#eskd). На телефоне [проверьте линейку и поиск по PDF](https://github.com/aleksandrgapeev824/splan2dxf/issues/17).
 
 <details>

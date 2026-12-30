@@ -13,9 +13,9 @@
   const error = document.getElementById("print-error");
   const note = document.getElementById("print-note");
   // The portable viewer embeds the same CSS into its single HTML file.
-  const css = document.getElementById("viewer-style")?.sheet ?? document.querySelector('link[rel="stylesheet"]')?.sheet;
+  const style = document.getElementById("viewer-style") ?? document.querySelector('link[rel="stylesheet"]');
+  let css;
   if (!button || !group || !range || !error) return;
-  const canPrint = Boolean(css && window.print);
   const subset = document.getElementById("save-selection");
   const excel = document.getElementById("save-xlsx");
   const parts = document.getElementById("save-parts");
@@ -167,7 +167,9 @@
     return {width: w, height: h, scale: Math.min(1, (w-inset)/width, (h-inset)/height)};
   }
 
+  // A mixed selection can have a different fit factor on each sheet.
   function clear() {
+    window.splanRulerScale?.();
     button.disabled = true;
     error.textContent = "";
     summary.textContent = "";
@@ -192,7 +194,7 @@
     error.textContent = index === undefined ? error.dataset.invalid : error.dataset.missing + " " + (index + 1);
   }
 
-  function prepare(pages, selected) {
+  function prepare(pages, selected, current) {
     clear();
     marginBox.hidden = paper.value === "source";
     if (!marginBox.hidden && (!margin.validity.valid || !Number.isFinite(margin.valueAsNumber))) {
@@ -246,6 +248,7 @@
       image.onload = () => {
         if (--remaining) return;
         document.body.append(output);
+        window.splanRulerScale?.(scales[selected.indexOf(current)]);
         button.disabled = false;
       };
       image.onerror = () => fail(i);
@@ -286,6 +289,9 @@
   button.onclick = () => window.print();
   window.splanPrintSheet = (pages, current) => {
     clear();
+    // The external stylesheet can finish loading after this script.
+    css = style?.sheet;
+    const canPrint = Boolean(css && window.print);
     stock.hidden = button.hidden = !pages || !canPrint;
     marginBox.hidden = true;
     group.hidden = !pages || pages.length < 2;
@@ -298,7 +304,7 @@
     const refresh = selected => {
       if (!selected) return fail();
       if (!canPrint || window.splanParts?.active()) { clear(); return; }
-      try { prepare(pages, selected); }
+      try { prepare(pages, selected, current); }
       catch { fail(current); }
     };
     range.oninput = () => {

@@ -71,12 +71,12 @@ for (const [lang, path] of Object.entries(routes)) {
     assert.match(html, /id="expand"[^>]*aria-pressed="false"/);
     assert.match(html, /id="view" data-previous="[^"]+"/);
     for (const id of ["file","view","drawing","find-label","sheet","drawing-image","paper","save-cad","save-svg","librecad",
-                      "all-sheets","measure","snap","ruler","length","print-sheet","print-pages","print-range","print-note","print-error",
+                      "all-sheets","measure","snap","ruler","length","paper-length","frame-check","frame-layer","print-sheet","print-pages","print-range","print-note","print-error",
                       "paper-size","paper-margin","print-scale","save-parts","save-xlsx","pick-sheets","sheet-selector","parts-panel","parts-toggle"]) {
       assert.equal(html.split('id="' + id + '"').length, 2);
     }
     for (const key of ["reading","loading","cancel","cancelled"]) assert.ok(html.includes("&quot;" + key + "&quot;:"));
-    for (const script of ["counts.js", "ruler.js", "print.js", "preview.js", "diff.js", "compare.js", "folder.js"]) {
+    for (const script of ["counts.js", "ruler.js", "print.js", "frame-geometry.js", "frame.js", "preview.js", "diff.js", "compare.js", "folder.js"]) {
       assert.ok(html.includes(script + "?v=" + createHash("sha256").update(read(script)).digest("hex").slice(0,12)));
     }
     assert.ok(html.includes('data-engine="' + engine + '"'));
@@ -495,6 +495,7 @@ assert.equal(diff(raster.previews[0],raster.previews[0]).added.length,0);
 console.log("PASS  Sheet comparison, duplicate objects, stacking, image and missing sheet checks");
 
 // The inspector reads the exported DXF itself, not the converter's counters.
+await import("../verification/frame_geometry.mjs");
 const {inspect} = await import(new URL("inspect.mjs", root));
 assert.deepEqual(inspect(indicator.data), {
   model:162, text:66, hatches:4, masks:0, solids:6, groups:11, inserts:0, images:0, units:4

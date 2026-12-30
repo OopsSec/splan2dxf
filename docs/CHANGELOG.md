@@ -1,5 +1,10 @@
 # Changelog · История изменений
 
+## 1.13.0
+
+- Compare A0–A4 frames with a paper ESKD template. Zoom to missing strokes and see the projected ruler distance when fitting a sheet to paper. The offline viewer can now locate grouped and repeated parts.
+- В просмотрщике можно сверить рамку А0–А4 с шаблоном ЕСКД и приблизить разрыв. При уменьшении листа линейка показывает расчётную длину на бумаге. В автономной версии появился переход к отдельным деталям из групп и повторов в перечне.
+
 ## 1.12.0
 
 - Click a unique reference in the parts list to find it on its sheet. Return to the same row and filter entries by review reason. The offline DXF checker now includes 34 mm and 102 mm examples.
