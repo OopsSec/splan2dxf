@@ -1,0 +1,95 @@
+"use strict";
+// Only pre-built public URLs can be copied. Never serialize a project, search
+// term, file name, user-supplied query or arbitrary fragment into a link.
+(() => {
+  const byId = id => document.getElementById(id);
+  const panel = byId("public-links");
+  if (!panel?.showModal) return;
+  const open = byId("share-open");
+  const target = byId("share-target");
+  const field = byId("share-url");
+  const note = byId("share-status");
+  const copy = byId("share");
+  const send = byId("share-native");
+  const example = byId("share-example");
+  const page = document.querySelector('link[rel="canonical"]').href;
+  const destinations = Array.from(target.options, option => option.value);
+  const langs = Array.from(document.querySelectorAll(".languages a"), link => [link, link.href]);
+  let selected = 0;
+
+  function selectPublicLink(hash) {
+    selected = Math.max(0, destinations.indexOf(page + hash));
+    const safeHash = new URL(destinations[selected]).hash;
+    for (const [link, url] of langs) link.href = url + safeHash;
+    if (example) example.hidden = !["#compare", "#sheets", "#a4", "#demo"].includes(safeHash);
+  }
+  function refresh() {
+    field.value = destinations[target.selectedIndex];
+    note.textContent = "";
+  }
+  function show() {
+    target.selectedIndex = selected;
+    refresh();
+    panel.showModal();
+    target.focus();
+  }
+  function manual() {
+    field.focus();
+    field.select();
+    note.textContent = copy.dataset.manual;
+  }
+  selectPublicLink(location.hash);
+  const review = !!document.querySelector(".review-hero");
+  window.addEventListener("hashchange", () => {
+    selectPublicLink(location.hash);
+    if (byId("drawing")?.open || panel.open) return;
+    const button = {"#compare":"compare-demo", "#demo":"sample-sheet", "#sheets":"variants", "#a4":"indicator"}[location.hash];
+    if (selected && button) byId(button)?.click();
+  });
+  const buttons = { "compare-demo": "#compare", variants: "#sheets", indicator: "#a4", "sample-sheet": "#demo", demo: review ? "#compare" : "#demo" };
+  for (const [id, hash] of Object.entries(buttons)) {
+    byId(id)?.addEventListener("click", () => selectPublicLink(hash));
+  }
+  document.addEventListener("change", event => {
+    if (event.target.type === "file") selectPublicLink("");
+  }, true);
+  document.addEventListener("drop", event => {
+    if (event.dataTransfer?.types.includes("Files")) selectPublicLink("");
+  }, true);
+  document.addEventListener("click", event => {
+    if (event.target.closest("#folder-files, #folder-prev, #folder-next")) selectPublicLink("");
+  }, true);
+
+  target.onchange = refresh;
+  field.onclick = () => field.select();
+  open.onclick = show;
+  if (example) example.onclick = show;
+  byId("share-close").onclick = () => panel.close();
+  if (navigator.share) {
+    send.hidden = false;
+    send.onclick = async () => {
+      const url = destinations[target.selectedIndex];
+      try {
+        await navigator.share({title:"splan2dxf", url});
+        panel.close();
+      } catch (error) {
+        if (error.name !== "AbortError" && field.value === url) manual();
+      }
+    };
+  }
+  // The converter supplies a basic canonical-link handler. Replace it once
+  // the deferred scripts have loaded and the destination picker is ready.
+  document.addEventListener("DOMContentLoaded", () => {
+    if (review) byId("demo").onclick = () => byId("compare-demo").click();
+    copy.onclick = async () => {
+      const url = destinations[target.selectedIndex];
+      try {
+        await navigator.clipboard.writeText(url);
+        if (field.value === url) note.textContent = copy.dataset.copied;
+      } catch {
+        if (field.value === url) manual();
+      }
+    };
+    open.hidden = false;
+  });
+})();

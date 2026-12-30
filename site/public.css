@@ -1,0 +1,71 @@
+/* Site navigation and public examples. The portable viewer needs no web links. */
+.masthead .row {column-gap:clamp(.55rem,1.7vw,1.45rem)}
+#share-open {
+  display:inline-flex;align-items:center;justify-content:center;gap:.4rem;
+  border:1px solid var(--line);border-radius:5px;min-width:42px;min-height:42px;
+  padding:.4rem .65rem;font-size:.87rem;
+}
+#share-open:hover {color:#03443b;background:#eff9f6;text-decoration:none}
+#public-links {
+  width:min(450px,94%);max-height:94dvh;border:1px solid var(--line);border-radius:10px;
+  padding:clamp(1rem,4.5vw,1.55rem);color:var(--ink);overflow:auto;
+}
+#public-links::backdrop {background:#102d48a6}
+.share-top,.share-actions {display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.share-top {justify-content:space-between}
+.share-top h2 {font-size:1.55rem}
+#share-close {font-size:1.65rem;line-height:1;min-height:42px;min-width:42px}
+#public-links p {margin:.4rem 0 1rem}
+#public-links label {display:block;font-size:.93rem;font-weight:600}
+#public-links :is(textarea,select) {
+  display:block;width:100%;min-height:44px;font:inherit;font-size:16px;padding:.45rem;
+  border:1px solid #86a6b5;color:var(--ink);background:white;border-radius:4px;margin:.4rem 0;
+}
+#public-links #share-url {background:#f5f8f9;font-size:.86rem;resize:vertical;word-break:break-all;line-height:1.35}
+.share-actions {margin-top:1rem}
+.share-actions button {min-height:44px;padding:.5rem 1rem;font-size:.92rem}
+#public-links output {display:block;min-height:2rem;font-size:.88rem;padding-top:.35rem;color:var(--green)}
+#public-links a {display:block;text-decoration:underline;border-top:1px solid var(--line);padding-top:.7rem}
+#drawing #share-example {color:var(--green);font-size:.83rem;min-height:38px}
+#drawing.expanded #share-example {display:none}
+@media(min-width:741px) {.review-hero #demo {display:none}}
+.review-hero h1 {font-size:clamp(2rem,3.6vw,3.1rem);overflow-wrap:anywhere}
+.review-hero #compare-demo {width:min(100%,390px);border-radius:6px;overflow:hidden;background:var(--ink);color:white;text-align:center}
+.review-hero #compare-demo img {display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:5px 5px 0 0}
+.review-hero #compare-demo span {display:block;padding:.6rem}
+.review-hero #compare-demo:hover {background:var(--green)}
+@media(max-width:1150px) {
+  #share-open span {display:none}
+  #share-open {padding:0}
+}
+@media(max-width:990px) {.masthead .github {display:none}}
+@media(max-width:810px) {
+  .masthead .row {column-gap:.55rem}
+  .masthead .tools {gap:.55rem}
+  .masthead .tools a {font-size:.86rem}
+}
+@media(max-width:740px) {
+  .masthead .row {column-gap:.4rem}
+  .masthead .tools {gap:.25rem}
+  .masthead .tools a {font-size:clamp(.78rem,3.94vw,.95rem)}
+  .review-hero #compare-demo {margin:1rem auto 0}
+}
+@media(max-width:350px) {
+  .masthead .brand {font-size:1rem;gap:.3rem}
+  .masthead .languages a {min-width:29px;padding-inline:.28rem}
+  #share-open {min-width:36px;min-height:38px}
+}
+@media(max-width:309px) {.masthead .brand img {display:none}}
+@media print {#share-example,#public-links {display:none!important}}
+@media(max-width:360px) {
+  #drawing.comparing .diff-inputs {grid-template-columns:minmax(0,1fr)}
+  #drawing.comparing .diff-inputs .diff-input {display:flex;align-items:center;gap:.28rem}
+  #drawing.comparing .diff-input bdi {max-width:34%}
+  #drawing.comparing .diff-input select {width:0;flex:1}
+}
+@media(max-width:305px) {
+  #drawing.comparing .viewer-heading {flex-wrap:wrap;gap:.2rem}
+  #drawing.comparing #drawing-label {order:-1;flex-basis:100%}
+  #drawing.comparing .viewer-tools {grid-template-columns:minmax(0,1fr)}
+  #drawing.comparing #zoom {grid-row:auto;grid-column:1}
+}

@@ -4,13 +4,15 @@
 
 **[Blätter auswählen](PRACTICE.md#deutsch)** · Mit `3,1` exportieren Sie Blatt 3 und dann Blatt 1 als DXF, CSV oder PDF. Prüfen Sie doppelte Bezeichnungen und leere Werte in der Bauteilliste. Mit `DXFCheck.html` können Sie Einheiten und Objektzahlen zweier Text-DXF-Dateien offline vergleichen.
 
-**[Zwei Versionen vergleichen](https://aleksandrgapeev824.github.io/splan2dxf/de/spl8-oeffnen/#compare)** · Öffnen Sie die erste Zeichnung, wählen Sie **Vergleichen** und ziehen Sie die zweite Datei ins Fenster. Die Pfeile springen zu entfernten und hinzugefügten Objekten. Mit A und B sehen Sie die Originalansichten. Der PDF-Bericht ist nicht maßstäblich. Mit **Ordner öffnen** können Sie in unterstützten Browsern nach Dateinamen und Unterordnern suchen.
+**[Zwei Versionen vergleichen](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-vergleichen/#compare)** · Öffnen Sie die erste Zeichnung, wählen Sie **Vergleichen** und ziehen Sie die zweite Datei ins Fenster. Die Pfeile springen zu entfernten und hinzugefügten Objekten. Mit A und B sehen Sie die Originalansichten. Der PDF-Bericht ist nicht maßstäblich. Mit **Ordner öffnen** können Sie in unterstützten Browsern nach Dateinamen und Unterordnern suchen.
 
 **[sPlan als PDF speichern](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-als-pdf/)** · Behalten Sie für 1:1 das Originalformat bei oder wählen Sie A4, A3 oder Letter mit Rand. Stellen Sie im Druckdialog 100 % ohne zusätzliche Ränder ein.
 
 **sPlan 7 (Beta)** · Prüfen Sie Beschriftungen und Linienenden. Wählen Sie bei Bedarf über der Zeichnung Windows-1252 für westeuropäische Zeichen oder Windows-1251 für Kyrillisch. Für die Konvertierung per Kommandozeile verwenden Sie z. B. `SPlan8ToDXF.exe --encoding 1252 "Plan.spl7"`.
 
 Sie möchten eine Zeichnung nur ansehen? [SPL7 oder SPL8 im Browser öffnen](https://aleksandrgapeev824.github.io/splan2dxf/de/spl8-oeffnen/). Für den [DXF-Export im Browser](https://aleksandrgapeev824.github.io/splan2dxf/de/) brauchen Sie ebenfalls keine Installation. Die Zeichnung bleibt auf Ihrem Gerät.
+
+[Unterrichtsmaterial](SHARE.md#deutsch) · [Text im PDF suchen](https://aleksandrgapeev824.github.io/splan2dxf/de/splan-als-pdf/#search)
 
 ## Windows-Version herunterladen und prüfen
 

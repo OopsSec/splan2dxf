@@ -31,6 +31,8 @@ class Page(HTMLParser):
         super().__init__()
         self.ids = set()
         self.refs = []
+        self.sharing = False
+        self.destinations = []
         self.alts = []
         self.fields = defaultdict(list)
         self.templates = 0
@@ -46,6 +48,10 @@ class Page(HTMLParser):
                 ident = a["id"]
                 check(ident and ident not in self.ids, f"empty or duplicate ID {ident!r}")
                 self.ids.add(ident)
+            if tag == "select":
+                self.sharing = a.get("id") == "share-target"
+            if tag == "option" and self.sharing:
+                self.destinations.append(a.get("value"))
             if tag == "html":
                 self.fields["lang"].append(a.get("lang"))
             elif tag in ("title", "h1"):
@@ -76,6 +82,8 @@ class Page(HTMLParser):
             self.fields[self.capture][-1] += data
 
     def handle_endtag(self, tag):
+        if tag == "select":
+            self.sharing = False
         if tag == self.capture:
             self.capture = None
         if tag == "template":
@@ -136,6 +144,13 @@ def audit(root):
             check(links == sitemap[url], "HTML and sitemap alternates differ")
             check(links.get(page.one("lang")) == url, "missing self-referencing hreflang")
             check(all(sitemap.get(v) == links for v in links.values()), "non-reciprocal alternate")
+            check(len(set(page.destinations)) == len(page.destinations) == 7, "missing or duplicate share links")
+            check(page.destinations[0] == url, "share link must default to the canonical page")
+            for ref in page.destinations:
+                check(ref.startswith(BASE) and not urlsplit(ref).query, f"unexpected share URL {ref}")
+                target, _ = internal_target(root, url, ref)
+                check(target in pages and pages[target].one("lang") == page.one("lang"), f"wrong language {ref}")
+                page.refs.append(("option", ref))
             for tag, ref in page.refs:
                 target, fragment = internal_target(root, url, ref)
                 if target in pages:
@@ -143,7 +158,8 @@ def audit(root):
                         edges[path].add(target)
                     dest = pages[target]
                     # These fragments start the bundled examples via app.js.
-                    command = "drawing" in dest.ids and fragment in {"demo", "sheets", "compare", "a4"}
+                    action = {"demo": "sample-sheet", "sheets": "variants", "compare": "compare-demo", "a4": "indicator"}
+                    command = "drawing" in dest.ids and action.get(fragment) in dest.ids
                     check(not fragment or fragment in dest.ids or command, f"missing anchor {ref!r}")
         except ValueError as exc:
             raise ValueError(f"{url}: {exc}") from exc

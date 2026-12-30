@@ -1,0 +1,16 @@
+<dialog id="public-links" aria-labelledby="share-heading">
+  <div class="share-top">
+    <h2 id="share-heading">{share_title}</h2>
+    <button type="button" id="share-close" aria-label="{share_close}">×</button>
+  </div>
+  <p class="small">{share_help}</p>
+  <label for="share-target">{share_what}</label>
+  <select id="share-target">{destinations}</select>
+  <textarea id="share-url" rows="3" aria-label="URL" readonly spellcheck="false"></textarea>
+  <div class="share-actions">
+    <button type="button" class="primary" id="share" data-copied="{copied}" data-manual="{share_manual}">{share_copy}</button>
+    <button type="button" id="share-native" hidden>{share_send}…</button>
+  </div>
+  <output id="share-status" role="status"></output>
+  <a class="small" href="{repo}/blob/main/docs/SHARE.md#{lab_anchor}">{share_materials} ↗</a>
+</dialog>

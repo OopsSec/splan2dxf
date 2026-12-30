@@ -39,7 +39,9 @@
         <a download href="{path}indicator.pdf">PDF</a>
       </div>
       <div class="links lessons"><a href="{repo}/blob/main/docs/PRACTICE.md#{lab_anchor}">{practice} ↗</a>
-        <a href="{view_path}#sheets">{parts_label} →</a></div>
+        <a href="{view_path}#sheets">{parts_label} →</a>
+        <a href="{compare_path}">{compare_link} →</a>
+        <a href="{pdf_path}#search">{pdf_search} →</a></div>
       <p class="small">{demo_note}</p>
       <a class="small" href="{repo}/blob/main/examples/README.md#{anchor}">{example_info}</a>
     </div>
@@ -66,9 +68,9 @@
   <a href="{repo}/blob/main/LICENSE">MIT</a><a href="{path}NOTICES.txt">Notices</a>
 </div>
 <div class="links sharing">
-  <button id="share" data-copied="{copied}" hidden>{share}</button>
+  <a href="{repo}/blob/main/docs/SHARE.md#{lab_anchor}">{share_materials} ↗</a>
   <a href="{path}social.png" download="splan2dxf.png">{poster} ↓</a>
-  {handout}<span id="share-status" role="status"></span>
+  {handout}
 </div>
 <p class="small">{disclaimer}</p></footer>
 </body></html>

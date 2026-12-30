@@ -15,10 +15,11 @@ from offline import make_viewer
 from offline_check import make_check
 from check import CHECK
 from guides import GUIDES
-from routes import GUIDE, HOME, PDF, VIEW
+from routes import COMPARE, GUIDE, HOME, PDF, VIEW
 from view import VIEW_TEXT
 from pdf_text import PDF_TEXT
 from translations import PAGES
+from public_text import REVIEW, SHARE
 
 BASE = "https://aleksandrgapeev824.github.io/splan2dxf/"
 REPO = "https://github.com/aleksandrgapeev824/splan2dxf"
@@ -46,17 +47,37 @@ def revision(*files):
     return digest.hexdigest()[:12]
 
 
+def public_links(lang, routes, text):
+    # The browser selects one of these static URLs, never a local file or an
+    # arbitrary destination passed through a query string.
+    links = (
+        (routes, "", "share_page"),
+        (VIEW if routes is VIEW else COMPARE, "#compare", "compare_example"),
+        (VIEW, "#demo", "simple_example"),
+        (VIEW if routes is VIEW else PDF, "#a4", "print_example"),
+        (routes if routes in (PDF, VIEW) else VIEW, "#sheets", "sheets_example"),
+        (PDF, "#search", "pdf_search"),
+        (GUIDE, "#inspect", "share_check"),
+    )
+    return "".join(f'<option value="{BASE}{path[lang]}{fragment}">{escape(text[key])}</option>'
+                   for path, fragment, key in links)
+
+
 def render(lang, routes, template, schema_type, alternates, assets):
     is_app = routes is not GUIDE
     text = {**VIEW_TEXT[lang], **PAGES[lang], **CHECK[lang]}
     for key in ("pdf_link", "card_alt"):
         text[key] = PDF_TEXT[lang][key]
-    if routes in (VIEW, PDF):
+    if routes in (VIEW, PDF, COMPARE):
         text.update(VIEW_TEXT[lang])
         shell = Path("site/view-shell.html").read_text(encoding="utf-8")
         template = shell.replace("{content}", template)
     if routes is PDF:
         text.update(PDF_TEXT[lang])
+    if routes is COMPARE:
+        text.update(REVIEW[lang])
+        text["trydemo"] = text["compare_demo"]
+    text.update(SHARE[lang])
     text["status"] = {**text["status"], **{k: text[k] for k in ("reading","loading","cancel","cancelled")}}
     if not is_app:
         text.update(GUIDES[lang])
@@ -73,6 +94,8 @@ def render(lang, routes, template, schema_type, alternates, assets):
         current = ' aria-current="page"' if pages is routes else ""
         tabs.append(f'<a href="{href}"{current}>{escape(text[label])}</a>')
     card = "viewer-card.png" if routes in (VIEW, PDF) else "social.png"
+    if routes is COMPARE:
+        card = "compare-card.png"
     meta = {
         "@context": "https://schema.org", "@type": schema_type,
         "url": canonical, "description": text["description"],
@@ -88,7 +111,7 @@ def render(lang, routes, template, schema_type, alternates, assets):
             "sameAs": REPO if routes is HOME else REPO + "/blob/main/docs/VIEWER.md",
             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
         })
-        if routes is PDF:
+        if routes in (PDF, COMPARE):
             meta.update(name="splan2dxf · " + text["heading"], softwareHelp=canonical + "#steps")
         if routes is HOME:
             meta.update({"downloadUrl": ZIP, "softwareVersion": Path("VERSION").read_text().strip()})
@@ -103,6 +126,7 @@ def render(lang, routes, template, schema_type, alternates, assets):
         **{k: escape(v) for k, v in text.items() if isinstance(v, str)},
         **assets,
         lang=lang, base=BASE, card=card, canonical=canonical, repo=REPO, zip=ZIP, path=prefix,
+        compare_path=prefix + COMPARE[lang], destinations=public_links(lang, routes, text),
         home=prefix + (HOME[lang] or "./"), guide_path=GUIDE[lang].removeprefix(HOME[lang]) if routes is HOME else prefix + GUIDE[lang],
         view_path=prefix + VIEW[lang], pdf_path=prefix + PDF[lang],
         vendor_viewer="https://www.electronic-software-shop.com/" + ("support/kostenlose-datei-viewer/" if lang == "de" else "lng/en/support/free-viewer-software/"),
@@ -118,6 +142,7 @@ def render(lang, routes, template, schema_type, alternates, assets):
         og_type="website" if is_app else "article",
         manual="https://www.abacom-online.de/PDF/sPlan80_" + ("DE.pdf#page=97" if lang == "de" else "UK.pdf#page=94"),
     )
+    params["link_dialog"] = Path("site/links.html").read_text(encoding="utf-8").format(**params)
     params["header"] = Path("site/header.html").read_text(encoding="utf-8").format(**params)
     if is_app:
         params.update(
@@ -128,7 +153,9 @@ def render(lang, routes, template, schema_type, alternates, assets):
                 for q, a in text["answers"]
             ),
         )
-        params["picker"] = Path("site/picker.html").read_text(encoding="utf-8").format(**params)
+        picker = Path("site/picker.html").read_text(encoding="utf-8").format(**params)
+        share = '<button type="button" id="share-example" hidden>{share_example}</button>'.format(**params)
+        params["picker"] = picker.replace("</dialog>", share + "</dialog>")
     # Keep the external-link mark visible on systems without diagonal arrows.
     arrow = ('<svg width="0.8em" height="0.8em" viewBox="0 0 16 16" aria-hidden="true">'
              '<path d="M3 13 13 3M4 3h9v9" fill="none" stroke="currentColor" stroke-width="2"/></svg>')
@@ -152,15 +179,15 @@ def build():
     for src in ("res/icon.svg", "site/diff.js", "site/compare.js", "site/folder.js", "site/app.js", "site/worker.js", "site/preview.js",
                 "site/print.js", "site/ruler.js",
                 "site/check.css", "site/check.js", "site/inspect.mjs",
-                "site/social.png", "site/viewer-card.png", "examples/demo.spl8", "examples/variants.spl8", "examples/demo.dxf",
+                "site/share.js", "site/compare-card.png", "site/social.png", "site/viewer-card.png", "examples/demo.spl8", "examples/variants.spl8", "examples/demo.dxf",
                 "examples/indicator.spl8", "examples/indicator.dxf", "examples/indicator.pdf", "examples/indicator.svg",
                 "examples/demo.svg", "docs/splan2dxf-ru.png", "docs/splan2dxf-ru.svg", "docs/NOTICES.txt", "LICENSE"):
         shutil.copyfile(src, OUT / Path(src).name)
-    css = "\n".join(Path("site/" + name + ".css").read_text(encoding="utf-8") for name in ("site", "folder", "compare"))
+    css = "\n".join(Path("site/" + name + ".css").read_text(encoding="utf-8") for name in ("site", "folder", "compare", "public"))
     (OUT / "site.css").write_text(css, encoding="utf-8", newline="\n")
     compile_engine(OUT)
     make_check(OUT / "DXFCheck.html")
-    assets = dict(inspector=revision("inspect.mjs"), check_js=revision("check.js"), check_css=revision("check.css"),
+    assets = dict(share_js=revision("share.js"), inspector=revision("inspect.mjs"), check_js=revision("check.js"), check_css=revision("check.css"),
                   diff_js=revision("diff.js"), compare_js=revision("compare.js"), folder_js=revision("folder.js"),
                   print_js=revision("print.js"), ruler_js=revision("ruler.js"),
                   preview=revision("preview.js"), css=revision("site.css"), app=revision("app.js"),
@@ -172,6 +199,7 @@ def build():
         (HOME, "page.html", "SoftwareApplication"),
         (VIEW, "view.html", "WebApplication"),
         (PDF, "pdf.html", "WebApplication"),
+        (COMPARE, "review.html", "WebApplication"),
         (GUIDE, "guide.html", "TechArticle"),
     ):
         template = (Path("site") / name).read_text(encoding="utf-8")

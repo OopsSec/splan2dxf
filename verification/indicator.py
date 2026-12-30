@@ -23,6 +23,9 @@ def check_print(doc, labels):
     assert not page.get_images()
     # A PDF reader may join labels from two adjacent table cells into one line.
     assert Counter(w[4] for w in page.get_text("words")) == Counter(w for s in labels for w in s.split())
+    # The print guide uses these queries on both the saved and freshly generated PDF.
+    assert len(page.search_for("HL1")) == 2
+    assert len(page.search_for("Светодиод красный")) == 1
     paths = [p["rect"] for p in page.get_drawings() if p["type"] == "s"]
     assert all(page.rect.contains(r) for r in paths if not r.is_empty)
     assert any(abs(r.width * MM - 185) < .2 and abs(r.height * MM - 287) < .2 for r in paths)
@@ -92,7 +95,7 @@ def main():
     assert (EXAMPLES / "circuit.svg").read_bytes() == crop(svg)
     with pymupdf.open(EXAMPLES / "indicator.pdf") as saved:
         check_print(saved, labels)
-    print("PASS  A4, 66 labels, 11 groups, vector PDF, 185 x 287 mm frame and 102 mm terminal spacing")
+    print("PASS  A4, 66 labels, 11 groups, vector PDF, Latin and Cyrillic search, 185 x 287 mm frame and 102 mm terminal spacing")
 
 
 if __name__ == "__main__":

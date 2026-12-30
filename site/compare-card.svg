@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1200" height="630" viewBox="0 0 1200 630" fill="#102e47"
+     font-family="Liberation Sans, Arial, sans-serif">
+  <title>splan2dxf · sPlan 7 / 8 · R1 · 330 Ω ↔ 470 Ω</title>
+  <defs>
+    <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="9" cy="9" r="1" fill="#ccdaea"/>
+    </pattern>
+    <!-- First two sheets of examples/variants.spl8, in mm. -->
+    <g id="circuit" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M16 26H32.5M55.5 26H74M94 26H127V37M127 49V60H16" stroke="#1164bc" stroke-width="1.1"/>
+      <g stroke="#193554" stroke-width="1.1">
+        <circle cx="14" cy="26" r="2"/><circle cx="14" cy="60" r="2"/>
+        <circle cx="34" cy="26" r="1.5"/><circle cx="54" cy="26" r="1.5"/>
+        <path d="M35.3 25.3 52 15.6M120 49H134"/>
+      </g>
+      <path fill="#d53838" d="M120 37H134L127 49ZM144 31l-1.9 4.4-2.5-2.5ZM148 36l-1.9 4.4-2.5-2.5Z"/>
+      <path d="M135 40l7-7M139 45l7-7" stroke="#d53838" stroke-width=".85"/>
+      <g font-size="8.5" font-weight="700" text-anchor="middle" fill="#193554">
+        <text x="44" y="11">S1</text>
+        <text x="84" y="11">R1</text>
+        <text x="127" y="11">VD1</text>
+        <text x="14" y="17" fill="#1164bc">+5 V</text>
+        <text x="14" y="75" fill="#1164bc">GND</text>
+      </g>
+    </g>
+    <g id="resistor" stroke-width="1.3">
+      <rect x="74" y="22" width="20" height="8"/>
+    </g>
+  </defs>
+  <rect width="1200" height="630" fill="#fff"/>
+  <rect x="24" y="24" width="1152" height="582" fill="#f8fbff"/>
+  <rect x="24" y="144" width="1152" height="326" fill="url(#grid)"/>
+  <path d="M24 24H1176V144H24Z"/>
+  <g transform="translate(65 62)" fill="#102e47" stroke="#61edce" stroke-width="5" stroke-linejoin="round">
+    <path d="M0 11H22L39 29H84M52 29L69 6H84" fill="none"/>
+    <circle cy="11" r="6"/><circle cx="84" cy="6" r="6"/><circle cx="84" cy="29" r="6"/>
+  </g>
+  <text x="181" y="103" font-size="62" font-weight="700" letter-spacing="-1.8" fill="#fff">splan2dxf</text>
+  <text x="1136" y="102" text-anchor="end" fill="#fff" font-size="51">sPlan 7 / 8</text>
+  <g transform="translate(36 171) scale(3.45)">
+    <use xlink:href="#circuit"/>
+    <use xlink:href="#resistor" fill="#ffedef" stroke="#a31d39"/>
+    <path d="M70 23V18H75M93 18H98V23M98 29V34H93M75 34H70V29" fill="none" stroke="#a31d39" stroke-width=".9"/>
+  </g>
+  <g transform="translate(612 171) scale(3.45)">
+    <use xlink:href="#circuit"/>
+    <use xlink:href="#resistor" fill="#e4f2ff" stroke="#0054a5"/>
+    <path d="M70 23V18H75M93 18H98V23M98 29V34H93M75 34H70V29" fill="none" stroke="#0054a5" stroke-width=".9"/>
+  </g>
+  <path d="M24 470H600V606H24Z" fill="#ffedef"/>
+  <path d="M600 470H1176V606H600Z" fill="#e4f2ff"/>
+  <path d="M24 24H1176V606H24ZM600 144V470M24 470H1176" fill="none" stroke="#102e47" stroke-width="2"/>
+  <g font-weight="700" text-anchor="middle">
+    <g fill="#a31d39"><rect x="136" y="499" width="78" height="78" rx="7"/><text x="376" y="568" font-size="88">330 Ω</text></g>
+    <g fill="#0054a5"><rect x="712" y="499" width="78" height="78" rx="7"/><text x="952" y="568" font-size="88">470 Ω</text></g>
+    <g font-size="56" fill="#fff"><text x="175" y="558">A</text><text x="751" y="558">B</text></g>
+  </g>
+  <path d="M558 538H642M577 519L558 538L577 557M623 519L642 538L623 557"
+        fill="none" stroke="#102e47" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

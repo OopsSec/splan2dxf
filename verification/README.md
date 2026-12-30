@@ -79,6 +79,7 @@ python -m pip install -r verification/requirements.txt playwright pymupdf
 python -m playwright install chromium
 python site/build.py
 python verification/layout.py
+python verification/sharing.py
 python verification/viewer.py
 python verification/workspace.py
 python verification/dxf_ui.py

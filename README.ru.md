@@ -1,12 +1,12 @@
 # sPlan в DXF
 
-[**Открыть схему**](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/) · [**Скачать для Windows x64**](https://github.com/aleksandrgapeev824/splan2dxf/releases/latest/download/SPlan8ToDXF_Win64.zip)
+[**В DXF**](https://aleksandrgapeev824.github.io/splan2dxf/ru/) · [**Просмотр**](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/) · [**Windows x64**](https://github.com/aleksandrgapeev824/splan2dxf/releases/latest/download/SPlan8ToDXF_Win64.zip)
 
 [English](README.md) · [Deutsch](docs/QUICKSTART.de.md) · [Справка](SUPPORT.md#русский)
 
 **splan2dxf** переводит схемы ABACOM sPlan 8 (`.spl8`) и sPlan 7 (`.spl7`, бета) в редактируемый DXF для AutoCAD. Файлы остаются на устройстве.
 
-<a href="https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/#sheets"><img src="docs/overview.svg" width="840" alt="Открыть три варианта схемы с резисторами на 330, 470 и 680 Ом."></a>
+<a href="https://aleksandrgapeev824.github.io/splan2dxf/ru/sravnit-shemy-splan/#compare"><img src="docs/overview.svg" width="840" alt="Сравнить первые два листа схемы. Номинал R1 изменён с 330 до 470 Ом."></a>
 
 ## Быстрый старт
 
@@ -16,7 +16,7 @@
 
 Для выгрузки **[отдельных листов](https://aleksandrgapeev824.github.io/splan2dxf/ru/otkryt-spl8/#sheets)** введите `3,1` в поле «Листы». Скачайте DXF, перечень компонентов в CSV или [сохраните PDF](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-pdf/).
 
-[Проверить DXF](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/#inspect) · [Практикум](docs/PRACTICE.md#русский) · [Ограничения](docs/LIMITS.md#русский)
+[Сравнить схемы](https://aleksandrgapeev824.github.io/splan2dxf/ru/sravnit-shemy-splan/) · [Проверить DXF](https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/#inspect) · [Для занятия](docs/SHARE.md#русский) · [Ограничения](docs/LIMITS.md#русский)
 
 <details>
 <summary><strong>Сборка, тесты и участие в разработке</strong></summary>

@@ -1,12 +1,12 @@
 # sPlan to DXF
 
-[**Open a drawing**](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/) · [**Windows x64 ZIP**](https://github.com/aleksandrgapeev824/splan2dxf/releases/latest/download/SPlan8ToDXF_Win64.zip)
+[**Convert**](https://aleksandrgapeev824.github.io/splan2dxf/) · [**Viewer**](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/) · [**Windows x64 ZIP**](https://github.com/aleksandrgapeev824/splan2dxf/releases/latest/download/SPlan8ToDXF_Win64.zip)
 
 [Русский](README.ru.md) · [Deutsch](docs/QUICKSTART.de.md) · [Help](SUPPORT.md#english)
 
 **splan2dxf** converts ABACOM sPlan 8 (`.spl8`) and sPlan 7 (`.spl7`, beta) schematics to editable AutoCAD DXF. Files stay on your device.
 
-<a href="https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#sheets"><img src="docs/overview.svg" width="840" alt="Open the three-sheet example. Compare the 330, 470 and 680 ohm versions of the same circuit."></a>
+<a href="https://aleksandrgapeev824.github.io/splan2dxf/compare-splan/#compare"><img src="docs/overview.svg" width="840" alt="Compare the first two sheets. R1 changed from 330 to 470 ohms."></a>
 
 ## Quick start
 
@@ -16,7 +16,7 @@
 
 **[Select sheets](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#sheets)** by entering `3,1` in **Sheets**. Save the DXFs, a component CSV or a [PDF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-pdf/).
 
-[Check a DXF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#inspect) · [Two-minute lab](docs/PRACTICE.md#english) · [Limits](docs/LIMITS.md#english)
+[Compare drawings](https://aleksandrgapeev824.github.io/splan2dxf/compare-splan/) · [Check a DXF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#inspect) · [Teaching materials](docs/SHARE.md#english) · [Limits](docs/LIMITS.md#english)
 
 <details>
 <summary><strong>Build, test and contribute</strong></summary>

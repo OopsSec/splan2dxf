@@ -3,4 +3,12 @@
   <nav class="tools" aria-label="{nav_title}">{tabs}</nav>
   <nav class="languages" aria-label="{language}">{choices}</nav>
   <a class="github" href="{repo}">GitHub ↗</a>
+  <button type="button" id="share-open" hidden aria-haspopup="dialog" aria-label="{share_title}" title="{share_title}">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/>
+      <path d="M7.6 10.6 15.4 6.4M7.6 13.4l7.8 4.2"/>
+    </svg>
+    <span>{share_title}</span>
+  </button>
 </div></header>
+{link_dialog}

@@ -10,7 +10,8 @@ const base = "https://aleksandrgapeev824.github.io/splan2dxf/";
 const routes = { en: "", ru: "ru/", de: "de/" };
 const sitemap = read("sitemap.xml").toString();
 const entries = sitemap.match(/<url>[\s\S]*?<\/url>/g) ?? [];
-assert.equal(entries.length, 12);
+assert.equal(entries.length, 15);
+const reviews = {en:"compare-splan/", ru:"ru/sravnit-shemy-splan/", de:"de/splan-vergleichen/"};
 const views = {en:"spl8-viewer/",ru:"ru/otkryt-spl8/",de:"de/spl8-oeffnen/"};
 const papers = {en:"splan-to-pdf/", ru:"ru/splan-v-pdf/", de:"de/splan-als-pdf/"};
 const guides = {en: "splan-to-dxf/", ru: "ru/splan-v-dxf/", de: "de/splan-in-dxf/"};
@@ -42,7 +43,13 @@ for (const [lang, path] of Object.entries(routes)) {
     assert.ok(print.includes(alt) && printEntry.includes(alt));
   }
   assert.ok(view.includes(papers[lang] + '"') && page.includes(papers[lang] + '"'));
-  for (const html of [view, page, print]) {
+  const review = read(reviews[lang] + "index.html").toString();
+  assert.ok(review.includes('rel="canonical" href="' + base + reviews[lang] + '"'));
+  assert.ok(review.includes('property="og:image" content="' + base + 'compare-card.png"'));
+  assert.ok(review.includes('id="compare-demo"') && review.includes('data-viewer="auto"'));
+  assert.ok(page.includes(reviews[lang] + '"') && view.includes(reviews[lang] + '"'));
+  assert.ok(print.includes('id="search"'));
+  for (const html of [view, page, print, review]) {
     assert.match(html, /id="expand"[^>]*aria-pressed="false"/);
     assert.match(html, /id="view" data-previous="[^"]+"/);
     for (const id of ["file","view","drawing","find-label","sheet","drawing-image","paper","save-cad","save-svg","librecad",
@@ -60,6 +67,12 @@ for (const [lang, path] of Object.entries(routes)) {
   assert.ok(page.includes('data-engine="' + engine + '"'));
   assert.ok(page.includes('id="previous" hidden'));
   const guide = read(guides[lang] + "index.html").toString();
+  for (const html of [page, view, print, review, guide]) {
+    for (const id of ["public-links", "share", "share-open", "share-target", "share-url", "share-status"]) {
+      assert.equal(html.split('id="' + id + '"').length, 2);
+    }
+    assert.ok(html.includes("share.js?v=" + createHash("sha256").update(read("share.js")).digest("hex").slice(0,12)));
+  }
   const guideURL = base + guides[lang];
   const guideEntry = entries.find(item => item.includes('<loc>' + guideURL + '</loc>'));
   assert.ok(guideEntry);
