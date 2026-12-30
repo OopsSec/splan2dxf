@@ -76,14 +76,14 @@ def parts():
 
 
 def border():
-    code = "УЧ.001 Э3"
+    code = "УЧ.001.Э3"
     yield wire((20, 5), (205, 5), (205, 292), (20, 292), (20, 5), pen=7)
     yield wire((20, 19), (90, 19), (90, 5), pen=7)
     yield label(code, 55, 12, 34, 5, 180)
     for x in (8, 13):
-        yield wire((x, 147), (x, 292), pen=3)
+        yield wire((x, 147), (x, 292), pen=7)
     for y in (147, 182, 207, 232, 267, 292):
-        yield wire((8, y), (20, y), pen=3)
+        yield wire((8, y), (20, y), pen=7)
     for s, y in zip(("Подп. и дата", "Инв. № дубл.", "Взам. инв. №", "Подп. и дата", "Инв. № подл."),
                     (164.5, 194.5, 219.5, 249.5, 279.5)):
         yield label(s, 10.5, y, 20, 2.5, -90)
@@ -110,7 +110,7 @@ def border():
     for y in (257, 272):
         yield wire((155, y), (205, y), pen=7)
     for x in (160, 165, 170, 187):
-        yield wire((x, 257 if x < 170 else 252), (x, 272), pen=3 if x < 170 else 7)
+        yield wire((x, 257 if x < 170 else 252), (x, 272), pen=7)
     yield wire((175, 272), (175, 277), pen=7)
     for s, x, span in (("Лит.", 162.5, 7), ("Масса", 178.5, 10), ("Масштаб", 196, 14)):
         yield label(s, x, 254.5, span, 2.5)

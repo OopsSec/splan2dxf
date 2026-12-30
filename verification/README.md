@@ -58,9 +58,9 @@ python verification/compare_svg.py --python /usr/bin/python3 --extensions /usr/s
 
 ## DXF regression
 
-[The test](dxf_regression.py) runs the built converter on `demo.spl8`, `indicator.spl8` and `variants.spl8`. It compares all five sheets and both published DXF examples with v1.11.0. The browser check uses the same references for sheets 3 and 1. Only the [six generated HEADER values](../docs/ROADMAP.md#baseline) may vary. Group codes, other sections, whitespace and line endings remain part of the comparison.
+[The test](dxf_regression.py) runs the built converter on `demo.spl8`, `indicator.spl8` and `variants.spl8`. It checks all five sheets and both published DXF examples. Four sheets retain the v1.11.0 baseline. The A4 reference changed in v1.13.2, with two document number separators and ten lineweights on the frame layer updated. The browser check uses the same references for sheets 3 and 1. Only the [six generated HEADER values](../docs/ROADMAP.md#baseline) may vary. Group codes, other sections, whitespace and line endings remain part of the comparison.
 
-[Скрипт](dxf_regression.py) запускает собранную программу на примерах `demo.spl8`, `indicator.spl8` и `variants.spl8`. Он сверяет все пять листов и два опубликованных примера DXF с версией 1.11.0. Браузерный тест использует те же эталоны для листов 3 и 1. Меняться могут только [шесть значений в HEADER](../docs/ROADMAP.md#baseline). Коды групп, остальные разделы, пробелы и переводы строк учитываются.
+[Скрипт](dxf_regression.py) запускает собранную программу на примерах `demo.spl8`, `indicator.spl8` и `variants.spl8`. Он сверяет пять листов и два опубликованных примера DXF. Для четырёх листов сохранены эталоны 1.11.0. На листе А4 в версии 1.13.2 изменились два разделителя в обозначениях документа и толщина десяти линий оформления. Браузерный тест использует те же эталоны для листов 3 и 1. Меняться могут только [шесть значений в HEADER](../docs/ROADMAP.md#baseline). Коды групп, остальные разделы, пробелы и переводы строк учитываются.
 
 ```sh
 python verification/dxf_regression.py ./splan2dxf

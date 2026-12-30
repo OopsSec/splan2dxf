@@ -20,7 +20,7 @@ import (
 )
 
 const title = "sPlan 7 / 8 → DXF"
-const version = "1.13.1"
+const version = "1.13.2"
 
 type result struct {
 	files        []string

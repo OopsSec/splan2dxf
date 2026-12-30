@@ -168,11 +168,20 @@ def check_lab(browser, base, lang, route, width):
     tab.goto(base + route + "?file=private.spl8#eskd")
     check_share("#eskd")
     assert tab.locator(".languages a").evaluate_all("links => links.every(a => a.hash === '#eskd' && !a.search)")
-    for part in ("frame", "list", "block"):
+    expect(tab.locator("#eskd input[name=detail]")).to_have_count(4)
+    for part in ("frame", "list", "block", "field26"):
         tab.check(f'#eskd input[value="{part}"]')
         expect(tab.locator("#eskd figure > svg:visible")).to_have_count(1)
         expect(tab.locator(".dim-" + part)).to_be_visible()
         assert tab.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    field = tab.locator('#eskd label:has(input[value="field26"])')
+    for fragment in ("180°", "УЧ.001.Э3", "70 × 14", "7 мм" if lang == "ru" else "7 mm"):
+        expect(field).to_contain_text(fragment)
+    crop = tab.locator(".dim-field26 > svg")
+    expect(crop).to_have_attribute("viewBox", "20 5 70 14")
+    assert crop.locator("image").evaluate("img => new URL(img.href.baseVal, document.baseURI).href") == base + "indicator.svg"
+    assert tab.locator("#eskd .eskd-grid, #eskd figure, #eskd fieldset").evaluate_all(
+        "nodes => nodes.every(node => node.scrollWidth <= node.clientWidth + 1)")
     tab.close()
     assert not errors, errors
     print("PASS", lang, width, "px, lab, 102 mm, PDF, worksheet, A4 details and clean links")
