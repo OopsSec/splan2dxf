@@ -207,13 +207,25 @@ func webConvert(l language, data []byte, libreCAD bool, encoding string, request
 			}
 		}
 		d := drawing{lang: l, libreCAD: libreCAD, sheet: sheet, next: 255, bitmaps: images, warnings: notes}
+		if request.IsUndefined() && left > 0 {
+			d.previewLabels = &previewLabels{}
+		}
 		if err := d.emit(&w); err != nil {
 			return nil, fmt.Errorf(l.tr(msgSheetError), i+1, err)
 		}
 		if request.IsUndefined() {
 			svg, skipped := d.previewWithImages(left, &imageBudget)
 			left -= len(svg)
-			previews = append(previews, map[string]any{"name": webSheetName(sheet.Name), "width": sheet.W, "height": sheet.H, "images": d.nimages, "skipped": skipped, "svg": svg})
+			page := map[string]any{"name": webSheetName(sheet.Name), "width": sheet.W, "height": sheet.H, "images": d.nimages, "skipped": skipped, "svg": svg}
+			if svg != "" && d.previewLabels != nil && len(d.previewLabels.refs) != 0 {
+				// Use JSON rather than assigning drawing text as JS properties.
+				refs, err := json.Marshal(d.previewLabels.refs)
+				if err != nil {
+					return nil, err
+				}
+				page["references"] = string(refs)
+			}
+			previews = append(previews, page)
 		}
 		objects += d.count
 		texts += d.ntext

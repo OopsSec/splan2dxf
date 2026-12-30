@@ -15,7 +15,7 @@ import ezdxf
 from playwright.sync_api import expect, sync_playwright
 
 from dxf_regression import check_reference
-from fixtures import line, page, part, project, text
+from fixtures import BOX, label, line, page, part, points, project, text
 from viewer import Local, open_file
 
 
@@ -127,12 +127,17 @@ def check_downloads(tab, query="R1"):
         for number, rating in [("3", "680 Ω"), ("1", "330 Ω")]
         for ref, value in [("S1", "Ключ"), ("R1", rating), ("VD1", "Красный")]
     ], rows
-    tab.locator("#count-body tr button").first.click()
+    references = tab.locator("#count-body td:nth-child(2) button")
+    expect(references).to_have_text(["R1", "R1"])
+    references.first.click()
     expect(tab.locator("#sheet")).to_have_value("2")
     expect(tab.locator("#print-range")).to_have_value("3,1")
+    expect(tab.locator("#match")).to_have_text("1 / 1")
     check_archive(tab)
     tab.click("#parts-toggle")
     expect(tab.locator("#count-body tr")).to_have_count(2)
+    expect(references.first).to_be_focused()
+    expect(tab.locator("#count-find")).to_have_value(query)
     tab.click("#count-reset")
     expect(tab.locator("#count-body tr")).to_have_count(6)
 
@@ -183,7 +188,8 @@ def check_reasons(tab, lang):
         assert visible_warning.evaluate("el => el.offsetWidth >= el.parentElement.clientWidth - 1")
         assert tab.locator("#count-scroll").evaluate("el => el.scrollWidth <= el.clientWidth + 1")
     # Inspecting the drawing and returning to the same selection preserves both filters.
-    tab.click("#count-body tr button")
+    expect(tab.locator("#count-body td:nth-child(2) button")).to_have_count(0)
+    tab.click("#count-body td:first-child button")
     expect(tab.locator("#parts-panel")).to_be_hidden()
     tab.click("#parts-toggle")
     expect(visible_warning).to_be_visible()
@@ -218,6 +224,7 @@ def check_reasons(tab, lang):
     expect(tab.locator("#count-body tr")).to_have_count(2)
     reason.select_option(hidden)
     expect(tab.locator("#count-body tr")).to_have_count(1)
+    expect(tab.locator("#count-body td:nth-child(2) button")).to_have_count(0)
     tab.fill("#print-range", "3")
     expect(tab.locator("#count-good")).to_have_text("1")
     expect(tab.locator("#count-issues")).to_have_text("0")
@@ -236,6 +243,7 @@ def check_pages(tab):
     expect(tab.locator("#count-issues")).to_have_text("1")
     expect(tab.locator("#count-body tr")).to_have_count(40)
     expect(tab.locator("#count-body tr:first-child td:nth-child(4)")).to_have_text("2")
+    expect(tab.locator("#count-body tr:first-child td:nth-child(2) button")).to_have_count(0)
     _, rows = workbook(tab)
     assert len(rows) == 43
     tab.click("#count-next")
@@ -247,6 +255,75 @@ def check_pages(tab):
     expect(tab.locator("#count-empty")).to_be_visible()
     tab.click("#count-reset")
     expect(tab.locator("#count-body tr")).to_have_count(40)
+
+
+def check_highlight(tab, ref, occurrence=0):
+    # Read the displayed blob independently of the SVG download.
+    expect(tab.locator("#match")).to_have_text("1 / 1")
+    with tab.expect_download() as marked:
+        tab.locator("#drawing-image").evaluate("""img => {
+            const a = document.createElement("a");
+            a.href = img.src;
+            a.download = "preview.svg";
+            a.click();
+        }""")
+    svg = ET.parse(marked.value.path()).getroot()
+    target = [e for e in svg.findall("{*}text") if e.text == ref][occurrence]
+    assert [svg[i + 1] for i, e in enumerate(svg) if e.get("fill") == "#ffdf63"] == [target]
+
+
+def check_navigation(tab):
+    def resistor(n):
+        # Use distinct positions so the highlighted reference is unambiguous.
+        box = points(*[(x + n % 10 * 250, y + n // 10 * 200) for x, y in BOX])
+        return (part().replace(points(*BOX), box).replace(text("K8"), text(f"R{n}"))
+                .replace(text("24 В"), text(f"{n} Ω")))
+
+    first = page(resistor(1))
+    second = page(label("R7"), resistor(7), resistor(10), resistor(11), part(),
+                  *(resistor(n) for n in range(20, 75)), resistor(1))
+    open_file(tab, project(first, second))
+    if not tab.locator("#parts-panel").is_visible():
+        tab.click("#parts-toggle")
+    tab.fill("#print-range", "2,1")
+    expect(tab.locator("#count-total")).to_have_text("61")
+    # A free-standing R7 caption comes before the real part.
+    part_links = tab.locator("#count-body td:nth-child(2)")
+    part_links.get_by_text("R7", exact=True).click()
+    check_highlight(tab, "R7", occurrence=1)
+    tab.click("#parts-toggle")
+    expect(tab.locator("#count-view")).to_be_visible()
+    tab.fill("#count-find", "r")
+    expect(tab.locator("#count-position")).to_have_text("1–40 / 60")
+    tab.click("#count-next")
+    position = tab.locator("#count-position")
+    expect(position).to_have_text("41–60 / 60")
+    target = part_links.get_by_text("R1", exact=True).first
+    target.scroll_into_view_if_needed()
+    target.focus()
+    scroll = tab.locator("#count-scroll")
+    offset = scroll.evaluate("el => el.scrollTop")
+    assert offset > 0
+    tab.keyboard.press("Enter")
+    expect(tab.locator("#sheet")).to_have_value("1")
+    expect(tab.locator("#print-range")).to_have_value("2,1")
+    check_highlight(tab, "R1")
+    expect(tab.locator("#paper")).not_to_have_attribute("data-zoom", "0")
+
+    with tab.expect_download() as clean:
+        tab.click("#save-svg")
+    raw = clean.value.path().read_bytes()
+    assert b"#ffdf63" not in raw
+    assert [e.text for e in ET.fromstring(raw).findall("{*}text") if e.text.startswith("R1")] == ["R10", "R11", "R1"]
+    tab.uncheck("#all-sheets")
+    tab.fill("#find-label", "r1")
+    expect(tab.locator("#match")).to_have_text("1 / 3")
+    tab.click("#parts-toggle")
+    expect(target).to_be_focused()
+    expect(position).to_have_text("41–60 / 60")
+    expect(tab.locator("#count-find")).to_have_value("r")
+    expect(tab.locator("#print-range")).to_have_value("2,1")
+    assert abs(scroll.evaluate("el => el.scrollTop") - offset) <= 1
 
 
 def check_full(tab, lang, base):
@@ -327,11 +404,12 @@ def main():
                         check_downloads(tab)
                     else:
                         check_full(tab, lang, origin)
+                        check_navigation(tab)
                     check_reasons(tab, lang)
                     tab.close()
                     assert not errors, errors
                     print("PASS", lang, "website" if origin else viewer.name, width, "px",
-                          "review reasons, XLSX, CSV", "and selected DXFs (3,1)" if args.downloads else "", flush=True)
+                          "R1, review reasons, XLSX, CSV", "and selected DXFs (3,1)" if args.downloads else "", flush=True)
         finally:
             browser.close()
 

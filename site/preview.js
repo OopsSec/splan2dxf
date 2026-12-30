@@ -168,6 +168,19 @@
       Math.abs(m.b) * box.width + Math.abs(m.d) * box.height,
       36 / Math.max(.1, height));
   }
+  // A click in the parts list supplies an exact sheet-local TEXT ordinal.
+  // If the preview cannot confirm it, leave the full sheet visible.
+  window.splanLocate = (sheet, position, ref) => {
+    if (sheet !== select.selectedIndex || !pages[sheet]?.svg || !blob) return;
+    const label = activeDoc().getElementsByTagName("text")[position];
+    if (label?.textContent !== ref) return;
+    clearSearch();
+    search.value = ref;
+    all.checked = false;
+    results = [[sheet, position]];
+    current = 0;
+    highlight(0);
+  };
   function find() {
     clearTimeout(timer);
     timer = null;

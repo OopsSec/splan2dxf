@@ -77,3 +77,44 @@ func TestPreviewOptionalAndHidden(t *testing.T) {
 		t.Fatal("unexpected partial preview")
 	}
 }
+
+func TestPreviewReferences(t *testing.T) {
+	// Ordinary captions and component values may say K8 too. Only the
+	// visible component tag should be navigable, even after a split label.
+	render := func(track bool) (string, string, *previewLabels) {
+		d := testDrawing(t, fixtureLabel(3, "K8"), fixtureLabel(3, strings.Repeat("a", 300)),
+			fixturePart(), fixturePart(), fixturePart(), fixturePart())
+		for i, ref := range []string{"hidden", "K8", "R8", "R8"} {
+			kids := d.sheet.Items[2+i].Kids
+			id, value := kids[len(kids)-2], kids[len(kids)-1]
+			id.Lines = []string{ref}
+			id.Hidden = i == 0
+			value.Lines = []string{"K8"}
+			value.Hidden = i != 0
+		}
+		if track {
+			d.previewLabels = &previewLabels{}
+		}
+		if err := d.emit(io.Discard); err != nil {
+			t.Fatal(err)
+		}
+		// Skip the header, which contains fresh timestamps and GUIDs.
+		records := d.ent.String() + d.objects.String() + d.groups.String()
+		return records, d.previewSVG(maxPreviewBytes), d.previewLabels
+	}
+	dxf, svg, labels := render(true)
+	if plainDXF, plainSVG, _ := render(false); dxf != plainDXF || svg != plainSVG {
+		t.Fatal("navigation altered the drawing")
+	}
+	var doc struct {
+		Text []string `xml:"text"`
+	}
+	if err := xml.Unmarshal([]byte(svg), &doc); err != nil {
+		t.Fatal(err)
+	}
+	k, ok := labels.refs["K8"]
+	if !ok || len(labels.refs) != 2 || labels.refs["R8"] != -1 || labels.visible != len(doc.Text) ||
+		k < 4 || k >= len(doc.Text) || doc.Text[k] != "K8" || strings.Count(strings.Join(doc.Text[:k], "|"), "K8") != 2 {
+		t.Fatalf("unexpected references %+v for %q", labels, doc.Text)
+	}
+}
