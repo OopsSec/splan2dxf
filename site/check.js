@@ -20,11 +20,13 @@
     if (!sample) return;
     // The inventory counts entities. It cannot measure a drawing or check its scale.
     const data = sample.dataset;
-    const match = ["model", "text", "groups"].every(key => stats[key] === Number(data[key]));
+    const countsMatch = ["model", "text", "groups"].every(key => stats[key] === Number(data[key]));
+    const match = countsMatch && stats.units === 4; // Both examples declare millimetres in $INSUNITS.
     reference.dataset.sample = data.sample;
     reference.dataset.match = String(match);
     const verdict = document.createElement("strong"), manual = document.createElement("div");
-    verdict.textContent = match ? samples.dataset.ok : samples.dataset.mismatch;
+    verdict.textContent = match ? samples.dataset.ok :
+      countsMatch ? samples.dataset.unitMismatch : samples.dataset.mismatch;
     manual.textContent = data.manual;
     reference.append(verdict, " ", data.expected, manual);
     const download = document.createElement("a");

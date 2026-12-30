@@ -1,5 +1,6 @@
 {head}<link rel="stylesheet" href="{path}check.css?v={check_css}">
 <script defer src="{path}check.js?v={check_js}"></script>
+<script defer src="{path}cad.js?v={cad_js}"></script>
 </head>
 <body>
 <a class="skip" href="#steps">{how}</a>
@@ -10,6 +11,7 @@
     <h1>{title}</h1>
     <p class="answer">{answer}</p>
     <details class="references"><summary>{references_label}</summary>
+    <p>{native}</p>
     <div class="links">
       <a href="{manual}">{manual_label} ↗</a>
       <a href="https://forum.abacom-online.de/phpBB3/viewtopic.php?t=5773">{support8} ↗</a>
@@ -17,13 +19,46 @@
       <a href="https://www.electronic-software-shop.com/support/service-updates-fuer-aktuelle-programme/service-update-fuer-splan-80.html">{updates} ↗</a>
     </div></details>
     <div class="links"><a class="primary" href="{home}#convert">{convert} →</a>
+      <a href="#autocad">{cad_link} ↓</a>
       <a href="#inspect">{inspect_link} ↓</a>
     </div>
   </div></div>
   <div class="wrap guide guide-body">
-    <h2 id="steps">{how}</h2>
-    <ol><li>{one}</li><li>{two}</li><li>{three}</li></ol>
-    <p>{limits}</p>
+    <section id="autocad" aria-labelledby="steps">
+      <h2 id="steps">{how}</h2>
+      <ol><li>{one}</li><li>{two}</li><li>{three}</li></ol>
+      <div class="links"><a href="{home}#convert">{cad_convert} →</a>
+        <a href="#dist">{measure_title} ↓</a></div>
+      <details><summary>{dwg}</summary><p>{saveas}</p></details>
+      <details><summary>{blank}</summary><p>{zoom} <a href="#inspect">{inspect_link} ↓</a></p></details>
+      <details><summary>{editable}</summary><p>{editing}
+        <a href="{repo}/blob/main/docs/AUTOCAD.md#{anchor}">{report_cad} ↗</a></p></details>
+      <details><summary>{units_detail}</summary><p>{units_reason}</p></details>
+      <div id="dist">
+        <h3>{measure_title}</h3>
+        <p>{measure_help}</p>
+        <div class="cad-samples" role="group" aria-label="{samples_dist}">
+          <a download href="{path}demo.dxf"><b>demo.dxf ↓</b> <span>+5 В ↔ GND · 34 {mm}</span></a>
+          <a download href="{path}indicator.dxf"><b>indicator.dxf ↓</b> <span>XT1 ↔ XT2 · 102 {mm}</span></a>
+        </div>
+        <div id="cad-measure" hidden>
+          <div class="cad-fields">
+            <label>{known}<input id="known" type="text" inputmode="decimal" autocomplete="off" placeholder="102" maxlength="24"></label>
+            <label>{actual}<input id="measured" type="text" inputmode="decimal" autocomplete="off" placeholder="102" maxlength="24"></label>
+          </div>
+          <output id="dist-result" for="known measured" aria-live="polite"
+            data-invalid="{invalid_dist}" data-same="{same_dist}" data-inch="{inch}"
+            data-metric="{metric}" data-other="{mismatch}" data-ratio="{ratio}">{initial}</output>
+        </div>
+      </div>
+      <div class="links small cad-docs"><span>{commands}</span>
+        <a href="https://help.autodesk.com/view/ACD/2026/ENU/index.html?guid=GUID-98DB6853-71EE-4E10-A8C3-9BD21A2A6143">DXF ↗</a>
+        <a href="https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-A72EADC7-EF79-463C-B4F1-862C6139B004.htm">DIST ↗</a>
+        <a href="https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-A58A87BB-482B-4042-A00A-EEF55A2B4FD8.htm">INSUNITS ↗</a>
+        <a href="https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-1FF801F9-7FEE-4494-854D-4704A7784232.htm">SAVEAS ↗</a>
+      </div>
+    </section>
+    <p class="small">{limits}</p>
     <div class="links"><a href="{zip}">{desktop} ↓</a><a href="{repo}/blob/main/docs/COMPATIBILITY.md#{anchor}">{checks} ↗</a></div>
 
     <section id="inspect" aria-labelledby="inspect-title" data-demo="{path}demo.dxf" data-indicator="{path}indicator.dxf"

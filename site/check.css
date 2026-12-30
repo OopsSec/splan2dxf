@@ -46,3 +46,25 @@
   #dxf-results dl div {flex-direction:row;align-items:baseline;flex-wrap:wrap;gap:.1rem .35rem;padding:.36rem .55rem}
   #dxf-results dd {margin-left:auto;font-size:.95rem}
 }
+
+/* Model distances from AutoCAD. Keep the examples usable without JavaScript. */
+#autocad,#dist {scroll-margin-top:1rem}
+#autocad .cad-docs {gap:.25rem 1.2rem;margin-block:.7rem 1rem}
+#autocad summary {align-items:center}
+#dist {border-left:3px solid var(--green);padding:clamp(.9rem,3vw,1.5rem);background:#f1f8f7;margin-top:1.8rem}
+#dist h3 {font-size:1.25rem;line-height:1.25;margin:0}
+#dist p {margin:.65rem 0 1rem}
+.cad-samples,.cad-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem 1rem}
+.cad-samples a {display:flex;align-items:baseline;gap:.15rem .75rem;flex-wrap:wrap;padding:.6rem 0;border-block-start:1px solid var(--line);min-height:44px}
+.cad-samples span {font-size:.88rem;color:var(--body);font-weight:500}
+.cad-fields {margin-top:.7rem;align-items:end}
+.cad-fields label {font-size:.9rem;font-weight:600;min-width:0}
+.cad-fields input {display:block;width:100%;background:white;padding:.5rem .7rem;border-radius:4px;font:inherit;font-size:1rem;color:var(--ink);border:1px solid #86a6b5;margin-top:.27rem;min-height:44px}
+#dist-result {display:block;margin-top:.85rem;line-height:1.5;font-size:.94rem;color:var(--body)}
+#dist-result[data-kind="same"] {color:var(--green);font-weight:650}
+#dist-result[data-kind="invalid"] {color:#922520}
+@media(max-width:580px) {
+  .cad-samples {grid-template-columns:minmax(0,1fr);gap:0}
+  .cad-fields {column-gap:.65rem}
+}
+@media(max-width:365px) {.cad-fields {grid-template-columns:minmax(0,1fr)}}

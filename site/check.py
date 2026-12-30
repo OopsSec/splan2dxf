@@ -23,16 +23,19 @@ def sample_buttons(text):
             f'<span id="{name}">{escape(filename)}</span> <small>{escape(detail)}</small></button>'
         )
     return (f'<div id="dxf-samples" role="group" aria-label="{escape(text["samples"])}" '
-            f'data-ok="{escape(text["counts_ok"])}" data-mismatch="{escape(text["counts_mismatch"])}">'
+            f'data-ok="{escape(text["counts_ok"])}" data-mismatch="{escape(text["counts_mismatch"])}" '
+            f'data-unit-mismatch="{escape(text["unit_mismatch"])}">'
             + "".join(buttons) + "</div>")
 
 
 CHECK = {
     "ru": dict(
         samples="Примеры DXF", sample_demo="demo.dxf · 34 мм", sample_indicator="indicator.dxf · А4 · 102 мм",
-        expected="По эталону объектов модели — {model}, надписей — {text}, групп — {groups}.",
+        expected="По эталону объектов модели — {model}, надписей — {text}, групп — {groups}. Единицы вставки — мм.",
         measure_in_cad="В САПР проверьте расстояние между центрами клемм {terminals}. Должно быть {mm} мм.",
-        counts_ok="Исходник совпал по трём показателям.", counts_mismatch="В исходнике есть расхождения с образцом.",
+        counts_ok="Количество объектов и единицы вставки в исходнике совпали с эталоном.",
+        counts_mismatch="В исходнике есть расхождения с образцом.",
+        unit_mismatch="Количество объектов совпало, но в исходнике не указаны миллиметры.",
         inspect_link="Проверить готовый DXF", challenge="Что сохранилось в DXF?",
         inspect_help="Выберите текстовый DXF и сравните его с копией из САПР. Файлы остаются на устройстве.",
         compare_dxf="Сравнить с копией", new_original="Сменить исходник",
@@ -62,9 +65,11 @@ CHECK = {
     ),
     "en": dict(
         samples="DXF examples", sample_demo="demo.dxf · 34 mm", sample_indicator="indicator.dxf · A4 · 102 mm",
-        expected="Expect {model} model entities, {text} labels and {groups} groups.",
+        expected="Expect {model} model entities, {text} labels and {groups} groups, with insertion units set to mm.",
         measure_in_cad="In CAD, measure between terminal centres {terminals}. The target is {mm} mm.",
-        counts_ok="All three counts in the original match.", counts_mismatch="The original differs from the reference.",
+        counts_ok="The original matches the reference counts and insertion units.",
+        counts_mismatch="The original differs from the reference.",
+        unit_mismatch="The counts match, but the original does not specify millimetres as the insertion units.",
         inspect_link="Check a DXF file", challenge="What survived the DXF export?",
         inspect_help="Choose the original text DXF, then the copy saved by your CAD program. Both files stay on your device.",
         compare_dxf="Compare with a copy", new_original="Change original",
@@ -94,9 +99,11 @@ CHECK = {
     ),
     "de": dict(
         samples="DXF-Beispiele", sample_demo="demo.dxf · 34 mm", sample_indicator="indicator.dxf · A4 · 102 mm",
-        expected="Erwartet werden {model} Modellobjekte, {text} Texte und {groups} Gruppen.",
+        expected="Erwartet werden {model} Modellobjekte, {text} Texte und {groups} Gruppen mit Millimeter als Einfügeeinheit.",
         measure_in_cad="Messen Sie im CAD-Programm den Abstand zwischen den Klemmenmitten {terminals}. Sollwert {mm} mm.",
-        counts_ok="Alle drei Werte im Original stimmen.", counts_mismatch="Die Werte im Original weichen vom Soll ab.",
+        counts_ok="Objektzahlen und Einfügeeinheit im Original stimmen mit der Vorlage überein.",
+        counts_mismatch="Die Werte im Original weichen vom Soll ab.",
+        unit_mismatch="Die Objektzahlen stimmen, aber im Original ist die Einfügeeinheit nicht auf Millimeter eingestellt.",
         inspect_link="DXF-Datei prüfen", challenge="Was ist in der DXF-Datei enthalten?",
         inspect_help="Wählen Sie das Original und die CAD-Kopie im Text-DXF-Format aus. Beide Dateien bleiben auf Ihrem Gerät.",
         compare_dxf="Mit Kopie vergleichen", new_original="Original wechseln",

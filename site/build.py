@@ -61,7 +61,10 @@ def public_links(lang, routes, text):
         (routes, "#sheets", "sheets_example") if routes in (PDF, VIEW) else (PARTS, "#sheets", "parts_example"),
         (PDF, "#search", "pdf_search"),
         (GUIDE, "#inspect", "share_check"),
+        (GUIDE, "#autocad", "cad_link"),
     )
+    if routes is GUIDE:
+        links += ((GUIDE, "#dist", "measure_title"),)
     if routes is VIEW:
         links += ((VIEW, "#frame", "frame_demo"),)
     if routes is LAB:
@@ -174,6 +177,10 @@ def render(lang, page, template, alternates, assets):
                 for q, a in text["answers"]
             ),
         )
+        params["cad_help"] = (
+            '<a id="cad-help" href="{guide_path}#autocad" target="_blank" rel="noopener noreferrer">{cad_link} ↗</a>'
+            .format(**params) if routes in (HOME, VIEW) else ""
+        )
         picker = Path("site/picker.html").read_text(encoding="utf-8").format(**params)
         share = '<button type="button" id="share-example" hidden>{share_example}</button>'.format(**params)
         params["picker"] = picker.replace("</dialog>", share + "</dialog>", 1)
@@ -208,7 +215,7 @@ def build():
     OUT.mkdir(parents=True)
     for src in ("res/icon.svg", "site/worker.js", *("site/" + name for name in SCRIPTS),
                 "site/lab.css", "site/lab.js",
-                "site/check.css", "site/check.js", "site/inspect.mjs",
+                "site/check.css", "site/check.js", "site/cad.js", "site/inspect.mjs",
                 "site/share.js", "examples/demo.spl8", "examples/variants.spl8", "examples/demo.dxf",
                 "examples/indicator.spl8", "examples/indicator.dxf", "examples/indicator.pdf", "examples/indicator.svg",
                 "examples/demo.svg", "docs/splan2dxf-ru.png", "docs/splan2dxf-ru.svg", "docs/NOTICES.txt", "LICENSE"):
@@ -227,7 +234,7 @@ def build():
     make_kits(OUT)
     assets = dict(share_js=revision("share.js"), inspector=revision("inspect.mjs"), check_js=revision("check.js"), check_css=revision("check.css"),
                   viewer_scripts={name: revision(name) for name in SCRIPTS},
-                  lab_css=revision("lab.css"), lab_js=revision("lab.js"),
+                  cad_js=revision("cad.js"), lab_css=revision("lab.css"), lab_js=revision("lab.js"),
                   css=revision("site.css"),
                   engine=revision("worker.js", "wasm_exec.js", "converter.wasm"))
     sitemap = ['<?xml version="1.0" encoding="UTF-8"?>',

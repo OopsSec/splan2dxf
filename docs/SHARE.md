@@ -4,6 +4,12 @@
 
 ## Русский
 
+**Из sPlan в Автокад**
+
+> Откройте исходную схему SPL8 или SPL7 (бета) в браузере и скачайте DXF. В AutoCAD можно править надписи и сохранять копию в DWG. На странице есть два примера и проверка масштаба по расстоянию между клеммами.
+>
+> https://oopssec.github.io/splan2dxf/ru/splan-v-dxf/#autocad
+
 **Преподавателям · занятие без интернета**
 
 > Перед занятием скачайте комплект, распакуйте архив целиком и откройте START.html в браузере на компьютере. Студенты измерят расстояние между клеммами, найдут деталь в PDF и проверят свой DXF по образцу. Лист заданий печатается без ответов.
@@ -44,6 +50,12 @@ splan2dxf открывает `.spl8` и `.spl7` (бета) на вашем ус�
 
 ## English
 
+**From sPlan to AutoCAD**
+
+> Convert an SPL8 or supported SPL7 file to DXF in your browser. Edit the text in AutoCAD and use Save As for DWG. Try the two sample drawings and check the scale with DIST.
+>
+> https://oopssec.github.io/splan2dxf/splan-to-dxf/#autocad
+
 **For teachers · offline lab**
 
 > Download the pack before class, extract the entire ZIP and open START.html in a desktop browser. Students measure the distance between terminals, find a component in a PDF and check their DXF against a reference file. The worksheet prints without answers.
@@ -81,6 +93,12 @@ splan2dxf opens `.spl8` and `.spl7` (beta) on your device and exports editable D
 [Viewer](https://oopssec.github.io/splan2dxf/spl8-viewer/) · [Convert to DXF](https://oopssec.github.io/splan2dxf/) · [Parts list in Excel](https://oopssec.github.io/splan2dxf/splan-to-excel/#sheets) · [Select sheets for CSV and DXF](https://oopssec.github.io/splan2dxf/spl8-viewer/#sheets) · [Check DXF](https://oopssec.github.io/splan2dxf/splan-to-dxf/#inspect) · [Quick lab](PRACTICE.md#english)
 
 ## Deutsch
+
+**Von sPlan zu AutoCAD**
+
+> Wandeln Sie SPL8 oder unterstützte SPL7-Dateien im Browser in DXF um. In AutoCAD können Sie die Texte bearbeiten und eine DWG-Kopie speichern. Prüfen Sie den Maßstab der beiden Beispiele mit DIST.
+>
+> https://oopssec.github.io/splan2dxf/de/splan-in-dxf/#autocad
 
 **Für Lehrkräfte · Übung ohne Internet**
 
