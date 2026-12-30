@@ -8,7 +8,7 @@
 
 This plan starts from [v1.11.0][release] on 30 December 2026. Priorities can change as reports come in. There are no promised dates. A useful report includes the task number, a public example, expected result, actual result and app version.
 
-**Start with 04** for development. For a quick CAD check, try the [34 mm example](AUTOCAD.md#english) in a desktop editor and [report what you see][report]. We still need results for mouse selection and physical print scale.
+**Start with 05** for development. For a quick CAD check, try the [34 mm example](AUTOCAD.md#english) in a desktop editor and [report what you see][report]. We still need results for mouse selection and physical print scale.
 
 [German guide review #3][de] is also open.
 
@@ -17,7 +17,7 @@ This plan starts from [v1.11.0][release] on 30 December 2026. Priorities can cha
 - [x] **01 · Check both downloads.** [Chromium checks](../verification/README.md#browser) now run before publishing the site and Windows ZIP. With sheets 3 and 1 selected, R1 shows 680 Ω then 330 Ω. The XLSX keeps all six rows. Both DXFs are checked in order, including their labels.
 - [x] **02 · Compare DXF output across builds.** The [regression test](../verification/README.md#dxf-regression) checks five sheets against v1.11.0 and both drawings in the browser ZIP. Only the [six generated header values](#baseline) can differ. Controls change the DXF version, replace a label, move a line endpoint and remove a group.
 - [x] **03 · Update both builds.** [Windows and Linux][native03] and [the web and offline viewers][web03] passed checks 01–02 with [Go 1.27.5](../.github/go-version). The minimum in `go.mod` remains 1.23. See [build sizes](#baseline).
-- [ ] **04 · Name the sample before checking it.** Offer `demo.dxf` (34 mm) and `indicator.dxf` (A4, 102 mm) by name in the DXF checker. Show the expected numbers of model objects, text labels and groups, respectively 26/8/3 and 162/66/11. The [lab](PRACTICE.md#english) must open the right example directly. Verify both in EN, RU and DE.
+- [x] **04 · Choose a drawing in the DXF checker.** Open [demo.dxf (34 mm)][demo-en] or [indicator.dxf (A4, 102 mm)][indicator-en]. The [lab](PRACTICE.md#english) opens the A4 drawing directly. [Online](../verification/dxf_ui.py) and [offline](../verification/offline_check.py) tests check counts and downloads in English, Russian and German. Measure distances separately in CAD.
 
 ### Parts list
 
@@ -47,7 +47,7 @@ This plan starts from [v1.11.0][release] on 30 December 2026. Priorities can cha
 
 Рабочий план на 30 декабря 2026 года для [версии 1.11.0][release]. Порядок можно менять по результатам проверок. Даты выпусков пока не назначены. Для предложения достаточно номера задачи, открытого примера, ожидаемого и фактического результата, названия и версии программы.
 
-**С чего начать.** Для разработки берём задачу 04. Если у вас есть настольная САПР, откройте [пример на 34 мм](AUTOCAD.md#русский) и [поделитесь результатом][report]. Ещё нужно проверить выбор группы мышью и масштаб на бумаге.
+**С чего начать.** Для разработки берём задачу 05. Если у вас есть настольная САПР, откройте [пример на 34 мм](AUTOCAD.md#русский) и [поделитесь результатом][report]. Ещё нужно проверить выбор группы мышью и масштаб на бумаге.
 
 Для проверки немецкой инструкции открыта [задача № 3][de].
 
@@ -56,7 +56,7 @@ This plan starts from [v1.11.0][release] on 30 December 2026. Priorities can cha
 - [x] **01 · Проверять обе выгрузки до публикации.** [Тест в Chromium](../verification/README.md#browser) запускается для сайта и просмотрщика из архива Windows. На листах 3 и 1 поиск R1 показывает 680 и 330 Ом. В XLSX остаются все шесть записей. Проверяются порядок и надписи в обоих DXF.
 - [x] **02 · Выявлять изменения DXF при обновлении сборки.** [Тест](../verification/README.md#dxf-regression) сверяет с версией 1.11.0 пять листов и оба чертежа из браузерного ZIP. Допустимы различия только в [шести полях заголовка](#baseline). Контрольные примеры меняют версию DXF и надпись, сдвигают конец линии и удаляют группу.
 - [x] **03 · Обновить Go в обеих сборках.** [Программы для Windows и Linux][native03], [сайт и автономный просмотрщик][web03] прошли проверки 01–02 на [Go 1.27.5](../.github/go-version). В `go.mod` оставили минимум 1.23. [Размеры сборок](#baseline).
-- [ ] **04 · Различать два примера в проверке DXF.** Дать выбор между `demo.dxf` (34 мм) и `indicator.dxf` (А4, 102 мм). Показать число объектов модели, надписей и групп. Для первого примера это 26/8/3, для второго 162/66/11. Из [практикума](PRACTICE.md#русский) должен сразу открываться нужный пример. Проверить оба примера на трёх языках.
+- [x] **04 · Выбирать образец в проверке DXF.** Доступны [demo.dxf (34 мм)][demo-ru] и [indicator.dxf (А4, 102 мм)][indicator-ru]. Из [практикума](PRACTICE.md#русский) сразу открывается лист А4. На трёх языках проверяются счётчики и скачивание [на сайте](../verification/dxf_ui.py) и [без интернета](../verification/offline_check.py). Расстояния нужно измерять в САПР.
 
 ### Перечень элементов
 
@@ -142,6 +142,10 @@ One small change per review. Start with a failing example, make it pass, then ru
 - [KiCad 10, symbol fields](https://docs.kicad.org/10.0/en/eeschema/eeschema.html) · [sPlan 8 manual](https://www.abacom-online.de/PDF/sPlan80_UK.pdf#page=66) · [QElectroTech PDF links](https://qelectrotech.org/bugtracker/view.php?id=260) · [PDF portability](https://qelectrotech.org/forum/viewtopic.php?id=3175)
 - [Small changes](https://dora.dev/capabilities/working-in-small-batches/) · [Search reports](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights) · [Playwright browsers](https://playwright.dev/python/docs/browsers) · [Contributing](../.github/CONTRIBUTING.md)
 
+[demo-en]: https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#demo
+[indicator-en]: https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#indicator
+[demo-ru]: https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/#demo
+[indicator-ru]: https://aleksandrgapeev824.github.io/splan2dxf/ru/splan-v-dxf/#indicator
 [pr03]: https://github.com/aleksandrgapeev824/splan2dxf/pull/5
 [native03]: https://github.com/aleksandrgapeev824/splan2dxf/actions/runs/52686910891
 [web03]: https://github.com/aleksandrgapeev824/splan2dxf/actions/runs/52686910860

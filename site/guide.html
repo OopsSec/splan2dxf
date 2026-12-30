@@ -26,7 +26,7 @@
     <p>{limits}</p>
     <div class="links"><a href="{zip}">{desktop} ↓</a><a href="{repo}/blob/main/docs/COMPATIBILITY.md#{anchor}">{checks} ↗</a></div>
 
-    <section id="inspect" aria-labelledby="inspect-title" data-demo="{path}demo.dxf"
+    <section id="inspect" aria-labelledby="inspect-title" data-demo="{path}demo.dxf" data-indicator="{path}indicator.dxf"
              data-worker="{path}inspect.mjs?v={inspector}" data-labels="{check_labels}">
       <div class="tag"><i></i>DXF · {units_label}</div>
       <h2 id="inspect-title">{challenge}</h2>
@@ -37,12 +37,13 @@
         <button class="primary" id="choose-dxf" data-new="{new_original}">{local_file}</button>
         <input type="file" accept=".dxf" id="second-dxf" hidden>
         <button id="compare-dxf" class="primary" hidden>{compare_dxf}</button>
-        <button id="try-dxf">{run_demo}</button>
+        {dxf_samples}
       </div>
       <noscript>{noscript}</noscript>
       <div aria-live="polite" aria-atomic="true">
         <p id="dxf-status"></p>
         <div id="dxf-results" hidden>
+          <div id="dxf-reference" hidden></div>
           <div id="dxf-comparison" hidden data-same="{dxf_same}" data-changed="{dxf_changed}"></div>
           <ul id="dxf-types" aria-label="{type_changes}" hidden></ul>
           <dl>

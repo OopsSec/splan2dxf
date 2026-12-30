@@ -1,7 +1,38 @@
 """Labels and troubleshooting notes for the DXF inventory in the web guide."""
 
+from html import escape
+
+
+SAMPLES = {
+    "demo": ("try-dxf", 26, 8, 3, "+5 В – GND", 34),
+    "indicator": ("try-indicator", 162, 66, 11, "XT1 – XT2", 102),
+}
+
+
+def sample_buttons(text):
+    # Only the bundled drawings have known counts and reference distances.
+    buttons = []
+    for name, (button, model, labels, groups, terminals, mm) in SAMPLES.items():
+        expected = text["expected"].format(model=model, text=labels, groups=groups)
+        manual = text["measure_in_cad"].format(terminals=terminals, mm=mm)
+        filename, _, detail = text["sample_" + name].partition(" · ")
+        buttons.append(
+            f'<button type="button" id="{button}" aria-pressed="false" data-sample="{name}" '
+            f'data-model="{model}" data-text="{labels}" data-groups="{groups}" '
+            f'data-expected="{escape(expected)}" data-manual="{escape(manual)}">'
+            f'<span id="{name}">{escape(filename)}</span> <small>{escape(detail)}</small></button>'
+        )
+    return (f'<div id="dxf-samples" role="group" aria-label="{escape(text["samples"])}" '
+            f'data-ok="{escape(text["counts_ok"])}" data-mismatch="{escape(text["counts_mismatch"])}">'
+            + "".join(buttons) + "</div>")
+
+
 CHECK = {
     "ru": dict(
+        samples="Примеры DXF", sample_demo="demo.dxf · 34 мм", sample_indicator="indicator.dxf · А4 · 102 мм",
+        expected="По эталону объектов модели — {model}, надписей — {text}, групп — {groups}.",
+        measure_in_cad="В САПР проверьте расстояние между центрами клемм {terminals}. Должно быть {mm} мм.",
+        counts_ok="Исходник совпал по трём показателям.", counts_mismatch="В исходнике есть расхождения с образцом.",
         inspect_link="Проверить готовый DXF", challenge="Что сохранилось в DXF?",
         inspect_help="Выберите текстовый DXF и сравните его с копией из САПР. Файлы остаются на устройстве.",
         compare_dxf="Сравнить с копией", new_original="Сменить исходник",
@@ -9,7 +40,7 @@ CHECK = {
         dxf_changed="Слева исходник, справа копия. Замечания относятся к копии.",
         dxf_same="Число объектов по проверенным типам и единицы совпадают. Геометрия и подписи могут отличаться.",
         wipeouts="В файле есть маски WIPEOUT. Если линии просвечивают сквозь обозначения, откройте исходный DXF в другой САПР перед сохранением.",
-        local_file="Выбрать DXF", run_demo="Пример DXF",
+        local_file="Выбрать DXF",
         model="Объекты модели", text_count="TEXT и MTEXT", hatch="Заливки HATCH",
         mask="Маски WIPEOUT", solid="Фигуры SOLID", inserts="Блоки INSERT", copy_stats="Скопировать сводку", copied_stats="Скопировано",
         groups="Группы GROUP", images="Ссылки IMAGE", units="Единицы вставки",
@@ -30,6 +61,10 @@ CHECK = {
                     unknown="Не заданы", failed="Не удалось прочитать файл. Повторите попытку в современном браузере."),
     ),
     "en": dict(
+        samples="DXF examples", sample_demo="demo.dxf · 34 mm", sample_indicator="indicator.dxf · A4 · 102 mm",
+        expected="Expect {model} model entities, {text} labels and {groups} groups.",
+        measure_in_cad="In CAD, measure between terminal centres {terminals}. The target is {mm} mm.",
+        counts_ok="All three counts in the original match.", counts_mismatch="The original differs from the reference.",
         inspect_link="Check a DXF file", challenge="What survived the DXF export?",
         inspect_help="Choose the original text DXF, then the copy saved by your CAD program. Both files stay on your device.",
         compare_dxf="Compare with a copy", new_original="Change original",
@@ -37,7 +72,7 @@ CHECK = {
         dxf_changed="Original on the left, copy on the right. Notes refer to the copy.",
         dxf_same="Counts for the checked types and units match. Geometry and labels may still differ.",
         wipeouts="This file uses WIPEOUT masks. If lines show through symbols, check the original DXF in another CAD application before saving.",
-        local_file="Choose DXF", run_demo="Check demo.dxf",
+        local_file="Choose DXF",
         model="Model entities", text_count="TEXT and MTEXT", hatch="HATCH fills",
         mask="WIPEOUT masks", solid="SOLID entities", inserts="INSERT blocks", copy_stats="Copy counts", copied_stats="Copied",
         groups="GROUP records", images="IMAGE references", units="Insertion units",
@@ -58,6 +93,10 @@ CHECK = {
                     unknown="Unset", failed="Could not read the file. Retry in a current browser."),
     ),
     "de": dict(
+        samples="DXF-Beispiele", sample_demo="demo.dxf · 34 mm", sample_indicator="indicator.dxf · A4 · 102 mm",
+        expected="Erwartet werden {model} Modellobjekte, {text} Texte und {groups} Gruppen.",
+        measure_in_cad="Messen Sie im CAD-Programm den Abstand zwischen den Klemmenmitten {terminals}. Sollwert {mm} mm.",
+        counts_ok="Alle drei Werte im Original stimmen.", counts_mismatch="Die Werte im Original weichen vom Soll ab.",
         inspect_link="DXF-Datei prüfen", challenge="Was ist in der DXF-Datei enthalten?",
         inspect_help="Wählen Sie das Original und die CAD-Kopie im Text-DXF-Format aus. Beide Dateien bleiben auf Ihrem Gerät.",
         compare_dxf="Mit Kopie vergleichen", new_original="Original wechseln",
@@ -65,7 +104,7 @@ CHECK = {
         dxf_changed="Links das Original, rechts die Kopie. Hinweise beziehen sich auf die Kopie.",
         dxf_same="Die Anzahl je geprüftem Objekttyp und die Einheiten stimmen überein. Geometrie und Texte können sich trotzdem unterscheiden.",
         wipeouts="Die Datei enthält WIPEOUT-Masken. Scheinen Linien durch Symbole, prüfen Sie die ursprüngliche DXF vor dem Speichern in einem anderen CAD-Programm.",
-        local_file="DXF auswählen", run_demo="demo.dxf prüfen",
+        local_file="DXF auswählen",
         model="Modellobjekte", text_count="TEXT und MTEXT", hatch="HATCH-Füllungen",
         mask="WIPEOUT-Masken", solid="SOLID-Objekte", inserts="INSERT-Blöcke", copy_stats="Anzahlen kopieren", copied_stats="Kopiert",
         groups="GROUP-Einträge", images="IMAGE-Verweise", units="Einfügeeinheit",

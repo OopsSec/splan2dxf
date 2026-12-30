@@ -47,7 +47,10 @@
     const button = {"#compare":"compare-demo", "#demo":"sample-sheet", "#sheets":"variants", "#a4":"indicator"}[location.hash];
     if (selected && button) byId(button)?.click();
   });
-  const buttons = { "compare-demo": "#compare", variants: "#sheets", indicator: "#a4", "sample-sheet": "#demo", demo: review ? "#compare" : parts ? "#sheets" : "#demo" };
+  const buttons = byId("dxf-samples")
+    ? {"try-dxf":"#demo", "try-indicator":"#indicator"}
+    : {"compare-demo":"#compare", variants:"#sheets", indicator:"#a4", "sample-sheet":"#demo",
+       demo:review ? "#compare" : parts ? "#sheets" : "#demo"};
   for (const [id, hash] of Object.entries(buttons)) {
     byId(id)?.addEventListener("click", () => selectPublicLink(hash));
   }

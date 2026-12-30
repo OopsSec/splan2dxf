@@ -1,10 +1,10 @@
-"""Bundle the guide's DXF inventory, worker and demo as one offline HTML file."""
+"""Bundle the guide's DXF inventory, worker and samples as one offline HTML file."""
 from argparse import ArgumentParser
 from html import escape
 import json
 from pathlib import Path
 
-from check import CHECK
+from check import CHECK, sample_buttons
 from offline import digest, encoded, text
 from translations import PAGES
 
@@ -46,6 +46,7 @@ def make_check(output):
         params = {k: escape(v) for k, v in copy.items() if isinstance(v, str)}
         params.update(icon=icon, license_text=escape(text("LICENSE")),
                       check_labels=escape(json.dumps(copy["errors"], ensure_ascii=False)))
+        params["dxf_samples"] = sample_buttons(copy)
         params["controls"] = controls.format(**params)
         templates.append(f'<template id="ui-{lang}">{body.format(**params)}</template>')
     css = "\n".join(text(f"site/{name}.css") for name in ("site", "check", "offline_check"))
@@ -71,6 +72,7 @@ def make_check(output):
 {''.join(templates)}
 <script type="text/plain" id="dxf-worker">{worker}</script>
 <script type="application/octet-stream" id="dxf-demo">{encoded("examples/demo.dxf")}</script>
+<script type="application/octet-stream" id="dxf-indicator">{encoded("examples/indicator.dxf")}</script>
 <script>{script}</script>
 </body></html>
 """
