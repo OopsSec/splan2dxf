@@ -73,6 +73,7 @@ for (const [lang, path] of Object.entries(routes)) {
   assert.ok(print.includes('id="search"'));
   const transfer = read(kompas[lang] + "index.html").toString();
   assert.ok(transfer.includes('id="terminal-reading"') && transfer.includes('id="kompas-note"'));
+  assert.ok(transfer.includes('href="https://github.com/OopsSec/splan2dxf/issues/36"'));
   assert.ok(transfer.includes('kompas.js?v=' + createHash("sha256").update(read("kompas.js")).digest("hex").slice(0,12)));
   assert.ok(page.includes(kompas[lang] + '#trial"') && view.includes(kompas[lang] + '#steps"'));
   for (const html of [view, page, print, table, review, lab, transfer]) {
