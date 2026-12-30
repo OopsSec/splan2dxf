@@ -1,86 +1,95 @@
 # splan2dxf · Roadmap / План развития
 
-[English](#english) · [Русский](#русский) · [Tests / Замеры](#baseline) · [Ideas / Предложения][ideas]
+[English](#english) · [Русский](#русский) · [Earlier measurements / Архив замеров](#baseline) · [Ideas / Предложения][ideas]
 
 ## English
 
-**Spend less time finding a component.** Start with [the three-sheet example][example-en]. Find R1, check the value against its symbol and export only the sheets you need. Click R1 on sheet 2 to check the 470 Ω resistor.
+**31 December 2026 · Stabilization.** The focus is reliability in the current version. First, address the three reproducible problems below and verify the CAD workflows. No release date is set.
 
-This plan starts from [v1.11.0][release] on 30 December 2026. Priorities can change as reports come in. There are no promised dates. A useful report includes the task number, a public example, expected result, actual result and app version.
+| Available now | Verified | Still open |
+| --- | --- | --- |
+| Website and [standalone HTML][webviewer] at [24c367c][reviewed] | [Site checks][pages-run] cover 24 pages in three languages and Chromium downloads, printing and examples. [Firefox and WebKit][browser-run] passed Cyrillic search and the two-sheet download in order 3, 1 at 320 px | Test the new controls on physical phones |
+| [Windows 1.13.2][win] and [Scoop][scoop-run] | Matching ZIP checksum, installation, shortcut and five DXF sheets | The bundled viewer predates the separate DXF copy without frame objects and the binding margin. Use the site or its standalone HTML for both |
+| [A4 sample][trial-en] | 162 model entities, 66 labels, 11 groups. Terminal spacing is 102 mm in DXF and 102.042 mm in the [reference PDF](../examples/indicator.pdf) | KOMPAS import and physical print. The [AutoCAD report](AUTOCAD.md#english) covers an earlier A4 revision |
 
-**Try task 10 on a phone.** Try [selecting R1 with the mouse in desktop CAD][mouse]. We also welcome [physical print measurements][report].
+### 1. Fix first
 
-[German guide review #3][de] is also open.
+- [ ] **13 · Comparison warnings.** A UI test with identical previews and an injected unknown line end warning on B showed no changes. The warning was missing from the screen and report content. Check both files separately for now. Test warnings on A only, B only and both. The [comparison view](../site/compare.js) and PDF must identify the affected file and warning. Two identical clean sheets should still match.
+- [ ] **14 · FreeCAD literal text.** Reopening an [experimental FCStd file](../verification/README.md#fcstd) with FreeCAD 1.0.0 on Debian 13 gave `x^ 2` for `x^2` and `100%%%%%%` for `100%%`. Test from SPL8 through DXF to a reopened FCStd file. Compare with the source text, including spaces, Cyrillic and a single percent sign. Preserve all 66 A4 label angles, four junctions and six arrowheads. Check other versions separately.
+- [ ] **15 · Links to KOMPAS sections.** Direct links work. Share and the language switcher drop `#steps` and `#formats`. Copy the browser address for now. Verify both sections in English, Russian and German. Keep `#trial` and `#a4` working and continue to exclude arbitrary fragments, query strings and file names.
 
-### First changes
+### 2. Verify in CAD and on devices
 
-- [x] **01 · Check both downloads.** [Chromium checks](../verification/README.md#browser) now run before publishing the site and Windows ZIP. With sheets 3 and 1 selected, R1 shows 680 Ω then 330 Ω. The XLSX keeps all six rows. Both DXFs are checked in order, including their labels.
-- [x] **02 · Compare DXF output across builds.** The [regression test](../verification/README.md#dxf-regression) checks four sheets against v1.11.0, the revised A4 example against v1.13.2 and both drawings in the browser ZIP. Only the [six generated header values](#baseline) can differ. Controls change the DXF version, replace a label, move a line endpoint and remove a group.
-- [x] **03 · Update both builds.** [Windows and Linux][native03] and [the web and offline viewers][web03] passed checks 01–02 with [Go 1.27.5](../.github/go-version). The minimum in `go.mod` remains 1.23. See [build sizes](#baseline).
-- [x] **04 · Choose a drawing in the DXF checker.** Open [demo.dxf (34 mm)][demo-en] or [indicator.dxf (A4, 102 mm)][indicator-en]. The [lab](PRACTICE.md#english) opens the A4 drawing directly. [Online](../verification/dxf_ui.py) and [offline](../verification/offline_check.py) tests check counts and downloads in English, Russian and German. Measure distances separately in CAD.
+Start with [one public A4 sheet][trial-en]. Report FRW and CDW separately in [issue #36][kompas]. Include the KOMPAS version, import settings, centre distance and differences from the PDF. A short comment is enough. Keep personal files private. Each untested path remains unconfirmed.
 
-### Parts list
+- [ ] **16 · FRW fragment.** Import the full DXF in millimetres at scale 1. Save and reopen in KOMPAS. Check the 102 mm spacing, Cyrillic, the 180° document number at the top, junctions and arrows. Try editing the R1 value of 330.
+- [ ] **17 · CDW drawing.** Insert the separate copy into a 1:1 view. Expect 63 of 162 DXF model entities including 16 labels. The 99 omitted `SP_FRAME` entities include the title block and parts list. Check for one destination frame and download the full DXF again to confirm it is intact. Hidden fields may remain in the copy.
+- [ ] **18 · Desktop CAD.** Repeat the measurement on the [revised A4](AUTOCAD.md#english). In the separate [34 mm example][demo-en], select R1 with a mouse, move it 5 mm and record how the fill, labels and wire behave. Include group selection settings in [#7][mouse].
+- [ ] **10 · Phone and paper.** In the [lab][lab-en], measure 102 mm and find “Светодиод красный” in the PDF [on a phone][phone]. Check the round trip from the parts list to R1 in [Safari on a device][safari]. For a [paper test][paper], include printer model, stock, scale and margins. Aim for 102 mm at 1:1. With A4 and 5 mm margins expect 97.14 mm without extra binding or 89.86 mm with 15 mm extra on the left.
 
-- [x] **05 · Filter by review reason.** The first warning determines the count. All warnings stay visible on the row. [Browser tests](../verification/xlsx.py) check that a row with three warnings counts once and that XLSX and CSV include all records on the selected sheets.
-- [x] **06 · Open the exact part.** Click an underlined reference to locate one visible component on its sheet. The viewer skips R10, R11 and unrelated labels reading R1. It keeps the export selection and restores the filter, scroll position and focus when you return. Text search still accepts partial matches.
-- [x] **07 · Handle ambiguity.** In the web viewer, groups offer individual links. Repeats use the original field position on the correct sheet, even inside nested components. Hidden or split labels offer no direct link. The highlight stays out of the exported drawing.
-- [x] **08 · Open the list without creating a drawing first.** The Excel page reads sheet names and builds the workbook in one pass. The first request to see a drawing builds the DXF and previews. The [browser check](../verification/listing.py) covers 1, 10 and 100 sheets, cancellation, replacement, code pages, empty lists and limits.
+### 3. Before the next release
 
-### Independent checks
+- [ ] **19 · Check the actual package.** Run the [Windows and Linux checks][native-run] and open the extracted viewer offline. Repeat the comparison in task 13 and the print checks in task 10, compare both DXFs in task 17 and verify XLSX and sheet order 3, 1. Run the separate [comparison, printing, sharing, folder and layout tests](../verification/README.md#browser). Review menu names on [German Windows][de]. List remaining CAD and device limitations in the release notes.
+- [ ] **12 · Build provenance.** Evaluate [artifact attestations][attest] separately. Check a downloaded ZIP with `gh attestation verify`. Report the checksum, build provenance and [EXE signing status](SIGNING.md#english) separately.
 
-- [x] **09 · Collect one reproducible CAD result.** [Issue #2][cad] now has a [report from magixx259](AUTOCAD.md#english) for `demo.dxf` in AutoCAD 2024 Core Console on Windows 11. The terminals measured 34 mm apart. The report covers PDF labels, a text edit, group movement and reopening the DWG. [Compatibility notes](COMPATIBILITY.md#english) list the scope.
-- [ ] **10 · Test the lab on a real phone.** The [three-minute exercise](https://oopssec.github.io/splan2dxf/splan-lab/) has a share link, classroom QR code and [browser checks](../verification/lab.py). We still need [one first-time user report](https://github.com/OopsSec/splan2dxf/issues/17) covering the 102 mm reading and Cyrillic text in an exported PDF.
-- [x] **11 · Check other browsers.** The [weekly run](../.github/workflows/browsers.yml) covers A4, Cyrillic search and the DXF archive for sheets 3 and 1 at 320 px in Firefox and WebKit. [Run locally](../verification/README.md#firefox-and-webkit) or [check Safari on a device](https://github.com/OopsSec/splan2dxf/issues/13). Physical print measurements are separate.
-- [ ] **12 · Verify the origin of the Windows archive.** Pilot [GitHub artifact attestations][attest] on a trusted build. Verify the downloaded ZIP against this repository with `gh attestation verify`. Keep the checksum and [Windows signature status](SIGNING.md#english) distinct.
+**After stabilization.** Test reserved sheets and saved variables in sPlan 8 with public examples, then ambiguous [SPL7 encodings](SPLAN7.md#english). Keep the relay example, portable PDF links and Windows view-only mode in the [earlier backlog][prior] until there is a reproducible use case. Before testing electrical transfer to KiCad or QElectroTech, obtain a fixture with known pins, crossings without junctions and a reference netlist. DXF currently transfers graphics and text. Native CDW/FRW output, KOMPAS-Electric projects and PCB routing are outside the current plan.
 
-### Feedback and search
-
-- **After a release**, note the ZIP download count after our own checks. Track subsequent downloads separately from verified CAD reports. A download can be a repeat or a bot.
-- **Weekly**, check [GitHub Traffic][traffic] and recurring questions. Keep dated snapshots of the 14-day window. Never sum overlapping windows.
-- **Every 28 days**, compare the four tasks of opening a file, exporting DXF, printing and checking parts in [Search Console][search]. Use two complete, non-overlapping windows once data is available. Pick one page with impressions and few clicks. Test one clearer example on it. Keep drawings, search terms entered in the viewer and file names local.
-
-**Further experiments.** Test reserved sheets and saved variable expansions against [ABACOM’s November 2026 update][abacom]. Ask for a small, shareable relay example before linking coils and contacts. Test internal PDF navigation after renaming the PDF and moving it to another folder. Consider a Windows view-only action if people request it. It must leave the source and adjacent files untouched. Electrical connectivity, automatic purchasing and legacy `.spl` import need separate evidence.
+**Feedback.** Reproduce suggestions, thank contributors and identify the tested version. Keep search checks to one brief monthly review. Prioritize problems that users can demonstrate with a public example.
 
 ## Русский
 
-**Ближайшая цель — сократить ручную сверку схемы.** Откройте [пример на трёх листах][example-ru] и найдите R1. Нажмите обозначение на втором листе, чтобы увидеть резистор 470 Ом.
+**31 декабря 2026 · Стабилизация.** Сейчас проверяем надёжность текущей версии. Сначала нужно устранить три воспроизводимые проблемы и проверить перенос в САПР. Срок следующей версии пока не назначен.
 
-Рабочий план на 30 декабря 2026 года для [версии 1.11.0][release]. Порядок можно менять по результатам проверок. Даты выпусков пока не назначены. Для предложения достаточно номера задачи, открытого примера, ожидаемого и фактического результата, названия и версии программы.
+| Что доступно | Что проверено | Что ещё нужно |
+| --- | --- | --- |
+| [HTML для работы без сети][webviewer] и сайт на [24c367c][reviewed] | [Проверки сайта][pages-run] охватили 24 страницы на трёх языках, выгрузку и печать в Chromium. [Firefox и WebKit][browser-run] при ширине 320 пикселей прошли тесты поиска по кириллице и выгрузки листов 3 и 1 в заданном порядке | Проверить новые кнопки на телефонах |
+| [Windows 1.13.2][win] и [Scoop][scoop-run] | Совпала контрольная сумма ZIP. Проверены установка, ярлык и пять листов DXF | В просмотрщике из архива ещё нет копии без рамки и дополнительного поля слева. Они есть на сайте и в HTML с сайта |
+| [Пример А4][trial-ru] | 162 объекта, 66 надписей, 11 групп. Между центрами XT1 и XT2 в DXF 102 мм, в [эталонном PDF](../examples/indicator.pdf) 102,042 мм | Проверить импорт в КОМПАС и распечатку на бумаге. [Отчёт AutoCAD](AUTOCAD.md#русский) относится к прежней редакции А4 |
 
-**С чего начать.** Задачу 10 можно проверить с телефона. В настольной САПР можно [проверить выбор R1 мышью][mouse]. Также нужны [результаты измерений на бумаге][report].
+### 1. Что исправить в первую очередь
 
-Для проверки немецкой инструкции открыта [задача № 3][de].
+- [ ] **13 · Предупреждения при сравнении.** В тесте интерфейса подставили предупреждение о неизвестном наконечнике в файле B. При одинаковых изображениях получили ответ «В объектах предпросмотра различий нет». Предупреждение пропало и в данных для отчёта. До исправления открывайте файлы по отдельности. Для приёмки проверить три варианта с предупреждениями у A, у B и у обоих файлов. [Окно сравнения](../site/compare.js) и PDF должны показывать, какой файл и что именно требует проверки. Два чистых одинаковых листа должны по-прежнему совпадать.
+- [ ] **14 · Спецсимволы в FreeCAD.** При повторном открытии [экспериментального FCStd](../verification/README.md#fcstd) на Debian 13 с FreeCAD 1.0.0 получили `x^ 2` вместо `x^2` и `100%%%%%%` вместо `100%%`. Проверить перенос из SPL8 через DXF до повторного открытия FCStd. Сверять результат с исходной надписью, включая пробелы, кириллицу и одиночный процент. На А4 сохранить углы всех 66 надписей, четыре точки и шесть наконечников. Поддержку других версий оценивать отдельно.
+- [ ] **15 · Ссылки на разделы КОМПАС.** Прямые ссылки работают. «Поделиться» и смена языка теряют `#steps` и `#formats`. Пока можно копировать адрес из браузера. Проверить оба раздела на русском, английском и немецком, сохранить работу `#trial` и `#a4`. Произвольные фрагменты, параметры и имена файлов должны по-прежнему отбрасываться.
 
-### Ближайшие изменения
+### 2. Что проверить на реальных схемах и устройствах
 
-- [x] **01 · Проверять обе выгрузки до публикации.** [Тест в Chromium](../verification/README.md#browser) запускается для сайта и просмотрщика из архива Windows. На листах 3 и 1 поиск R1 показывает 680 и 330 Ом. В XLSX остаются все шесть записей. Проверяются порядок и надписи в обоих DXF.
-- [x] **02 · Выявлять изменения DXF при обновлении сборки.** [Тест](../verification/README.md#dxf-regression) сверяет четыре листа с версией 1.11.0, обновлённый А4 с версией 1.13.2 и проверяет оба чертежа из браузерного ZIP. Допустимы различия только в [шести полях заголовка](#baseline). Контрольные примеры меняют версию DXF и надпись, сдвигают конец линии и удаляют группу.
-- [x] **03 · Обновить Go в обеих сборках.** [Программы для Windows и Linux][native03], [сайт и автономный просмотрщик][web03] прошли проверки 01–02 на [Go 1.27.5](../.github/go-version). В `go.mod` оставили минимум 1.23. [Размеры сборок](#baseline).
-- [x] **04 · Выбирать образец в проверке DXF.** Доступны [demo.dxf (34 мм)][demo-ru] и [indicator.dxf (А4, 102 мм)][indicator-ru]. Из [практикума](PRACTICE.md#русский) сразу открывается лист А4. На трёх языках проверяются счётчики и скачивание [на сайте](../verification/dxf_ui.py) и [без интернета](../verification/offline_check.py). Расстояния нужно измерять в САПР.
+Начать с [одного учебного листа][trial-ru]. Результаты FRW и CDW записывать отдельно в [задачу № 36][kompas]. Нужны версия КОМПАС, режим чтения, размер по центрам и отличия от PDF. Достаточно короткого комментария без рабочих файлов. Успешная проверка FRW оставляет вопрос о CDW открытым, и наоборот.
 
-### Перечень элементов
+- [ ] **16 · Фрагмент FRW.** Прочитать полный DXF в миллиметрах с коэффициентом 1. Сохранить в КОМПАС и открыть заново. Измерить 102 мм, сверить кириллицу, поворот верхнего обозначения на 180°, точки и стрелки. Попробовать отредактировать «330» у R1.
+- [ ] **17 · Чертёж CDW.** Вставить в текущий вид 1:1 копию без рамки. На А4 из 162 объектов должны остаться 63, включая 16 надписей. В число 99 исключённых объектов слоя `SP_FRAME` входят штамп и перечень. Проверить, что своя рамка чертежа одна, а повторная загрузка полного DXF возвращает весь лист. Скрытые поля могут оставаться в копии.
+- [ ] **18 · Настольная САПР.** Повторить измерение на [обновлённом А4](AUTOCAD.md#русский). На отдельном [примере 34 мм][demo-ru] выбрать R1 мышью, сдвинуть на 5 мм и отметить, что произошло с заливкой, надписями и проводом. Указать режим выбора групп в [№ 7][mouse].
+- [ ] **10 · Телефон и бумага.** На [практикуме][lab-ru] измерить 102 мм и найти «Светодиод красный» в сохранённом PDF [с телефона][phone]. В [Safari на устройстве][safari] отдельно проверить переход из перечня к R1 и обратно. Для [бумажного замера][paper] указать модель принтера, бумагу, масштаб и поля. При печати 1:1 цель 102 мм. При подгонке А4 с полями 5 мм ожидается 97,14 мм без дополнительной подшивки или 89,86 мм с отступом 15 мм.
 
-- [x] **05 · Отбирать записи по причине проверки.** Фильтр учитывает строку по первой причине. В самой строке видны все замечания. [Тест в браузере](../verification/xlsx.py) проверяет, что строка с тремя замечаниями учтена один раз, а в XLSX и CSV остались все записи выбранных листов.
-- [x] **06 · Переходить к конкретной детали.** Подчёркнутое обозначение открывает деталь на её листе. Для R1 пропускаются R10, R11 и посторонние надписи R1. Выбор листов сохраняется. При возврате восстанавливаются фильтр, прокрутка и фокус. Обычный поиск работает по части надписи.
-- [x] **07 · Уточнять неоднозначные совпадения.** В веб-просмотрщике можно выбрать деталь внутри группы. Повторы различаются по листу и позиции исходного поля даже у вложенных элементов. Скрытые и разбитые надписи не получают прямых ссылок. Подсветка не попадает в выгрузку.
-- [x] **08 · Открывать перечень без предварительной сборки DXF.** Страница Excel читает имена листов и готовит книгу за один проход. DXF и изображения создаются при первом переходе к схеме. [Тест в браузере](../verification/listing.py) проверяет 1, 10 и 100 листов, отмену, замену файла, смену кодировки, пустой перечень и ограничения.
+### 3. Перед следующим выпуском
 
-### Независимые проверки
+- [ ] **19 · Проверить сам архив.** Прогнать [проверки Windows и Linux][native-run] и открыть HTML из только что распакованного ZIP без сети. Повторить проверки из пунктов 13 и 10, сравнить обычный DXF и копию из пункта 17, проверить XLSX и порядок листов 3, 1. Запустить отдельные [тесты сравнения, печати, ссылок, папок и компоновки](../verification/README.md#browser). Сверить названия команд на [немецкой Windows][de]. В описании выпуска перечислить ограничения по САПР и устройствам.
+- [ ] **12 · Происхождение сборки.** Отдельно оценить [аттестацию архива][attest] и проверить скачанный ZIP через `gh attestation verify`. Контрольная сумма, подтверждение происхождения и [цифровая подпись EXE](SIGNING.md#русский) отвечают на разные вопросы.
 
-- [x] **09 · Получить воспроизводимый результат из САПР.** В [задаче № 2][cad] получен [отчёт magixx259](AUTOCAD.md#русский) о проверке `demo.dxf` в AutoCAD 2024 Core Console под Windows 11. Между клеммами получилось 34 мм. В отчёте описаны надписи в PDF, правка номинала, перемещение группы и повторное открытие DWG. [Границы проверки](COMPATIBILITY.md#русский) указаны в документации.
-- [ ] **10 · Проверить практикум на телефоне.** У [практикума](https://oopssec.github.io/splan2dxf/ru/praktikum-splan/) есть ссылка, QR-код для группы и [автотест](../verification/lab.py). Ждём [отзыва нового пользователя](https://github.com/OopsSec/splan2dxf/issues/17) о замере 102 мм и поиске русской надписи в сохранённом PDF.
-- [x] **11 · Проверять другие браузеры.** [По понедельникам](../.github/workflows/browsers.yml) в Firefox и WebKit проверяем лист А4, поиск по кириллице и архив с DXF листов 3 и 1 при ширине окна 320 пикселей. [Запуск вручную](../verification/README.md#firefox-and-webkit). Отдельно ждём проверки [в Safari на устройстве](https://github.com/OopsSec/splan2dxf/issues/13) и замеров на бумаге.
-- [ ] **12 · Подтвердить происхождение архива Windows.** Попробовать [аттестацию сборки на GitHub][attest]. Проверить скачанный ZIP через `gh attestation verify` с указанием репозитория. Отдельно указывать контрольную сумму и [статус цифровой подписи EXE](SIGNING.md#русский).
+**После стабилизации.** Вначале проверить резервные листы и переменные sPlan 8 на открытых примерах, затем спорные кодировки [SPL7](SPLAN7.md#русский). Связи катушки и контактов, переходы внутри PDF и просмотр из Проводника остаются в [списке идей][prior] до появления проверяемых примеров. Для переноса электрических связей в KiCad или QElectroTech нужен тестовый проект с известными выводами, пересечениями без соединения и эталонным списком цепей. До этого DXF передаёт графику и текст. Прямую запись CDW и FRW, проект КОМПАС-Электрик и разводку платы не обещаем.
 
-### Обратная связь и поиск
+**Обратная связь.** Проверять воспроизводимость предложений, благодарить авторов и указывать версию, в которой подтверждён результат. Для поиска достаточно одной короткой проверки в месяц. Приоритет у реальных затруднений, которые можно показать на открытом примере.
 
-- **После выпуска** записать число загрузок ZIP после наших проверок. Дальнейшие скачивания и подтверждённые отзывы из САПР считать отдельно. Один человек или робот может скачать архив несколько раз.
-- **Раз в неделю** просмотреть [GitHub Traffic][traffic] и повторяющиеся вопросы. Сохранять дату каждого среза за 14 дней. Не суммировать пересекающиеся периоды.
-- **Раз в 28 дней** смотреть в [Search Console][search] страницы просмотра, DXF, печати и перечня. Когда накопятся данные, сравнить два полных непересекающихся периода. Выбрать одну страницу с показами и редкими переходами. Проверить, помог ли более понятный пример. Чертежи, имена файлов и поисковые строки из просмотрщика остаются на устройстве.
+## Completed / Выполнено
 
-**Перед расширением поддержки форматов.** Сверить резервные листы и сохранённые значения переменных с [ноябрьским обновлением ABACOM][abacom]. Для связи катушки и контактов получить небольшой открытый пример реле. Переходы в PDF проверять после переименования файла и переноса в другую папку. При подтверждённом спросе попробовать отдельное открытие из Проводника без изменения исходника и создания файлов рядом. Для восстановления электрических связей, заказа деталей и старого `.spl` пока мало проверочных данных.
+The original task numbers are retained. Items 10 and 12 remain open above.
+
+Сохранена нумерация первого плана. Задачи 10 и 12 остаются открытыми.
+
+| № | Result / Результат | Evidence / Проверка |
+| --- | --- | --- |
+| 01 | Ordered DXF and Excel downloads / Порядок выгрузки DXF и Excel | [3, 1](../verification/xlsx.py) |
+| 02 | Five DXF references / Пять эталонных листов | [Regression](../verification/README.md#dxf-regression) |
+| 03 | Go 1.27.5 | [Windows, Linux][native03] · [Web][web03] |
+| 04 | Two samples in the checker / Два примера в проверке DXF | [34 mm][demo-en] · [102 mm][indicator-en] · [34 мм][demo-ru] · [102 мм][indicator-ru] |
+| 05–07 | Filter by reason, locate a part, distinguish repeats / Фильтр по причине, переход к детали и различение повторов | [R1][example-en] · [Пример][example-ru] |
+| 08 | Open the list before building a drawing / Открытие перечня до построения чертежа | [1, 10, 100](../verification/listing.py) |
+| 09 | Independent AutoCAD 2024 Core Console report / Независимый отчёт magixx259 | [#2][cad] · [AutoCAD](AUTOCAD.md) |
+| 11 | Scheduled Firefox and WebKit checks / Регулярная проверка Firefox и WebKit | [Tests](../verification/cross_browser.py) · [Run][browser-run] |
 
 ## Baseline
+
+**Historical measurements / Архив замеров**
 
 [Source revision / Исходный код][snapshot] · 2026-12-30 · [Public samples / Открытые примеры](COMPARISON.md#inputs)
 
@@ -105,6 +114,10 @@ All 58 numeric-only references in the group of 64 came from one project. Of thos
 Все 58 цифровых обозначений из группы 64 встретились в одном проекте. У 49 из них отсутствует и значение. Новые правила группировки проверяем на других, независимо размеченных схемах. Важны ошибочные объединения и время, затраченное на сверку.
 
 ### Excel preview / Открытие перечня
+
+These timings predate task 08. The [current fixture](../verification/listing.py) has a different number of rows per sheet and opens the table first. Compare speeds only with the same input and hardware.
+
+Эти замеры сделаны до задачи 08. В [текущем тесте](../verification/listing.py) другое число строк на лист, а перечень открывается первым. Для сравнения скорости нужны одинаковые данные и оборудование.
 
 | Sheets / Листы | Rows / Строки | DXF or ZIP ready / Готов DXF или ZIP, ms | Table visible / Таблица открыта, ms |
 | ---: | ---: | ---: | ---: |
@@ -149,16 +162,29 @@ One small change per review. Start with a failing example, make it pass, then ru
 [pr03]: https://github.com/OopsSec/splan2dxf/pull/5
 [native03]: https://github.com/OopsSec/splan2dxf/actions/runs/52686910891
 [web03]: https://github.com/OopsSec/splan2dxf/actions/runs/52686910860
-[traffic]: https://docs.github.com/en/repositories/viewing-activity-and-data-for-your-repository/viewing-traffic-to-a-repository
-[search]: ../site/README.md#google-search-console
 [release]: https://github.com/OopsSec/splan2dxf/releases/tag/v1.11.0
 [snapshot]: https://github.com/OopsSec/splan2dxf/tree/4a102fdb599ec240024d417eb96e55f73555a83d
 [example-en]: https://oopssec.github.io/splan2dxf/splan-to-excel/#sheets
 [example-ru]: https://oopssec.github.io/splan2dxf/ru/splan-v-excel/#sheets
-[report]: https://github.com/OopsSec/splan2dxf/issues/new?template=compatibility.yml
 [mouse]: https://github.com/OopsSec/splan2dxf/issues/7
 [cad]: https://github.com/OopsSec/splan2dxf/issues/2
 [de]: https://github.com/OopsSec/splan2dxf/issues/3
 [ideas]: https://github.com/OopsSec/splan2dxf/discussions/categories/ideas
-[abacom]: https://www.electronic-software-shop.com/lng/en/support/service-updates-for-current-versions/service-update-for-splan-80.html
 [attest]: https://docs.github.com/en/actions/concepts/security/artifact-attestations
+
+[reviewed]: https://github.com/OopsSec/splan2dxf/tree/24c367ce681462f7db53f06825461ccd58187f99
+[webviewer]: https://oopssec.github.io/splan2dxf/SPlanViewer.html
+[win]: https://github.com/OopsSec/splan2dxf/releases/tag/v1.13.2
+[native-run]: https://github.com/OopsSec/splan2dxf/actions/runs/52846452018
+[pages-run]: https://github.com/OopsSec/splan2dxf/actions/runs/52846452032
+[browser-run]: https://github.com/OopsSec/splan2dxf/actions/runs/52848600297
+[scoop-run]: https://github.com/OopsSec/splan2dxf/actions/runs/52839016674
+[trial-en]: https://oopssec.github.io/splan2dxf/splan-to-kompas/#trial
+[trial-ru]: https://oopssec.github.io/splan2dxf/ru/splan-v-kompas/#trial
+[lab-en]: https://oopssec.github.io/splan2dxf/splan-lab/
+[lab-ru]: https://oopssec.github.io/splan2dxf/ru/praktikum-splan/
+[kompas]: https://github.com/OopsSec/splan2dxf/issues/36
+[phone]: https://github.com/OopsSec/splan2dxf/issues/17
+[safari]: https://github.com/OopsSec/splan2dxf/issues/13
+[paper]: https://github.com/OopsSec/splan2dxf/discussions/20
+[prior]: https://github.com/OopsSec/splan2dxf/blob/24c367ce681462f7db53f06825461ccd58187f99/docs/ROADMAP.md
