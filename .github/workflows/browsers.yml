@@ -35,9 +35,13 @@ jobs:
           python-version: '3.12'
       - name: Build the static site
         run: python site/build.py
-      - name: Install the browser and DXF reader
-        run: |
-          python -m pip install -r verification/browser.txt
-          python -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Install Playwright and the DXF reader
+        run: python -m pip install -r verification/browser.txt
+      - name: Install system libraries
+        timeout-minutes: 6
+        run: python -m playwright install-deps ${{ matrix.engine }}
+      - name: Download the browser
+        timeout-minutes: 5
+        run: python -m playwright install ${{ matrix.engine }}
       - name: Search a drawing and download two sheets at 320 px
         run: python verification/cross_browser.py ${{ matrix.engine }}

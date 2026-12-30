@@ -165,6 +165,20 @@ After [extracting the Windows package](../docs/BUILD.md#english) / После [�
 python verification/xlsx.py --downloads build/SPlanViewer.html
 ```
 
+### Firefox and WebKit
+
+The [weekly check](../.github/workflows/browsers.yml) uses a 320 px viewport in each engine on Linux. It finds a Cyrillic label on A4, searches across sheets and reads the DXF archive for sheets 3 and 1. To repeat it locally, run the following from the repository root.
+
+[Еженедельная проверка](../.github/workflows/browsers.yml) в Linux охватывает поиск по кириллице на А4, переход между листами и проверку скачанного ZIP с двумя DXF при ширине окна 320 пикселей. Для [проверки Safari на iPhone или iPad](https://github.com/OopsSec/splan2dxf/issues/13) нужен отдельный отзыв.
+
+```sh
+python -m pip install -r verification/browser.txt
+python -m playwright install --with-deps firefox webkit
+python site/build.py
+python verification/cross_browser.py firefox
+python verification/cross_browser.py webkit
+```
+
 ### Excel startup / Открытие перечня
 
 `python verification/listing.py --runs 5` measures the median time from file selection to a visible table with an enabled XLSX button after one warm-up per size. Each generated sheet has eight resistors and 24 wires. The test checks one initial worker request, no drawing or preview, and workbook rows in the selected order. Elapsed time is informational. Pass a previous site directory and `--baseline` to measure the older two-worker path.

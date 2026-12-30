@@ -8,7 +8,7 @@
 
 This plan starts from [v1.11.0][release] on 30 December 2026. Priorities can change as reports come in. There are no promised dates. A useful report includes the task number, a public example, expected result, actual result and app version.
 
-**Test 10 on a phone or help with 11.** Try [selecting R1 with the mouse in desktop CAD][mouse]. We also welcome [physical print measurements][report].
+**Try task 10 on a phone.** Try [selecting R1 with the mouse in desktop CAD][mouse]. We also welcome [physical print measurements][report].
 
 [German guide review #3][de] is also open.
 
@@ -30,7 +30,7 @@ This plan starts from [v1.11.0][release] on 30 December 2026. Priorities can cha
 
 - [x] **09 · Collect one reproducible CAD result.** [Issue #2][cad] now has a [report from magixx259](AUTOCAD.md#english) for `demo.dxf` in AutoCAD 2024 Core Console on Windows 11. The terminals measured 34 mm apart. The report covers PDF labels, a text edit, group movement and reopening the DWG. [Compatibility notes](COMPATIBILITY.md#english) list the scope.
 - [ ] **10 · Test the lab on a real phone.** The [three-minute exercise](https://oopssec.github.io/splan2dxf/splan-lab/) has a share link, classroom QR code and [browser checks](../verification/lab.py). We still need [one first-time user report](https://github.com/OopsSec/splan2dxf/issues/17) covering the 102 mm reading and Cyrillic text in an exported PDF.
-- [ ] **11 · Check other browsers.** Run a separate scheduled check in Firefox and WebKit. Open an example, find a label, download the selected sheets and check the layout at 320 px. Record actual Safari and physical print tests separately.
+- [x] **11 · Check other browsers.** The [weekly run](../.github/workflows/browsers.yml) covers A4, Cyrillic search and the DXF archive for sheets 3 and 1 at 320 px in Firefox and WebKit. [Run locally](../verification/README.md#firefox-and-webkit) or [check Safari on a device](https://github.com/OopsSec/splan2dxf/issues/13). Physical print measurements are separate.
 - [ ] **12 · Verify the origin of the Windows archive.** Pilot [GitHub artifact attestations][attest] on a trusted build. Verify the downloaded ZIP against this repository with `gh attestation verify`. Keep the checksum and [Windows signature status](SIGNING.md#english) distinct.
 
 ### Feedback and search
@@ -47,7 +47,7 @@ This plan starts from [v1.11.0][release] on 30 December 2026. Priorities can cha
 
 Рабочий план на 30 декабря 2026 года для [версии 1.11.0][release]. Порядок можно менять по результатам проверок. Даты выпусков пока не назначены. Для предложения достаточно номера задачи, открытого примера, ожидаемого и фактического результата, названия и версии программы.
 
-**С чего начать.** Задачу 10 можно проверить с телефона. Для разработки берём задачу 11. В настольной САПР можно [проверить выбор R1 мышью][mouse]. Также нужны [результаты измерений на бумаге][report].
+**С чего начать.** Задачу 10 можно проверить с телефона. В настольной САПР можно [проверить выбор R1 мышью][mouse]. Также нужны [результаты измерений на бумаге][report].
 
 Для проверки немецкой инструкции открыта [задача № 3][de].
 
@@ -69,7 +69,7 @@ This plan starts from [v1.11.0][release] on 30 December 2026. Priorities can cha
 
 - [x] **09 · Получить воспроизводимый результат из САПР.** В [задаче № 2][cad] получен [отчёт magixx259](AUTOCAD.md#русский) о проверке `demo.dxf` в AutoCAD 2024 Core Console под Windows 11. Между клеммами получилось 34 мм. В отчёте описаны надписи в PDF, правка номинала, перемещение группы и повторное открытие DWG. [Границы проверки](COMPATIBILITY.md#русский) указаны в документации.
 - [ ] **10 · Проверить практикум на телефоне.** У [практикума](https://oopssec.github.io/splan2dxf/ru/praktikum-splan/) есть ссылка, QR-код для группы и [автотест](../verification/lab.py). Ждём [отзыва нового пользователя](https://github.com/OopsSec/splan2dxf/issues/17) о замере 102 мм и поиске русской надписи в сохранённом PDF.
-- [ ] **11 · Проверять другие браузеры.** Отдельно по расписанию запускать Firefox и WebKit. Открыть пример, найти надпись, скачать выбранные листы и проверить экран шириной 320 пикселей. Испытания в Safari и печать на бумаге отмечать отдельно.
+- [x] **11 · Проверять другие браузеры.** [По понедельникам](../.github/workflows/browsers.yml) в Firefox и WebKit проверяем лист А4, поиск по кириллице и архив с DXF листов 3 и 1 при ширине окна 320 пикселей. [Запуск вручную](../verification/README.md#firefox-and-webkit). Отдельно ждём проверки [в Safari на устройстве](https://github.com/OopsSec/splan2dxf/issues/13) и замеров на бумаге.
 - [ ] **12 · Подтвердить происхождение архива Windows.** Попробовать [аттестацию сборки на GitHub][attest]. Проверить скачанный ZIP через `gh attestation verify` с указанием репозитория. Отдельно указывать контрольную сумму и [статус цифровой подписи EXE](SIGNING.md#русский).
 
 ### Обратная связь и поиск
