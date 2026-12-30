@@ -207,8 +207,8 @@ for (const [i, value] of ["330", "470", "680"].entries()) {
   assert.ok(variations.previews[i].svg.includes(value + " Ω"));
   const refs = JSON.parse(variations.previews[i].references);
   const labels = [...variations.previews[i].svg.matchAll(/<text [^>]*>(.*?)<\/text>/g)];
-  assert.deepEqual(Object.keys(refs).sort(), ["R1", "S1", "VD1"]);
-  for (const [name, index] of Object.entries(refs)) assert.equal(labels[index][1], name);
+  assert.ok(Object.keys(refs).every(pos => Number(pos) > 0));
+  assert.deepEqual(Object.values(refs).map(index => labels[index][1]).sort(), ["R1", "S1", "VD1"]);
 }
 const single = convert(input, "en");
 checkResult(single, "dxf", 1);
@@ -371,6 +371,15 @@ for (const lang of ["en", "ru", "de"]) {
   const listing = convert(read("variants.spl8"), "en", false, "auto", [2,0], lang, "listing");
   assert.deepEqual(listing.data, workbook.data);
   const counts = JSON.parse(listing.counts);
+  const targets = JSON.parse(listing.targets);
+  assert.equal(targets.length, counts.length);
+  counts.forEach(([number, , , , ref], i) => {
+    const sheet = variations.previews[Number(number)-1];
+    const pos = targets[i].positions;
+    assert.equal(pos.length, 1);
+    const node = JSON.parse(sheet.references)[pos[0]];
+    assert.equal([...sheet.svg.matchAll(/<text [^>]*>(.*?)<\/text>/g)][node][1], ref);
+  });
   assert.deepEqual(counts.map(row => row[0]), ["3", "3", "3", "1", "1", "1"]);
   assert.ok(counts.every(row => row[3] === "1" && !row[5]));
   assert.match(parts.get("xl/worksheets/sheet2.xml").toString(), /680 Ω[\s\S]*330 Ω/);

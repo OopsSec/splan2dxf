@@ -52,17 +52,21 @@ func workbookUnits(s string) int {
 
 // The viewer and workbook share the same traversal, duplicate detection
 // and grouping. Both tables include a header, or both are nil when empty.
-// If requested, extra holds secondary warnings keyed by summary row index.
-func componentTables(sheets []Sheet, indices []int, lang string, extra map[int][]string) (detail, summary [][]string, err error) {
+// Only the viewer requests source positions and secondary review reasons.
+func componentTables(sheets []Sheet, indices []int, lang string, view *partsView) (detail, summary [][]string, err error) {
 	labels := workbookLanguage(lang)
 	header := partsHeader(lang)
 	rows := [][]string{append(header, labels.review)}
 
 	// Remember the first occurrence so both sides of a duplicate are marked.
 	type reference struct{ sheet, id string }
-	first := make(map[reference]int)
+	type occurrence struct{ first, count int }
+	seen := make(map[reference]occurrence)
+	if view != nil {
+		*view = partsView{extra: make(map[int][]string)}
+	}
 	remaining := partsXLSXBytes
-	err = walkComponents(sheets, indices, header, func(row []string, hiddenRef bool) error {
+	err = walkComponents(sheets, indices, header, func(row []string, hiddenRef bool, tagPos int) error {
 		if len(rows) > partsXLSXRows {
 			return errPartsXLSXLimit
 		}
@@ -78,15 +82,24 @@ func componentTables(sheets []Sheet, indices []int, lang string, extra map[int][
 			}
 		}
 		review := ""
+		if view != nil {
+			view.tags = append(view.tags, sourceTag{pos: tagPos})
+		}
 		if !hiddenRef {
 			key := reference{row[0], strings.ToUpper(strings.TrimSpace(row[2]))}
 			if key.id == "" {
 				review = labels.missing
-			} else if n := first[key]; n != 0 {
-				rows[n][6] = labels.duplicate
+			} else if hit, ok := seen[key]; ok {
+				rows[hit.first][6] = labels.duplicate
 				review = labels.duplicate
+				hit.count++
+				seen[key] = hit
+				if view != nil {
+					view.tags[hit.first-1].repeat = 1
+					view.tags[len(view.tags)-1].repeat = hit.count
+				}
 			} else {
-				first[key] = len(rows)
+				seen[key] = occurrence{first: len(rows), count: 1}
 			}
 		}
 		rows = append(rows, append(row, review))
@@ -95,7 +108,7 @@ func componentTables(sheets []Sheet, indices []int, lang string, extra map[int][
 	if err != nil || len(rows) == 1 {
 		return nil, nil, err
 	}
-	return rows, componentCounts(rows, countsLanguage(lang), extra), nil
+	return rows, componentCounts(rows, countsLanguage(lang), view), nil
 }
 
 func partsXLSX(sheets []Sheet, indices []int, lang string) ([]byte, int, error) {

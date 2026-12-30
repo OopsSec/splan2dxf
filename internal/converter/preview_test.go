@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/xml"
 	"io"
+	"sort"
 	"strings"
 	"testing"
 )
@@ -112,9 +113,17 @@ func TestPreviewReferences(t *testing.T) {
 	if err := xml.Unmarshal([]byte(svg), &doc); err != nil {
 		t.Fatal(err)
 	}
-	k, ok := labels.refs["K8"]
-	if !ok || len(labels.refs) != 2 || labels.refs["R8"] != -1 || labels.visible != len(doc.Text) ||
-		k < 4 || k >= len(doc.Text) || doc.Text[k] != "K8" || strings.Count(strings.Join(doc.Text[:k], "|"), "K8") != 2 {
+	if len(labels.refs) != 3 || labels.visible != len(doc.Text) {
 		t.Fatalf("unexpected references %+v for %q", labels, doc.Text)
+	}
+	var positions []int
+	for pos := range labels.refs {
+		positions = append(positions, pos)
+	}
+	sort.Ints(positions)
+	k, r1, r2 := labels.refs[positions[0]], labels.refs[positions[1]], labels.refs[positions[2]]
+	if k < 4 || k >= r1 || r1 >= r2 || r2 >= len(doc.Text) || doc.Text[k] != "K8" ||
+		doc.Text[r1] != "R8" || doc.Text[r2] != "R8" || strings.Count(strings.Join(doc.Text[:k], "|"), "K8") != 2 {
+		t.Fatalf("unexpected positions %+v for %q", labels, doc.Text)
 	}
 }

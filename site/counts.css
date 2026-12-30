@@ -56,6 +56,12 @@
 #count-scroll .check td:last-child {color:#803500;background:#fff0d4;font-size:.85rem}
 #drawing #count-body button {border:0;text-decoration:underline;width:100%}
 #drawing #count-body td:nth-child(2) button {text-align:left;font:inherit;font-weight:600;padding:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#drawing #count-body .ref-group button {width:auto;max-width:100%;text-align:center;padding-inline:.18rem}
+#count-body .ref-group > span {display:inline-block;max-width:100%;padding:.26rem}
+#count-body .ref-nav {display:flex;align-items:center;justify-content:space-evenly;flex-wrap:wrap;border-top:1px solid var(--line)}
+#count-body .ref-nav output {flex-basis:100%;text-align:center;font-size:.8rem;line-height:1.5}
+#drawing #count-body .ref-nav button {text-decoration:none;min-width:min(44px,50%);font-size:1.1rem}
+#count-body button {scroll-margin-top:3rem}
 #count-scroll td:nth-child(2):has(button) {padding-block:0}
 #drawing #count-body button:focus-visible {outline-offset:-3px}
 #count-nav {justify-content:center;margin-top:.52rem}

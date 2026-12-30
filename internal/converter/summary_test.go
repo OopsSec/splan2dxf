@@ -85,6 +85,14 @@ func TestComponentTablesSplitLongReferences(t *testing.T) {
 	second := "𐐀" + strings.Repeat("2", 16381)
 	last := "𐐀3"
 	items := []*Item{workbookPart(first, "0"), workbookPart(second, "0"), workbookPart(last, "0")}
+	for i, item := range items {
+		item.Kids[0].Pos = i + 1
+	}
+	var view partsView
+	_, _, err := componentTables([]Sheet{{Items: items}}, []int{0}, "de", &view)
+	if err != nil || !reflect.DeepEqual(view.targets, []listingTarget{{[]int{1, 2}, 0}, {[]int{3}, 0}}) {
+		t.Fatalf("split misaligned source fields: %+v, %v", view.targets, err)
+	}
 	data, n, err := partsXLSX([]Sheet{{Items: items}}, []int{0}, "de")
 	if err != nil || n != 3 {
 		t.Fatalf("rows=%d err=%v", n, err)
@@ -125,8 +133,8 @@ func TestAdditionalReviewReasons(t *testing.T) {
 		workbookPart("0008", "DNP"), workbookPart("0008", "330"),
 		workbookPart("0099", ""), hideID, hideVal, workbookPart("", ""),
 	}
-	extra := make(map[int][]string)
-	detail, summary, err := componentTables([]Sheet{{Items: parts}}, []int{0}, "en", extra)
+	var view partsView
+	detail, summary, err := componentTables([]Sheet{{Items: parts}}, []int{0}, "en", &view)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -137,8 +145,8 @@ func TestAdditionalReviewReasons(t *testing.T) {
 		5: {"Missing value"},
 		7: {"Missing value"},
 	}
-	if !reflect.DeepEqual(extra, want) {
-		t.Fatalf("secondary warnings %v", extra)
+	if !reflect.DeepEqual(view.extra, want) {
+		t.Fatalf("secondary warnings %v", view.extra)
 	}
 	if summary[2][5] != "Duplicate reference" || summary[4][5] != "Check reference" ||
 		summary[5][5] != "Hidden fields" || summary[6][5] != "Hidden fields" || summary[7][5] != "Missing reference" {
@@ -151,5 +159,36 @@ func TestAdditionalReviewReasons(t *testing.T) {
 	_, counts := readTables(t, data, "Components")
 	if !reflect.DeepEqual(summary, counts) {
 		t.Fatalf("worksheet changed: %v", counts)
+	}
+}
+
+func TestPartsViewSourceFields(t *testing.T) {
+	record := func(pos int, ref string) *Item {
+		part := workbookPart(ref, "330 Ω")
+		part.Kids[0].Pos = pos
+		return part
+	}
+	hidden := record(32, "R2")
+	hidden.Kids[0].Hidden = true
+	sheets := []Sheet{
+		{Items: []*Item{record(5, "R5")}},
+		{Items: []*Item{record(12, "R1"), record(16, "R5"), record(20, "C1"), record(22, "R2"),
+			record(26, " r5 "), record(28, "R5"), hidden, record(38, " "), record(44, "R1, R2")}},
+	}
+	var view partsView
+	detail, counts, err := componentTables(sheets, []int{1, 0}, "en", &view)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []listingTarget{
+		{[]int{12, 22}, 0}, {[]int{16}, 1}, {[]int{20}, 0}, {[]int{26}, 2}, {[]int{28}, 3},
+		{[]int{0}, 0}, {[]int{0}, 0}, {[]int{44}, 0}, {[]int{5}, 0},
+	}
+	if !reflect.DeepEqual(view.targets, want) {
+		t.Fatalf("targets = %+v", view.targets)
+	}
+	d, c, err := componentTables(sheets, []int{1, 0}, "en", nil)
+	if err != nil || !reflect.DeepEqual(d, detail) || !reflect.DeepEqual(c, counts) {
+		t.Fatalf("navigation changed workbook data: %v", err)
 	}
 }

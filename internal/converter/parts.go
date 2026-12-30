@@ -64,7 +64,7 @@ func partsCSV(sheets []Sheet, indices []int, lang string) ([]byte, int, error) {
 		return nil, 0, err
 	}
 	count := 0
-	err := walkComponents(sheets, indices, header, func(row []string, _ bool) error {
+	err := walkComponents(sheets, indices, header, func(row []string, _ bool, _ int) error {
 		for i, s := range row {
 			if len(s) > partsCSVLimit {
 				return errPartsCSVLimit
@@ -86,7 +86,7 @@ func partsCSV(sheets []Sheet, indices []int, lang string) ([]byte, int, error) {
 
 // Visit stored components in the requested sheet order without inferring
 // items from text. Hand both exporters raw fields with hidden data removed.
-func walkComponents(sheets []Sheet, indices []int, header []string, visit func([]string, bool) error) error {
+func walkComponents(sheets []Sheet, indices []int, header []string, visit func(row []string, hiddenRef bool, tagPos int) error) error {
 	var walk func([]*Item, bool, string, string) error
 	walk = func(items []*Item, hidden bool, number, name string) error {
 		for _, o := range items {
@@ -99,7 +99,11 @@ func walkComponents(sheets []Sheet, indices []int, header []string, visit func([
 				if err != nil {
 					return err
 				}
-				if err := visit(row, hiddenRef); err != nil {
+				pos := 0
+				if !hiddenRef && strings.TrimSpace(row[2]) != "" {
+					pos = o.Kids[len(o.Kids)-2].Pos
+				}
+				if err := visit(row, hiddenRef, pos); err != nil {
 					return err
 				}
 			}

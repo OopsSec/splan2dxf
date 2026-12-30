@@ -19,6 +19,13 @@ from fixtures import BOX, label, line, page, part, points, project, text
 from viewer import Local, open_file
 
 
+def placed_part(ref, value, slot=0, visible=True):
+    # Give each test part its own label position, including repeated references.
+    box = points(*[(x + slot % 10 * 250, y + slot // 10 * 200) for x, y in BOX])
+    return (part(visible).replace(points(*BOX), box).replace(text("K8"), text(ref))
+            .replace(text("24 В"), text(value)))
+
+
 def workbook(tab, expected_reviews=None):
     with tab.expect_download() as result:
         tab.click("#save-xlsx")
@@ -150,13 +157,11 @@ def check_reasons(tab, lang):
         "ru": ("Повтор обозначения", "Уточните обозначение", "Нет значения", "Скрытые поля", "Уточните значение"),
     }[lang]
 
-    def item(ref, value, visible=True):
-        return part(visible).replace(text("K8"), text(ref)).replace(text("24 В"), text(value))
-
-    first = page(item("0008", "DNP"), item("0008", "TBD"), item("0099", ""), item("V1", ""),
-                 item("SECRET1", "SECRET2", False), part())
-    second = page(item("K2", "12 V"), part(visible=False))
-    open_file(tab, project(first, second, page(item("K3", "15 V"))))
+    first = page(placed_part("0008", "DNP", 1), placed_part("0008", "TBD", 2),
+                 placed_part("0099", "", 3), placed_part("V1", "", 4),
+                 placed_part("SECRET1", "SECRET2", visible=False), part())
+    second = page(placed_part("K2", "12 V"), part(visible=False))
+    open_file(tab, project(first, second, page(placed_part("K3", "15 V"))))
     if not tab.locator("#parts-panel").is_visible():
         tab.click("#parts-toggle")
     tab.fill("#print-range", "1")
@@ -181,14 +186,15 @@ def check_reasons(tab, lang):
     tab.fill("#count-find", "dnp")
     expect(tab.locator("#count-body tr")).to_have_count(1)
     expect(tab.locator("#count-body td:nth-child(3)")).to_have_text("DNP")
-    expect(visible_warning).to_have_text(" · ".join([duplicate, unusual, uncertain]))
+    expect(visible_warning).to_contain_text(" · ".join([duplicate, unusual, uncertain]))
+    assert visible_warning.inner_text().strip().endswith("1")
     expect(tab.locator("#count-filter-note")).to_be_visible()
     assert tab.locator("#drawing").evaluate("el => el.scrollWidth <= el.clientWidth + 1")
     if tab.viewport_size["width"] <= 650:
         assert visible_warning.evaluate("el => el.offsetWidth >= el.parentElement.clientWidth - 1")
         assert tab.locator("#count-scroll").evaluate("el => el.scrollWidth <= el.clientWidth + 1")
     # Inspecting the drawing and returning to the same selection preserves both filters.
-    expect(tab.locator("#count-body td:nth-child(2) button")).to_have_count(0)
+    expect(tab.locator("#count-body td:nth-child(2) button")).to_have_text("0008")
     tab.click("#count-body td:first-child button")
     expect(tab.locator("#parts-panel")).to_be_hidden()
     tab.click("#parts-toggle")
@@ -233,17 +239,15 @@ def check_reasons(tab, lang):
 
 
 def check_pages(tab):
-    def item(n, value):
-        return part().replace(text("K8"), text(f"R{n}")).replace(text("24 В"), text(value))
-
-    different = [item(n, str(n)) for n in range(3, 43)]
-    open_file(tab, project(page(item(1, "330 Ω"), item(2, "330 Ω"), *different, part(visible=False))))
+    different = [placed_part(f"R{n}", str(n), n) for n in range(3, 43)]
+    open_file(tab, project(page(placed_part("R1", "330 Ω", 1), placed_part("R2", "330 Ω", 2),
+                                *different, part(visible=False))))
     tab.click("#parts-toggle")
     expect(tab.locator("#count-good")).to_have_text("42")
     expect(tab.locator("#count-issues")).to_have_text("1")
     expect(tab.locator("#count-body tr")).to_have_count(40)
     expect(tab.locator("#count-body tr:first-child td:nth-child(4)")).to_have_text("2")
-    expect(tab.locator("#count-body tr:first-child td:nth-child(2) button")).to_have_count(0)
+    expect(tab.locator("#count-body tr:first-child td:nth-child(2) button")).to_have_text(["R1", "R2"])
     _, rows = workbook(tab)
     assert len(rows) == 43
     tab.click("#count-next")
@@ -255,6 +259,44 @@ def check_pages(tab):
     expect(tab.locator("#count-empty")).to_be_visible()
     tab.click("#count-reset")
     expect(tab.locator("#count-body tr")).to_have_count(40)
+
+
+def check_large_group(tab):
+    items = [placed_part(f"R{n}", "47 Ω", n) for n in range(1, 26)]
+    open_file(tab, project(page(*items)))
+    if not tab.locator("#parts-panel").is_visible():
+        tab.click("#parts-toggle")
+    expect(tab.locator("#count-total")).to_have_text("25")
+    cell = tab.locator("#count-body td:nth-child(2)")
+    links = cell.locator("button[data-part]")
+    expect(links).to_have_count(12)
+    expect(cell.locator("output")).to_have_text("1–12 / 25")
+    assert tab.locator("#count-scroll").evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+    cell.locator(".ref-nav button").last.click()
+    expect(links.first).to_have_text("R13")
+    links.nth(2).press("Enter")
+    check_highlight(tab, "R15")
+    tab.click("#parts-toggle")
+    expect(links.nth(2)).to_be_focused()
+    expect(links.nth(2)).to_have_text("R15")
+    # Open the old row before the delayed search can redraw it. On return the
+    # new query wins over the saved group page and the old button's focus.
+    links.first.evaluate("""button => {
+        const search = document.querySelector("#count-find");
+        search.value = "r25";
+        search.dispatchEvent(new Event("input", {bubbles:true}));
+        button.click();
+    }""")
+    check_highlight(tab, "R13")
+    tab.click("#parts-toggle")
+    expect(links).to_have_text(["R25"])
+    tab.fill("#count-find", "r15")
+    expect(links.nth(2)).to_have_text("R15")
+    tab.fill("#count-find", "r25")
+    expect(links).to_have_text(["R25"])
+    expect(cell.locator("output")).to_have_text("25–25 / 25")
+    _, data = workbook(tab)
+    assert len(data) == 25
 
 
 def check_highlight(tab, ref, occurrence=0):
@@ -269,15 +311,74 @@ def check_highlight(tab, ref, occurrence=0):
         }""")
     svg = ET.parse(marked.value.path()).getroot()
     target = [e for e in svg.findall("{*}text") if e.text == ref][occurrence]
-    assert [svg[i + 1] for i, e in enumerate(svg) if e.get("fill") == "#ffdf63"] == [target]
+    markers = [i for i, e in enumerate(svg) if e.get("fill") == "#ffdf63"]
+    assert len(markers) == 1 and svg[markers[0] + 1] is target
+    assert svg[markers[0]].get("transform") == target.get("transform")
+
+
+def check_part_targets(tab):
+    # Rows list the parent before its child, but SVG draws the child first.
+    # Both use the same reference AND value, as does a part on the other sheet.
+    child = placed_part("R5", "10 Ω", 3)
+    parent = placed_part("R5", "10 Ω", 4).replace(line(), child, 1)
+    second = page(label("R5"), placed_part("R1", "330 Ω", 1), parent,
+                  placed_part("", "12 Ω", 5), placed_part("SECRET1", "SECRET2", 6, visible=False),
+                  placed_part("R2", "330 Ω", 2), placed_part("R1, R2", "15 Ω", 7))
+    open_file(tab, project(page(placed_part("R5", "10 Ω")), second))
+    if not tab.locator("#parts-panel").is_visible():
+        tab.click("#parts-toggle")
+    tab.fill("#print-range", "2,1")
+    expect(tab.locator("#count-total")).to_have_text("8")
+    expect(tab.locator("#count-issues")).to_have_text("5")
+    refs = tab.locator("#count-body td:nth-child(2)")
+    omitted = refs.filter(has_text="—")
+    expect(omitted).to_have_count(2)
+    expect(omitted.locator("button")).to_have_count(0)
+    assert "SECRET" not in tab.locator("#count-body").inner_html()
+    group = refs.first.locator("button")
+    expect(group).to_have_text(["R1", "R2"])
+    # Punctuation in one literal label must not create two phantom links.
+    literal = refs.locator("button").filter(has_text="R1, R2")
+    expect(literal).to_have_text("R1, R2")
+    assert tab.locator("#count-scroll").evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+    for target, ref in ((group.first, "R1"), (group.last, "R2"), (literal, "R1, R2")):
+        target.press("Enter")
+        expect(tab.locator("#sheet")).to_have_value("1")
+        check_highlight(tab, ref)
+        tab.click("#parts-toggle")
+        expect(target).to_be_focused()
+
+    tab.check("#count-flag")
+    tab.fill("#count-find", "r5")
+    expect(refs).to_have_count(2)
+    buttons = refs.locator("button")
+    expect(buttons).to_have_text(["R5", "R5"])
+    names = [button.get_attribute("aria-label") for button in buttons.all()]
+    assert names[0] != names[1] and all(name and "R5" in name and "2" in name for name in names), names
+    warnings = tab.locator("#count-body td:last-child").all_inner_texts()
+    assert [warning.strip()[-1:] for warning in warnings] == ["1", "2"], warnings
+    for i, occurrence in enumerate((2, 1)):  # Skip the free-standing R5 at index zero.
+        target = buttons.nth(i)
+        target.click()
+        expect(tab.locator("#sheet")).to_have_value("1")
+        check_highlight(tab, "R5", occurrence)
+        if i == 1:
+            with tab.expect_download() as clean:
+                tab.click("#save-svg")
+            raw = clean.value.path().read_bytes()
+            assert b"#ffdf63" not in raw and b"SECRET" not in raw
+            labels = ET.fromstring(raw).findall("{*}text")
+            assert len({e.get("transform") for e in labels if e.text == "R5"}) == 3
+        tab.click("#parts-toggle")
+        expect(target).to_be_focused()
+        expect(tab.locator("#count-flag")).to_be_checked()
+        expect(tab.locator("#count-find")).to_have_value("r5")
+        expect(tab.locator("#print-range")).to_have_value("2,1")
 
 
 def check_navigation(tab):
     def resistor(n):
-        # Use distinct positions so the highlighted reference is unambiguous.
-        box = points(*[(x + n % 10 * 250, y + n // 10 * 200) for x, y in BOX])
-        return (part().replace(points(*BOX), box).replace(text("K8"), text(f"R{n}"))
-                .replace(text("24 В"), text(f"{n} Ω")))
+        return placed_part(f"R{n}", f"{n} Ω", n)
 
     first = page(resistor(1))
     second = page(label("R7"), resistor(7), resistor(10), resistor(11), part(),
@@ -331,6 +432,7 @@ def check_full(tab, lang, base):
     if not base:
         check_fields(tab)
         check_pages(tab)
+        check_large_group(tab)
         return
     parts_route = {"en": "splan-to-excel/", "ru": "ru/splan-v-excel/", "de": "de/splan-stueckliste/"}
     tab.goto(base + parts_route[lang])
@@ -406,10 +508,12 @@ def main():
                         check_full(tab, lang, origin)
                         check_navigation(tab)
                     check_reasons(tab, lang)
+                    check_part_targets(tab)
                     tab.close()
                     assert not errors, errors
                     print("PASS", lang, "website" if origin else viewer.name, width, "px",
-                          "R1, review reasons, XLSX, CSV", "and selected DXFs (3,1)" if args.downloads else "", flush=True)
+                          "grouped and nested parts, review reasons, XLSX, CSV",
+                          "and selected DXFs (3,1)" if args.downloads else "", flush=True)
         finally:
             browser.close()
 

@@ -370,7 +370,7 @@ func (d *drawing) text(o *Item) error {
 		}
 		spans := textSpans(s)
 		if d.previewLabels != nil && !o.Hidden {
-			d.previewLabels.add(o.Kind, s, len(spans))
+			d.previewLabels.add(o, len(spans))
 		}
 		start, units, used := p, 0., 0.
 		if len(spans) > 1 {
