@@ -14,7 +14,7 @@
 
 **On Windows**, extract the ZIP and drop files or folders onto `SPlan8ToDXF.exe`. Look for the DXF beside the original. Open `SPlanViewer.html` to view drawings offline.
 
-**[Choose sheets](https://aleksandrgapeev824.github.io/splan2dxf/spl8-viewer/#sheets)** in export order. Preview the [parts list](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-excel/), check quantities by sheet and save Excel or CSV. The same selection works for DXF and [PDF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-pdf/).
+**[Open the parts list](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-excel/#sheets)** and click R1 on sheet 2. The viewer highlights the reference above the 470 Ω resistor. Choose sheets in export order for Excel, CSV, DXF or [PDF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-pdf/).
 
 [Compare drawings](https://aleksandrgapeev824.github.io/splan2dxf/compare-splan/) · [Check a DXF](https://aleksandrgapeev824.github.io/splan2dxf/splan-to-dxf/#inspect) · [Teaching materials](docs/SHARE.md#english) · [Limits](docs/LIMITS.md#english)
 

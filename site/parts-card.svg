@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"
+     fill="#102e47" font-family="Liberation Sans, Arial, sans-serif">
+  <title>splan2dxf · sPlan 7 / 8 · Excel · CSV · R1 · 470 Ω</title>
+  <defs>
+    <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="9" cy="9" r="1" fill="#ccdaea"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="630" fill="#fff"/>
+  <rect x="24" y="24" width="1152" height="582" fill="#f8fbff"/>
+  <rect x="472" y="144" width="704" height="462" fill="url(#grid)"/>
+  <path d="M24 24H1176V144H24Z"/>
+  <g transform="translate(65 62)" fill="#102e47" stroke="#61edce" stroke-width="5" stroke-linejoin="round">
+    <path d="M0 11H22L39 29H84M52 29L69 6H84" fill="none"/>
+    <circle cy="11" r="6"/><circle cx="84" cy="6" r="6"/><circle cx="84" cy="29" r="6"/>
+  </g>
+  <text x="181" y="103" font-size="62" font-weight="700" letter-spacing="-1.8" fill="#fff">splan2dxf</text>
+  <text x="1136" y="102" text-anchor="end" fill="#fff" font-size="51">sPlan 7 / 8</text>
+
+  <!-- R1 in the three independent sheets of examples/variants.spl8. -->
+  <path d="M24 144H472V606H24Z" fill="#fff"/>
+  <path d="M24 144H472V258H24Z" fill="#e4f6f0"/>
+  <g fill="#006c5a">
+    <rect x="60" y="175" width="62" height="52" rx="4" fill="none" stroke="#006c5a" stroke-width="5"/>
+    <path d="M60 178H121V193H60Z"/>
+    <path d="M61 209H122M84 193V227" fill="none" stroke="#006c5a" stroke-width="4"/>
+    <text x="146" y="219" font-size="52" font-weight="700">Excel · CSV</text>
+  </g>
+  <path d="M24 374H472L532 432L472 490H24Z" fill="#ffdf63"/>
+  <path d="M24 258H472M24 374H472M24 490H472M144 258V606M252 258V606"
+        fill="none" stroke="#102e47" stroke-opacity=".2" stroke-width="2"/>
+  <g stroke-linejoin="round" fill="none" stroke-width="3" stroke="#375977">
+    <path d="M55 279H96L113 296V353H55ZM96 279V296H113"/>
+    <path d="M55 395H96L113 412V469H55ZM96 395V412H113" stroke="#102e47"/>
+    <path d="M55 511H96L113 528V585H55ZM96 511V528H113"/>
+  </g>
+  <g text-anchor="middle" font-size="49">
+    <g fill="#375977">
+      <text x="84" y="335" font-size="43">1</text><text x="198" y="333">R1</text><text x="362" y="333">330 Ω</text>
+      <text x="84" y="567" font-size="43">3</text><text x="198" y="565">R1</text><text x="362" y="565">680 Ω</text>
+    </g>
+    <g font-weight="700" font-size="54">
+      <text x="84" y="451" font-size="43">2</text><text x="198" y="451">R1</text><text x="362" y="451">470 Ω</text>
+    </g>
+  </g>
+  <path d="M163 462H233" stroke="#102e47" stroke-width="4"/>
+  <path d="M456 432H502M485 415L502 432L485 449" fill="none" stroke="#102e47"
+        stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Sheet 2, original symbol and wire coordinates in mm. -->
+  <g transform="translate(512 220) scale(4.05)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="63" y="-2" width="42" height="51" rx="2" fill="#ffdf63"/>
+    <path d="M16 26H32.5M55.5 26H74M94 26H127V37M127 49V60H16" stroke="#1164bc" stroke-width="1.1"/>
+    <g stroke="#193554" stroke-width="1.1">
+      <circle cx="14" cy="26" r="2"/><circle cx="14" cy="60" r="2"/>
+      <circle cx="34" cy="26" r="1.5"/><circle cx="54" cy="26" r="1.5"/>
+      <path d="M35.3 25.3 52 15.6M120 49H134"/>
+      <rect x="74" y="22" width="20" height="8" fill="#fff" stroke-width="1.3"/>
+    </g>
+    <path fill="#d53838" d="M120 37H134L127 49ZM144 31 141.879 34.6487 140.351 33.1213ZM148 36 145.879 39.6487 144.351 38.1213Z"/>
+    <path d="M135 40l8-8M139 45l8-8" stroke="#d53838" stroke-width=".85"/>
+    <g fill="#193554" text-anchor="middle" font-size="8.6" font-weight="700">
+      <text x="44" y="11">S1</text><text x="127" y="13">VD1</text>
+      <text x="14" y="17" fill="#1164bc">+5 V</text><text x="14" y="75" fill="#1164bc">GND</text>
+      <text x="84" y="14.5" font-size="13.5">R1</text>
+      <text x="84" y="44" font-size="11.8">470 Ω</text>
+    </g>
+  </g>
+  <path d="M24 24H1176V606H24ZM472 144V374M472 490V606" fill="none" stroke="#102e47" stroke-width="2"/>
+</svg>

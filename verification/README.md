@@ -94,9 +94,9 @@ python verification/qet.py ../qelectrotech-source-mirror/tools/splan_import
 
 ### Downloads / Выгрузки
 
-The [Pages build](../.github/workflows/pages.yml) checks the Excel page and the standalone HTML. The [Windows build](../.github/workflows/ci.yml) checks the viewer extracted from its ZIP. A failure stops that publication. Chromium opens `variants.spl8` at 390 px and selects sheets 3 and 1. The R1 filter must show 680 Ω then 330 Ω. The workbook must keep all six records. ezdxf checks the two drawings in order, including their labels.
+The [Pages build](../.github/workflows/pages.yml) checks the Excel page and the standalone HTML. The [Windows build](../.github/workflows/ci.yml) checks the viewer extracted from its ZIP. A failure stops that publication. Chromium opens `variants.spl8` at 390 px and selects sheets 3 and 1. The R1 filter must show 680 Ω then 330 Ω. The workbook must keep all six records. ezdxf checks the two drawings in order, including their labels. The full browser test also distinguishes R1 from R10 and R11, skips a matching caption and checks keyboard focus, scrolling and the downloaded SVG.
 
-Перед публикацией сайта проверяются страница Excel и автономный HTML. В Windows проверяется просмотрщик из собранного ZIP. Сбой останавливает соответствующую публикацию. В Chromium при ширине 390 пикселей выбираем листы 3 и 1 в примере `variants.spl8`. Поиск R1 должен показать 680 и 330 Ом. В XLSX должны остаться все шесть записей. С помощью ezdxf проверяем порядок и надписи в двух чертежах.
+Перед публикацией сайта проверяются страница Excel и автономный HTML. В Windows проверяется просмотрщик из собранного ZIP. Сбой останавливает соответствующую публикацию. В Chromium при ширине 390 пикселей выбираем листы 3 и 1 в примере `variants.spl8`. Поиск R1 должен показать 680 и 330 Ом. В XLSX должны остаться все шесть записей. С помощью ezdxf проверяем порядок и надписи в двух чертежах. Полный тест отличает R1 от R10 и R11, пропускает постороннюю надпись и проверяет возврат фокуса, прокрутку и скачанный SVG.
 
 With Chromium already installed, set `CHROMIUM` to its path and skip the installation. Если Chromium уже установлен, укажите путь к нему в переменной `CHROMIUM` и пропустите установку браузера.
 

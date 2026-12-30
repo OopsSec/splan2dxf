@@ -1,5 +1,10 @@
 # Changelog · История изменений
 
+## 1.12.0
+
+- Click a unique reference in the parts list to find it on its sheet. Return to the same row and filter entries by review reason. The offline DXF checker now includes 34 mm and 102 mm examples.
+- Нажмите уникальное обозначение в перечне, чтобы найти деталь на схеме. Можно вернуться к той же строке и отобрать записи по причине проверки. В DXFCheck.html к примеру на 34 мм добавили лист А4 с расстоянием 102 мм.
+
 ## 1.11.0
 
 - Choose sheets with checkboxes. Preview the parts list, filter entries that need review and open the corresponding drawing sheet. Excel now includes a Counts tab for per-sheet quantities.

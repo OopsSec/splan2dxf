@@ -18,6 +18,7 @@
   const message = byId("count-message");
   const retry = byId("count-retry");
   const body = byId("count-body");
+  const scroll = byId("count-scroll");
   const search = byId("count-find");
   const flag = byId("count-flag");
   const reason = byId("count-reason");
@@ -29,6 +30,8 @@
   const copy = JSON.parse(byId("convert").dataset.messages);
   const active = () => dialog.classList.contains("listing");
   const perPage = 40;
+  let returnTo;
+  const references = new WeakMap();
   let lastSelection, draft, controller, timer, filterTimer, book, pages, rows = [], matches = [], offset = 0;
 
   // Only Apply edits the range. Preserve a descending range and the order
@@ -93,13 +96,38 @@
     setMode(!active());
     range.dispatchEvent(new Event("input", {bubbles:true}));
   };
-  function openSheet(index) {
+  // Match only actual component references on this sheet. Treat case and
+  // surrounding whitespace like the duplicate check on the Excel sheet.
+  function referenceIndex(page, ref) {
+    if (!ref || !page?.svg || !page.references) return;
+    if (!references.has(page)) {
+      const unique = new Map();
+      const labels = new Map();
+      for (const [name, index] of Object.entries(JSON.parse(page.references))) {
+        const key = name.trim().normalize("NFC").toUpperCase();
+        if (unique.has(key)) {
+          labels.delete(unique.get(key));
+        } else {
+          unique.set(key, name);
+          if (index >= 0) labels.set(name, index);
+        }
+      }
+      references.set(page, labels);
+    }
+    return references.get(page).get(ref);
+  }
+  function openSheet(index, button, ref, target) {
     const sheet = byId("sheet");
+    const row = button.closest("tr");
+    returnTo = {row:row.sectionRowIndex, text:row.textContent, column:button.parentElement.cellIndex,
+                tableTop:scroll.scrollTop, dialogTop:dialog.scrollTop};
     setMode(false);
     sheet.selectedIndex = index;
     sheet.dispatchEvent(new Event("change", {bubbles:true}));
+    if (target !== undefined) window.splanLocate?.(index, target, ref);
     toggle.focus({preventScroll:true});
   }
+  dialog.addEventListener("close", () => { returnTo = null; });
 
   function paint() {
     body.replaceChildren();
@@ -112,17 +140,29 @@
       link.textContent = number;
       link.title = body.dataset.open + " " + number + " " + (pages[index].name || "");
       link.setAttribute("aria-label", link.title);
-      link.onclick = () => openSheet(index);
+      link.onclick = () => openSheet(index, link);
       tr.insertCell().append(link);
-      tr.insertCell().textContent = refs || "—";
+      const field = tr.insertCell();
+      const target = (!count || count === "1") ? referenceIndex(pages[index], refs) : undefined;
+      if (target === undefined) {
+        field.textContent = refs || "—";
+      } else {
+        const locate = document.createElement("button");
+        locate.type = "button";
+        locate.textContent = refs;
+        locate.title = body.dataset.locate + " " + refs;
+        locate.setAttribute("aria-label", locate.title + " · " + link.title);
+        locate.onclick = () => openSheet(index, locate, refs, target);
+        field.append(locate);
+      }
       tr.insertCell().textContent = value || "—";
       tr.insertCell().textContent = count || "—";
       tr.insertCell().textContent = review;
       if (review) tr.className = "check";
       body.append(tr);
     }
-    byId("count-scroll").hidden = !matches.length;
-    byId("count-scroll").scrollTop = 0;
+    scroll.hidden = !matches.length;
+    scroll.scrollTop = 0;
     byId("count-empty").hidden = matches.length !== 0;
     byId("count-nav").hidden = matches.length <= perPage;
     prev.disabled = offset === 0;
@@ -226,6 +266,19 @@
       filter(restore);
       book = result;
       view.hidden = false;
+      if (restore && returnTo) {
+        const {row, text, column, tableTop, dialogTop} = returnTo;
+        // A pending filter can replace the row before the table reopens.
+        const tr = body.rows[row];
+        if (tr?.textContent === text) {
+          scroll.scrollTop = tableTop;
+          dialog.scrollTop = dialogTop;
+          if (document.activeElement === toggle) {
+            tr.cells[column]?.querySelector("button")?.focus({preventScroll:true});
+          }
+        }
+      }
+      returnTo = null;
       if (!window.splanExportBusy?.()) xlsx.disabled = false;
     } catch {
       if (controller === job) {
@@ -237,6 +290,7 @@
   window.splanParts = {
     active, clear, workbook:() => book,
     start(recoded) {
+      returnTo = null;
       lastSelection = null;
       search.value = "";
       flag.checked = false;
@@ -245,6 +299,7 @@
     },
     update(sheets, selected, current) {
       clear();
+      if (selected?.join(",") !== lastSelection) returnTo = null;
       pages = sheets;
       setupChooser(selected, current);
       if (!active() || !selected) return;

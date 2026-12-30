@@ -90,6 +90,7 @@ type drawing struct {
 	defs                         []*raster
 	defByName                    map[string]*raster
 	warnings                     map[string]int
+	previewLabels                *previewLabels
 }
 
 func (d *drawing) id() string    { d.next++; return fmt.Sprintf("%X", d.next) }
@@ -368,6 +369,9 @@ func (d *drawing) text(o *Item) error {
 			angle += 360
 		}
 		spans := textSpans(s)
+		if d.previewLabels != nil && !o.Hidden {
+			d.previewLabels.add(o.Kind, s, len(spans))
+		}
 		start, units, used := p, 0., 0.
 		if len(spans) > 1 {
 			d.warn(d.lang.tr(msgSplitLabel))
