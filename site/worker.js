@@ -16,9 +16,9 @@ self.onmessage = async ({data: {buffer, lang, libreCAD, encoding, wasm, indices,
     self.postMessage({phase: "converting"});
     const result = self.splanConvert(new Uint8Array(buffer), lang, libreCAD, encoding, indices, partsLang, format);
     const transfer = result.data ? [result.data.buffer] : [];
-    // Keep the exact snapshot that produced this preview, even if a file
-    // on disk is replaced. Transfer its ownership instead of copying it.
-    if (result.previews?.length) {
+    // Keep the exact snapshot behind the drawing or list if the file on
+    // disk changes. Transfer its ownership instead of copying it.
+    if (result.previews?.length || result.sheetInfo?.length) {
       result.sourceBytes = buffer;
       transfer.push(buffer);
     }

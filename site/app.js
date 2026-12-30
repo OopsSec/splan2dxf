@@ -12,6 +12,7 @@
   const sampleSheet = document.getElementById("sample-sheet");
   const indicator = document.getElementById("indicator");
   const variants = document.getElementById("variants");
+  const partsFirst = Boolean(document.getElementById("parts-example"));
   const cadMode = document.getElementById("librecad");
   const status = document.getElementById("status");
   const copy = JSON.parse(area.dataset.messages);
@@ -46,19 +47,19 @@
     if (error) status.focus();
   }
 
-  async function preview(output, reopen) {
-    // The download must remain usable even if the optional preview fails.
-    try {
-      if (typeof window !== "undefined") await window.splanPreview?.(output, download.download, download.href, reopen);
-    } catch {}
+  function clearDownload() {
+    if (download) URL.revokeObjectURL(download.href);
+    download = notes = null;
+    previous.replaceChildren();
+    previous.hidden = true;
   }
 
-  function showResult(output, inputName, source, reopen) {
-    if (output.failed || output.error || !output.data?.byteLength ||
-        !["dxf", "zip"].includes(output.ext)) {
-      message(output.error || copy.failed, true);
-      return;
-    }
+  function drawingReady(output) {
+    return !output.failed && !output.error && output.data?.byteLength &&
+      ["dxf", "zip"].includes(output.ext);
+  }
+
+  function publishDrawing(output, inputName) {
     const {ext, data, sheets, texts, objects, warnings = []} = output;
     const details = document.createElement("div");
     for (const text of ext === "zip" ? [copy.zip, ...warnings] : warnings) {
@@ -74,11 +75,23 @@
     link.className = "primary";
 
     // Keep the last result available until a replacement is ready.
-    if (download) URL.revokeObjectURL(download.href);
-    previous.replaceChildren();
-    previous.hidden = true;
+    clearDownload();
     if (view) view.textContent = viewLabel;
     download = link;
+    notes = details;
+    message([copy.done, copy.sheets + " " + sheets, copy.objects + " " + objects,
+      copy.texts + " " + texts].join(" · "));
+    status.append(document.createElement("br"), link, notes);
+    feedback.hidden = false;
+    return link;
+  }
+
+  async function showResult(output, inputName, source, reopen, listing) {
+    const ready = listing ? output.sheetInfo?.length && output.sourceBytes?.byteLength : drawingReady(output);
+    if (!ready) {
+      message(output.error || copy.failed, true);
+      return false;
+    }
     output.sourceName = inputName;
     const bytes = output.sourceBytes;
     delete output.sourceBytes;
@@ -97,19 +110,33 @@
       // Reuse the same bytes when switching a legacy code page.
       encoding.onchange = output.encoding && source ? () => {
         const selected = encoding.value;
-        encoding.value = output.encoding;
+        encoding.value = code;
         document.getElementById("drawing").close();
         void convert([source], "", selected, false, bytes);
       } : null;
     }
-    notes = details;
-    message([copy.done, copy.sheets + " " + sheets, copy.objects + " " + objects,
-      copy.texts + " " + texts].join(" · "));
-    status.append(document.createElement("br"), link, notes);
-    feedback.hidden = false;
-    link.focus();
+    if (listing) {
+      clearDownload();
+      view.textContent = document.getElementById("parts-toggle").dataset.title + " ↗";
+      message(inputName + " · " + copy.sheets + " " + output.sheetInfo.length);
+      feedback.hidden = false;
+    } else {
+      publishDrawing(output, inputName).focus();
+    }
     window.splanFolderOpened?.(source);
-    void preview(output, reopen);
+    // A list has no CAD download yet. Install one only after the user opens
+    // a drawing from the same snapshot and the viewer accepts the result.
+    const publish = listing ? result => {
+      if (!drawingReady(result)) throw new Error(copy.failed);
+      return publishDrawing(result, inputName);
+    } : null;
+    try {
+      await window.splanPreview?.(output, download?.download, download?.href, reopen, publish);
+    } catch {
+      // Normal conversion still has a usable download if the preview fails.
+      if (listing) { message(copy.failed, true); return false; }
+    }
+    return Boolean(listing || output.previews?.length);
   }
 
   async function readDemo(signal, name) {
@@ -148,8 +175,9 @@
       worker = new Worker(engine);
       const result = new Promise((resolve, reject) => {
         worker.onmessage = ({data}) => {
-          if (data?.phase === "converting") phase.textContent = copy.busy;
-          else resolve(data);
+          if (data?.phase === "converting") {
+            phase.textContent = format === "listing" ? document.getElementById("count-message").dataset.wait : copy.busy;
+          } else resolve(data);
         };
         worker.onerror = worker.onmessageerror = reject;
         const wasm = local?.read("wasm");
@@ -181,6 +209,9 @@
       previous.replaceChildren(download, notes);
       previous.hidden = false;
       if (view) view.textContent = view.dataset.previous + " ↗";
+    } else if (!download && view && !view.hidden) {
+      // A failed or cancelled replacement still allows opening the old list.
+      view.textContent = copy.previous + " · " + document.getElementById("drawing-file").textContent + " ↗";
     }
     // A drop's FileList is only available during the synchronous event.
     const source = files[0];
@@ -209,7 +240,9 @@
     try {
       const inputs = snapshot ? [{name: source.name, size: snapshot.byteLength,
         arrayBuffer: () => snapshot.slice(0)}] : files;
-      const result = await run(inputs, sample, encoding, libreCAD, phase, controller);
+      const listing = partsFirst && (!snapshot || window.splanParts.active());
+      const result = await run(inputs, sample, encoding, libreCAD, phase, controller,
+        undefined, listing ? "listing" : undefined);
       if (result.cancelled) {
         message(copy.cancelled);
         choose.focus();
@@ -218,8 +251,7 @@
       if (view) view.disabled = false;
       result.libreCAD = libreCAD;
       result.recoded = encoding !== "auto";
-      showResult(result, sample || source?.name, source, reopen || result.recoded);
-      return Boolean(!result.error && result.previews?.length);
+      return await showResult(result, sample || source?.name, source, reopen || result.recoded, listing);
     } finally {
       if (view) view.disabled = false;
       if (compareDemo) compareDemo.disabled = false;

@@ -104,6 +104,7 @@ With Chromium already installed, set `CHROMIUM` to its path and skip the install
 python -m pip install -r verification/browser.txt
 python -m playwright install --only-shell chromium
 python site/build.py
+python verification/listing.py --runs 1
 python verification/xlsx.py --downloads build/pages
 ```
 
@@ -112,6 +113,12 @@ After [extracting the Windows package](../docs/BUILD.md#english) / После [�
 ```sh
 python verification/xlsx.py --downloads build/SPlanViewer.html
 ```
+
+### Excel startup / Открытие перечня
+
+`python verification/listing.py --runs 5` measures the median time from file selection to a visible table with an enabled XLSX button after one warm-up per size. Each generated sheet has eight resistors and 24 wires. The test checks one initial worker request, no drawing or preview, and workbook rows in the selected order. Elapsed time is informational. Pass a previous site directory and `--baseline` to measure the older two-worker path.
+
+Тест открывает 1, 10 и 100 листов по восемь резисторов и 24 линии на каждом. После прогрева измеряет время от выбора файла до появления строк и доступной кнопки XLSX. Результат проверки зависит от числа запросов и содержимого выгрузки. Время приводится для сравнения. Для старой сборки передайте каталог сайта и `--baseline`.
 
 ### Additional checks / Дополнительные проверки
 

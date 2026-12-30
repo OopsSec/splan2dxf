@@ -339,6 +339,7 @@ console.log("PASS  Single raster sheet with sorted, deduplicated BMP assets");
 // Selected DXF, PDF, XLSX and CSV use the same page order. A file with an
 // unselected bitmap must not silently include it in the exported archive.
 const subset = (data, indices, csv) => convert(data, "en", false, "auto", indices, csv);
+const openList = (data, lang = "en") => convert(data, "en", false, "auto", undefined, lang, "listing");
 const chosen = subset(read("variants.spl8"), [2,0]);
 checkResult(chosen, "zip", 2);
 const chosenZip = readZip(chosen.data);
@@ -364,6 +365,15 @@ for (const invalid of [[], [-1], [0, 0], [3], [2.5], [NaN], ["0"], [2**32], null
   assert.deepEqual(Object.keys(subset(mixed, invalid)), ["error"]);
 }
 for (const lang of ["en", "ru", "de"]) {
+  const first = openList(read("variants.spl8"), lang);
+  const all = convert(read("variants.spl8"), "en", false, "auto", [0,1,2], lang, "listing");
+  const {sheetInfo, encoding, ...list} = first;
+  assert.equal(encoding, variations.encoding);
+  assert.deepEqual(sheetInfo, variations.previews.map(({name, width, height}) => ({name, width, height})));
+  assert.deepEqual(list, all);
+  assert.equal(list.rows, 9);
+  assert.equal(list.ext, "xlsx");
+  assert.ok(!("previews" in first) && !("objects" in first));
   const workbook = convert(read("variants.spl8"), "en", false, "auto", [2,0], lang, "xlsx");
   assert.equal(workbook.ext, "xlsx");
   assert.equal(workbook.rows, 6);
@@ -400,10 +410,41 @@ for (const lang of ["en", "ru", "de"]) {
 assert.equal(subset(input, [0], "en").rows, 0);
 console.log("PASS  Ordered DXF, selected BMP assets, component CSV and XLSX in three languages, invalid selections");
 
+// A sheet without components can still be opened in the drawing view.
+const empty = openList(input);
+assert.equal(empty.rows, 0);
+assert.equal(empty.data.length, 0);
+assert.deepEqual(empty.sheetInfo, [{name:"Тест", width:160, height:80}]);
+
+// Collapse the first reference frame after its 23-byte field header.
+// Reading components must not depend on a successful DXF render.
+const collapsed = read("variants.spl8");
+const frame = Number(Object.keys(JSON.parse(variations.previews[0].references))[0]) + 23;
+collapsed.fill(0, frame, frame + 32);
+assert.match(convert(collapsed, "en").error, /empty text frame/);
+assert.deepEqual(openList(collapsed), openList(read("variants.spl8")));
+
+// A sheet name too long for an Excel cell must still allow selecting
+// the other sheets, with the same shortened tab name as the viewer.
+const variants = read("variants.spl8");
+const title = Buffer.from(variations.previews[0].name, "utf16le");
+const at = variants.indexOf(title);
+assert.ok(at >= 4);
+const longName = Buffer.concat([variants.subarray(0, at), Buffer.alloc(32768 * 2, "A", "utf16le"),
+  variants.subarray(at + title.length)]);
+longName.writeUInt32LE(32768, at - 4);
+const limited = openList(longName);
+assert.ok(limited.cellLimit && !limited.data);
+assert.equal(limited.sheetInfo[0].name, "A".repeat(80) + "…");
+assert.equal(limited.sheets, 3);
+assert.equal(convert(longName, "en", false, "auto", [2,1], "ru", "listing").rows, 6);
+console.log("PASS  Initial parts list without DXF, empty sheet, failed rendering and Excel cell limit");
+
 function rejected(data, lang, pattern) {
   const result = convert(data, lang);
   assert.deepEqual(Object.keys(result), ["error"]);
   assert.match(result.error, pattern);
+  assert.deepEqual(convert(data, lang, false, "auto", undefined, lang, "listing"), result);
 }
 rejected(Buffer.from("not a drawing"), "ru", /[а-я].*SPLAN80/i);
 rejected(pair.subarray(0, -1), "en", /Sheet 2/i);

@@ -8,7 +8,7 @@
 
 This plan starts from [v1.11.0][release] on 30 December 2026. Priorities can change as reports come in. There are no promised dates. A useful report includes the task number, a public example, expected result, actual result and app version.
 
-**Start with 08** for development. Try [selecting R1 with the mouse in desktop CAD][mouse]. We also welcome [physical print measurements][report].
+**Start with 10** for development. Try [selecting R1 with the mouse in desktop CAD][mouse]. We also welcome [physical print measurements][report].
 
 [German guide review #3][de] is also open.
 
@@ -24,7 +24,7 @@ This plan starts from [v1.11.0][release] on 30 December 2026. Priorities can cha
 - [x] **05 · Filter by review reason.** The first warning determines the count. All warnings stay visible on the row. [Browser tests](../verification/xlsx.py) check that a row with three warnings counts once and that XLSX and CSV include all records on the selected sheets.
 - [x] **06 · Open the exact part.** Click an underlined reference to locate one visible component on its sheet. The viewer skips R10, R11 and unrelated labels reading R1. It keeps the export selection and restores the filter, scroll position and focus when you return. Text search still accepts partial matches.
 - [x] **07 · Handle ambiguity.** In the web viewer, groups offer individual links. Repeats use the original field position on the correct sheet, even inside nested components. Hidden or split labels offer no direct link. The highlight stays out of the exported drawing.
-- [ ] **08 · Open the list without creating a drawing first.** On the Excel page, load sheet names and the list first. Build DXF and previews on demand. Expect zero DXF builds before the first table. Check 1, 10 and 100 sheets, cancellation, replacing the file, code page changes and an empty list. Keep the input limits.
+- [x] **08 · Open the list without creating a drawing first.** The Excel page reads sheet names and builds the workbook in one pass. The first request to see a drawing builds the DXF and previews. The [browser check](../verification/listing.py) covers 1, 10 and 100 sheets, cancellation, replacement, code pages, empty lists and limits.
 
 ### Independent checks
 
@@ -47,7 +47,7 @@ This plan starts from [v1.11.0][release] on 30 December 2026. Priorities can cha
 
 Рабочий план на 30 декабря 2026 года для [версии 1.11.0][release]. Порядок можно менять по результатам проверок. Даты выпусков пока не назначены. Для предложения достаточно номера задачи, открытого примера, ожидаемого и фактического результата, названия и версии программы.
 
-**С чего начать.** Для разработки берём задачу 08. В настольной САПР можно [проверить выбор R1 мышью][mouse]. Также нужны [результаты измерений на бумаге][report].
+**С чего начать.** Для разработки берём задачу 10. В настольной САПР можно [проверить выбор R1 мышью][mouse]. Также нужны [результаты измерений на бумаге][report].
 
 Для проверки немецкой инструкции открыта [задача № 3][de].
 
@@ -63,7 +63,7 @@ This plan starts from [v1.11.0][release] on 30 December 2026. Priorities can cha
 - [x] **05 · Отбирать записи по причине проверки.** Фильтр учитывает строку по первой причине. В самой строке видны все замечания. [Тест в браузере](../verification/xlsx.py) проверяет, что строка с тремя замечаниями учтена один раз, а в XLSX и CSV остались все записи выбранных листов.
 - [x] **06 · Переходить к конкретной детали.** Подчёркнутое обозначение открывает деталь на её листе. Для R1 пропускаются R10, R11 и посторонние надписи R1. Выбор листов сохраняется. При возврате восстанавливаются фильтр, прокрутка и фокус. Обычный поиск работает по части надписи.
 - [x] **07 · Уточнять неоднозначные совпадения.** В веб-просмотрщике можно выбрать деталь внутри группы. Повторы различаются по листу и позиции исходного поля даже у вложенных элементов. Скрытые и разбитые надписи не получают прямых ссылок. Подсветка не попадает в выгрузку.
-- [ ] **08 · Открывать перечень без предварительной сборки DXF.** На странице Excel сначала получить названия листов и перечень. Чертёж и предпросмотр готовить по запросу. До первой таблицы должно быть ноль сборок DXF. Проверить 1, 10 и 100 листов, отмену, замену файла, смену кодировки и пустой перечень. Сохранить ограничения на входные данные.
+- [x] **08 · Открывать перечень без предварительной сборки DXF.** Страница Excel читает имена листов и готовит книгу за один проход. DXF и изображения создаются при первом переходе к схеме. [Тест в браузере](../verification/listing.py) проверяет 1, 10 и 100 листов, отмену, замену файла, смену кодировки, пустой перечень и ограничения.
 
 ### Независимые проверки
 
