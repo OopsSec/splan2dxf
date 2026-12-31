@@ -12,6 +12,8 @@
 
 **[Как перенести схему из sPlan в Автокад?](https://oopssec.github.io/splan2dxf/ru/splan-v-dxf/#autocad)** Откройте DXF в AutoCAD и измерьте известный отрезок в модели командой `_DIST`. В [примере на А4](https://oopssec.github.io/splan2dxf/indicator.dxf) между центрами XT1 и XT2 должно быть 102 мм. Если нужен DWG, сохраните копию через «Сохранить как». [Проверить масштаб](https://oopssec.github.io/splan2dxf/ru/splan-v-dxf/#dist).
 
+В [тесте AutoCAD 2024 Core Console](docs/AUTOCAD.md#русский) между центрами клемм в [demo.dxf](https://oopssec.github.io/splan2dxf/demo.dxf) получилось **34 мм**. После сохранения и открытия DWG новый номинал резистора сохранился. При сдвиге R1 между резистором и проводом остался зазор. [Помочь проверить обновлённую рамку А4 в AutoCAD](https://github.com/OopsSec/splan2dxf/issues/39).
+
 **[Как перенести схему из sPlan в КОМПАС-3D?](https://oopssec.github.io/splan2dxf/ru/splan-v-kompas/)** Скачайте DXF и прочитайте его в графический документ. Фрагмент FRW или чертёж CDW сохраняет сам КОМПАС. Если в чертеже уже есть штамп, в веб-просмотрщике доступна отдельная копия **DXF без рамки** для листов со слоем SP_FRAME. На этом слое может быть и перечень.
 
 **Нужна проверка в КОМПАС.** Линии, заливки и текст могут отличаться. [Попробуйте А4 без своих файлов](https://oopssec.github.io/splan2dxf/ru/splan-v-kompas/#trial) и сообщите версию программы, размер между XT1 и XT2 и отличия от PDF.
