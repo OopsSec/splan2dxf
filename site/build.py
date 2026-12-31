@@ -29,6 +29,7 @@ from public_text import REVIEW, SHARE
 
 ZIP = REPO + "/releases/latest/download/SPlan8ToDXF_Win64.zip"
 OUT = Path("build/pages")
+GOOGLE_FILE = Path("site/googleb0dbb239fa3d78db.html")
 HEAD = Path("site/head.html").read_text(encoding="utf-8")
 
 
@@ -37,7 +38,7 @@ def verification_tag(lang, routes):
     if routes is not HOME or lang != "en":
         return ""
     token = os.getenv("GOOGLE_SITE_VERIFICATION", "").strip()
-    if not token:
+    if not token or token == GOOGLE_FILE.name:
         return ""
     if not re.fullmatch(r"[A-Za-z0-9_-]{10,128}={0,2}", token):
         raise ValueError("Expected just the public Google verification content value")
@@ -244,6 +245,9 @@ def build():
     compile_engine(OUT)
     make_check(OUT / "DXFCheck.html")
     make_kits(OUT)
+    # PUBLISH is set by the Pages workflow only for the original project's deployment.
+    if os.getenv("PUBLISH") == "true":
+        shutil.copyfile(GOOGLE_FILE, OUT / GOOGLE_FILE.name)
     assets = dict(share_js=revision("share.js"), inspector=revision("inspect.mjs"), check_js=revision("check.js"), check_css=revision("check.css"),
                   viewer_scripts={name: revision(name) for name in SCRIPTS},
                   kompas_js=revision("kompas.js"), cad_js=revision("cad.js"), lab_css=revision("lab.css"), lab_js=revision("lab.js"),
