@@ -24,9 +24,13 @@
     } else if (!empty) {
       const ratio = distance / ref;
       const factor = Math.max(ratio, 1 / ratio);
-      // Allow for the rounded value shown by DIST. Factor matches are hints only.
+      // DIST can show 34 mm as 1.34 inches. Only allow half a last digit
+      // for a two-place reading, where a tiny length cannot round to a false match.
+      const inches = ref / 25.4;
+      const roundedInches = inches >= 1 && /[.,]\d{2}$/.test(measured.value.trim()) &&
+        Math.abs(distance - inches) <= .005;
       if (ratio === 1) kind = "same";
-      else if (Math.abs(factor / 25.4 - 1) < .001) kind = "inch";
+      else if (Math.abs(factor / 25.4 - 1) < .001 || roundedInches) kind = "inch";
       else if (Math.abs(factor / 1000 - 1) < .001) kind = "metric";
       else kind = "other";
       message = result.dataset.ratio + " = " + format.format(ratio) + ". " + result.dataset[kind];

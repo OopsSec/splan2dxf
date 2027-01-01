@@ -31,10 +31,12 @@
       <h2 id="trial-title">{test_title}</h2>
       <p>{test_intro}</p>
       <div class="links">
-        <a class="primary" download href="{path}indicator.dxf">indicator.dxf ↓</a>
+        <a class="primary" download href="{path}indicator.dxf">{trial_full} ↓</a>
+        <button id="trial-unframed" type="button" hidden>{trial_unframed} ↓</button>
         <a href="{path}indicator.pdf" target="_blank" rel="noopener">{reference} ↗</a>
         <button id="indicator" type="button" disabled>{test_sample} →</button>
       </div>
+      <div id="trial-status" role="status" aria-live="polite"></div>
       <div class="terminal-check">
         <figure>
           <svg viewBox="0 0 216 157" role="img" aria-label="{dimension_alt}">
@@ -56,7 +58,7 @@
             <input id="terminal-reading" type="text" maxlength="24" inputmode="decimal" autocomplete="off" placeholder="102">
             <output id="terminal-hint" for="terminal-reading" aria-live="polite"
               data-invalid="{bad}" data-centres="{centres}" data-rims="{rims}" data-inch="{inch}"
-              data-other="{other}">{initial_hint}</output>
+              data-metric="{metric}" data-scale="{scale_hint}" data-other="{other}">{initial_hint}</output>
           </div>
         </div>
       </div>

@@ -279,6 +279,35 @@
     indicator.disabled = false;
     indicator.onclick = () => convert([], "indicator.spl8");
   }
+  // Keep the public A4 trial separate from the user's current file and settings.
+  const trial = document.getElementById("trial-unframed");
+  if (trial) {
+    const progress = document.getElementById("trial-status");
+    trial.hidden = false;
+    trial.onclick = async () => {
+      trial.disabled = true;
+      progress.textContent = copy.reading;
+      try {
+        const result = await run([], "indicator.spl8", "auto", false, progress, new AbortController(), [0], "unframed");
+        if (!drawingReady(result) || result.ext !== "dxf" || result.sheets !== 1 || result.unframed !== true) {
+          progress.textContent = result.error || copy.failed;
+          return;
+        }
+        // Reuse the same link if the browser requires another tap to download.
+        const link = document.createElement("a");
+        link.download = "indicator_001_no_frame.dxf";
+        link.textContent = trial.textContent;
+        link.href = URL.createObjectURL(new Blob([result.data], {type:"image/vnd.dxf"}));
+        trial.replaceWith(link);
+        progress.textContent = (result.warnings || []).join(" ");
+        link.click();
+      } catch {
+        progress.textContent = copy.failed;
+      } finally {
+        trial.disabled = false;
+      }
+    };
+  }
   if (frameDemo) {
     frameDemo.disabled = false;
     frameDemo.onclick = async () => {

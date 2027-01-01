@@ -203,6 +203,11 @@ def check_a4(tab, touch):
         assert doc[0].get_pixmap().samples == clean
 
 
+def dxf_entities(path):
+    # Independent exports have different file and version GUIDs in the header.
+    return path.read_text(encoding="utf-8").split("\nENTITIES\n")[1].split("\nENDSEC\n")[0]
+
+
 def check_frame_copy(tab):
     expect(tab.locator("#frame-copy")).to_be_visible()
     tab.click("#frame-copy summary")
@@ -212,7 +217,7 @@ def check_frame_copy(tab):
     with tab.expect_download() as saved:
         tab.click("#save-unframed")
     assert saved.value.suggested_filename == "indicator_001_no_frame.dxf"
-    clean = saved.value.path().read_text(encoding="utf-8").split("\nENTITIES\n")[1].split("\nENDSEC\n")[0]
+    clean = dxf_entities(saved.value.path())
     assert "SP_FRAME" not in clean and "Светодиод жёлтый" not in clean
     assert "XT1" in clean and "XT2" in clean and clean.count("\nTEXT\n") == 16
     with tab.expect_download() as full:
@@ -220,24 +225,58 @@ def check_frame_copy(tab):
     assert full.value.suggested_filename == "indicator.dxf"
     assert "Светодиод жёлтый" in full.value.path().read_text(encoding="utf-8")
     tab.click("#frame-copy summary")
+    return clean
 
 
 def check_kompas(tab, url):
     tab.goto(url + "?local=private.spl8#trial")
     expect(tab.locator("#trial-title")).to_be_in_viewport()
     for value, kind in (("99", "rims"), ("100,5", "rims"), ("102", "centres"), ("102.0", "centres"),
-                        ("2590,8", "inch"), ("4.0157", "inch"), ("97,14", "other"),
+                        ("103,5", "rims"), ("105", "rims"), ("105.01", "other"),
+                        ("2590,8", "inch"), ("4.0157", "inch"), ("4,02", "inch"), ("4.03", "other"),
+                        ("102000", "metric"), ("0,102", "metric"), ("0.098", "other"),
+                        ("1.02", "scale"), ("10,2", "scale"), ("1020", "scale"), ("10200", "scale"),
+                        ("97,14", "other"),
                         ("0", "invalid"), ("1,2.3", "invalid"), ("", "empty")):
         tab.fill("#terminal-reading", value)
         expect(tab.locator("#terminal-hint")).to_have_attribute("data-kind", kind)
+        assert tab.locator("#terminal-hint").inner_text().strip()
         assert tab.evaluate("document.documentElement.scrollWidth <= innerWidth")
     tab.click("#share-open")
     canonical = tab.locator('link[rel="canonical"]').get_attribute("href")
     expect(tab.locator("#share-url")).to_have_value(canonical + "#trial")
     tab.click("#share-close")
+    open_file(tab, Path("examples/demo.spl8").read_bytes(), "private.spl8")
+    original = tab.locator("#save-cad").get_attribute("href")
+    tab.click("#close")
+    tab.check("#librecad")
+    tab.route("**/indicator.spl8", lambda route: route.abort(), times=1)
+    tab.click("#trial-unframed")
+    expect(tab.locator("#trial-unframed")).to_be_enabled()
+    expect(tab.locator("#trial-status")).not_to_be_empty()
+    with tab.expect_download() as quick:
+        tab.click("#trial-unframed")
+    assert quick.value.suggested_filename == "indicator_001_no_frame.dxf"
+    assert not tab.locator("#drawing").evaluate("e => e.open")
+    assert tab.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    with tab.expect_download() as again:
+        tab.click('#trial a[download="indicator_001_no_frame.dxf"]')
+    assert again.value.path().read_bytes() == quick.value.path().read_bytes()
+    expect(tab.locator("#librecad")).to_be_checked()
+    tab.click("#view")
+    expect(tab.locator("#save-cad")).to_have_attribute("href", original)
+    tab.click("#close")
+    tab.uncheck("#librecad")
+    # A local file clears both public share targets. The quick download must
+    # leave them cleared. Start the separate public A4 trial on a fresh page.
+    tab.click("#share-open")
+    expect(tab.locator("#share-url")).to_have_value(canonical)
+    tab.click("#share-close")
+    tab.goto(url + "#trial")
     tab.click("#indicator")
     tab.wait_for_selector("#drawing[open]")
-    check_frame_copy(tab)
+    viewer_copy = check_frame_copy(tab)
+    assert viewer_copy == dxf_entities(quick.value.path())
     tab.click("#share-example")
     expect(tab.locator("#share-url")).to_have_value(canonical + "#a4")
     tab.click("#share-close")
