@@ -22,7 +22,7 @@ class Element {
 }
 const ids = "convert file choose demo status feedback failure previous share share-status";
 const ui = Object.fromEntries(ids.split(" ").map(id => [id, new Element()]));
-const keys = "invalid size empty legacy signature reading loading busy cancel cancelled failed timeout download previous done zip sheets objects texts";
+const keys = "invalid size empty legacy signature htmlPage lfsPointer reading loading busy cancel cancelled failed timeout download previous done zip sheets objects texts";
 ui.convert.dataset.engine = engine;
 ui.convert.dataset.messages = JSON.stringify(Object.fromEntries(keys.split(" ").map(k => [k, k])));
 ui.previous.hidden = true;
@@ -59,11 +59,23 @@ function drop(...files) {
   return done;
 }
 let readLarge = false;
+const pointer = "version https://git-lfs.github.com/spec/v1\noid sha256:" + "a1".repeat(32) + "\nsize 50401\n";
 for (const [label, ...inputs] of [
   ["invalid"], ["invalid", file("a.spl8"), file("b.spl8")], ["invalid", file("a.txt")],
   ["legacy", file("A.SPL")], ["signature", file("b.sPl7", "not sPlan")], ["legacy", file("old.spl8", "\x07SPLAN60")],
   ["empty", file("blank.spl8", "")], ["signature", file("short.spl8", "s")],
   ["signature", file("renamed.spl8", "Not sPlan")],
+  ["htmlPage", file("saved.spl7", "\n\n\n\n\n\n<!DOCTYPE html>\n<html lang=\"en\">")],
+  ["htmlPage", file("saved.spl8", "\uFEFF \t\r\n<HtMl lang=\"de\">")],
+  ["htmlPage", file("short.spl8", "<html>")],
+  ["lfsPointer", file("pointer.spl8", pointer)],
+  ["lfsPointer", file("pointer.spl7", pointer.replaceAll("\n", "\r\n"))],
+  ["signature", file("other.spl8", "<htmlx>")],
+  ["signature", file("other.spl8", "<!DOCTYPE html5>")],
+  ["signature", file("other.spl8", "\x00<html>")],
+  ["signature", file("other.spl8", " ".repeat(256) + "<html>")],
+  ["signature", file("other.spl7", pointer.replace("v1", "v10"))],
+  ["signature", file("other.spl7", "version https://git-lfs.github.com/spec/v1\n")],
   ["size", {name: "large.spl8", size: (16 << 20) + 1, arrayBuffer() { readLarge = true; }}],
 ]) {
   await drop(...inputs);

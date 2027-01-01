@@ -170,7 +170,15 @@
       if (buffer.byteLength > maxBytes) return fail(copy.size);
       const header = String.fromCharCode(...new Uint8Array(buffer, 0, Math.min(8, buffer.byteLength)));
       if (header !== "\x07SPLAN70" && header !== "\x07SPLAN80") {
-        return fail(/^\x07SPLAN[0-7]\d$/.test(header) ? copy.legacy : copy.signature);
+        if (/^\x07SPLAN[0-7]\d$/.test(header)) return fail(copy.legacy);
+        // Mirror signatureMessage in the desktop reader without starting a worker.
+        const head = String.fromCharCode(...new Uint8Array(buffer, 0, Math.min(256, buffer.byteLength)))
+          .replace(/^(?:\xef\xbb\xbf)?[ \t\r\n\f]*/, "");
+        if (/^(?:<!doctype[ \t\r\n\f]+html|<html)[ \t\r\n\f>]/i.test(head)) return fail(copy.htmlPage);
+        if (/^version https:\/\/git-lfs\.github\.com\/spec\/v1\r?\noid sha256:[0-9a-f]{64}\r?\nsize [0-9]+(?:\r?\n|$)/.test(head)) {
+          return fail(copy.lfsPointer);
+        }
+        return fail(copy.signature);
       }
       phase.textContent = copy.loading;
       worker = new Worker(engine);
