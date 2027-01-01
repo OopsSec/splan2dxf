@@ -1,0 +1,124 @@
+"""Exercise the A4 round-trip probes on the built site and the standalone DXF checker."""
+import functools
+import http.server
+import io
+import os
+from pathlib import Path
+import re
+import threading
+
+import ezdxf
+from playwright.sync_api import expect, sync_playwright
+
+from dxf_ui import INDICATOR, Local
+from transfer_probes import edits
+
+
+PAGES = Path("build/pages")
+
+
+def labels(*items):
+    """A CAD resave may reorder handles. These labels have no source XDATA."""
+    drawing = ezdxf.new("R2010")
+    drawing.units = 4
+    for name, x in items:
+        drawing.modelspace().add_text(name, dxfattribs={"insert": (x, 12)})
+    stream = io.StringIO()
+    drawing.write(stream)
+    return stream.getvalue().encode("utf-8")
+
+
+def check(tab, url, variants):
+    tab.goto(url)
+    report = tab.locator("#dxf-content")
+    status = tab.locator("#dxf-status")
+    compare = tab.locator("#second-dxf")
+    stats = tab.locator("#dxf-results dd")
+    tab.click("#try-indicator")
+    expect(status).to_have_text("indicator.dxf")
+    expect(stats).to_have_text(INDICATOR)
+    expect(report).to_be_hidden()
+
+    def file(name, data):
+        return {"name": name + ".dxf", "mimeType": "image/vnd.dxf", "buffer": data}
+
+    def original(name, data):
+        tab.set_input_files("#dxf-input", file(name, data))
+        expect(status).to_have_text(name + ".dxf")
+        expect(report).to_be_hidden()
+
+    def copy(name, data, changes):
+        compare.set_input_files(file(name, data))
+        # Wait for this file, even when two consecutive reports have identical totals.
+        expect(status).to_have_text(re.compile(r" → " + re.escape(name + ".dxf") + "$"))
+        expect(report).to_be_visible()
+        expect(report).to_have_attribute("data-changes", str(changes))
+        assert tab.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+    copy("clean", variants["resave"], 0)
+    expect(report).to_have_attribute("data-ambiguous", "0")
+    expect(report).to_contain_text("SP_HIDDEN")
+    for name, expected in (
+        ("value", ("330", "470")),
+        ("letter", ("XT1", "ХТ1")),
+        ("terminal", (re.compile(r"(?<![\d.,])1(?:[.,]0+)?\s*(?:mm|мм)"),)),
+        ("wire", (re.compile(r"0[.,]30*\s*(?:mm|мм)"),)),
+    ):
+        copy(name, variants[name], 1)
+        expect(stats).to_have_text(INDICATOR)
+        for item in expected:
+            expect(report).to_contain_text(item)
+
+    # Counts can be shared, drawing text and file names must stay local.
+    tab.evaluate("Object.defineProperty(navigator, 'clipboard', {value:undefined})")
+    copy("private", variants["letter"], 1)
+    tab.click("#copy-dxf")
+    note = tab.locator("#copy-note")
+    expect(note).to_contain_text("model=162")
+    expect(note).to_contain_text("paired=142 · changed=1 · unmatched=0/0 · skipped=20/20")
+    assert all(s not in note.inner_text() for s in ("XT1", "ХТ1", "private", ".dxf"))
+
+    compare.set_input_files(file("invalid", b"not DXF"))
+    expect(tab.locator("#dxf-status[data-error]")).to_be_visible()
+    expect(report).to_be_hidden()
+    expect(stats).to_have_text(INDICATOR)
+    copy("retry", variants["resave"], 0)
+    expect(report).not_to_contain_text("ХТ1")
+
+    original("ordered", labels(("K8", 10), ("K9", 30)))
+    copy("reordered", labels(("K9", 30), ("K8", 10)), 0)
+    copy("renamed", labels(("K9", 30), ("K1", 10)), 1)
+    expect(report).to_contain_text("K8")
+    expect(report).to_contain_text("K1")
+    copy("literal", labels(("<em>literal</em>", 10), ("K9", 30)), 1)
+    expect(report).to_contain_text("<em>literal</em>")
+    expect(report.locator("em")).to_have_count(0)
+    # With two candidates at a single anchor there is no justified pairing.
+    original("overlap", labels(("K8", 10), ("K9", 10)))
+    copy("ambiguous", labels(("K1", 10), ("K2", 10)), 0)
+    expect(report).to_have_attribute("data-ambiguous", re.compile(r"[1-9]\d*"))
+
+
+def main():
+    variants = dict(edits(PAGES))
+    handler = functools.partial(Local, directory=PAGES)
+    with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as p:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM"))
+        root = f"http://127.0.0.1:{server.server_port}/"
+        for url, width in [(root + "splan-to-dxf/", 320), (root + "ru/splan-v-dxf/", 390),
+                           (root + "de/splan-in-dxf/", 1280), ((PAGES / "DXFCheck.html").resolve().as_uri() + "#ru", 320)]:
+            offline = url.startswith("file:")
+            tab = browser.new_page(offline=offline, viewport={"width": width, "height": 820})
+            errors = []
+            tab.on("pageerror", lambda error: errors.append(str(error)))
+            check(tab, url, variants)
+            assert not errors, errors
+            tab.close()
+            print("PASS ", width, url, "four edits, resave, retry, privacy, reordered and ambiguous labels")
+        browser.close()
+        server.shutdown()
+
+
+if __name__ == "__main__":
+    main()

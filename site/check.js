@@ -9,7 +9,7 @@
   const compareButton = byId("compare-dxf"), details = byId("dxf-types");
   const comparison = byId("dxf-comparison"), prompt = choose.textContent;
   const samples = byId("dxf-samples"), reference = byId("dxf-reference");
-  let generation = 0, worker, timer, original, queuedCopy;
+  let generation = 0, worker, timer, original, queuedCopy, coverage;
 
   function showReference(sample, stats) {
     for (const button of samples.children) button.setAttribute("aria-pressed", String(button === sample));
@@ -36,9 +36,75 @@
     reference.append(download);
   }
 
-  function show(file, stats, types, compare, sample) {
-    // Retain only the original counts and display name, never the drawing.
-    if (!compare) original = {name:file.name, stats, types, sample};
+  const content = byId("dxf-content");
+  function showContent(delta) {
+    coverage = [];
+    content.replaceChildren();
+    content.hidden = !delta;
+    delete content.dataset.changes;
+    delete content.dataset.ambiguous;
+    if (!delta) return;
+    const words = labels.content;
+    function add(tag, text, parent = content) {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      parent.append(node);
+      return node;
+    }
+    content.dataset.changes = String(delta.changes);
+    content.dataset.ambiguous = String(delta.ambiguous);
+    if (delta.limited || delta.incompatible) {
+      coverage.push("content=skipped");
+      add("strong", delta.limited ? words.limit : words.units);
+      return;
+    }
+    const {changes, items, paired, unmatched, skipped} = delta;
+    coverage.push("paired=" + paired, "changed=" + changes, "unmatched=" + unmatched.join("/"),
+      "skipped=" + skipped.join("/"));
+    const lang = document.documentElement.lang || "en";
+    const number = new Intl.NumberFormat(lang, {maximumFractionDigits:6, useGrouping:false});
+    const unit = delta.units === 4 ? words.mm : units[delta.units] || "#" + delta.units;
+    const length = n => number.format(n) + " " + unit;
+    const coord = p => "(" + p.map(number.format).join(" / ") + ")";
+    const arrow = (x,y) => x + " → " + y;
+    add("strong", words.pairs + " " + paired + " · " + words.changes + " " + changes);
+    if (changes > items.length) add("div", words.first);
+    for (const {before, after, moved} of items) {
+      const line = add("div", "");
+      line.className = "dxf-edit";
+      const a = before.props, b = after.props;
+      const main = add("div", before.kind, line);
+      if (before.kind === "TEXT") {
+        // Distinguish scripts and whitespace even if two glyphs look identical.
+        const quoted = s => "«" + s + "»";
+        main.append(" · ");
+        add("bdi", quoted(a[0]), main);
+        if (a[0] !== b[0]) {
+          main.append(" → ");
+          add("bdi", quoted(b[0]), main);
+          const u = s => s ? "U+" + s.codePointAt(0).toString(16).toUpperCase().padStart(4,"0") : "∅";
+          const x = Array.from(a[0]), y = Array.from(b[0]);
+          let i = 0;
+          while (x[i] === y[i]) i++;
+          add("small", words.char + " " + (i+1) + " · " + arrow(u(x[i]), u(y[i])), line);
+        }
+        if (a[1] !== b[1]) add("div", words.height + " " + arrow(length(a[1]), length(b[1])), line);
+        if (a[2] !== b[2]) add("div", words.angle + " " + arrow(number.format(a[2])+"°", number.format(b[2])+"°"), line);
+        if (a[3] !== b[3] || a[4] !== b[4]) add("div", words.align, line);
+      } else if (before.kind === "CIRCLE" && a[0] !== b[0]) main.append(" · R " + arrow(length(a[0]), length(b[0])));
+      if (moved) add("div", words.moved + " " + length(moved), line);
+      const at = row => row.points.map(coord).join(" — ");
+      add("small", "XY · " + (moved ? arrow(at(before), at(after)) : at(before)) + " " + unit, line);
+    }
+    if (unmatched.some(Boolean)) add("div", words.unmatched + " " + arrow(...unmatched));
+    add("div", words.skipped + " " + arrow(...skipped));
+    add("small", words.scope);
+  }
+
+  function show(file, stats, types, compare, sample, snapshot, delta) {
+    showContent(delta);
+    // Keep a bounded projection in memory only until the next original.
+    if (!compare) original = {name:file.name, stats, types, sample, snapshot};
     showReference(original.sample, original.stats);
     compareButton.hidden = false;
     choose.classList.remove("primary");
@@ -60,7 +126,7 @@
       }
     }
     details.hidden = !details.childElementCount;
-    let differences = !details.hidden;
+    let differences = !details.hidden || delta?.changes || delta?.unmatched?.some(Boolean);
     for (const cell of results.querySelectorAll("[data-field]")) {
       const key = cell.dataset.field, old = original.stats[key], value = stats[key];
       // Missing and zero INSUNITS both display as unspecified.
@@ -95,6 +161,7 @@
       choose.classList.add("primary");
       choose.textContent = prompt;
     }
+    showContent();
     results.hidden = true;
     byId("copy-note").textContent = "";
     status.textContent = labels.busy;
@@ -105,7 +172,7 @@
       queuedCopy = null;
       // A failed second read must not leave the previous comparison on screen.
       if (compare) {
-        show(original, original.stats, original.types, false, original.sample);
+        show(original, original.stats, original.types, false, original.sample, original.snapshot);
         status.textContent = file.name + " — " + labels[key] + " " + labels.showing + " " + original.name;
       } else status.textContent = labels[key];
       status.dataset.error = "true";
@@ -123,15 +190,15 @@
       worker = local ? new Worker(local.worker) : new Worker(box.dataset.worker, {type:"module"});
       timer = setTimeout(() => fail("failed"), 15000);
       worker.onerror = () => fail("failed");
-      worker.onmessage = ({data:{stats, types, error}}) => {
+      worker.onmessage = ({data:{stats, types, snapshot, delta, error}}) => {
         if (id !== generation) return;
         if (error) return fail(error);
         stop();
-        show(file, stats, types, compare, sample);
+        show(file, stats, types, compare, sample, snapshot, delta);
         // Only read a dropped second file once the first has passed inspection.
         if (queuedCopy) start(queuedCopy, true);
       };
-      worker.postMessage(file);
+      worker.postMessage({file, baseline:compare ? original.snapshot : null});
     } catch { fail("failed"); }
   }
   input.addEventListener("change", () => {
@@ -147,6 +214,7 @@
     const counts = Array.from(results.querySelectorAll("[data-field]"),
       cell => cell.dataset.field + "=" + cell.textContent);
     for (const item of details.children) counts.push(item.textContent);
+    counts.push(...coverage);
     const summary = "splan2dxf DXF · " + counts.join(" · ");
     let note = summary;
     try {

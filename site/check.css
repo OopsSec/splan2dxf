@@ -68,3 +68,9 @@
   .cad-fields {column-gap:.65rem}
 }
 @media(max-width:365px) {.cad-fields {grid-template-columns:minmax(0,1fr)}}
+
+#dxf-content {margin:.65rem 0;padding:.7rem .85rem;background:white;border:1px solid var(--line);border-radius:4px;color:var(--body);font-size:.91rem;overflow-wrap:anywhere}
+#dxf-content strong {color:var(--ink)}
+#dxf-content small {display:block;font-size:.86rem;margin-top:.25rem}
+#dxf-content .dxf-edit {margin:.45rem 0;padding:.5rem .7rem;background:#fff6e6;border-left:3px solid #a65107;color:#693700}
+#dxf-content .dxf-edit>div:first-child {font-weight:650;white-space:pre-wrap}
