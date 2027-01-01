@@ -17,6 +17,8 @@
   const csv = byId("save-parts");
   const message = byId("count-message");
   const retry = byId("count-retry");
+  const findDrawing = byId("count-search-drawing");
+  const allSheets = byId("count-all-sheets");
   const body = byId("count-body");
   const scroll = byId("count-scroll");
   const search = byId("count-find");
@@ -86,6 +88,11 @@
       range.dispatchEvent(new Event("input", {bubbles:true}));
     };
   }
+  allSheets.onclick = () => {
+    range.value = "*";
+    range.dispatchEvent(new Event("input", {bubbles:true}));
+    choose.focus();
+  };
   choose.dataset.title = choose.textContent;
   byId("pick-none").onclick = () => { draft = []; redraw(); };
   byId("pick-all").onclick = () => { draft = pages.map((_, i) => i); redraw(); };
@@ -153,7 +160,7 @@
   }
   async function openSheet(index, button, ref, position) {
     const row = button.closest("tr");
-    const origin = {row:row.sectionRowIndex, id:row.dataset.id, column:button.parentElement.cellIndex,
+    const origin = row && {row:row.sectionRowIndex, id:row.dataset.id, column:button.parentElement.cellIndex,
                     part:button.dataset.part, tableTop:scroll.scrollTop, dialogTop:dialog.scrollTop};
     if (attach && !await buildDrawing()) return;
     const target = referenceIndex(pages[index], position);
@@ -162,7 +169,8 @@
     sheet.selectedIndex = index;
     sheet.dispatchEvent(new Event("change", {bubbles:true}));
     if (target !== undefined) window.splanLocate?.(index, target, ref);
-    toggle.focus({preventScroll:true});
+    if (button === findDrawing && !byId("find-tools").hidden) byId("find-label").focus();
+    else toggle.focus({preventScroll:true});
   }
   dialog.addEventListener("close", () => { returnTo = null; });
 
@@ -325,8 +333,8 @@
     controller?.abort();
     controller = book = pages = null;
     rows = matches = [];
-    retry.hidden = view.hidden = true;
-    retry.onclick = choose.onclick = apply.onclick = null;
+    findDrawing.hidden = allSheets.hidden = retry.hidden = view.hidden = true;
+    findDrawing.onclick = retry.onclick = choose.onclick = apply.onclick = null;
     body.replaceChildren();
     list.replaceChildren();
     if (picker.open) picker.close();
@@ -343,6 +351,9 @@
       if (result.rows === 0) {
         csv.disabled = true;
         message.textContent = byId("export-status").dataset.empty;
+        allSheets.hidden = selected.length === pages.length;
+        findDrawing.hidden = !attach && !pages[selected[0]].svg;
+        findDrawing.onclick = () => openSheet(selected[0], findDrawing);
         return;
       }
       if (result.ext !== "xlsx" || !result.data?.byteLength || result.sheets !== selected.length) {

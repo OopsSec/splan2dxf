@@ -215,6 +215,10 @@ python verification/cross_browser.py webkit
 
 Тест открывает 1, 10 и 100 листов по восемь резисторов и 24 линии на каждом. После прогрева измеряет время от выбора файла до появления строк и доступной кнопки XLSX. Результат проверки зависит от числа запросов и содержимого выгрузки. Время приводится для сравнения. Для старой сборки передайте каталог сайта и `--baseline`.
 
+For the empty list check, open a sheet containing a free text label R3. Search for R3 on the drawing. In a project with a stored part R1 on another sheet, select all sheets from the empty list and export. Only R1 should appear. An empty search result in a populated list must keep its filter controls.
+
+Для проверки пустого перечня откройте лист со свободной надписью R3 и найдите её через «Искать на схеме». Если на другом листе есть компонент R1, выберите все листы из пустого перечня и выполните экспорт. В нём должен быть только R1. При отсутствии совпадений в заполненном перечне должны остаться кнопки фильтра.
+
 ### Additional checks / Дополнительные проверки
 
 ```sh

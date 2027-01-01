@@ -3,6 +3,7 @@
 COUNTS_TEXT = {
     "ru": dict(
         open_table="Перечень", open_drawing="К схеме", table_title="Перечень элементов",
+        search_drawing="Искать на схеме", select_all_sheets="Выбрать все листы",
         choose_sheets="Выбрать листы", selected_sheets="Выбрано листов", this_sheet="Текущий",
         pick_all="Все", pick_none="Снять все", pick_apply="Применить", pick_cancel="Отмена",
         pick_hint="Листы попадут в файл в порядке выбора. Цифра справа показывает очередь.",
@@ -22,6 +23,7 @@ COUNTS_TEXT = {
     ),
     "en": dict(
         open_table="Parts list", open_drawing="View drawing", table_title="Parts list",
+        search_drawing="Search drawing", select_all_sheets="Select all sheets",
         choose_sheets="Choose sheets", selected_sheets="Sheets selected", this_sheet="Current",
         pick_all="All", pick_none="Clear", pick_apply="Apply", pick_cancel="Cancel",
         pick_hint="Sheets are exported in the order you select them. The number on the right shows the position.",
@@ -41,6 +43,7 @@ COUNTS_TEXT = {
     ),
     "de": dict(
         open_table="Stückliste", open_drawing="Zum Plan", table_title="Stückliste",
+        search_drawing="Im Plan suchen", select_all_sheets="Alle Blätter wählen",
         choose_sheets="Blätter wählen", selected_sheets="Gewählte Blätter", this_sheet="Aktuelles",
         pick_all="Alle", pick_none="Leeren", pick_apply="Übernehmen", pick_cancel="Abbrechen",
         pick_hint="Die Blätter werden in der Reihenfolge der Auswahl exportiert. Die Zahl rechts zeigt die Position.",
