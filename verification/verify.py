@@ -14,6 +14,7 @@ import ezdxf
 
 sys.dont_write_bytecode = True
 from eskd import check_dxf
+from text_roundtrip import verify_text
 from fixtures import EDGE_TEXT, PIXEL, ROWS, bitmap, integer, legacy7_project, line, malformed, page, part, project, text, valid
 
 
@@ -428,6 +429,7 @@ def main():
                 check(picture.image_def.dxf.filename == image.name, "Broken archive reference")
         check(archive_src.read_bytes() == payload, "Changed ZIP input")
         verify_workbook(exe, root)
+        verify_text(exe, root)
         verify_cad_samples(exe, root)
         for name, data in bad.items():
             folder = root / name

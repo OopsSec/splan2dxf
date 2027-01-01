@@ -10,6 +10,7 @@ import threading
 from playwright.sync_api import expect, sync_playwright
 
 from fixtures import label, legacy7, legacy7_project, line, page, project, text
+from text_roundtrip import check_languages
 
 
 class Local(http.server.SimpleHTTPRequestHandler):
@@ -620,6 +621,7 @@ def main():
             tab.set_default_timeout(10000)
             tab.goto(base)
             check_drop(tab)
+            check_languages(tab, base)
             tab.close()
             print("PASS  Converter dialog shows failed drops and opens the next valid file")
             tab = browser.new_page(viewport={"width": 320, "height": 820}, has_touch=True)

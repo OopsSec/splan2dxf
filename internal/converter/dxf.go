@@ -253,9 +253,14 @@ func (d *drawing) collection(o *Item, part bool) error {
 
 func measure(ch rune) float64 {
 	switch {
-	case strings.ContainsRune("1iIl .,:;!|'", ch):
+	case unicode.Is(unicode.Mn, ch), unicode.Is(unicode.Me, ch), unicode.Is(unicode.Bidi_Control, ch),
+		ch == 0x200b, ch == 0x200c, ch == 0x200d, ch == 0x2060, ch == 0xfeff:
+		return 0
+	// Keep accented variants of the narrow and wide letters in the same
+	// width class as their base. Do not normalize the exported text.
+	case strings.ContainsRune("1iIlÌÍÎÏìíîïĨĩĪīĬĭĮįİĺļľǏǐȈȉȊȋḬḭḮḯḷḹḻḽỈỉỊị .,:;!|'", ch):
 		return .281
-	case strings.ContainsRune("MWЖШЩЮФ", ch):
+	case strings.ContainsRune("MWЖШЩЮФŴӁӜḾṀṂẀẂẄẆẈ", ch):
 		return .60
 	case strings.ContainsRune("()-/", ch):
 		return .31
@@ -272,11 +277,42 @@ const textTagBytes = 250
 
 var escapeLabel = strings.NewReplacer("^", "^ ", "%%", "%%%%%%")
 
+// Keep Korean leading, medial and trailing jamo with their syllable.
+// A precomposed syllable with no final consonant has index 0 modulo 28.
+func joinsHangul(a, b rune) bool {
+	if a < 0x1100 || b < 0x1100 {
+		return false
+	}
+	l := func(c rune) bool { return 0x1100 <= c && c <= 0x115f || 0xa960 <= c && c <= 0xa97c }
+	v := func(c rune) bool { return 0x1160 <= c && c <= 0x11a7 || 0xd7b0 <= c && c <= 0xd7c6 }
+	t := func(c rune) bool { return 0x11a8 <= c && c <= 0x11ff || 0xd7cb <= c && c <= 0xd7fb }
+	syllable := func(c rune) bool { return 0xac00 <= c && c <= 0xd7a3 }
+	switch {
+	case l(a):
+		return l(b) || v(b) || syllable(b)
+	case v(a) || syllable(a) && (a-0xac00)%28 == 0:
+		return v(b) || t(b)
+	case t(a) || syllable(a):
+		return t(b)
+	}
+	return false
+}
+
+// Common viramas followed immediately by a letter (Unicode 15.1 InCB Linker).
+func joinsVirama(a, b rune) bool {
+	switch a {
+	case 0x094d, 0x09cd, 0x0acd, 0x0b4d, 0x0c4d, 0x0d4d:
+		return unicode.IsLetter(b)
+	}
+	return false
+}
+
 func textSpans(s string) []string {
 	var spans []string
 	start, bytes8, bytes16 := 0, 0, 0
 	cluster, prefix8, prefix16 := 0, 0, 0
 	var prev rune
+	oddRegional := false
 	for i, ch := range s {
 		n8, n16 := utf8.RuneLen(ch), 2
 		switch {
@@ -288,9 +324,14 @@ func textSpans(s string) []string {
 			// A literal percent pair is represented by six percent signs.
 			n8, n16 = 3, 6
 		}
-		// Keep a base character and its combining marks together when
-		// possible, including common emoji sequences and formula escapes.
-		joined := unicode.IsMark(ch) || ch == 0x200d || prev == 0x200d || prev == '^' || (ch >= 0x1f3fb && ch <= 0x1f3ff)
+		// Prefer boundaries between common clusters. Regional indicators
+		// form pairs, so consecutive flags can still split between flags.
+		regional := unicode.Is(unicode.Regional_Indicator, ch)
+		joined := unicode.IsMark(ch) || unicode.Is(unicode.Other_Grapheme_Extend, ch) ||
+			unicode.Is(unicode.Prepended_Concatenation_Mark, prev) || joinsHangul(prev, ch) ||
+			joinsVirama(prev, ch) || regional && oddRegional || ch == 0x200d ||
+			prev == 0x200d || prev == '^' || ch >= 0x1f3fb && ch <= 0x1f3ff
+		oddRegional = regional && !oddRegional
 		if !joined {
 			cluster, prefix8, prefix16 = i, bytes8, bytes16
 		}
@@ -310,8 +351,17 @@ func textSpans(s string) []string {
 }
 
 func textWidth(s string) (units float64) {
+	var prev rune
 	for _, ch := range s {
-		units += measure(ch)
+		if !joinsHangul(prev, ch) {
+			units += measure(ch)
+		}
+		prev = ch
+	}
+	// An isolated mark (or part of an oversized cluster) still needs a
+	// non-degenerate FIT baseline. Preserve its contents verbatim.
+	if units == 0 && s != "" {
+		return .425
 	}
 	return units
 }
@@ -351,6 +401,9 @@ func (d *drawing) text(o *Item) error {
 		if strings.ContainsAny(s, "\x00\n\r") {
 			return fmt.Errorf(d.lang.tr(msgNewline), o.Pos)
 		}
+		if d.libreCAD && !o.Hidden && missingLibreGlyph.MatchString(s) {
+			d.warn(d.lang.tr(msgLibreGlyph))
+		}
 		x, length, cell, offset := 0., width, ht, 0.
 		if o.Kind == 10 {
 			cell = float64(i32(o.Attr, 5)) / 10
@@ -385,7 +438,9 @@ func (d *drawing) text(o *Item) error {
 		start, units, used := p, 0., 0.
 		if len(spans) > 1 {
 			d.warn(d.lang.tr(msgSplitLabel))
-			units = textWidth(s)
+			for _, span := range spans {
+				units += textWidth(span)
+			}
 		}
 		for i, span := range spans {
 			end := q
