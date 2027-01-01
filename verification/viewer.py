@@ -203,6 +203,11 @@ def check_a4(tab, touch):
         assert doc[0].get_pixmap().samples == clean
 
 
+def dxf_entities(path):
+    # Independent exports have different file and version GUIDs in the header.
+    return path.read_text(encoding="utf-8").split("\nENTITIES\n")[1].split("\nENDSEC\n")[0]
+
+
 def check_frame_copy(tab):
     expect(tab.locator("#frame-copy")).to_be_visible()
     tab.click("#frame-copy summary")
@@ -212,7 +217,7 @@ def check_frame_copy(tab):
     with tab.expect_download() as saved:
         tab.click("#save-unframed")
     assert saved.value.suggested_filename == "indicator_001_no_frame.dxf"
-    clean = saved.value.path().read_text(encoding="utf-8").split("\nENTITIES\n")[1].split("\nENDSEC\n")[0]
+    clean = dxf_entities(saved.value.path())
     assert "SP_FRAME" not in clean and "Светодиод жёлтый" not in clean
     assert "XT1" in clean and "XT2" in clean and clean.count("\nTEXT\n") == 16
     with tab.expect_download() as full:
@@ -220,7 +225,7 @@ def check_frame_copy(tab):
     assert full.value.suggested_filename == "indicator.dxf"
     assert "Светодиод жёлтый" in full.value.path().read_text(encoding="utf-8")
     tab.click("#frame-copy summary")
-    return saved.value.path().read_bytes()
+    return clean
 
 
 def check_kompas(tab, url):
@@ -265,7 +270,7 @@ def check_kompas(tab, url):
     tab.click("#indicator")
     tab.wait_for_selector("#drawing[open]")
     viewer_copy = check_frame_copy(tab)
-    assert viewer_copy == quick.value.path().read_bytes()
+    assert viewer_copy == dxf_entities(quick.value.path())
     tab.click("#share-example")
     expect(tab.locator("#share-url")).to_have_value(canonical + "#a4")
     tab.click("#share-close")
