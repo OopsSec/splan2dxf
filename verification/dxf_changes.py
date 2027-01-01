@@ -57,6 +57,7 @@ def check(tab, url, variants):
 
     copy("clean", variants["resave"], 0)
     expect(report).to_have_attribute("data-ambiguous", "0")
+    expect(report).to_contain_text("SP_HIDDEN")
     for name, expected in (
         ("value", ("330", "470")),
         ("letter", ("XT1", "ХТ1")),
