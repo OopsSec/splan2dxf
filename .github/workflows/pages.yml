@@ -68,6 +68,26 @@ jobs:
           python verification/xlsx.py --downloads build/pages
           python verification/dxf_ui.py
           python verification/offline_check.py build/pages/DXFCheck.html
+      - name: Check desktop and mobile layouts, printing, folders and workbooks
+        if: github.event_name == 'pull_request'
+        run: |
+          status=0
+          for suite in layout workspace printing folder xlsx; do
+            python "verification/$suite.py" || status=1
+          done
+          exit "$status"
+      - name: Check metadata and editing probes with the same build
+        if: always() && github.event_name == 'pull_request'
+        run: |
+          go build -trimpath -o build/splan2dxf .
+          python verification/metadata.py ./build/splan2dxf
+          python verification/transfer_probes.py
+      - name: Verify the drawings with three external DXF readers
+        if: always() && github.event_name == 'pull_request'
+        run: |
+          npm install --prefix build/interop --ignore-scripts --no-audit --no-fund autocad-dxf@1.5.0 dxf-parser@1.1.2 dxf@5.3.1
+          node verification/interop.mjs
+          python verification/interop.py ./build/splan2dxf
       - name: Compare public pages and prepare the IndexNow key
         id: indexnow
         if: env.PUBLISH == 'true'

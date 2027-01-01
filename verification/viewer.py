@@ -10,7 +10,6 @@ import threading
 from playwright.sync_api import expect, sync_playwright
 
 from fixtures import label, legacy7, legacy7_project, line, page, project, text
-from text_roundtrip import check_languages
 
 
 class Local(http.server.SimpleHTTPRequestHandler):
@@ -609,6 +608,8 @@ def check_print_guide(tab, route):
 
 
 def main():
+    from text_roundtrip import check_languages
+
     root = Path(__file__).resolve().parents[1] / "build/pages"
     handler = functools.partial(Local, directory=root)
     with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as pw:

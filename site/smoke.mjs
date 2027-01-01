@@ -351,15 +351,23 @@ function withRecords(records) {
     }
   }
   for (const n of [123,124,125,126,248,249,250,251,254,255,256]) labels.push("Ж".repeat(n) + "Ω");
-  const samples = labels.map(s => {
+  function caption(s) {
     const header = Buffer.alloc(60);
     header[0] = 3;
     [0, 0, 1400, 0, 1400, 50, 0, 50].forEach((v,i) => header.writeFloatLE(v, 24+4*i));
     header.writeInt32LE(s.length, 56);
     // Empty font (5), attributes (14), empty hyperlink (4), reserved tail (38).
     return Buffer.concat([header, Buffer.from(s, "utf16le"), Buffer.alloc(5+14+4+38)]);
-  });
-  const result = convert(withRecords(samples), "en");
+  }
+  const symbols = withRecords(["U₂ = 24 В", "PE ⏚", "24 V ⎓"].map(caption));
+  assert.deepEqual(convert(symbols, "en").warnings, []);
+  for (const lang of ["en", "ru"]) {
+    const check = convert(symbols, lang, true);
+    assert.equal(check.warnings.length, 1);
+    assert.match(check.warnings[0], /lc_opengost-ar.*\(2\)$/);
+    assert.ok(check.previews[0].svg.includes(">PE ⏚</text>"));
+  }
+  const result = convert(withRecords(labels.map(caption)), "en");
   assert.ifError(result.error);
   const pieces = [];
   for (const part of entities(result.data).split("  0\nTEXT\n").slice(1)) {

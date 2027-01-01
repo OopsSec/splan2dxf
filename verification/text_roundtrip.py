@@ -86,8 +86,11 @@ def check_rows(entities):
 
 
 def verify_text(exe, root):
+    # A pathological cluster can exceed both DXF string limits. Check
+    # consecutive, positive FIT segments even for a marks-only fragment.
+    oversized = "A" + "\u0308" * 300 + "R1"
     source = root / "type.spl8"
-    source.write_bytes(project(page(*records(), *map(block, range(3)))))
+    source.write_bytes(project(page(*records(), *map(block, range(3)), label(oversized), label("XT2"))))
     count = len(LABELS) * 4
     for profile in ([], ["--librecad"]):
         previous = None
@@ -104,7 +107,14 @@ def verify_text(exe, root):
                 assert e.dxf.text.replace("^ ", "^").replace("%%%%%%", "%%") == LABELS[i//4]
                 assert e.get_xdata("SPLAN8")[-1].value == FONTS[i % 4]
                 assert e.dxf.style == ("lc_opengost-ar" if profile else f"SP_ARIAL_{i % 4}")
-            check_rows(entities[count:])
+            end = count + len(ROWS)*3
+            check_rows(entities[count:end])
+            spans = entities[end:-1]
+            assert entities[-1].dxf.text == "XT2"
+            assert "".join(e.dxf.text for e in spans) == oversized
+            assert all(e.dxf.insert.x < e.dxf.align_point.x for e in spans)
+            assert all(a.dxf.align_point == b.dxf.insert for a, b in zip(spans, spans[1:]))
+            assert spans[-1].dxf.align_point == entities[-1].dxf.align_point
     print(f"PASS  {count} labels + {len(ROWS)*3} aligned rows, XDATA, both profiles and CLI languages")
 
 
