@@ -585,7 +585,7 @@ console.log("PASS  DXF inventory, real WASM exports, spaces, blocks, units, dama
     return result;
   };
   const line = (x,y) => "0\nLINE\n10\n" + x + "\n20\n0\n11\n" + y + "\n21\n0\n";
-  const circle = y => "0\nCIRCLE\n10\n36\n20\n" + y + "\n40\n1.5\n";
+  const circle = (y,x=36) => "0\nCIRCLE\n10\n" + x + "\n20\n" + y + "\n40\n1.5\n";
   const label = (s,x,h=0,end=10) => "0\nTEXT\n1\n" + s + "\n10\n" + x +
     "\n20\n4\n40\n2.5\n72\n" + h + "\n11\n" + end + "\n21\n4\n";
   const diff = (a,b) => compareContent(snap(a), snap(b));
@@ -593,6 +593,13 @@ console.log("PASS  DXF inventory, real WASM exports, spaces, blocks, units, dama
   assert.equal(diff(l, line(10,0)).changes, 0);
   assert.equal(diff(l, line(9.7,0)).items[0].moved, 0.3);
   assert.equal(diff(c, circle(101)).items[0].moved, 1);
+  const terminals = circle(0,0) + circle(10,10);
+  for (const moved of [circle(1,0) + circle(11,10), circle(0,1) + circle(10,11)]) {
+    assert.deepEqual(diff(terminals, moved).items.map(x => x.moved), [1,1]);
+  }
+  assert.deepEqual(diff(circle(0,0), circle(10,10)).unmatched, [1,1]);
+  // Conflicting fixed X and Y candidates must not be resolved by array order.
+  assert.deepEqual(diff(terminals, circle(0,10) + circle(10,0)).unmatched, [2,2]);
   assert.equal(diff(text, label("R1",1)).changes, 1);
   assert.equal(diff(label("R1",1,1), label("R1",2,1)).changes, 0);
   assert.equal(diff(label("R1",1,5), label("R1",1,5,11)).items[0].moved, 1);

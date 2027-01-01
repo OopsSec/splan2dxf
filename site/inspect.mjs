@@ -204,7 +204,7 @@ export function compareContent(left, right) {
   // Match on radius and the fixed coordinate only if there is a single
   // candidate on both sides. Check both axes for conflicting candidates.
   const axes = [0,1].map(i => {
-    const key = r => r.kind === "CIRCLE" && r.props[0] + "/" + r.points[i];
+    const key = r => r.kind === "CIRCLE" && r.props[0] + "/" + r.points[0][i];
     return {key, first:index(a,key), second:index(b,key)};
   });
   pair(r => {
