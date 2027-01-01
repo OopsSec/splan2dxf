@@ -99,19 +99,53 @@ export function inspect(bytes, types, snapshot) {
 // Collect only flat model-space primitives. Unknown fields stay out of the
 // projection. The inventory above remains available even after these limits.
 const supported = new Set(["LINE", "CIRCLE", "TEXT", "LWPOLYLINE", "SOLID", "HATCH"]);
-const pathKind = r => r.kind === "LWPOLYLINE" || r.kind === "SOLID";
-const roundKind = r => r.kind === "CIRCLE" || r.kind === "HATCH";
+// Keep the DXF type in reports, but never match a dot against a polygon,
+// even if source tags are identical and a vertex lies on the dot's centre.
+const family = r => r.layer || r.kind;
+const pathKind = r => r.kind === "LWPOLYLINE" || r.kind === "SOLID" || r.layer === "SP_FILL";
+const roundKind = r => r.kind === "CIRCLE" || r.layer === "SP_DOT";
 // disk() in dxf.go writes one external edge path. Codes 10/20 also occur
 // in the elevation and seed data, so never collect all XY pairs as centres.
 const arcCodes = [72, 10, 20, 40, 50, 51, 73];
-const dotCodes = [91, 92, 93, ...arcCodes, ...arcCodes, 97, 75, 76, 98];
-function junction(row) {
-  if (row[8]?.toUpperCase() !== "SP_DOT" || row[2] !== "SOLID" || row[70] !== 1 ||
-      row[71] !== 0 || row[10] !== 0 || row[20] !== 0 || row.hatch.length !== dotCodes.length) return;
-  const [paths, flags, edges, type, x, y, radius, start, end, ccw,
-    type2, x2, y2, radius2, start2, end2, ccw2, refs, style, pattern, seeds] = row.hatch;
-  if (paths !== 1 || flags !== 1 || edges !== 2 || type !== 2 || type2 !== 2 ||
-      refs || seeds || ![0,1,2].includes(style) || pattern !== 1 ||
+const tail = [97, 75, 76, 98];
+const dotCodes = [91, 92, 93, ...arcCodes, ...arcCodes, ...tail];
+const fillHeader = [91, 92, 72, 73, 93];
+function hatchCode(row) {
+  const data = row.hatch, i = data.length;
+  if (i === 0) row.layer = row[8]?.toUpperCase();
+  if (row.layer === "SP_DOT") return dotCodes[i];
+  if (row.layer !== "SP_FILL") return;
+  if (i < fillHeader.length) return fillHeader[i];
+  const count = data[4], offset = i - fillHeader.length;
+  if (!Number.isInteger(count) || count < 3 || count > 129) return;
+  return offset < 2*count ? (offset % 2 ? 20 : 10) : tail[offset - 2*count];
+}
+
+function hatch(row) {
+  const data = row.hatch;
+  if (row[2] !== "SOLID" || row[70] !== 1 || row[71] !== 0 ||
+      row[10] !== 0 || row[20] !== 0 || data[0] !== 1) return;
+  const [refs, style, pattern, seeds] = data.slice(-tail.length);
+  if (refs || seeds || ![0,1,2].includes(style) || pattern !== 1) return;
+  if (row.layer === "SP_FILL") {
+    // One closed polyline. Code 72 here is the bulge flag.
+    const [, flags, bulge, closed, n] = data;
+    if (![2,3].includes(flags) || bulge !== 0 || closed !== 1 ||
+        data.length !== fillHeader.length + 2*n + tail.length) return;
+    const points = [];
+    for (let i = fillHeader.length; i < data.length - tail.length; i += 2) {
+      points.push([rounded(data[i]), rounded(data[i+1])]);
+    }
+    // GDAL repeats the first XY at the end and omits the external bit.
+    // Only discard a closing duplicate on this explicitly closed boundary.
+    if (String(points[0]) === String(points.at(-1))) points.pop();
+    if (points.length > 128 || new Set(points.map(String)).size < 3) return;
+    return {points:canonical(points, true), props:[true]};
+  }
+  if (data.length !== dotCodes.length) return;
+  const [, flags, edges, type, x, y, radius, start, end, ccw,
+    type2, x2, y2, radius2, start2, end2, ccw2] = data;
+  if (flags !== 1 || edges !== 2 || type !== 2 || type2 !== 2 ||
       rounded(x) !== rounded(x2) || rounded(y) !== rounded(y2) ||
       rounded(radius) <= 0 || rounded(radius) !== rounded(radius2)) return;
   // Two copies of the same semicircle are not a disk. A changed seam or
@@ -134,7 +168,7 @@ function capture(row, code, value) {
   if (boundary) {
     // Strict, bounded grammar. Reject extra loops, seeds, gradients or
     // partial edges instead of allocating from a count supplied by a DXF.
-    if (code !== dotCodes[row.hatch.length]) { row.bad = true; return; }
+    if (code !== hatchCode(row)) { row.bad = true; return; }
   } else if (row.hatch && ((code >= 72 && code <= 99) || (code >= 450 && code <= 470) ||
              (code >= 40 && code <= 53))) {
     // Edge, pattern and gradient data cannot precede the path count.
@@ -168,8 +202,8 @@ function project(kind, row) {
   const id = source?.length === 4 && source[0]?.[0] === 1071 && source[1]?.[0] === 1070 &&
     source[2]?.[0] === 1000 && [1070,1071].includes(source[3]?.[0]) ? JSON.stringify(source) : "";
   if (kind === "HATCH") {
-    const dot = junction(row);
-    return dot && {kind, ...dot, id};
+    const shape = hatch(row);
+    return shape && {kind, layer:row.layer, ...shape, id};
   }
   const point = code => [row[code], row[code + 10]].map(rounded);
   let points = [point(10)], props = [];
@@ -275,7 +309,7 @@ export function compareContent(left, right) {
     }
     return map;
   }
-  const exact = r => JSON.stringify([r.kind, r.points, r.props]);
+  const exact = r => JSON.stringify([family(r), r.points, r.props]);
   const pool = index(b, exact, true);
   for (const row of a) {
     const same = pool.get(exact(row))?.pop();
@@ -304,7 +338,7 @@ export function compareContent(left, right) {
   // Prefer consistent source metadata, then landmarks surviving XDATA removal.
   // An offset is local to a particular export. Do not pair an unrelated
   // drawing by its offset alone. Require a shared geometric or text cue.
-  pair(r => r.id && r.kind + r.id, (x,y) => {
+  pair(r => r.id && family(r) + r.id, (x,y) => {
     const vertices = new Set(x.points.map(String));
     return y.points.some(p => vertices.has(String(p))) ||
       ((roundKind(x) || x.kind === "TEXT") && x.props[0] === y.props[0]);
@@ -375,8 +409,8 @@ export function compareContent(left, right) {
     if (keys.length === 1) return keys[0];
   });
   result.unmatched = [a.size, b.size];
-  for (const kind of supported) {
-    const count = rows => Array.from(rows).filter(row => row.kind === kind).length;
+  for (const kind of new Set(Array.from(a, family))) {
+    const count = rows => Array.from(rows).filter(row => family(row) === kind).length;
     result.ambiguous += Math.min(count(a), count(b));
   }
   return result;

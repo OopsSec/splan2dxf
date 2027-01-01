@@ -73,8 +73,9 @@
       const line = add("div", "");
       line.className = "dxf-edit";
       const a = before.props, b = after.props;
-      const dot = before.kind === "HATCH";
-      const main = add("div", dot ? words.junction + " · HATCH" : before.kind, line);
+      const dot = before.layer === "SP_DOT", fill = before.layer === "SP_FILL";
+      const title = dot ? words.junction : fill ? words.fill : "";
+      const main = add("div", title ? title + " · HATCH" : before.kind, line);
       if (before.kind === "TEXT") {
         // Distinguish scripts and whitespace even if two glyphs look identical.
         const quoted = s => "«" + s + "»";
@@ -96,7 +97,7 @@
         add("div", words.radius + " " + arrow(length(a[0]), length(b[0])), line);
       }
       if (moved) add("div", (dot ? words.centreShift : words.moved) + " " + length(moved), line);
-      if (before.kind === "SOLID" || before.kind === "LWPOLYLINE") {
+      if (fill || before.kind === "SOLID" || before.kind === "LWPOLYLINE") {
         const path = row => row.props[0] ? words.closedPath : words.openPath;
         if (before.kind === "LWPOLYLINE") main.append(" · " + (a[0] === b[0] ?
           path(before) : arrow(path(before), path(after))));

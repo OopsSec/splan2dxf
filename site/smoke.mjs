@@ -632,6 +632,40 @@ console.log("PASS  DXF inventory, real WASM exports, spaces, blocks, units, dama
     mark.replace("97\n0\n", ""), mark + "450\n1\n"
   ]) assert.equal(snap(bad).skipped, 1);
   console.log("PASS  Round HATCH dots, radius, shifted centres, ambiguous axes, unsupported fills");
+  const fill = points => [0,"HATCH",8,"SP_FILL",10,0,20,0,30,0,2,"SOLID",70,1,71,0,
+    91,1,92,3,72,0,73,1,93,points.length,...points.flatMap(([x,y]) => [10,x,20,y]),
+    97,0,75,0,76,1,98,0,""].join("\n");
+  const polygon = fill([[0,0],[5,0],[5,2],[2,2],[2,6],[0,6]]);
+  const shiftedFill = fill([[2,6],[2.3,2.4],[5,2],[5,0],[0,0],[0,6]]);
+  const movedFill = diff(polygon, shiftedFill);
+  assert.deepEqual([movedFill.paired, movedFill.changes, movedFill.items[0].moved], [1,1,0.5]);
+  assert.deepEqual(movedFill.items[0].focus, [[2,2],[2.3,2.4]]);
+  const gdal = points => fill([...points,points[0]]).replace("92\n3", "92\n2");
+  const rectangle = [[74,58],[94,58],[94,52],[74,52]];
+  const repeated = gdal(rectangle);
+  const alternate = gdal([...rectangle.slice(1),rectangle[0]]);
+  for (const other of [alternate, fill(rectangle)]) {
+    const control = diff(repeated, other);
+    assert.deepEqual([control.paired, control.changes, control.skipped], [1,0,[0,0]]);
+  }
+  const gdalEdit = diff(repeated, gdal([[75,58],...rectangle.slice(1)]));
+  assert.equal(gdalEdit.items[0].moved, 1);
+  assert.deepEqual(gdalEdit.items[0].focus, [[74,58],[75,58]]);
+  const sourceTag = "1001\nSPLAN8\n1071\n345\n1070\n2\n1000\nfill\n1070\n0\n";
+  const different = diff(polygon + sourceTag, dot(0,0,1) + sourceTag);
+  assert.deepEqual([different.unmatched, different.ambiguous], [[1,1],0]);
+  const ring = n => fill(Array.from({length:n}, (_,i) => [i,i*i]));
+  assert.equal(snap(ring(128)).skipped, 0);
+  assert.equal(snap(gdal(Array.from({length:128}, (_,i) => [i,i*i]))).skipped, 0);
+  for (const bad of [
+    ring(129), ring(2), fill([[1,1],[2,0],[1,1]]), polygon.replace("SP_FILL","SP_DOT"),
+    polygon.replace("91\n1","91\n2"), polygon.replace("72\n0","72\n1"),
+    polygon.replace("73\n1","73\n0"), polygon.replace("93\n6","93\n999999999"),
+    polygon.replace("93\n6","93\n5"), polygon.replace("93\n6","93\n6.5"),
+    polygon.replace("10\n5","20\n5"), polygon.replace("97\n0","97\n1"),
+    polygon.replace("98\n0\n",""), polygon + "450\n1\n"
+  ]) assert.equal(snap(bad).skipped, 1);
+  console.log("PASS  Closed HATCH paths, concave fills, centre collisions and incomplete boundaries");
   assert.equal(diff(text, label("R1",1)).changes, 1);
   assert.equal(diff(label("R1",1,1), label("R1",2,1)).changes, 0);
   assert.equal(diff(label("R1",1,5), label("R1",1,5,11)).items[0].moved, 1);

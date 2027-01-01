@@ -30,6 +30,24 @@ def labels(*items):
     return stream.getvalue().encode("utf-8")
 
 
+def demo_copy(index=0, delta=None, *, reverse=False, hole=False):
+    drawing = ezdxf.readfile(PAGES / "demo.dxf")
+    fill = list(drawing.modelspace().query('HATCH[layer=="SP_FILL"]'))[index]
+    points = fill.paths[0].vertices
+    if delta:
+        i, dx, dy = delta
+        x, y, bulge = points[i]
+        points[i] = x + dx, y + dy, bulge
+    if reverse:
+        fill.discard_xdata("SPLAN8")
+        points.reverse()
+    if hole:
+        fill.paths.add_polyline_path([(78,55), (83,55), (83,56)], is_closed=True, flags=0)
+    stream = io.StringIO()
+    drawing.write(stream)
+    return stream.getvalue().encode("utf-8")
+
+
 def check(tab, url, variants):
     tab.goto(url)
     report = tab.locator("#dxf-content")
@@ -114,6 +132,27 @@ def check(tab, url, variants):
     copy("retry", variants["resave"], 0)
     expect(report).not_to_contain_text("ХТ1")
 
+    original("demo", (PAGES / "demo.dxf").read_bytes())
+    for name, data in (("resaved", demo_copy()), ("reversed", demo_copy(reverse=True))):
+        copy(name, data, 0)
+        expect(report).to_contain_text(words["pairs"] + " 26")
+        expect(report).to_contain_text(words["skipped"] + " 0 → 0")
+    copy("resistor", demo_copy(delta=(0, 1, 0)), 1)
+    expect(report).to_contain_text(words["pairs"] + " 26")
+    expect(edit).to_contain_text(words["fill"])
+    expect(edit).to_contain_text(words["vertices"] + " 4")
+    expect(edit).to_contain_text(words["moved"] + " 1 " + words["mm"])
+    expect(edit).to_contain_text("(74 / 58) → (75 / 58)")
+    expect(edit).not_to_contain_text(words["centreShift"])
+    copy("triangle", demo_copy(1, (2, .3, .4), reverse=True), 1)
+    expect(report).to_contain_text(words["pairs"] + " 26")
+    expect(edit).to_contain_text(words["vertices"] + " 3")
+    expect(edit).to_contain_text(re.compile(r"0[.,]5\s*(?:mm|мм)"))
+    expect(edit).to_contain_text(re.compile(r"\(127 / 31\) → \(127[.,]3 / 31[.,]4\)"))
+    copy("hole", demo_copy(hole=True), 0)
+    expect(report).to_contain_text(words["unmatched"] + " 1 → 0")
+    expect(report).to_contain_text(words["skipped"] + " 0 → 1")
+
     original("ordered", labels(("K8", 10), ("K9", 30)))
     copy("reordered", labels(("K9", 30), ("K8", 10)), 0)
     copy("renamed", labels(("K9", 30), ("K1", 10)), 1)
@@ -173,7 +212,7 @@ def main():
             check(tab, url, variants)
             assert not errors, errors
             tab.close()
-            print("PASS ", width, url, "nine edits, reordered arcs, unsupported fill, reversed paths, resave, retry, privacy, reordered and ambiguous labels")
+            print("PASS ", width, url, "nine A4 edits, two demo edits, reordered arcs, unsupported fill, reversed paths, resave, retry, privacy, reordered and ambiguous labels")
         browser.close()
         server.shutdown()
 
