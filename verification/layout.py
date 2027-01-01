@@ -29,6 +29,14 @@ def check(tab, base, routes, width):
         assert tab.evaluate("document.documentElement.scrollWidth <= innerWidth"), (route, width)
         assert tools.evaluate("e => e.scrollWidth <= e.clientWidth + 1"), (route, width)
         if index == 0:
+            choose = tab.locator("#choose")
+            assert choose.is_visible()
+            box = choose.bounding_box()
+            assert box["y"] + box["height"] <= tab.viewport_size["height"], (route, width, box)
+            if width > 740:
+                assert tab.locator(".model").is_visible()
+                assert tab.locator(".model").evaluate("a => a.href") == base + routes[1] + "#demo"
+            assert "demo.dxf" in tab.locator("#demo").inner_text()
             tab.click("#demo")
             link = tab.locator("#status a[download]")
             link.wait_for()
@@ -39,6 +47,16 @@ def check(tab, base, routes, width):
                 assert 0 <= box["y"] <= tab.viewport_size["height"] - box["height"], (route, width, box)
 
 
+def check_sizes(browser, base):
+    for width, height in [(320, 640), (375, 812), (768, 1024), (1366, 768)]:
+        tab = browser.new_page(viewport={"width": width, "height": height}, has_touch=width < 800)
+        tab.set_default_timeout(10000)
+        for routes in ROUTES:
+            check(tab, base, routes, width)
+        tab.close()
+        print("PASS", width, "px, navigation and DXF download in EN, RU and DE")
+
+
 def main():
     root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("build/pages")
     handler = functools.partial(Handler, directory=root)
@@ -47,13 +65,7 @@ def main():
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
         try:
             base = f"http://127.0.0.1:{server.server_port}/"
-            for width, height in [(320, 640), (375, 812), (768, 1024), (1366, 768)]:
-                tab = browser.new_page(viewport={"width": width, "height": height}, has_touch=width < 800)
-                tab.set_default_timeout(10000)
-                for routes in ROUTES:
-                    check(tab, base, routes, width)
-                tab.close()
-                print("PASS", width, "px, navigation and DXF download in EN, RU and DE")
+            check_sizes(browser, base)
         finally:
             browser.close()
             server.shutdown()

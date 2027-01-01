@@ -10,6 +10,7 @@ import threading
 from playwright.sync_api import expect, sync_playwright
 
 from fixtures import label, legacy7, legacy7_project, line, page, project, text
+import layout
 
 
 class Local(http.server.SimpleHTTPRequestHandler):
@@ -616,6 +617,7 @@ def main():
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"), args=["--disable-webgl"])
         try:
             check_offline(browser, root)
+            layout.check_sizes(browser, base)
             tab = browser.new_page()
             tab.set_default_timeout(10000)
             tab.goto(base)

@@ -2,52 +2,70 @@
 
 [Русский](README.ru.md) · [Deutsch](docs/QUICKSTART.de.md) · [Help](SUPPORT.md#english)
 
-**splan2dxf** converts ABACOM sPlan schematics into editable DXF drawings for AutoCAD. It reads sPlan 8 (`.spl8`) and [sPlan 7](docs/SPLAN7.md#english) (`.spl7`, beta). Your drawings stay on your device.
+**splan2dxf** exports each sheet of an ABACOM sPlan 8 (`.spl8`) or [sPlan 7](docs/SPLAN7.md#english) (`.spl7`, beta) schematic as a separate, editable DXF drawing in millimetres.
 
 ## Quick start
 
-[**Convert your drawing in the browser**](https://oopssec.github.io/splan2dxf/) · [**Try the A4 sample**](https://oopssec.github.io/splan2dxf/spl8-viewer/#a4)
+[**Convert a drawing in your browser**](https://oopssec.github.io/splan2dxf/#convert). Choose a file and download the result. For multiple sheets or embedded images, you get a ZIP. Extract it in full and keep the BMP files beside the DXF.
 
-[Download the Windows x64 ZIP](https://github.com/OopsSec/splan2dxf/releases/latest/download/SPlan8ToDXF_Win64.zip). The EXE is **unsigned**. Before running it, [check the ZIP's SHA-256](docs/SIGNING.md#english) against [the checksum from the same release](https://github.com/OopsSec/splan2dxf/releases/latest/download/SHA256SUMS.txt).
+Your drawing stays on your device. The browser and offline HTML viewer accept projects [up to 16 MiB and 100 sheets](docs/LIMITS.md#english).
 
-Unpack the Windows ZIP and drop a file or folder onto `SPlan8ToDXF.exe`. Each sheet gets a DXF beside the original file. Open `SPlanViewer.html` to view drawings offline.
+[**Download the Windows x64 ZIP**](https://github.com/OopsSec/splan2dxf/releases/latest/download/SPlan8ToDXF_Win64.zip). The EXE is **unsigned**. Before running it, [check the ZIP's SHA-256](docs/SIGNING.md#english) against [the checksum from the same release](https://github.com/OopsSec/splan2dxf/releases/latest/download/SHA256SUMS.txt).
 
-**[How do I move a drawing from sPlan to AutoCAD?](https://oopssec.github.io/splan2dxf/splan-to-dxf/#autocad)** Open the DXF, then use `_DIST` in model space. The centres of XT1 and XT2 in the [A4 sample](https://oopssec.github.io/splan2dxf/indicator.dxf) should be 102 mm apart. For DWG, choose Save As in AutoCAD. [Check your measurement](https://oopssec.github.io/splan2dxf/splan-to-dxf/#dist).
+Extract the archive and drop a file or folder onto `SPlan8ToDXF.exe`. The drawings appear beside the source files. Open `SPlanViewer.html` to view drawings offline.
 
-In an [AutoCAD 2024 Core Console test](docs/AUTOCAD.md#english), the terminals in [demo.dxf](https://oopssec.github.io/splan2dxf/demo.dxf) measured **34 mm** apart. The edited resistor value survived a DWG round trip. Moving R1 left a gap to the wire. [Help check the revised A4 frame in AutoCAD](https://github.com/OopsSec/splan2dxf/issues/39).
+## Check the scale
 
-**[How do I transfer a drawing from sPlan to KOMPAS-3D?](https://oopssec.github.io/splan2dxf/splan-to-kompas/)** Import the DXF as a graphic document in KOMPAS to create an FRW fragment or work in a CDW drawing. If the drawing already has a title block, the web viewer can save a separate copy without SP_FRAME. Check whether that layer also contains your parts list.
+Convert [indicator.spl8](https://oopssec.github.io/splan2dxf/indicator.spl8) or open the [reference DXF](https://oopssec.github.io/splan2dxf/indicator.dxf). The centres of terminals XT1 and XT2 in the [A4 sample](https://oopssec.github.io/splan2dxf/spl8-viewer/#a4) should be **102 mm** apart. In AutoCAD, use `_DIST` in model space to [measure the distance](https://oopssec.github.io/splan2dxf/splan-to-dxf/#dist).
 
-**Help test KOMPAS import.** [Try the full or frameless A4 example](https://oopssec.github.io/splan2dxf/splan-to-kompas/#trial). Reply in [issue #36](https://github.com/OopsSec/splan2dxf/issues/36) with the KOMPAS version, FRW or CDW, the distance between the centres of XT1 and XT2 and any differences from the PDF.
-
-<a href="https://oopssec.github.io/splan2dxf/compare-splan/#compare"><img src="docs/overview.svg" width="840" alt="Sheet 2 is selected. R1 is 470 Ω in both the circuit and the parts list. Compare sheets 1 and 2."></a>
-
-Click the diagram to compare sheets 1 and 2. In the [parts list](https://oopssec.github.io/splan2dxf/splan-to-excel/#sheets), click **R1** on sheet 2 to locate the **470 Ω** resistor.
-
-**For the classroom.** [Download the offline lab (ZIP)](https://oopssec.github.io/splan2dxf/splan-lab-en.zip), extract it in full and open `START.html` in a desktop browser. The pack includes a viewer, a DXF checker and a printable worksheet. For a phone exercise, [copy the two online tasks for your class](https://oopssec.github.io/splan2dxf/splan-lab/#worksheet).
-
-## Before you print
-
-In the [A4 example](https://oopssec.github.io/splan2dxf/spl8-viewer/#frame), measure between the centres of XT1 and XT2. The model distance is **102 mm**. Fitting the sheet to A4 with 5 mm margins reduces it to about **97.14 mm** on paper. For a [full-size PDF](https://oopssec.github.io/splan2dxf/splan-to-pdf/), choose **Original** and print at 100%.
-
-The [ESKD frame check](docs/VIEWER.md#english) covers selected lines of the frame and title block on A0–A4 sheets. Check connections after moving a symbol in CAD. Its wires can stay behind.
+After moving a component in CAD, check the connections at its pins. The wires can stay in their original positions.
 
 <details>
-<summary>Viewer, classroom exercises and CAD compatibility</summary>
+<summary>AutoCAD, KOMPAS-3D and DXF checks</summary>
 
-- [Open a drawing](https://oopssec.github.io/splan2dxf/spl8-viewer/) and use **Choose sheets** to set the export order for DXF, XLSX, CSV or PDF.
-- Extract downloaded ZIPs in full. Keep BMP images beside the DXF.
-- [Check a DXF](https://oopssec.github.io/splan2dxf/splan-to-dxf/#inspect) or look up [results by CAD application](docs/COMPATIBILITY.md#english).
-- [Try the three-minute lab](https://oopssec.github.io/splan2dxf/splan-lab/), [print the worksheet](https://oopssec.github.io/splan2dxf/splan-lab/#worksheet) or [inspect the A4 layout](https://oopssec.github.io/splan2dxf/splan-lab/#eskd).
-- The browser and offline HTML viewer accept up to 16 MiB and 100 sheets per project. [All limits](docs/LIMITS.md#english) · [Other tools](docs/COMPARISON.md#english)
-- [Install with Scoop](docs/SCOOP.md#english)
+To make a DWG copy, open the DXF in [AutoCAD](https://oopssec.github.io/splan2dxf/splan-to-dxf/#autocad) and choose **Save As**.
+
+A separate [AutoCAD 2024 Core Console test](docs/AUTOCAD.md#english) measured 34 mm between terminal centres in [demo.dxf](https://oopssec.github.io/splan2dxf/demo.dxf). Moving R1 by 5 mm left a 5 mm gap at the wire. The edited resistor value was still present after reopening the DWG.
+
+In [KOMPAS-3D](https://oopssec.github.io/splan2dxf/splan-to-kompas/), open the DXF as an FRW fragment or insert it into a CDW drawing. Import of our samples into KOMPAS is still unverified. If the drawing already has a title block, the viewer can export a [copy without the frame](https://oopssec.github.io/splan2dxf/splan-to-kompas/#trial). Removing the `SP_FRAME` layer also removes any parts list on that layer.
+
+[Check a DXF](https://oopssec.github.io/splan2dxf/splan-to-dxf/#inspect) · [Test results by CAD application](docs/COMPATIBILITY.md#english) · [Tool comparison](docs/COMPARISON.md#english)
 
 </details>
 
 <details>
-<summary>Build and test the command-line converter</summary>
+<summary>Printing, PDF and ESKD frames</summary>
 
-Run from the repository root to export sheet 3 followed by sheet 1.
+For a [1:1 print](https://oopssec.github.io/splan2dxf/splan-to-pdf/), select **Original** and print at 100%. Fitting the A4 sample to 5 mm margins with no extra binding allowance reduces the distance between XT1 and XT2 to **97.14 mm** on paper.
+
+The [A4 sample](https://oopssec.github.io/splan2dxf/spl8-viewer/#frame) shows the [ESKD frame check](docs/VIEWER.md#english). It checks selected frame and title block lines on A0–A4 sheets.
+
+</details>
+
+<details>
+<summary>Sheet selection, drawing comparison and parts lists</summary>
+
+In the [viewer](https://oopssec.github.io/splan2dxf/spl8-viewer/), use **Choose sheets** to set the export order for DXF, XLSX, CSV or PDF.
+
+[Compare the first two sheets](https://oopssec.github.io/splan2dxf/compare-splan/#compare) and select R1 in the [parts list](https://oopssec.github.io/splan2dxf/splan-to-excel/#sheets) on sheet 2. The drawing highlights the 470 Ω resistor.
+
+![Sheet 2. R1 is 470 Ω in both the circuit and the parts list.](docs/overview.svg)
+
+</details>
+
+<details>
+<summary>Classroom materials</summary>
+
+For offline use, extract the entire [lab ZIP](https://oopssec.github.io/splan2dxf/splan-lab-en.zip) and open `START.html` in a desktop browser. It includes a viewer, a DXF checker and a printable worksheet.
+
+[Three-minute lab](https://oopssec.github.io/splan2dxf/splan-lab/) · [Two phone exercises and a QR worksheet](https://oopssec.github.io/splan2dxf/splan-lab/#worksheet) · [A4 layout](https://oopssec.github.io/splan2dxf/splan-lab/#eskd)
+
+</details>
+
+<details>
+<summary>Scoop installation, build and tests</summary>
+
+On Windows, you can [install with Scoop](docs/SCOOP.md#english). To test the source and export sheet 3 followed by sheet 1, run these commands from the repository root.
 
 ```sh
 go test ./...
@@ -59,11 +77,15 @@ go build -buildvcs=false -trimpath -o splan2dxf .
 
 </details>
 
-## Contribute
+<details>
+<summary>Report a test result</summary>
 
-Reply in the matching thread with your software version and what you saw on the public sample. No work files or screenshots needed.
+Include your software version and what you saw on the sample. No work files or screenshots needed.
 
-- **Desktop** — [KOMPAS import](https://github.com/OopsSec/splan2dxf/issues/36), [A4 frame in AutoCAD](https://github.com/OopsSec/splan2dxf/issues/39) or [selecting R1 with a mouse in demo.dxf](https://github.com/OopsSec/splan2dxf/issues/7). Use [the CAD form](https://github.com/OopsSec/splan2dxf/issues/new?template=compatibility.yml) for a different test.
-- **Mobile** — [ruler and PDF search](https://github.com/OopsSec/splan2dxf/issues/17) or [parts list in Safari on iPhone or iPad](https://github.com/OopsSec/splan2dxf/issues/13).
+- For [KOMPAS-3D import](https://github.com/OopsSec/splan2dxf/issues/36), include the file format (FRW or CDW), the XT1–XT2 centre distance and any differences from the PDF.
+- [Revised A4 frame in AutoCAD](https://github.com/OopsSec/splan2dxf/issues/39) · [Selecting R1 with a mouse in demo.dxf](https://github.com/OopsSec/splan2dxf/issues/7) · [Other CAD tests](https://github.com/OopsSec/splan2dxf/issues/new?template=compatibility.yml)
+- [Ruler and PDF search on mobile](https://github.com/OopsSec/splan2dxf/issues/17) · [Parts list in Safari on iPhone or iPad](https://github.com/OopsSec/splan2dxf/issues/13)
+
+</details>
 
 [Contributing](.github/CONTRIBUTING.md#english) · [Roadmap](docs/ROADMAP.md#english) · [Suggest a feature](https://github.com/OopsSec/splan2dxf/discussions/categories/ideas)
