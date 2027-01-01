@@ -26,7 +26,7 @@
     // be shared independently. Loading a local file still resets both.
     if (!kompas || source !== "section") {
       selectedExample = index;
-      if (example) example.hidden = !["#compare", "#sheets", "#a4", "#demo", "#frame"].includes(safeHash);
+      if (example) example.hidden = !["#compare", "#sheets", "#a4", "#demo", "#frame", "#spl7"].includes(safeHash);
     }
     if (!kompas || source !== "example") {
       selected = index;
@@ -54,12 +54,12 @@
   window.addEventListener("hashchange", () => {
     selectPublicLink(location.hash, "section");
     if (byId("drawing")?.open || panel.open) return;
-    const button = {"#compare":"compare-demo", "#demo":"sample-sheet", "#sheets":"variants", "#a4":"indicator", "#frame":"frame-demo"}[location.hash];
+    const button = {"#compare":"compare-demo", "#demo":"sample-sheet", "#sheets":"variants", "#a4":"indicator", "#frame":"frame-demo", "#spl7":"relay"}[location.hash];
     if (selected && button) byId(button)?.click();
   });
   const buttons = byId("dxf-samples")
     ? {"try-dxf":"#demo", "try-indicator":"#indicator"}
-    : {"compare-demo":"#compare", variants:"#sheets", indicator:"#a4", "frame-demo":"#frame", "sample-sheet":"#demo",
+    : {"compare-demo":"#compare", variants:"#sheets", relay:"#spl7", indicator:"#a4", "frame-demo":"#frame", "sample-sheet":"#demo",
        demo:review ? "#compare" : parts ? "#sheets" : "#demo"};
   for (const [id, hash] of Object.entries(buttons)) {
     byId(id)?.addEventListener("click", () => selectPublicLink(hash, "example"));

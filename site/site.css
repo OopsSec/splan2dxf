@@ -45,7 +45,7 @@ button:disabled {cursor:wait;opacity:.62}
 .release-meta+.small {margin-top:.2rem}
 .examples-bar {border-bottom:1px solid var(--line)}
 .examples-bar .wrap {display:flex;align-items:center;gap:.3rem 1rem;justify-content:space-between;flex-wrap:wrap}
-.examples-bar .wrap :is(#variants,#indicator,#compare-demo) {display:flex;align-items:center;gap:.6rem;margin:0;min-height:60px;font-size:.91rem}
+.examples-bar .wrap :is(#variants,#indicator,#relay,#compare-demo) {display:flex;align-items:center;gap:.6rem;margin:0;min-height:60px;font-size:.91rem}
 .examples-bar button::before {content:"";width:.48rem;height:.48rem;transform:rotate(-45deg);border-right:2px solid;border-bottom:2px solid}
 @media(max-width:870px) {
   .masthead .github {display:none}
@@ -56,7 +56,7 @@ button:disabled {cursor:wait;opacity:.62}
   .masthead .tools a {min-height:44px;font-size:clamp(.78rem,3.94vw,.95rem);border-radius:0}
   .masthead .languages a {min-width:32px}
   .examples-bar .wrap {display:block;padding-block:.35rem}
-  .examples-bar .wrap :is(#variants,#indicator,#compare-demo) {width:100%;min-height:46px;text-align:left}
+  .examples-bar .wrap :is(#variants,#indicator,#relay,#compare-demo) {width:100%;min-height:46px;text-align:left}
   .examples-bar .wrap button+button {border-top:1px solid var(--line)}
   .release-meta {gap:0 .7rem;font-size:.76rem}
   .release-meta a {min-height:40px}
