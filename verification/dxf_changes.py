@@ -5,13 +5,15 @@ import io
 import os
 from pathlib import Path
 import re
+import tempfile
 import threading
+from zipfile import ZipFile
 
 import ezdxf
 from playwright.sync_api import expect, sync_playwright
 
 from dxf_ui import INDICATOR, Local
-from transfer_probes import edits
+from transfer_probes import edits, exercise
 
 
 PAGES = Path("build/pages")
@@ -108,8 +110,35 @@ def check(tab, url, variants):
     expect(report).to_have_attribute("data-ambiguous", re.compile(r"[1-9]\d*"))
 
 
+def check_exercise(variants):
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "copies.zip"
+        exercise(path, PAGES, variants)
+        with ZipFile(path) as z:
+            assert z.testzip() is None
+            files = {"indicator.dxf", "indicator.pdf", "DXFCheck.html", "LICENSE", "NOTICES.txt"}
+            answers = z.read("teacher/answers.txt").decode("utf-8-sig").splitlines()[2:]
+            order = ("wire", "resave", "letter", "bend", "terminal", "reversed", "value", "closure", "tip")
+            expected = {"student/" + name for name in files}
+            for name in files:
+                assert z.read("student/" + name) == (PAGES / name).read_bytes()
+            for letter, key, answer in zip("ABCDEFGHI", order, answers, strict=True):
+                name = f"student/{letter}.dxf"
+                assert answer.startswith(letter + " ")
+                assert z.read(name) == variants[key]
+                expected.add(name)
+            assert sorted(z.namelist()) == sorted(expected | {"student/START.txt", "teacher/answers.txt"})
+        try:
+            exercise(path, PAGES, variants)
+        except FileExistsError:
+            pass
+        else:
+            raise AssertionError("Overwrote an existing exercise")
+
+
 def main():
     variants = dict(edits(PAGES))
+    check_exercise(variants)
     handler = functools.partial(Local, directory=PAGES)
     with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as p:
         threading.Thread(target=server.serve_forever, daemon=True).start()

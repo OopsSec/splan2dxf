@@ -14,6 +14,17 @@ Before submitting, check the directory rules and search for `splan2dxf`, the pro
 | [Free Embedded Dev Tools](https://github.com/cifertech/free-embedded-dev-tools/blob/main/.github/ISSUE_TEMPLATE/suggest-a-tool.md) | PCB Design & EDA. Explain what is free, the actual limits and a hardware use case. | [#7](https://github.com/cifertech/free-embedded-dev-tools/issues/7) |
 | [Made with WebAssembly](https://github.com/torch2424/made-with-webassembly#showcase-projects) | Showcase enquiry. The submission format is a Markdown file under `showcase/` with name, description and space-separated keywords. Check the rendered page before proposing a patch. | [#157](https://github.com/torch2424/made-with-webassembly/issues/157) |
 | [Scoop Directory](https://rasa.github.io/scoop-directory/search) | Account rename for the existing bucket. Check the published index and [manifest](../bucket/splan2dxf.json) before reporting a discrepancy. | [#162](https://github.com/rasa/scoop-directory/issues/162) |
+| [Awesome PCB Workflow](https://github.com/piyushbag/awesome-pcb-workflow) | Documentation & Collaboration. Recover archived schematics and check the 34 mm example. | [#9](https://github.com/piyushbag/awesome-pcb-workflow/issues/9) |
+| [Awesome Local First](https://github.com/Onmaynec/awesome-local-first) | Applications. Local conversion and the offline viewer. | [#44](https://github.com/Onmaynec/awesome-local-first/issues/44) |
+| [Awesome Electronics](https://github.com/Nokaji/awesome-electronics) | Electronic design automation. State the input versions and the DXF limitations. | [#11](https://github.com/Nokaji/awesome-electronics/issues/11) |
+| [Awesome Browser Tools](https://github.com/datecalx/awesome-browser-tools) | Browser converters. Include the working A4 sample. | [#246](https://github.com/datecalx/awesome-browser-tools/issues/246) |
+| [NoSignups](https://github.com/BraveOPotato/NoSignups#contribution-guidelines) | Utilities. Use the tool template with a direct link, 3–5 tags and a description under 140 characters. | [#3216](https://github.com/BraveOPotato/NoSignups/issues/3216) |
+| [Awesome WebAssembly Applications](https://github.com/mcuking/Awesome-WebAssembly-Applications) | Online Productive Tools. README change with a link to the Go build in the PR. | [PR #222](https://github.com/mcuking/Awesome-WebAssembly-Applications/pull/222) |
+| [Awesome CAD CAM CAE](https://github.com/shvyac/awesome-cad-cam-cae) | Browser DXF interchange. Keep the English and Japanese guides in sync. | [PR #24](https://github.com/shvyac/awesome-cad-cam-cae/pull/24) |
+
+## Editorial review · На рассмотрении
+
+[FindOpenSources](https://www.findopensources.com/) acknowledged the submission on 1 January 2027. Check the existing submission before following up. Keep its private tracking link out of public posts.
 
 ## Listing details · Данные проекта
 
