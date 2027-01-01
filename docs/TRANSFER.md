@@ -6,6 +6,8 @@
 
 **1 January 2027.** The question is whether an engineer can open a sheet, change one component, save and reopen it without losing anything else. These are targeted observations about [this build][build]. The synthetic cases exercise specific layouts. They cannot estimate success on arbitrary user drawings.
 
+**New comparison check.** The [checker](../site/inspect.mjs) supplements the original counts with a local comparison. Run the [probes](../verification/transfer_probes.py) and compare `inventoryChanged` with `content`. The original A4 and an unedited ezdxf save match on 142 records. The other 20 (10 LWPOLYLINE, 6 SOLID and 4 HATCH) are counted only. Each edit below changes one pair. Changing units suppresses coordinate comparison. Desktop CAD round trips remain open.
+
 ### What should change first
 
 1. **Check what came back from CAD.** On A4 the [inventory][inventory] noticed a change from mm to inches. Four independent edits left all counts and type details intact. We changed one 330 to 470, replaced Latin XT in XT1 with Cyrillic ХТ, moved the lower terminal 1 mm and shortened one wire by 0.3 mm. The two drawings still have 162 model entities, 66 texts and 11 groups in each test. Keep this quick check, then offer a separate comparison with highlighted differences. An edit may be intentional.
@@ -24,6 +26,8 @@
 ## Русский
 
 **1 января 2027 года.** Главный вопрос для инженера — можно ли открыть лист, поправить один элемент, сохранить и получить обратно все остальные детали без изменений. Здесь описаны отдельные проверки [этой сборки][build]. Искусственные примеры не позволяют оценить долю успешных переносов на произвольных проектах.
+
+**Новая проверка содержимого.** [Модуль сравнения](../site/inspect.mjs) дополняет прежние счётчики. Запустите [тест](../verification/transfer_probes.py) и сравните `inventoryChanged` с `content`. У А4 и его копии после сохранения в ezdxf без правок совпадают 142 объекта. Ещё 20 объектов (10 LWPOLYLINE, 6 SOLID и 4 HATCH) учитываются только в счётчиках. Каждая из четырёх правок ниже меняет одну пару. При смене единиц сравнение координат пропускается. Для проверки переноса в настольные САПР нужны отдельные прогоны.
 
 ### Что менять в первую очередь
 

@@ -53,7 +53,7 @@ def make_check(output):
     # A classic blob worker can run under file:// even in browsers that
     # reject module workers from opaque origins. Keep the parser unchanged.
     worker = '"use strict";\n' + text("site/inspect.mjs").replace(
-        "export function inspect(", "function inspect(", 1)
+        "export function ", "function ")
     script = text("site/offline_check.js") + "\n" + text("site/check.js")
     if "</script" in (worker + script).lower() or "</style" in css.lower():
         raise ValueError("Unexpected end tag in bundled source")

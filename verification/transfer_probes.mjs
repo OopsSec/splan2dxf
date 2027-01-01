@@ -5,7 +5,7 @@ import {pathToFileURL} from "node:url";
 import {isDeepStrictEqual} from "node:util";
 
 const inputs = JSON.parse(readFileSync(0, "utf8"));
-const {inspect} = await import(pathToFileURL("./inspect.mjs"));
+const {inspect, compareContent} = await import(pathToFileURL("./inspect.mjs"));
 await import(pathToFileURL("./wasm_exec.js"));
 const go = new globalThis.Go();
 const {instance} = await WebAssembly.instantiate(readFileSync("converter.wasm"), go.importObject);
@@ -61,16 +61,28 @@ for (const shape of ["line","polyline"]) {
     report.styles[shape + "-" + name] = {sameEntities:same, warnings:result.warnings};
   }
 }
-function inventory(raw) {
+function inventory(raw, snapshot) {
   const types = {};
-  return {stats:inspect(Buffer.from(raw, "base64"), types), types};
+  return {stats:inspect(Buffer.from(raw, "base64"), types, snapshot), types};
 }
-const baseline = inventory(readFileSync("indicator.dxf"));
+const original = {};
+const baseline = inventory(readFileSync("indicator.dxf"), original);
 assert.deepEqual([baseline.stats.model, baseline.stats.text, baseline.stats.groups,
   baseline.stats.units], [162, 66, 11, 4]);
 report.inventoryChanged = {};
-for (const [name, raw] of Object.entries(edits))
-  report.inventoryChanged[name] = !isDeepStrictEqual(baseline, inventory(raw));
+report.content = {};
+for (const [name, raw] of Object.entries(edits)) {
+  const copy = {};
+  report.inventoryChanged[name] = !isDeepStrictEqual(baseline, inventory(raw, copy));
+  const {changes, items, paired, unmatched, skipped, incompatible} = compareContent(original, copy);
+  report.content[name] = {changes, paired, unmatched, skipped, incompatible, movement:items[0]?.moved};
+  assert.equal(incompatible, name === "unit");
+  if (incompatible) continue;
+  assert.equal(changes, name === "resave" ? 0 : 1, name);
+  assert.deepEqual(unmatched, [0,0]);
+  if (name === "terminal") assert.equal(items[0].moved, 1);
+  if (name === "wire") assert.equal(items[0].moved, 0.3);
+}
 assert.equal(report.inventoryChanged.resave, false);
 assert.equal(report.inventoryChanged.unit, true);
 report.sheets = {};

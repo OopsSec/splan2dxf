@@ -506,7 +506,7 @@ console.log("PASS  Sheet comparison, duplicate objects, stacking, image and miss
 
 // The inspector reads the exported DXF itself, not the converter's counters.
 await import("../verification/frame_geometry.mjs");
-const {inspect} = await import(new URL("inspect.mjs", root));
+const {inspect, compareContent} = await import(new URL("inspect.mjs", root));
 assert.deepEqual(inspect(indicator.data), {
   model:162, text:66, hatches:4, masks:0, solids:6, groups:11, inserts:0, images:0, units:4
 });
@@ -574,3 +574,41 @@ for (const [lang, route] of Object.entries(guides)) {
   for (const page of [routes[lang], views[lang]]) assert.ok(read(page+"index.html").toString().includes("#inspect"));
 }
 console.log("PASS  DXF inventory, real WASM exports, spaces, blocks, units, damaged files and page links");
+
+// A CAD editor may strip XDATA, renumber handles or reverse an unchanged line.
+{
+  const snap = (body, unit = 4) => {
+    const data = Buffer.from("0\nSECTION\n2\nHEADER\n9\n$INSUNITS\n70\n" + unit +
+      "\n0\nENDSEC\n" + mini + body + tail);
+    const result = {};
+    inspect(data, {}, result);
+    return result;
+  };
+  const line = (x,y) => "0\nLINE\n10\n" + x + "\n20\n0\n11\n" + y + "\n21\n0\n";
+  const circle = y => "0\nCIRCLE\n10\n36\n20\n" + y + "\n40\n1.5\n";
+  const label = (s,x,h=0,end=10) => "0\nTEXT\n1\n" + s + "\n10\n" + x +
+    "\n20\n4\n40\n2.5\n72\n" + h + "\n11\n" + end + "\n21\n4\n";
+  const diff = (a,b) => compareContent(snap(a), snap(b));
+  const l = line(0,10), text = label(" R1 ",1), c = circle(100);
+  assert.equal(diff(l, line(10,0)).changes, 0);
+  assert.equal(diff(l, line(9.7,0)).items[0].moved, 0.3);
+  assert.equal(diff(c, circle(101)).items[0].moved, 1);
+  assert.equal(diff(text, label("R1",1)).changes, 1);
+  assert.equal(diff(label("R1",1,1), label("R1",2,1)).changes, 0);
+  assert.equal(diff(label("R1",1,5), label("R1",1,5,11)).items[0].moved, 1);
+  assert.deepEqual(diff(text + text, text).unmatched, [1,0]);
+  assert.equal(diff(text + label("K9",1), label("K7",1) + label("K8",1)).ambiguous, 2);
+  assert.deepEqual(diff(l, c).unmatched, [1,1]);
+  const hidden = text + "60\n1\n" + l + "8\nSP_HIDDEN\n" + c + "30\n5\n" +
+    l + "210\n1\n" + text + "67\n1\n" + c + "40\n7\n" + "0\nMTEXT\n";
+  assert.equal(snap(hidden).skipped, 6);
+  assert.equal(snap(hidden).rows.length, 0);
+  for (const u of [0,1]) assert.ok(compareContent(snap(l), snap(l,u)).incompatible);
+  const big = snap(l.repeat(20001));
+  assert.equal(big.rows.length, 0);
+  assert.ok(compareContent(big, snap(l)).limited);
+  const many = diff(Array.from({length:20}, (_,i) => label("A",i)).join(""),
+    Array.from({length:20}, (_,i) => label("B",i)).join(""));
+  assert.deepEqual([many.changes, many.items.length], [20,12]);
+  console.log("PASS  DXF content, no XDATA, whitespace, Fit, duplicates, hidden and 3D records, bounds");
+}

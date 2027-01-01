@@ -271,3 +271,7 @@ if __name__ == "__main__":
             tab.close()
         browser.close()
         server.shutdown()
+
+    # Run the same content checks on hosted guides and the offline bundle.
+    from dxf_changes import main as check_content
+    check_content()
