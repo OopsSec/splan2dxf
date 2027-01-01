@@ -228,7 +228,7 @@ def verify(path, source):
 
 
 def verify_ovals(exe, root):
-    """A short arc and an almost closed arc must both retain their endpoints."""
+    """Even if the two stored angles coincide, a tiny arc must keep its endpoints."""
     center = (5000, 4000)
 
     def samples(cx, cy, rx, ry, start=0, end=math.tau, steps=64):
@@ -240,11 +240,15 @@ def verify_ovals(exe, root):
     end = math.tau - 5e-6
     short_end = math.pi + 8e-6
     short = samples(1000, 1000, 1000, 1000, math.pi, short_end, 3)
+    rounded_end = math.pi + 1.6e-7
+    check(struct.pack("<f", math.pi) == struct.pack("<f", rounded_end), "Expected equal stored angles")
+    rounded = samples(1000, 1000, 1000, 1000, math.pi, rounded_end, 6)
     gap = samples(*center, 3500, 3500, end=end)
     ellipse = samples(*center, 3500, 3499.5)
     circle = samples(*center, 3500, 3500)
     source = project(page(
         oval(short, (1000, 1000), start=math.pi, end=short_end),
+        oval(rounded, (1000, 1000), start=math.pi, end=rounded_end),
         oval(gap, center, end=end),
         oval(ellipse, center, end=math.tau, clear=0, fill=255),
         oval(circle, center, end=math.tau, clear=0, fill=255),
@@ -254,14 +258,16 @@ def verify_ovals(exe, root):
     subprocess.run([exe, "--quiet", asset], cwd=root, check=True, capture_output=True, timeout=30)
     _, items = read_dxf(asset.with_suffix(".dxf"), source)
     kinds = [item.dxftype() for item in items]
-    check(kinds == "LWPOLYLINE LWPOLYLINE HATCH LWPOLYLINE HATCH CIRCLE".split(),
+    check(kinds == ["LWPOLYLINE"] * 3 + "HATCH LWPOLYLINE HATCH CIRCLE".split(),
           f"Unexpected arc, ellipse or circle geometry: {kinds}")
-    tiny, almost, fill, outline, disk, ring = items
-    check(not tiny.closed and not almost.closed and outline.closed, "Incorrect arc or ellipse closure")
+    tiny, same_angles, almost, fill, outline, disk, ring = items
+    check(not any(arc.closed for arc in (tiny, same_angles, almost)) and outline.closed,
+          "Incorrect arc or ellipse closure")
     path, = fill.paths
     check(path.is_closed and fill.dxf.solid_fill, "Ellipse fill must be a closed solid hatch")
-    for vertices, saved in ((tiny.vertices(), short), (almost.vertices(), gap),
-                            (outline.vertices(), ellipse[:-1]), (path.vertices, ellipse[:-1])):
+    for vertices, saved in ((tiny.vertices(), short), (same_angles.vertices(), rounded),
+                            (almost.vertices(), gap), (outline.vertices(), ellipse[:-1]),
+                            (path.vertices, ellipse[:-1])):
         for point, (x, y) in zip(vertices, saved, strict=True):
             near(point[:2], (x / 10, 841 - y / 10))
     near(ring.dxf.center, (500, 441, 0))
@@ -271,7 +277,7 @@ def verify_ovals(exe, root):
         near(arc.center, (500, 441))
         near([arc.radius], [ring.dxf.radius])
     near((first.start_angle, first.end_angle, second.start_angle, second.end_angle), (0, 180, 180, 360))
-    print("PASS  Two open arcs, 700 x 699.9 mm ellipse and 700 mm circle with matching fills")
+    print("PASS  Three open arcs, 700 x 699.9 mm ellipse and 700 mm circle with matching fills")
 
 
 def verify_workbook(exe, root):

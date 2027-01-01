@@ -438,10 +438,7 @@ func (d *drawing) disk(o *Item, center Point, r float64, layer, role string, sub
 	}
 	d.closeHatch(o, role, sub)
 }
-func (d *drawing) mask(o *Item, pts []Point) error {
-	return d.maskFor(o, pts, "SP_FILL", "mask", 0)
-}
-func (d *drawing) maskFor(o *Item, pts []Point, layer, role string, side int) error {
+func pointBounds(pts []Point) (Point, Point) {
 	lo, hi := pts[0], pts[0]
 	for _, p := range pts {
 		lo.X = min(lo.X, p.X)
@@ -449,6 +446,14 @@ func (d *drawing) maskFor(o *Item, pts []Point, layer, role string, side int) er
 		hi.X = max(hi.X, p.X)
 		hi.Y = max(hi.Y, p.Y)
 	}
+	return lo, hi
+}
+
+func (d *drawing) mask(o *Item, pts []Point) error {
+	return d.maskFor(o, pts, "SP_FILL", "mask", 0)
+}
+func (d *drawing) maskFor(o *Item, pts []Point, layer, role string, side int) error {
+	lo, hi := pointBounds(pts)
 	size := hi.sub(lo)
 	if size.X <= 0 || size.Y <= 0 {
 		return fmt.Errorf(d.lang.tr(msgMask), o.Pos)
@@ -790,7 +795,12 @@ func (d *drawing) draw(o *Item, part bool) error {
 		f := func(off int) float64 { return float64(math.Float32frombits(uint32(i32(o.Tail, off)))) }
 		source := Point{f(0), f(4)}
 		center := source.world(float64(d.sheet.H))
-		full := fullTurn(f(8), f(12))
+		// A very short sweep can round to two identical angles. Even
+		// when a full ellipse omits its closing vertex, its samples must
+		// still reach both sides of the center along each axis.
+		lo, hi := pointBounds(o.Points)
+		full := fullTurn(f(8), f(12)) && lo.X < source.X && source.X < hi.X &&
+			lo.Y < source.Y && source.Y < hi.Y
 		radius := 0.
 		if full && circularSamples(o.Points, source) {
 			for _, p := range pts {
