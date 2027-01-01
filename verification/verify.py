@@ -256,6 +256,7 @@ def verify_ovals(exe, root):
     asset = root / "ovals.spl8"
     asset.write_bytes(source)
     subprocess.run([exe, "--quiet", asset], cwd=root, check=True, capture_output=True, timeout=30)
+    check(asset.read_bytes() == source, "SPL8 input changed")
     _, items = read_dxf(asset.with_suffix(".dxf"), source)
     kinds = [item.dxftype() for item in items]
     check(kinds == ["LWPOLYLINE"] * 3 + "HATCH LWPOLYLINE HATCH CIRCLE".split(),
@@ -278,6 +279,33 @@ def verify_ovals(exe, root):
         near([arc.radius], [ring.dxf.radius])
     near((first.start_angle, first.end_angle, second.start_angle, second.end_angle), (0, 180, 180, 360))
     print("PASS  Three open arcs, 700 x 699.9 mm ellipse and 700 mm circle with matching fills")
+
+
+    # SPL7 stores a shorter tail. The following label catches record misalignment.
+    center7 = (900, 900)
+    tiny7 = samples(*center7, 900, 900, math.pi, rounded_end, 6)
+    gap7 = samples(*center7, 900, 900, end=end, steps=48)
+    oval7 = samples(*center7, 900, 899.9, steps=48)[:-1]
+    ring7 = samples(*center7, 900, 900, steps=48)[:-1]
+    source = legacy7_project(("Лист", "Ключ"), before_caption=(
+        oval(tiny7, center7, start=math.pi, end=rounded_end, legacy=True),
+        oval(gap7, center7, end=end, legacy=True),
+        oval(oval7, center7, legacy=True),
+        oval(ring7, center7, legacy=True)))
+    asset = root / "legacy-ovals.spl7"
+    asset.write_bytes(source)
+    subprocess.run([exe, "--quiet", "--encoding", "1251", asset], cwd=root,
+                   check=True, capture_output=True, timeout=30)
+    _, items = read_dxf(asset.with_suffix(".dxf"), source)
+    check([e.dxftype() for e in items] == ["LWPOLYLINE"] * 3 + ["CIRCLE", "TEXT"], "SPL7 contours")
+    check([e.closed for e in items[:3]] == [False, False, True], "SPL7 closure")
+    for poly, saved in zip(items[:3], (tiny7, gap7, oval7), strict=True):
+        for point, (x, y) in zip(poly.vertices(), saved, strict=True):
+            near(point[:2], (x / 10, 210 - y / 10))
+    near(items[3].dxf.center, (90, 120, 0))
+    check(math.isclose(items[3].dxf.radius, 90, abs_tol=1e-5), "SPL7 radius")
+    check(items[4].dxf.text == "Ключ" and asset.read_bytes() == source, "SPL7 label or source changed")
+    print("PASS  SPL7 open arcs, ellipse, circle and following CP1251 label")
 
 
 def verify_workbook(exe, root):
