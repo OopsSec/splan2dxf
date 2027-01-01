@@ -709,6 +709,25 @@ func (l language) parseWithLimits(data []byte, maxInput, maxSheets, maxDecoded i
 	return l.parseWithEncoding(data, maxInput, maxSheets, maxDecoded, "auto")
 }
 
+var (
+	htmlHeader = regexp.MustCompile(`(?i)^(<!doctype[ \t\r\n\f]+html|<html)[ \t\r\n\f>]`)
+	lfsPointer = regexp.MustCompile(`^version https://git-lfs\.github\.com/spec/v1\r?\noid sha256:[0-9a-f]{64}\r?\nsize [0-9]+(\r?\n|$)`)
+)
+
+// Only inspect a short prefix after ruling out sPlan. Keep site/app.js in sync.
+func signatureMessage(data []byte) messageKey {
+	head := bytes.TrimPrefix(data[:min(len(data), 256)], []byte("\uFEFF"))
+	head = bytes.TrimLeft(head, " \t\r\n\f")
+	switch {
+	case htmlHeader.Match(head):
+		return msgHTMLPage
+	case lfsPointer.Match(head):
+		return msgLFSPointer
+	default:
+		return msgSignature
+	}
+}
+
 // Only the header selects the reader. A failed parse must not fall back
 // to a different layout. The encoding option applies to SPLAN70 only.
 func (l language) parseWithEncoding(data []byte, maxInput, maxSheets, maxDecoded int, encoding string) ([]Sheet, error) {
@@ -729,7 +748,7 @@ func (l language) parseWithEncoding(data []byte, maxInput, maxSheets, maxDecoded
 		return nil, fmt.Errorf("0x0: %s", l.tr(msgLegacyFile))
 	}
 	if string(r.take(8)) != "\x07SPLAN80" {
-		return nil, fmt.Errorf("%s", l.tr(msgSignature))
+		return nil, fmt.Errorf("%s", l.tr(signatureMessage(data)))
 	}
 	r.take(3)
 	variables := r.count(l.tr(msgTextLines), 0, splMaxObjects)

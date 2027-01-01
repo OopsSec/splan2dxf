@@ -199,6 +199,8 @@ const (
 	msgNextSheet
 	msgFileSize
 	msgSignature
+	msgHTMLPage
+	msgLFSPointer
 	msgSheets
 	msgNoSheets
 	msgReadError
@@ -318,6 +320,8 @@ var messages = [messageCount][2]string{
 	msgNextSheet:      {"cannot find the next sheet header", "не удалось найти заголовок следующего листа"},
 	msgFileSize:       {"0x0: file size exceeds %d MiB", "0x0: размер файла больше %d МиБ"},
 	msgSignature:      {"0x0: expected a file with the SPLAN80 or SPLAN70 signature", "0x0: ожидался файл с сигнатурой SPLAN80 или SPLAN70"},
+	msgHTMLPage:       {"0x0: saved web page (HTML). Download the original .spl7 or .spl8 file. On GitHub, use Download raw file.", "0x0: сохранена HTML-страница. Скачайте сам файл .spl7 или .spl8. На GitHub нажмите Download raw file."},
+	msgLFSPointer:     {"0x0: Git LFS pointer. Download the original drawing or run git lfs pull in your local repository.", "0x0: указатель Git LFS. Скачайте саму схему или выполните git lfs pull в локальном репозитории."},
 	msgSheets:         {"sheets", "листов"},
 	msgNoSheets:       {"the file contains no sheets", "в файле нет листов"},
 	msgReadError:      {"Sheet %d, %w", "лист %d, %w"},
