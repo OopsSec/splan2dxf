@@ -1,8 +1,8 @@
 # sPlan 7 und 8 unter Windows in DXF umwandeln
 
-Funktioniert ein älterer Link nicht mehr? Speichern Sie die [neue Adresse des Viewers](https://oopssec.github.io/splan2dxf/de/spl8-oeffnen/) und drucken Sie das [Arbeitsblatt mit dem neuen QR-Code](https://oopssec.github.io/splan2dxf/de/splan-uebung/#worksheet) aus. Wenn Sie den Scoop-Bucket schon vor dem Umzug hinzugefügt haben, [prüfen Sie die Paketquelle](SCOOP.md#existing-bucket).
+[A4-Beispiel im Browser öffnen](https://oopssec.github.io/splan2dxf/de/spl8-oeffnen/#a4) · [Windows-Version herunterladen und prüfen](#windows-version-herunterladen-und-prüfen) · [Hinweise zur deutschen Anleitung](https://github.com/OopsSec/splan2dxf/issues/3)
 
-**[Von sPlan zu KOMPAS-3D](https://oopssec.github.io/splan2dxf/de/splan-in-kompas/)** · Erstellen Sie in KOMPAS ein FRW-Fragment oder lesen Sie die DXF-Datei in eine CDW-Zeichnung ein. Wir suchen Rückmeldungen zum [A4-Test](https://oopssec.github.io/splan2dxf/de/splan-in-kompas/#trial).
+**[Von sPlan zu KOMPAS-3D](https://oopssec.github.io/splan2dxf/de/splan-in-kompas/)** · Erstellen Sie in KOMPAS ein FRW-Fragment oder lesen Sie die DXF-Datei in eine CDW-Zeichnung ein. Beim [A4-Test](https://oopssec.github.io/splan2dxf/de/splan-in-kompas/#trial) können Sie die DXF mit oder ohne Rahmen wählen. Bitte nennen Sie in [Thema #36](https://github.com/OopsSec/splan2dxf/issues/36) die KOMPAS-Version, das Format und den Abstand zwischen XT1 und XT2.
 
 **Offline ansehen** · Entpacken Sie das ZIP-Archiv, öffnen Sie `SPlanViewer.html` in einem aktuellen Browser und ziehen Sie eine `.spl8`- oder `.spl7`-Datei auf die Seite. Die HTML-Datei funktioniert auch ohne EXE. Das Limit beträgt 16 MiB und 100 Blätter.
 
@@ -27,6 +27,8 @@ Sie möchten eine Zeichnung nur ansehen? [SPL7 oder SPL8 im Browser öffnen](htt
 ## Windows-Version herunterladen und prüfen
 
 Wer Scoop verwendet, kann das [Paket aus dem Projekt-Repository installieren](SCOOP.md#english).
+
+Funktioniert ein älterer Link nicht mehr? Speichern Sie die [neue Adresse des Viewers](https://oopssec.github.io/splan2dxf/de/spl8-oeffnen/) und drucken Sie das [Arbeitsblatt mit dem neuen QR-Code](https://oopssec.github.io/splan2dxf/de/splan-uebung/#worksheet) aus. Wenn Sie den Scoop-Bucket schon vor dem Umzug hinzugefügt haben, [prüfen Sie die Paketquelle](SCOOP.md#existing-bucket).
 
 1. Laden Sie [SPlan8ToDXF_Win64.zip](https://github.com/OopsSec/splan2dxf/releases/latest/download/SPlan8ToDXF_Win64.zip) und [SHA256SUMS.txt](https://github.com/OopsSec/splan2dxf/releases/latest/download/SHA256SUMS.txt) aus derselben Veröffentlichung herunter. Die EXE für Windows x64 ist **nicht digital signiert**.
 2. Öffnen Sie PowerShell im Downloadordner und berechnen Sie die Prüfsumme.

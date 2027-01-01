@@ -65,7 +65,16 @@
     <div class="links"><a href="{repo}/blob/main/docs/COMPATIBILITY.md#{anchor}">{checks} ↗</a><a href="{repo}/blob/main/SUPPORT.md#{anchor}">{support} ↗</a></div></div>
   </section>
   <section id="support"><div class="wrap pair">
-    <div><h2>{together}</h2><p>{invite}</p><a class="primary" href="{repo}/issues/new?template=compatibility.yml">{report} ↗</a></div>
+    <div>
+      <h2>{together}</h2>
+      <p>{invite}</p>
+      <div class="cad-reports">
+        <a href="{repo}/issues/36">{kompas_report} ↗</a>
+        <a href="{repo}/issues/39">{autocad_report} ↗</a>
+        <a href="{repo}/issues/7">{group_report} ↗</a>
+        <a href="{repo}/issues/new?template=compatibility.yml">{other_report} ↗</a>
+      </div>
+    </div>
     <div class="actions">
       <a href="{repo}/discussions/categories/q-a">{question}<span>↗</span></a>
       <a href="{repo}/discussions/categories/ideas">{idea}<span>↗</span></a>

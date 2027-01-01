@@ -10,7 +10,11 @@ Issues, small test cases, documentation improvements and pull requests are welco
 
 See [support and feedback](../SUPPORT.md#english) for quick checks, community discussions and bug reports. You can also use the forms for [questions](https://github.com/OopsSec/splan2dxf/issues/new?template=question.yml) and [specific feature requests](https://github.com/OopsSec/splan2dxf/issues/new?template=feature.yml).
 
-A [CAD compatibility report](https://github.com/OopsSec/splan2dxf/issues/new?template=compatibility.yml) is useful even when the DXF opens correctly. Tell us which viewer you used and what you checked.
+Check for an existing test first. A comment with one observation can be enough, including a successful result.
+
+- CAD users can check [FRW or CDW import in KOMPAS](https://github.com/OopsSec/splan2dxf/issues/36), [the A4 frame in AutoCAD](https://github.com/OopsSec/splan2dxf/issues/39) or [group selection in a desktop editor](https://github.com/OopsSec/splan2dxf/issues/7). Use the [CAD form](https://github.com/OopsSec/splan2dxf/issues/new?template=compatibility.yml) for other results.
+- Phone users can check [measurements and PDF search](https://github.com/OopsSec/splan2dxf/issues/17) or [the Safari parts list on iOS or iPadOS](https://github.com/OopsSec/splan2dxf/issues/13).
+- [Feedback on the German guide](https://github.com/OopsSec/splan2dxf/issues/3) is welcome in German. Please quote the label or line you would change.
 
 When reporting a bug, explain how to reproduce it. Include the converter version, error message, sheet number and byte offset if available. A short description is enough. If an example would help, make a new drawing with a single element and check that you can publish it. Remove author details, paths, hidden labels and embedded images. Issues are public. Follow [SECURITY.md](SECURITY.md#english) for sensitive findings.
 
@@ -34,7 +38,11 @@ Good first contributions include a small synthetic regression case, a correction
 
 В [разделе помощи](../SUPPORT.md#русский) есть быстрые проверки, ссылки на обсуждения и форма для ошибок. Также можно заполнить форму [вопроса](https://github.com/OopsSec/splan2dxf/issues/new?template=question.yml) или [предложения конкретной функции](https://github.com/OopsSec/splan2dxf/issues/new?template=feature.yml).
 
-[Отчёт о совместимости](https://github.com/OopsSec/splan2dxf/issues/new?template=compatibility.yml) полезен и при успешном открытии DXF. Напишите, какую программу использовали и что проверили.
+Сначала поищите подходящую тему. Достаточно комментария с одним наблюдением. Успешные результаты тоже полезны.
+
+- В САПР проверьте [перенос в FRW или CDW в КОМПАС](https://github.com/OopsSec/splan2dxf/issues/36), [рамку А4 в AutoCAD](https://github.com/OopsSec/splan2dxf/issues/39) или [выбор группы мышью](https://github.com/OopsSec/splan2dxf/issues/7). Для других результатов есть [форма отчёта](https://github.com/OopsSec/splan2dxf/issues/new?template=compatibility.yml).
+- На телефоне можно проверить [замер и поиск в PDF](https://github.com/OopsSec/splan2dxf/issues/17) или [перечень элементов в Safari на iPhone и iPad](https://github.com/OopsSec/splan2dxf/issues/13).
+- [Замечания к немецкой инструкции](https://github.com/OopsSec/splan2dxf/issues/3) можно оставить по-немецки. Процитируйте строку или подпись, которую предлагаете исправить.
 
 Объясните, как повторить ошибку. Укажите версию конвертера, текст сообщения, номер листа и позицию в файле, если они известны. Достаточно описания. Если хотите показать пример, создайте свою схему с одним элементом. Удалите данные автора, пути, скрытые подписи и встроенные изображения. Обращения видны всем. О проблемах безопасности сообщайте [по отдельной инструкции](SECURITY.md#русский).
 

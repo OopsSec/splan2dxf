@@ -28,7 +28,7 @@ To find the converter version, right-click `SPlan8ToDXF.exe` and open **Properti
 
 - [Ask the community](https://github.com/OopsSec/splan2dxf/discussions/categories/q-a) or look through previous answers.
 - [Report a bug](https://github.com/OopsSec/splan2dxf/issues/new?template=bug.yml) if conversion fails or something is missing or misplaced.
-- [Share a CAD test](https://github.com/OopsSec/splan2dxf/issues/new?template=compatibility.yml) to tell us whether your viewer opened the DXF correctly. Include the program name and version if known.
+- Reply to the matching test for [KOMPAS](https://github.com/OopsSec/splan2dxf/issues/36), [AutoCAD A4](https://github.com/OopsSec/splan2dxf/issues/39) or [selecting R1 in demo.dxf](https://github.com/OopsSec/splan2dxf/issues/7). Use the [CAD form](https://github.com/OopsSec/splan2dxf/issues/new?template=compatibility.yml) for other results. Include the program version, sample and what you observed.
 - [Discuss an idea](https://github.com/OopsSec/splan2dxf/discussions/categories/ideas) if you are exploring possible solutions.
 
 **Issues and discussions are public.** Write in English or Russian. A description is enough. Remove personal details, file paths and project names from messages and screenshots. Drawings and ZIPs can contain hidden labels or images. If an example helps, create a new drawing with only the affected element and share it only if you can publish it. Follow the [security reporting instructions](.github/SECURITY.md#english) for sensitive findings.
@@ -59,7 +59,7 @@ To find the converter version, right-click `SPlan8ToDXF.exe` and open **Properti
 
 - [Спросить у сообщества](https://github.com/OopsSec/splan2dxf/discussions/categories/q-a) или посмотреть готовые ответы.
 - [Сообщить об ошибке](https://github.com/OopsSec/splan2dxf/issues/new?template=bug.yml), если конвертация прервалась или элемент чертежа пропал либо сместился.
-- [Рассказать о проверке в САПР](https://github.com/OopsSec/splan2dxf/issues/new?template=compatibility.yml), даже если всё открылось правильно. Укажите название программы и версию, если знаете.
+- Оставить результат в теме [КОМПАС](https://github.com/OopsSec/splan2dxf/issues/36), [А4 в AutoCAD](https://github.com/OopsSec/splan2dxf/issues/39) или [выбора R1 в demo.dxf](https://github.com/OopsSec/splan2dxf/issues/7). Для других проверок есть [форма отчёта](https://github.com/OopsSec/splan2dxf/issues/new?template=compatibility.yml). Укажите версию программы, пример и что получилось.
 - [Обсудить идею](https://github.com/OopsSec/splan2dxf/discussions/categories/ideas), если пока выбираете способ решения.
 
 **Обращения и обсуждения на GitHub видны всем.** Можно писать по-русски или по-английски. Достаточно описания. Уберите из сообщений и снимков экрана личные данные, пути к файлам и названия проектов. В чертежах и архивах могут оставаться скрытые надписи и изображения. Если нужен пример, создайте отдельную схему с одним проблемным элементом и убедитесь, что её можно публиковать. О проблемах безопасности сообщайте [по отдельной инструкции](.github/SECURITY.md#русский).

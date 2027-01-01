@@ -120,6 +120,8 @@
 .converter .lessons {display:grid;gap:0;font-size:.94rem}
 .converter .lessons a {padding:.5rem 0;border-bottom:1px solid var(--line)}
 .converter .questions h2,.converter #support h2,.converter #example h2 {font-size:clamp(1.5rem,2.5vw,2rem);letter-spacing:-.025em}
+.cad-reports {display:grid;justify-items:start}
+.cad-reports a {display:flex;align-items:center;gap:.35em;min-height:44px;padding:.45rem 0;overflow-wrap:anywhere}
 @media(max-width:1000px) {
   .downloads {grid-template-columns:auto 1fr;gap:.3rem 1.25rem}
   .downloads p {grid-row:span 2}
