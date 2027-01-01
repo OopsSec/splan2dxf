@@ -53,11 +53,11 @@ PAIRS = ("Ёмкость", "Йод", "Пусковой", "Étage", "İleri", "Č
 ROWS = [s for sample in PAIRS for s in (sample, unicodedata.normalize("NFD", sample))]
 
 
-def block(align):
+def block(align, rows=ROWS):
     x = 100 + align*900
     box = points((x, 100), (x+850, 100), (x+850, 1400), (x, 1400))
     return (head(10) + box + bytes([align]) + FONT + bytes(5) + integer(50)
-            + integer(len(ROWS)) + b"".join(map(text, ROWS)) + bytes(7))
+            + integer(len(rows)) + b"".join(map(text, rows)) + bytes(7))
 
 
 def records():
@@ -143,3 +143,24 @@ def check_languages(tab, base):
         assert math.isclose(float(node.get("textLength")), e.dxf.insert.distance(e.dxf.align_point), abs_tol=1e-6)
     tab.click("#close")
     print("PASS  Multilingual search, original text and matching widths in downloaded DXF and SVG")
+
+
+def verify_decompositions(exe, root):
+    # Skip repeated algorithmic Hangul cases except for boundary syllables.
+    # Use a prefix so a marks-only fallback cannot hide an extra advance.
+    rows = []
+    for i in range(0x110000):
+        if 0xac1c < i < 0xd7a3:
+            continue
+        c = chr(i)
+        nfd = unicodedata.normalize("NFD", c)
+        if c != nfd:
+            rows.extend(("R" + c, "R" + nfd))
+    src = root / "decompositions.spl8"
+    src.write_bytes(project(page(block(0, rows))))
+    subprocess.run([exe, "--quiet", src], cwd=root, capture_output=True, check=True, timeout=30)
+    entities = read_labels(src.with_suffix(".dxf"))
+    assert [e.dxf.text for e in entities] == rows
+    for a, b in zip(entities[::2], entities[1::2]):
+        assert a.dxf.align_point.x == b.dxf.align_point.x, (a.dxf.text, b.dxf.text)
+    print(f"PASS  {len(rows)//2} canonical pairs with Unicode {unicodedata.unidata_version}")

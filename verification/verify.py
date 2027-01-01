@@ -14,7 +14,6 @@ import ezdxf
 
 sys.dont_write_bytecode = True
 from eskd import check_dxf
-from text_roundtrip import verify_text
 from fixtures import EDGE_TEXT, PIXEL, ROWS, bitmap, integer, legacy7_project, line, malformed, page, part, project, text, valid
 
 
@@ -350,6 +349,8 @@ def verify_powershell(exe, root):
 
 
 def main():
+    from text_roundtrip import verify_decompositions, verify_text
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("converter", type=Path)
     parser.add_argument("--powershell", action="store_true", help="Also check the Windows ZIP quick start in pwsh")
@@ -430,6 +431,7 @@ def main():
         check(archive_src.read_bytes() == payload, "Changed ZIP input")
         verify_workbook(exe, root)
         verify_text(exe, root)
+        verify_decompositions(exe, root)
         verify_cad_samples(exe, root)
         for name, data in bad.items():
             folder = root / name
