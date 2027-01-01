@@ -6,7 +6,7 @@
 
 **1 January 2027.** The question is whether an engineer can open a sheet, change one component, save and reopen it without losing anything else. These are targeted observations about [this build][build]. The synthetic cases exercise specific layouts. They cannot estimate success on arbitrary user drawings.
 
-**New comparison check.** The [checker](../site/inspect.mjs) supplements the original counts with a local comparison. Run the [probes](../verification/transfer_probes.py) and compare `inventoryChanged` with `content`. The original A4 and an unedited ezdxf save match on 142 records. The other 20 (10 LWPOLYLINE, 6 SOLID and 4 HATCH) are counted only. Each edit below changes one pair. Changing units suppresses coordinate comparison. Desktop CAD round trips remain open.
+**New comparison check.** The [checker](../site/inspect.mjs) supplements the original counts with a local comparison. Run the [probes](../verification/transfer_probes.py) and compare `inventoryChanged` with `content`. The original A4 and an unedited ezdxf save match on 158 of 162 records, including ten LWPOLYLINE paths and six SOLID arrowheads. The four HATCH records are counted only. In addition to the four edits below, the probes change a wire corner by 0.4 mm, move one SOLID vertex by 0.5 mm or close a wire. Each edit changes one pair. Reversing paths without XDATA causes no differences. Changing units suppresses coordinate comparison. Desktop CAD round trips remain open.
 
 ### What should change first
 
@@ -27,7 +27,7 @@
 
 **1 января 2027 года.** Главный вопрос для инженера — можно ли открыть лист, поправить один элемент, сохранить и получить обратно все остальные детали без изменений. Здесь описаны отдельные проверки [этой сборки][build]. Искусственные примеры не позволяют оценить долю успешных переносов на произвольных проектах.
 
-**Новая проверка содержимого.** [Модуль сравнения](../site/inspect.mjs) дополняет прежние счётчики. Запустите [тест](../verification/transfer_probes.py) и сравните `inventoryChanged` с `content`. У А4 и его копии после сохранения в ezdxf без правок совпадают 142 объекта. Ещё 20 объектов (10 LWPOLYLINE, 6 SOLID и 4 HATCH) учитываются только в счётчиках. Каждая из четырёх правок ниже меняет одну пару. При смене единиц сравнение координат пропускается. Для проверки переноса в настольные САПР нужны отдельные прогоны.
+**Новая проверка содержимого.** [Модуль сравнения](../site/inspect.mjs) дополняет прежние счётчики. Запустите [тест](../verification/transfer_probes.py) и сравните `inventoryChanged` с `content`. У А4 и его копии после сохранения в ezdxf без правок совпадают 158 из 162 объектов, включая десять полилиний LWPOLYLINE и шесть наконечников SOLID. Четыре объекта HATCH учитываются только в счётчиках. К четырём правкам ниже добавлены сдвиг угла провода на 0,4 мм, смещение вершины SOLID на 0,5 мм и замыкание провода. Каждая правка меняет одну пару. Обратный обход полилиний без XDATA отличий не даёт. При смене единиц сравнение координат пропускается. Для проверки переноса в настольные САПР нужны отдельные прогоны.
 
 ### Что менять в первую очередь
 

@@ -101,7 +101,7 @@ def crossings():
 
 def edits(pages):
     # Each edit starts with a fresh copy. Compare to a no-edit ezdxf round trip.
-    for name in ("resave", "unit", "value", "letter", "terminal", "wire"):
+    for name in ("resave", "unit", "value", "letter", "terminal", "wire", "bend", "tip", "reversed", "closure"):
         doc = ezdxf.readfile(pages / "indicator.dxf")
         model = doc.modelspace()
         if name == "unit":
@@ -120,6 +120,25 @@ def edits(pages):
             wire = next(e for e in model.query("LINE") if e.dxf.layer == "SP_WIRE"
                         and e.dxf.end.isclose((105, 255, 0)))
             wire.dxf.end = wire.dxf.end + (-0.3, 0, 0)
+        if name in ("bend", "tip", "reversed", "closure"):
+            for entity in model:
+                entity.discard_xdata("SPLAN8")
+            path = next(e for e in model.query("LWPOLYLINE") if e.dxf.layer == "SP_WIRE")
+            if name == "bend":
+                corner = path[1].copy()
+                corner[0] += 0.4
+                path[1] = corner
+            elif name == "tip":
+                arrow = model.query("SOLID")[0]
+                arrow.dxf.vtx0 = arrow.dxf.vtx0 + (0.5, 0, 0)
+            elif name == "closure":
+                if path.closed:
+                    raise ValueError("The control wire must start open")
+                path.closed = True
+            else:
+                for shape in model.query("LWPOLYLINE"):
+                    points = list(reversed(shape.get_points()))
+                    shape.set_points(points[1:] + points[:1] if shape.closed else points)
         stream = io.StringIO()
         doc.write(stream)
         yield name, stream.getvalue().encode("utf-8")

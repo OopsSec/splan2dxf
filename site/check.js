@@ -69,7 +69,7 @@
     const arrow = (x,y) => x + " → " + y;
     add("strong", words.pairs + " " + paired + " · " + words.changes + " " + changes);
     if (changes > items.length) add("div", words.first);
-    for (const {before, after, moved} of items) {
+    for (const {before, after, moved, focus} of items) {
       const line = add("div", "");
       line.className = "dxf-edit";
       const a = before.props, b = after.props;
@@ -93,6 +93,17 @@
         if (a[3] !== b[3] || a[4] !== b[4]) add("div", words.align, line);
       } else if (before.kind === "CIRCLE" && a[0] !== b[0]) main.append(" · R " + arrow(length(a[0]), length(b[0])));
       if (moved) add("div", words.moved + " " + length(moved), line);
+      if (before.kind === "SOLID" || before.kind === "LWPOLYLINE") {
+        const path = row => row.props[0] ? words.closedPath : words.openPath;
+        if (before.kind === "LWPOLYLINE") main.append(" · " + (a[0] === b[0] ?
+          path(before) : arrow(path(before), path(after))));
+        const n = before.points.length, m = after.points.length;
+        add("div", words.vertices + " " + (n === m ? n : arrow(n,m)), line);
+        // A topology edit does not have a one-to-one displacement.
+        const [p,q] = focus || [before.points[0], after.points[0]];
+        add("small", "XY · " + arrow(coord(p), coord(q)) + " " + unit, line);
+        continue;
+      }
       const at = row => row.points.map(coord).join(" — ");
       add("small", "XY · " + (moved ? arrow(at(before), at(after)) : at(before)) + " " + unit, line);
     }

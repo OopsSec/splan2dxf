@@ -78,10 +78,19 @@ for (const [name, raw] of Object.entries(edits)) {
   report.content[name] = {changes, paired, unmatched, skipped, incompatible, movement:items[0]?.moved};
   assert.equal(incompatible, name === "unit");
   if (incompatible) continue;
-  assert.equal(changes, name === "resave" ? 0 : 1, name);
+  assert.equal(changes, ["resave","reversed"].includes(name) ? 0 : 1, name);
+  assert.equal(paired, 158);
+  assert.deepEqual(skipped, [4,4]);
   assert.deepEqual(unmatched, [0,0]);
   if (name === "terminal") assert.equal(items[0].moved, 1);
   if (name === "wire") assert.equal(items[0].moved, 0.3);
+  if (name === "bend") assert.equal(items[0].moved, 0.4);
+  if (name === "tip") assert.equal(items[0].moved, 0.5);
+  if (name === "closure") {
+    assert.deepEqual(items[0].before.props, [false]);
+    assert.deepEqual(items[0].after.props, [true]);
+    assert.equal(items[0].moved, undefined);
+  }
 }
 assert.equal(report.inventoryChanged.resave, false);
 assert.equal(report.inventoryChanged.unit, true);

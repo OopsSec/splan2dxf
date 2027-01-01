@@ -8,7 +8,7 @@ const detail = new Set([
   "POINT", "POLYLINE", "RAY", "REGION", "SHAPE", "SPLINE", "TEXT", "TRACE", "XLINE"
 ]);
 export function inspect(bytes, types, snapshot) {
-  let row, size = 0;
+  let row, size = 0, vertices = 0;
   if (snapshot) Object.assign(snapshot, {rows:[], limited:false});
   const fail = reason => { throw new Error(reason); };
   if (bytes.byteLength > limit) fail("large");
@@ -36,7 +36,8 @@ export function inspect(bytes, types, snapshot) {
       const item = project(record, row);
       if (item) {
         size += row[1]?.length || 0;
-        if (snapshot.rows.length >= 20000 || size > 1024 * 1024) {
+        vertices += item.points.length;
+        if (snapshot.rows.length >= 20000 || size > 1024 * 1024 || vertices > 100000) {
           snapshot.limited = true;
           snapshot.rows.length = 0;
         } else snapshot.rows.push(item);
@@ -74,6 +75,7 @@ export function inspect(bytes, types, snapshot) {
       else if (!section || !value || ["EOF", "SECTION", "ENDSEC"].includes(value)) fail("invalid");
       else record = value;
       row = snapshot && !snapshot.limited && section === "ENTITIES" && supported.has(record) ? {} : null;
+      if (row && record === "LWPOLYLINE") row.path = [];
     } else if (section === "HEADER") {
       if (code === 9) variable = value;
       else if (variable === "$INSUNITS" && code === 70) {
@@ -95,8 +97,10 @@ export function inspect(bytes, types, snapshot) {
 
 // Collect only flat model-space primitives. Unknown fields stay out of the
 // projection. The inventory above remains available even after these limits.
-const supported = new Set(["LINE", "CIRCLE", "TEXT"]);
-const fields = new Set([1, 8, 10, 11, 20, 21, 30, 31, 39, 40, 50, 60, 72, 73, 210, 220, 230]);
+const supported = new Set(["LINE", "CIRCLE", "TEXT", "LWPOLYLINE", "SOLID"]);
+const pathKind = r => r.kind === "LWPOLYLINE" || r.kind === "SOLID";
+const fields = new Set([1, 8, 10, 11, 12, 13, 20, 21, 22, 23, 30, 31, 32, 33, 38, 39, 40,
+  41, 42, 43, 50, 60, 70, 72, 73, 90, 210, 220, 230]);
 function capture(row, code, value) {
   // SPLAN8 offsets distinguish repeated symbols on a resave. Handles do not.
   if (code === 1001) row.source = value === "SPLAN8" ? [] : null;
@@ -104,24 +108,46 @@ function capture(row, code, value) {
     row.source.push(value.length <= 64 ? [code, value] : null);
   }
   if (!fields.has(code) || row.bad) return;
-  if (code in row || value.length > (code === 1 ? 2048 : 256)) row.bad = true;
-  else if (code === 1 || code === 8) row[code] = value;
+  if (code in row || value.length > (code === 1 ? 2048 : 256)) {
+    row.bad = true;
+  } else if (code === 1 || code === 8) row[code] = value;
   else if (/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(value) &&
-           Math.abs(Number(value)) <= 1e9) row[code] = Number(value);
-  else row.bad = true;
+           Math.abs(Number(value)) <= 1e9) {
+    const n = Number(value);
+    if (row.path && (code === 10 || code === 20)) {
+      // Do not preallocate from a declared vertex count. Require complete XY pairs.
+      if (row.path.length >= 256 || code !== (row.path.length % 2 ? 20 : 10)) row.bad = true;
+      else row.path.push(rounded(n));
+    } else if (row.path && code >= 40 && code <= 43) {
+      // Variable and constant widths and bulged segments are not plain lines.
+      if (n !== 0) row.bad = true;
+    } else row[code] = n;
+  } else row.bad = true;
 }
 
 // Millionth of one drawing unit. Round off text serialization noise only.
 const rounded = n => Math.round(n * 1e6) / 1e6;
 function project(kind, row) {
   if (row.bad || row[60] || row[8]?.toUpperCase() === "SP_HIDDEN" ||
-      row[30] || row[31] || row[39] || row[210] || row[220] || (row[230] ?? 1) !== 1) return;
+      row[30] || row[31] || row[32] || row[33] || row[38] || row[39] || row[210] || row[220] || (row[230] ?? 1) !== 1) return;
   const source = row.source;
   const id = source?.length === 4 && source[0]?.[0] === 1071 && source[1]?.[0] === 1070 &&
     source[2]?.[0] === 1000 && [1070,1071].includes(source[3]?.[0]) ? JSON.stringify(source) : "";
   const point = code => [row[code], row[code + 10]].map(rounded);
   let points = [point(10)], props = [];
-  if (kind === "LINE") {
+  if (kind === "LWPOLYLINE") {
+    const flags = row[70] ?? 0;
+    if (![0, 1, 128, 129].includes(flags) || !Number.isInteger(row[90]) ||
+        row[90] < 2 || row.path.length !== 2 * row[90]) return;
+    props = [Boolean(flags & 1)];
+    points = [];
+    for (let i = 0; i < row.path.length; i += 2) points.push(row.path.slice(i, i+2));
+  } else if (kind === "SOLID") {
+    // DXF stores SOLID vertices in strip order. A triangle repeats the third vertex.
+    points = [point(10), point(11), point(13), point(12)];
+    if (String(points[2]) === String(points[3])) points.pop();
+    props = [true];
+  } else if (kind === "LINE") {
     points.push(point(11));
     // Direction alone makes no difference to the endpoints of a segment.
     points.sort((a,b) => a[0] - b[0] || a[1] - b[1]);
@@ -139,7 +165,49 @@ function project(kind, row) {
     props = [row[1], rounded(row[40]), rounded(((row[50] || 0) % 360 + 360) % 360) % 360, h, v];
   }
   if (!points.every(p => p.every(Number.isFinite))) return;
+  if (kind === "LWPOLYLINE" || kind === "SOLID") {
+    if (new Set(points.map(String)).size < (props[0] ? 3 : 2)) return;
+    points = canonical(points, props[0]);
+  }
   return {kind, points, props, id};
+}
+
+// Open paths may reverse. Closed paths may also start on any vertex. Preserve
+// adjacency (sorting all vertices would hide a changed route through the same points).
+function canonical(points, closed) {
+  const order = (a,b) => a[0] - b[0] || a[1] - b[1];
+  let best = points;
+  for (const path of [points, [...points].reverse()]) {
+    for (let i = 0; i < (closed ? path.length : 1); i++) {
+      for (let j = 0; j < path.length; j++) {
+        const diff = order(path[(i+j) % path.length], best[j]);
+        if (diff < 0) best = path.slice(i).concat(path.slice(0,i));
+        if (diff) break;
+      }
+    }
+  }
+  return best;
+}
+
+// A moved vertex can become the new first point. Try legal alignments and
+// report the largest displacement in the best one, limited to 12 display rows.
+function pathChange(before, after) {
+  const points = before.points, n = points.length, closed = before.props[0];
+  if (n !== after.points.length || closed !== after.props[0]) return {};
+  let best = Infinity, focus;
+  for (const path of [after.points, [...after.points].reverse()]) {
+    for (let i = 0; i < (closed ? n : 1); i++) {
+      let worst = -1, pair;
+      for (let j = 0; j < n; j++) {
+        const p = points[j], q = path[(i+j) % n];
+        const shift = Math.hypot(p[0] - q[0], p[1] - q[1]);
+        if (shift > worst) { worst = shift; pair = [p,q]; }
+        if (worst >= best) break;
+      }
+      if (worst < best) { best = worst; focus = pair; }
+    }
+  }
+  return {moved:rounded(best), focus};
 }
 
 function movement(a, b) {
@@ -189,16 +257,48 @@ export function compareContent(left, right) {
       b.delete(after);
       result.paired++;
       result.changes++;
-      if (result.items.length < 12) result.items.push({before, after, moved:rounded(movement(before, after))});
+      if (result.items.length < 12) {
+        const delta = pathKind(before) ? pathChange(before, after) : {moved:rounded(movement(before, after))};
+        result.items.push({before, after, ...delta});
+      }
     }
   }
   // Prefer consistent source metadata, then landmarks surviving XDATA removal.
   // An offset is local to a particular export. Do not pair an unrelated
   // drawing by its offset alone. Require a shared geometric or text cue.
-  pair(r => r.id && r.kind + r.id, (x,y) =>
-    x.points.some(p => y.points.some(q => String(p) === String(q))) ||
-    (x.kind !== "LINE" && x.props[0] === y.props[0]));
-  pair(r => r.kind !== "LINE" && r.kind + r.points[0]);
+  pair(r => r.id && r.kind + r.id, (x,y) => {
+    const vertices = new Set(x.points.map(String));
+    return y.points.some(p => vertices.has(String(p))) ||
+      ((x.kind === "CIRCLE" || x.kind === "TEXT") && x.props[0] === y.props[0]);
+  });
+  pair(r => (r.kind === "CIRCLE" || r.kind === "TEXT") && r.kind + r.points[0]);
+  // Without source tags use shared vertices, rejecting contradictory matches.
+  // A crowded junction never expands into a product of candidate pairs.
+  const anchors = new Map();
+  for (const rows of [a,b]) for (const r of rows) if (pathKind(r)) {
+    const side = rows === a ? 0 : 1;
+    for (const p of r.points) {
+      const k = r.kind + p;
+      if (!anchors.has(k)) anchors.set(k, [null,null]);
+      const slot = anchors.get(k);
+      if (slot[side] !== r) slot[side] = slot[side] === null ? r : false;
+    }
+  }
+  pair(r => {
+    if (!pathKind(r)) return;
+    const keys = new Set();
+    let candidate;
+    for (const p of r.points) {
+      const k = r.kind + p;
+      const [left,right] = anchors.get(k);
+      if (!left || !right) continue;
+      const other = left === r ? right : left;
+      if (candidate && candidate !== other) return;
+      candidate = other;
+      keys.add(k);
+    }
+    if (keys.size >= 2 || (keys.size === 1 && r.points.length === 2)) return [...keys].sort()[0];
+  });
   pair(r => r.kind === "TEXT" && r.props[0]);
   // A terminal may move along one axis after all source tags were lost.
   // Match on radius and the fixed coordinate only if there is a single
