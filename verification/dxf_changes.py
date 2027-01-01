@@ -58,7 +58,11 @@ def check(tab, url, variants):
     copy("clean", variants["resave"], 0)
     expect(report).to_have_attribute("data-ambiguous", "0")
     expect(report).to_contain_text("SP_HIDDEN")
+    copy("reversed", variants["reversed"], 0)
+    expect(report).to_have_attribute("data-ambiguous", "0")
     for name, expected in (
+        ("bend", ("LWPOLYLINE", re.compile(r"0[.,]40*\s*(?:mm|мм)"))),
+        ("tip", ("SOLID", re.compile(r"0[.,]50*\s*(?:mm|мм)"))),
         ("value", ("330", "470")),
         ("letter", ("XT1", "ХТ1")),
         ("terminal", (re.compile(r"(?<![\d.,])1(?:[.,]0+)?\s*(?:mm|мм)"),)),
@@ -69,13 +73,18 @@ def check(tab, url, variants):
         for item in expected:
             expect(report).to_contain_text(item)
 
+    copy("closure", variants["closure"], 1)
+    words = tab.locator("#inspect").evaluate("el => JSON.parse(el.dataset.labels).content")
+    expect(report).to_contain_text(words["openPath"] + " → " + words["closedPath"])
+    expect(report).not_to_contain_text(words["moved"])
+
     # Counts can be shared, drawing text and file names must stay local.
     tab.evaluate("Object.defineProperty(navigator, 'clipboard', {value:undefined})")
     copy("private", variants["letter"], 1)
     tab.click("#copy-dxf")
     note = tab.locator("#copy-note")
     expect(note).to_contain_text("model=162")
-    expect(note).to_contain_text("paired=142 · changed=1 · unmatched=0/0 · skipped=20/20")
+    expect(note).to_contain_text("paired=158 · changed=1 · unmatched=0/0 · skipped=4/4")
     assert all(s not in note.inner_text() for s in ("XT1", "ХТ1", "private", ".dxf"))
 
     compare.set_input_files(file("invalid", b"not DXF"))
@@ -115,7 +124,7 @@ def main():
             check(tab, url, variants)
             assert not errors, errors
             tab.close()
-            print("PASS ", width, url, "four edits, resave, retry, privacy, reordered and ambiguous labels")
+            print("PASS ", width, url, "seven edits, reversed paths, resave, retry, privacy, reordered and ambiguous labels")
         browser.close()
         server.shutdown()
 

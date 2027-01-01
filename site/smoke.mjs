@@ -618,4 +618,39 @@ console.log("PASS  DXF inventory, real WASM exports, spaces, blocks, units, dama
     Array.from({length:20}, (_,i) => label("B",i)).join(""));
   assert.deepEqual([many.changes, many.items.length], [20,12]);
   console.log("PASS  DXF content, no XDATA, whitespace, Fit, duplicates, hidden and 3D records, bounds");
+
+  const poly = (points, flags = 0) => "0\nLWPOLYLINE\n90\n" + points.length + "\n70\n" + flags +
+    "\n" + points.map(([x,y]) => "10\n" + x + "\n20\n" + y + "\n").join("");
+  const solid = ([a,b,c,d]) => "0\nSOLID\n" + [a,b,d || c,c].map(([x,y],i) =>
+    (10+i) + "\n" + x + "\n" + (20+i) + "\n" + y + "\n").join("");
+  const square = [[0,0],[4,0],[4,4],[0,4]];
+  const [v0,v1,v2,v3] = square;
+  const path = poly(square), loop = poly(square,1), face = solid(square);
+  const shifted = [[-0.4,0],v1,v2,v3];
+  assert.equal(diff(path, poly([...square].reverse())).changes, 0);
+  assert.equal(diff(path, poly([v0,[4,0.4],v2,v3])).items[0].moved, 0.4);
+  assert.equal(diff(loop, poly([v2,v1,v0,v3],129)).changes, 0);
+  assert.equal(diff(loop, poly([v3,v2,v1,shifted[0]],1)).items[0].moved, 0.4);
+  assert.equal(diff(loop, poly([v0,v2,v1,v3],1)).changes, 1);
+  assert.equal(diff(path, loop).changes, 1);
+  assert.equal(diff(path, loop).items[0].moved, undefined);
+  assert.equal(diff(path, poly([v0,v1,v3])).items[0].moved, undefined);
+  assert.equal(diff(face, solid([v2,v1,v0,v3])).changes, 0);
+  assert.equal(diff(face, solid(shifted)).items[0].moved, 0.4);
+  const triangle = solid([v0,v1,v2]);
+  assert.equal(snap(triangle).rows[0].points.length, 3);
+  assert.equal(diff(triangle, solid([v1,v2,[0.5,0]])).items[0].moved, 0.5);
+  assert.deepEqual(diff(path + path, poly(shifted)).unmatched, [2,1]);
+  assert.deepEqual(diff(face, loop).unmatched, [1,1]);
+  for (const tag of [38,39,40,41,42,43,210,220]) assert.equal(snap(path + tag + "\n1\n").skipped, 1);
+  assert.equal(diff(path, path + "40\n0\n41\n0\n42\n0\n").changes, 0);
+  for (const bad of [path.replace("90\n4", "90\n5"), poly(square, 8), path + "10\n1\n",
+      path.replace("10\n0", "20\n0"), face + "32\n1\n", face + "33\n1\n",
+      face.replace("13\n4\n", ""), poly(Array(33).fill(square).flat())]) {
+    assert.equal(snap(bad).skipped, 1);
+  }
+  const tooManyPoints = snap(poly(Array(32).fill(square).flat()).repeat(782));
+  assert.ok(tooManyPoints.limited);
+  assert.equal(tooManyPoints.rows.length, 0);
+  console.log("PASS  Straight polylines, SOLID corners, alternate starts, closure, widths, bulges and vertex limits");
 }
