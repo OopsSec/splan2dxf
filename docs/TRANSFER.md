@@ -1,0 +1,101 @@
+# From sPlan to CAD · Перенос схем в САПР
+
+[English](#english) · [Русский](#русский) · [Reproduce / Повторить](#tests) · [Sources / Исходники](#code) · [Roadmap / План](ROADMAP.md)
+
+## English
+
+**1 January 2027.** The question is whether an engineer can open a sheet, change one component, save and reopen it without losing anything else. These are targeted observations about [this build][build]. The synthetic cases exercise specific layouts. They cannot estimate success on arbitrary user drawings.
+
+### What should change first
+
+1. **Check what came back from CAD.** On A4 the [inventory][inventory] noticed a change from mm to inches. Four independent edits left all counts and type details intact. We changed one 330 to 470, replaced Latin XT in XT1 with Cyrillic ХТ, moved the lower terminal 1 mm and shortened one wire by 0.3 mm. The two drawings still have 162 model entities, 66 texts and 11 groups in each test. Keep this quick check, then offer a separate comparison with highlighted differences. An edit may be intentional.
+2. **Read dimensions before promising complete import.** A synthetic 37 mm dimension of type 14, placed between a line and a label, stopped export at byte 0x8E. On sheet 2 it also blocked a request for just sheet 1 and its list. Both readers accept types 1–12. The SPL8 layout is a hypothesis based on [OpenLoch][dimension]. For SPL7 we inspected the [linear case][viewer] in another reader. Test each version with its own pair of original saves, plus reference prints. The official [sPlan 8 manual][manual] describes the tools, not their file layout.
+3. **Show where line decoration changed.** All 16 public [SPL8 research fixtures][fixtures] produced a DXF that ezdxf could audit without fixes or errors. Three produced style warnings. In a separate synthetic set, every decorated wire had the same ENTITIES section as its control (8/8) and a warning. Test the line and polyline separately for lengthwise and crosswise stripes, both stripes and a coloured dash gap. Keep a single selectable wire. If decoration has to be omitted, point to the object.
+4. **Explain a short or empty parts list.** The A4 example has 11 graphic groups and zero stored component records. [QElectroTech][groups] proposed 11 labels with 11 questions. On demo it proposed three with three questions. On variants both paths found nine parts. Keep inferred items separate, require confirmation and test ambiguous tags such as A4, Latin XT1 and Cyrillic ХТ1. In a second probe two relays K8 and K9 both read 24 В. Changing an extra field of K9 left both CSV and XLSX unchanged. The [current summary][counts] counts records. [OpenLoch][parts] considers four extra fields when merging. A purchasing list needs a separate, explicit decision.
+
+### What to keep
+
+- **Page boundaries.** On the seven [layout probes][metadata] our preview returned all ten sheets. The [QET reader][footer] returned the expected count in four projects, raised FormatError in two with variables and returned one sheet instead of two for a long description. In five additional two-sheet cases with 247–251 ASCII characters, both readers saw two sheets through 248. At 249 the footer reaches 600 bytes, outside that reader’s search window. Our preview still returned both sheets for all five. Compare this with the [fixed candidate lengths][lengths] in Native CAD Viewer. No runtime comparison with that viewer was performed.
+- **Dimensions on paper and connectivity are separate checks.** Twelve generated T and X cases preserved endpoint offsets within 0.000001 mm and the junction marker count in DXF. At a 0.3 mm gap the [QET analyser][nets] inferred one net without a question, at 0.4 mm it returned two. At 0.4–1.5 mm overshoot the tested points returned one net with a question. An X with and without a dot returned one and two nets respectively. We tested two Python modules, without producing a QET project. Our drawing export makes no claim about electrical connections.
+- **Searchable output.** Keep the [reference PDF](../examples/indicator.pdf) searchable and test Cyrillic, actual paper size and terminal spacing. The [other PDF path][png] embeds a PNG. [ABACOM Viewer][abacom] is a useful visual reference. [PCBX][pcbx] advertises several EDA exports. We did not test their fidelity or inspect an implementation of that service.
+
+**Open questions.** Changing only a putative text direction flag, a rectangle corner variant or the scale/unit pair produced identical preview SVG and identical DXF ENTITIES within each pair. Verify with an actual save and a print before changing interpretation. The intentionally rotated upper A4 identifier has its own geometric test. Never rotate all labels as a workaround.
+
+## Русский
+
+**1 января 2027 года.** Главный вопрос для инженера — можно ли открыть лист, поправить один элемент, сохранить и получить обратно все остальные детали без изменений. Здесь описаны отдельные проверки [этой сборки][build]. Искусственные примеры не позволяют оценить долю успешных переносов на произвольных проектах.
+
+### Что менять в первую очередь
+
+1. **Сверять чертёж после САПР.** [Счётчик объектов][inventory] различил миллиметры и дюймы. Четыре независимые правки оставили неизменными все счётчики и состав типов. Поочерёдно заменили 330 на 470, латинские XT в XT1 на кириллические ХТ, сдвинули нижнюю клемму на 1 мм и укоротили провод на 0,3 мм. В каждом случае остались 162 объекта модели, 66 надписей и 11 групп. Нужен отдельный режим подсветки отличий. Решение о том, была ли правка намеренной, принимает автор.
+2. **Разобрать размеры.** Между линией и контрольной надписью поместили искусственный размер 37 мм типа 14. Экспорт остановился по смещению 0x8E. На втором листе размер заблокировал даже запрос первого листа и его перечня. Оба наших модуля чтения принимают типы 1–12. Разметка SPL8 основана на гипотезе из [OpenLoch][dimension]. Для SPL7 отдельно изучен [линейный размер][viewer]. Для каждой версии нужны парные сохранения в редакторе и эталонные отпечатки. В [руководстве sPlan 8][manual] описано поведение инструмента, структура записи там не приведена.
+3. **Показывать, где упростилась линия.** Все 16 [открытых примеров SPL8][fixtures] дали читаемый DXF. Аудит ezdxf прошёл без исправлений и ошибок, в трёх случаях конвертер предупредил об упрощении. Ещё в восьми искусственных парах секция ENTITIES совпала с контрольной и было предупреждение. Для отрезка и ломаной проверены продольная, поперечная, обе полосы и цветной промежуток штриха. Приоритет — одна выбираемая линия и переход по предупреждению к конкретному объекту.
+4. **Объяснять пустой перечень.** На учебном А4 есть 11 графических групп и нет записей компонентов. [QElectroTech][groups] предложил 11 обозначений, каждое пометил вопросом. На demo было три предложения с тремя вопросами. На variants оба подхода нашли девять деталей. Показывать догадки отдельно, проверять неоднозначные A4, XT1 и ХТ1. В другой пробе у реле K8 и K9 указано «24 В». При смене дополнительного поля K9 файлы CSV и XLSX остались прежними. [Текущая сводка][counts] считает записи. [OpenLoch][parts] при объединении учитывает ещё четыре поля. Для закупки нужно отдельное подтверждение.
+
+### Что сохранить
+
+- **Границы листов.** На семи [пробах разметки][metadata] у нас доступны 10 из 10 листов. [Модуль чтения QET][footer] вернул ожидаемое число листов в четырёх проектах, дважды выдал FormatError на переменных и пропустил второй лист при длинном описании. В пяти дополнительных проектах с описаниями из 247–251 букв X оба модуля видят два листа до 248 включительно. При 249 окончание первого листа занимает ровно 600 байт, за пределами окна поиска QET. У нас по два листа во всех пяти случаях. У Native CAD Viewer [фиксированный набор длин][lengths]. Его поведение изучено по исходникам без запуска.
+- **Геометрию и электрические связи проверять отдельно.** В 12 искусственных случаях Т- и Х-пересечений DXF сохранил смещения концов с погрешностью меньше 0,000001 мм и число точек соединения. [Анализатор QET][nets] объединил цепи при зазоре 0,3 мм без вопроса, при 0,4 мм оставил две. При выходе за шину на 0,4, 0,8 и 1,5 мм объединил с предупреждением. На кресте с точкой получилась одна цепь, без точки — две. Проверены модули Python, итоговый проект QET не строился. Наш DXF передаёт графику без вывода о соединениях.
+- **Поиск по тексту.** Сверять кириллицу, размер бумаги и расстояние между клеммами в [образце PDF](../examples/indicator.pdf). В [другом варианте экспорта][png] на страницу помещается PNG. Для визуального сравнения пригодится [ABACOM Viewer][abacom]. [PCBX][pcbx] заявляет несколько форматов САПР. Код его импортёра и точность преобразования не проверены.
+
+**Что ещё не доказано.** В трёх парах поочерёдно поменяли предполагаемый флаг ориентации, вариант угла прямоугольника и пару «масштаб и единицы». Внутри каждой пары совпали SVG и секция ENTITIES. До изменений нужны отдельные сохранения и печать из редактора. Поворот верхнего номера на учебном А4 проверяется отдельно. Его менять не нужно.
+
+## Tests
+
+From the root, after the [site build](../site/README.md#english), with Python 3.12, Node 24 and [verification dependencies](../verification/requirements.txt). The JSON is a measurement. A zero exit code means the controls passed. Unsupported dimensions are reported separately.
+
+Из корня проекта после [сборки сайта](../site/README.md#русский) с Python 3.12, Node 24 и [зависимостями](../verification/requirements.txt). В JSON записаны наблюдения. Успешный запуск означает прохождение контрольных проверок. Реакция на неподдерживаемый размер записывается отдельно.
+
+~~~sh
+python verification/transfer_probes.py
+# Optional local QET checkout / Дополнительно с локальной копией QET
+python verification/transfer_probes.py --qet /path/to/qelectrotech/tools/splan_import
+~~~
+
+[Input generator](../verification/transfer_probes.py) · [WASM and DXF checks](../verification/transfer_probes.mjs) · [A4 geometry](../verification/qet.py) · [DXF regression](../verification/dxf_regression.py)
+
+The 16 external files are a separate manual check. For each SPL8 under [fixtures][fixtures], use the default browser export, collect warnings and run ezdxf audit on the result. The script generates its own synthetic examples. It neither downloads nor redistributes those files.
+
+16 внешних примеров проверены отдельно. Каждый SPL8 из [fixtures][fixtures] выгружен с настройками браузера по умолчанию, записаны предупреждения и результат аудита ezdxf. Скрипт создаёт свои искусственные данные. Внешние файлы он не загружает и не распространяет.
+
+## Code
+
+| Project | Code paths / Участки кода |
+| --- | --- |
+| [splan2dxf][build] | [SPL8][spl8] · [SPL7][spl7] · [Extra fields / Доп. поля][extra] · [Wire style / Линии][wire] · [Source identity / Метки источника][identity] |
+| OpenLoch | [Dimension][dimension] · [Reading dimension fields][dimensionfields] · [Text orientation][text] · [Corners][corners] · [Scale][scale] · [Parts][parts] |
+| QElectroTech | [Page boundary][footer] · [Group candidates][groups] · [Labels][labels] · [Wire rules][nets] |
+| Native CAD Viewer | [Terms][terms] · [SPL7 dimension][viewer] · [SPL8 page ends][lengths] · [PDF][png] |
+| SPL8 Research | [Colour flags][decorations] · [Tests][decorationtests] · [Samples][fixtures] |
+
+No third-party implementation is included. Use independently generated fixtures and reference saves. / Чужих реализаций в проверках нет. Для подтверждения полей нужны независимо подготовленные данные и эталонные сохранения.
+
+[build]: https://github.com/OopsSec/splan2dxf/actions/runs/53077605717
+[manual]: https://www.abacom-online.de/PDF/sPlan80_UK.pdf#page=25
+[abacom]: https://www.electronic-software-shop.com/lng/en/support/free-viewer-software/
+[pcbx]: https://pcbx.tools/formats/splan
+[metadata]: ../verification/metadata.py
+[inventory]: https://github.com/OopsSec/splan2dxf/blob/ccc9f7ae7cfbd95c7e115f99244cd878d5817ded/site/inspect.mjs#L11-L42
+[counts]: https://github.com/OopsSec/splan2dxf/blob/ccc9f7ae7cfbd95c7e115f99244cd878d5817ded/internal/converter/summary.go#L105-L137
+[spl8]: https://github.com/OopsSec/splan2dxf/blob/ccc9f7ae7cfbd95c7e115f99244cd878d5817ded/internal/converter/reader.go#L342-L351
+[spl7]: https://github.com/OopsSec/splan2dxf/blob/ccc9f7ae7cfbd95c7e115f99244cd878d5817ded/internal/converter/legacy7.go#L186-L197
+[extra]: https://github.com/OopsSec/splan2dxf/blob/ccc9f7ae7cfbd95c7e115f99244cd878d5817ded/internal/converter/reader.go#L321-L326
+[wire]: https://github.com/OopsSec/splan2dxf/blob/ccc9f7ae7cfbd95c7e115f99244cd878d5817ded/internal/converter/dxf.go#L706-L709
+[identity]: https://github.com/OopsSec/splan2dxf/blob/ccc9f7ae7cfbd95c7e115f99244cd878d5817ded/internal/converter/dxf.go#L194-L207
+[dimension]: https://github.com/denizkoekden/OpenLoch/blob/302b4239e5268c97eb66c2a51151b0284ec4b8af/src/formats/splan/records.cpp#L241-L248
+[dimensionfields]: https://github.com/denizkoekden/OpenLoch/blob/302b4239e5268c97eb66c2a51151b0284ec4b8af/src/formats/splan/splan.cpp#L259-L275
+[text]: https://github.com/denizkoekden/OpenLoch/blob/302b4239e5268c97eb66c2a51151b0284ec4b8af/src/formats/splan/splan.cpp#L165-L179
+[corners]: https://github.com/denizkoekden/OpenLoch/blob/302b4239e5268c97eb66c2a51151b0284ec4b8af/src/formats/splan/splan.cpp#L198-L204
+[scale]: https://github.com/denizkoekden/OpenLoch/blob/302b4239e5268c97eb66c2a51151b0284ec4b8af/src/formats/splan/splan.cpp#L715-L716
+[parts]: https://github.com/denizkoekden/OpenLoch/blob/302b4239e5268c97eb66c2a51151b0284ec4b8af/src/modules/schematic/partslist.cpp#L31-L51
+[footer]: https://github.com/qelectrotech/qelectrotech-source-mirror/blob/7af0b32f7dae1864fb4b82e30b664f5afb0f06bd/tools/splan_import/splan8.py#L220-L272
+[groups]: https://github.com/qelectrotech/qelectrotech-source-mirror/blob/7af0b32f7dae1864fb4b82e30b664f5afb0f06bd/tools/splan_import/splan_analysis.py#L265-L270
+[labels]: https://github.com/qelectrotech/qelectrotech-source-mirror/blob/7af0b32f7dae1864fb4b82e30b664f5afb0f06bd/tools/splan_import/splan_analysis.py#L447-L455
+[nets]: https://github.com/qelectrotech/qelectrotech-source-mirror/blob/7af0b32f7dae1864fb4b82e30b664f5afb0f06bd/tools/splan_import/splan_analysis.py#L282-L314
+[terms]: https://github.com/jfk-solutions/native-cad-viewer/blob/dc601d5d8e12fc8dc1bd281b2e6f1770aa7d8160/LICENSE#L1-L6
+[viewer]: https://github.com/jfk-solutions/native-cad-viewer/blob/dc601d5d8e12fc8dc1bd281b2e6f1770aa7d8160/src/formats/splan-reader.ts#L170-L222
+[lengths]: https://github.com/jfk-solutions/native-cad-viewer/blob/dc601d5d8e12fc8dc1bd281b2e6f1770aa7d8160/src/formats/splan-reader.ts#L299-L319
+[png]: https://github.com/jfk-solutions/native-cad-viewer/blob/dc601d5d8e12fc8dc1bd281b2e6f1770aa7d8160/src/formats/splan-pdf.ts#L28-L48
+[decorations]: https://github.com/alysenko4317/spl8-research/blob/486d787ffda96023d9ce087f9dc613cc7f58a0f2/spl8/reader.py#L61-L98
+[decorationtests]: https://github.com/alysenko4317/spl8-research/blob/486d787ffda96023d9ce087f9dc613cc7f58a0f2/tests/test_polyline_decoration.py#L19-L42
+[fixtures]: https://github.com/alysenko4317/spl8-research/tree/486d787ffda96023d9ce087f9dc613cc7f58a0f2/fixtures

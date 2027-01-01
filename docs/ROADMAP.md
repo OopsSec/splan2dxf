@@ -4,11 +4,20 @@
 
 ## English
 
-**31 December 2026 · Stabilization.** Tasks 13–15 are fixed in the current source. Use the website or its [standalone viewer][webviewer] for the comparison fix. Windows 1.13.2 predates it. CAD and device checks remain open.
+**1 January 2027 · Reliable handoff to CAD.** Start with the same two questions for every target. Did the whole drawing arrive? Can I change one component and reopen the result with everything else intact? See the [test results and code references](TRANSFER.md#english).
+
+| Order | Work | Decision |
+| --- | --- | --- |
+| Now | 16–19, 10 and 12. Run CAD trials alongside the Windows package checks. Begin 20 with the bundled samples and request reference drawings for 21. | Record each CAD version and path separately. Never imply a test passed because a package shipped. |
+| Next | 20–23. Compare round trips, handle dimension records and identify losses on the actual sheet. | Users can locate differences or see exactly what could not be checked. |
+| Then | 24–26. Review components and compare revisions, then test the archive workflow. | Keep extracted records and suggestions separate. Measure time saved on real tasks. |
+| Research | 27. Electrical connections. | Require a reference netlist and explicit review of uncertain joints. |
+
+**Current state.** Tasks 13–15 are fixed in the current source. Use the website or its [standalone viewer][webviewer] for the comparison fix. Windows 1.13.2 predates it. CAD and device checks remain open.
 
 | Available now | Verified | Still open |
 | --- | --- | --- |
-| Website and [standalone HTML][webviewer] at [24c367c][reviewed] | [Site checks][pages-run] cover 24 pages in three languages and Chromium downloads, printing and examples. [Firefox and WebKit][browser-run] passed Cyrillic search and the two-sheet download in order 3, 1 at 320 px | Test the new controls on physical phones |
+| Website and [standalone HTML][webviewer] at [ccc9f7a][reviewed] | [Site checks][pages-run] cover 24 pages in three languages and Chromium downloads, printing and examples. [Firefox and WebKit][browser-run] passed Cyrillic search and the two-sheet download in order 3, 1 at 320 px | Test the new controls on physical phones |
 | [Windows 1.13.2][win] and [Scoop][scoop-run] | Matching ZIP checksum, installation, shortcut and five DXF sheets | The bundled viewer predates the separate DXF copy without frame objects and the binding margin. Use the site or its standalone HTML for both |
 | [A4 sample][trial-en] | 162 model entities, 66 labels, 11 groups. Terminal spacing is 102 mm in DXF and 102.042 mm in the [reference PDF](../examples/indicator.pdf) | KOMPAS import and physical print. The [AutoCAD report](AUTOCAD.md#english) covers an earlier A4 revision |
 
@@ -32,17 +41,39 @@ Start with [one public A4 sheet][trial-en]. Report FRW and CDW separately in [is
 - [ ] **19 · Check the actual package.** Run the [Windows and Linux checks][native-run] and open the extracted viewer offline. Repeat the comparison in task 13 and the print checks in task 10, compare both DXFs in task 17 and verify XLSX and sheet order 3, 1. Run the separate [comparison, printing, sharing, folder and layout tests](../verification/README.md#browser). Review menu names on [German Windows][de]. List remaining CAD and device limitations in the release notes.
 - [ ] **12 · Build provenance.** Evaluate [artifact attestations][attest] separately. Check a downloaded ZIP with `gh attestation verify`. Report the checksum, build provenance and [EXE signing status](SIGNING.md#english) separately.
 
-**After stabilization.** Test reserved sheets and saved variables in sPlan 8 with public examples, then ambiguous [SPL7 encodings](SPLAN7.md#english). Keep the relay example, portable PDF links and Windows view-only mode in the [earlier backlog][prior] until there is a reproducible use case. Before testing electrical transfer to KiCad or QElectroTech, obtain a fixture with known pins, crossings without junctions and a reference netlist. DXF currently transfers graphics and text. Native CDW/FRW output, KOMPAS-Electric projects and PCB routing are outside the current plan.
+### 4. Development sequence and acceptance criteria
+
+These are proposed checks, with no release dates implied. Keep the original export intact and ship each improvement independently.
+
+- [ ] **20 · Compare a DXF after a CAD save.** First compare the full A4 sample with an ASCII DXF returned by the editor. Match source tags within the same revision, then fall back to text and geometry. Mark uncertain matches, blocks and unsupported entities as unverified. Catch all four [controlled edits](TRANSFER.md#english), a unit change and no false differences on the clean resave. Test renumbered handles, duplicate labels and loss of XDATA separately. Do not treat an offset as a lasting ID. A comparison can run locally even when no original SPL is available.
+- [ ] **21 · Dimensions, type 14.** Obtain paired sPlan saves and reference PDFs independently for SPL8 and SPL7. Cover short, horizontal, vertical and inclined lines, tolerances, manual values and a following object on a later sheet. Check decimal separators, arrows and the displayed value. Start with editable drawing elements. Claim native dimensions only after an edit and reopen in the target application. Never skip unknown bytes to recover another sheet.
+- [ ] **22 · Appearance and scale.** Pair a print with each change of stripe, dash gap, corner, orientation, scale or unit. Keep 1:1 paper coordinates as the default. Confirm the model factor on two known distances before offering it. For every one of eight decorated wires either demonstrate the appearance or identify the simplified object on the preview. Verify that arrowheads and electrical junctions keep their distinct roles.
+- [ ] **23 · SPL7 and sheet metadata.** Before accepting an encoding, compare examples with mixed scripts, Cyrillic, German and ambiguous short fields in 1251 and 1252. Preview the same choice before DXF and spreadsheet export. Preserve the existing seven metadata cases and five long descriptions. Confirm saved variables, reserved and empty sheets independently on editor saves.
+- [ ] **24 · Parts review.** Explain why the graphic A4 gives zero stored components. Test 11 possible references on A4 and three on demo, alongside nine actual components on variants. Never add inferred components to the default list. Locate each candidate on the sheet, reject A4 in the title block, keep visually similar tags distinct, and ask about competing labels. For K8/K9 flag differing auxiliary fields without revealing their contents. On an independently labelled set measure false merges and review time relative to manual counting.
+- [ ] **25 · Compare revisions.** Distinguish a moved component from a changed value or a new wire. Test repeated R1 on separate sheets, reordered sheets, 330 → 470, duplicate lines and one changed hidden field. Require an unambiguous sheet and reference before naming a change. Retain the visual overlay and both files’ warnings.
+- [ ] **26 · Archive trial.** Compare the current folder workflow with an opt-in local ZIP input on two independent collections. Cover same names in different folders, mixed versions, errors, memory limits and cancellation. Measure time to find a sheet, successful exports and peak memory. Proceed only if users can finish faster without losing entries or increasing the current resource budgets.
+- [ ] **27 · Connectivity research.** First publish a relay example with named pins, contact links, T and X junctions, gaps and a reference netlist. Inspect each ambiguous connection. An unnoticed merge or split blocks electrical export. Test one receiving program at a time. Keep direct FRW/CDW writers, KOMPAS-Electric project generation and board layout out of this sequence.
+
+**How to measure progress.** Count accepted sheets over all attempted sheets per target and version, and publish the denominator, exclusions, unexplained changes and manual corrections. Use synthetic, public and independent user tests as separate sets. A pass requires reopening, checking dimensions, labels, symbols and the intended edit. Keep untested routes visible. Compare median time to a usable result on paired tasks before broadening the scope. Keep the relay, PDF links and Windows view-only ideas in the [earlier backlog][prior] until their specific use cases are confirmed.
 
 **Feedback.** Reproduce suggestions, thank contributors and identify the tested version. Keep search checks to one brief monthly review. Prioritize problems that users can demonstrate with a public example.
 
 ## Русский
 
-**31 декабря 2026 · Стабилизация.** Задачи 13–15 закрыты в исходном коде. Исправление сравнения доступно на сайте и в [автономном HTML][webviewer]. Архив Windows 1.13.2 вышел раньше. Остаются проверки в САПР и на устройствах.
+**1 января 2027 года · Перенос в САПР с проверкой результата.** Два главных вопроса для инженера — всё ли перенеслось и можно ли изменить одну деталь, сохранить и открыть чертёж без посторонних изменений. [Результаты испытаний и ссылки на код](TRANSFER.md#русский).
+
+| Порядок | Задачи | Когда двигаться дальше |
+| --- | --- | --- |
+| Сейчас | 16–19, 10 и 12. Параллельно с проверками САПР сверить комплект Windows. Начать 20 на учебных файлах и собрать образцы для 21. | По каждой версии САПР и способу импорта есть отдельный статус. Выпуск архива сам по себе не подтверждает совместимость. |
+| Следом | 20–23. Сравнение после сохранения, чтение размеров и точные предупреждения на листе. | Пользователь может найти отличия и понять границы проверки. |
+| Затем | 24–26. Перечень, сравнение редакций и пилот на архиве. | Подсказки отделены от извлечённых данных. Измерено время работы с реальными задачами. |
+| Исследование | 27. Электрические связи. | Нужен эталон цепей и явная проверка спорных точек. |
+
+**Текущее состояние.** Задачи 13–15 закрыты в исходном коде. Исправление сравнения доступно на сайте и в [автономном HTML][webviewer]. Архив Windows 1.13.2 вышел раньше. Остаются проверки в САПР и на устройствах.
 
 | Что доступно | Что проверено | Что ещё нужно |
 | --- | --- | --- |
-| [HTML для работы без сети][webviewer] и сайт на [24c367c][reviewed] | [Проверки сайта][pages-run] охватили 24 страницы на трёх языках, выгрузку и печать в Chromium. [Firefox и WebKit][browser-run] при ширине 320 пикселей прошли тесты поиска по кириллице и выгрузки листов 3 и 1 в заданном порядке | Проверить новые кнопки на телефонах |
+| [HTML для работы без сети][webviewer] и сайт на [ccc9f7a][reviewed] | [Проверки сайта][pages-run] охватили 24 страницы на трёх языках, выгрузку и печать в Chromium. [Firefox и WebKit][browser-run] при ширине 320 пикселей прошли тесты поиска по кириллице и выгрузки листов 3 и 1 в заданном порядке | Проверить новые кнопки на телефонах |
 | [Windows 1.13.2][win] и [Scoop][scoop-run] | Совпала контрольная сумма ZIP. Проверены установка, ярлык и пять листов DXF | В просмотрщике из архива ещё нет копии без рамки и дополнительного поля слева. Они есть на сайте и в HTML с сайта |
 | [Пример А4][trial-ru] | 162 объекта, 66 надписей, 11 групп. Между центрами XT1 и XT2 в DXF 102 мм, в [эталонном PDF](../examples/indicator.pdf) 102,042 мм | Проверить импорт в КОМПАС и распечатку на бумаге. [Отчёт AutoCAD](AUTOCAD.md#русский) относится к прежней редакции А4 |
 
@@ -66,7 +97,20 @@ Start with [one public A4 sheet][trial-en]. Report FRW and CDW separately in [is
 - [ ] **19 · Проверить сам архив.** Прогнать [проверки Windows и Linux][native-run] и открыть HTML из только что распакованного ZIP без сети. Повторить проверки из пунктов 13 и 10, сравнить обычный DXF и копию из пункта 17, проверить XLSX и порядок листов 3, 1. Запустить отдельные [тесты сравнения, печати, ссылок, папок и компоновки](../verification/README.md#browser). Сверить названия команд на [немецкой Windows][de]. В описании выпуска перечислить ограничения по САПР и устройствам.
 - [ ] **12 · Происхождение сборки.** Отдельно оценить [аттестацию архива][attest] и проверить скачанный ZIP через `gh attestation verify`. Контрольная сумма, подтверждение происхождения и [цифровая подпись EXE](SIGNING.md#русский) отвечают на разные вопросы.
 
-**После стабилизации.** Вначале проверить резервные листы и переменные sPlan 8 на открытых примерах, затем спорные кодировки [SPL7](SPLAN7.md#русский). Связи катушки и контактов, переходы внутри PDF и просмотр из Проводника остаются в [списке идей][prior] до появления проверяемых примеров. Для переноса электрических связей в KiCad или QElectroTech нужен тестовый проект с известными выводами, пересечениями без соединения и эталонным списком цепей. До этого DXF передаёт графику и текст. Прямую запись CDW и FRW, проект КОМПАС-Электрик и разводку платы не обещаем.
+### 4. Порядок разработки и критерии приёмки
+
+Это план проверок без обещаний по датам. Сохраняем исходный экспорт и выпускаем изменения по отдельности.
+
+- [ ] **20 · Сравнение DXF после сохранения в САПР.** Сначала сверить полный А4 с текстовым DXF из редактора. В пределах одной редакции использовать метки источника, при их потере сверять текст и геометрию. Спорные совпадения, блоки и неизвестные объекты помечать как непроверенные. Найти все четыре [контрольные правки](TRANSFER.md#русский) и смену единиц. Чистое пересохранение не должно дать ложных отличий. Проверить смену идентификаторов, дубли надписей и потерю XDATA. Смещение в файле нельзя считать постоянным ключом. Для сверки двух DXF исходный SPL не обязателен.
+- [ ] **21 · Размеры типа 14.** Получить парные сохранения и эталонные PDF отдельно для SPL8 и SPL7. Покрыть короткий, горизонтальный, вертикальный и наклонный размеры, допуски, ручное значение, следующий объект и следующий лист. Сверить разделитель дробной части, стрелки и видимую надпись. Начать с редактируемых графических элементов. Родной размер САПР заявлять только после правки и повторного открытия. Не пропускать неизвестные байты для поиска другого листа.
+- [ ] **22 · Оформление и масштаб.** При смене полос, цвета промежутка, вида угла, поворота, масштаба и единиц сверять результат с печатью. По умолчанию оставить миллиметры бумаги 1:1. Масштаб модели подтвердить на двух контрольных расстояниях. Для каждой из восьми линий подтвердить вид или показать упрощённый объект прямо на схеме. Отличать наконечники стрелок от точек соединения.
+- [ ] **23 · SPL7 и свойства листов.** На смешанном тексте, кириллице, немецких и неоднозначных коротких полях показывать результат выбора 1251 или 1252 до экспорта. Согласовать просмотр, DXF и таблицу. Сохранить семь проверок метаданных и пять длинных описаний. На отдельных сохранениях редактора сверить переменные, резервные и пустые листы.
+- [ ] **24 · Сверка перечня.** Объяснить, почему А4 из графических групп даёт ноль записанных компонентов. Проверить 11 возможных обозначений на А4, три на demo и девять записанных компонентов на variants. Догадки не должны попадать в перечень автоматически. Показывать каждую позицию на листе, исключить А4 из штампа, различать похожие буквы и спрашивать при неоднозначности. У K8/K9 отмечать различие дополнительных полей без раскрытия значений. На независимой разметке измерять число ошибочных объединений и время сверки относительно ручного подсчёта.
+- [ ] **25 · Сравнение редакций.** Разделить перенос детали, изменение номинала и новый провод. Проверить разные R1 на нескольких листах, смену порядка листов, 330 → 470, совпадающие линии и изменение скрытого поля. Называть изменение только при однозначном соответствии листа и позиции. Сохранить графическое наложение и предупреждения обоих файлов.
+- [ ] **26 · Работа с архивом.** На двух независимых подборках сравнить текущую работу с папкой и локальное открытие ZIP. Проверить одинаковые имена в разных папках, смешанные версии, ошибки, лимиты и отмену. Измерять время до нужного листа, успешные выгрузки и пик памяти. Развивать режим при экономии времени без пропавших файлов и увеличения действующих лимитов.
+- [ ] **27 · Электрические связи.** Подготовить пример реле с известными выводами, связями контактов, пересечениями Т и Х, зазорами и эталонным списком цепей. Каждое спорное соединение должно быть проверено. Любое незамеченное объединение или разделение цепей блокирует электрический экспорт. Проверять одну принимающую программу за раз. Прямую запись FRW и CDW, генерацию проектов КОМПАС-Электрик и разводку плат в этот план не включаем.
+
+**Как измерять результат.** Для каждой программы и версии публиковать число принятых листов из всех попыток, исключения, необъяснённые изменения и ручные исправления. Раздельно учитывать искусственные примеры, открытые проекты и независимые проверки пользователей. Успех засчитывать после повторного открытия, сверки размеров, надписей, символов и сделанной правки. Сохранять статус непроверенных маршрутов. На одинаковых задачах сравнивать медианное время до пригодного результата. В [архиве идей][prior] остаются связи реле, переходы внутри PDF и просмотр из Проводника до подтверждения соответствующих сценариев.
 
 **Обратная связь.** Проверять воспроизводимость предложений, благодарить авторов и указывать версию, в которой подтверждён результат. Для поиска достаточно одной короткой проверки в месяц. Приоритет у реальных затруднений, которые можно показать на открытом примере.
 
@@ -172,11 +216,11 @@ One small change per review. Start with a failing example, make it pass, then ru
 [ideas]: https://github.com/OopsSec/splan2dxf/discussions/categories/ideas
 [attest]: https://docs.github.com/en/actions/concepts/security/artifact-attestations
 
-[reviewed]: https://github.com/OopsSec/splan2dxf/tree/24c367ce681462f7db53f06825461ccd58187f99
+[reviewed]: https://github.com/OopsSec/splan2dxf/tree/ccc9f7ae7cfbd95c7e115f99244cd878d5817ded
 [webviewer]: https://oopssec.github.io/splan2dxf/SPlanViewer.html
 [win]: https://github.com/OopsSec/splan2dxf/releases/tag/v1.13.2
-[native-run]: https://github.com/OopsSec/splan2dxf/actions/runs/52846452018
-[pages-run]: https://github.com/OopsSec/splan2dxf/actions/runs/52846452032
+[native-run]: https://github.com/OopsSec/splan2dxf/actions/runs/53077605727
+[pages-run]: https://github.com/OopsSec/splan2dxf/actions/runs/53077605717
 [browser-run]: https://github.com/OopsSec/splan2dxf/actions/runs/52848600297
 [scoop-run]: https://github.com/OopsSec/splan2dxf/actions/runs/52839016674
 [trial-en]: https://oopssec.github.io/splan2dxf/splan-to-kompas/#trial
