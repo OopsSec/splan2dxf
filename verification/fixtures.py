@@ -78,9 +78,9 @@ def part(visible=True):
             + bytes(17) + text("образец") + bytes(22))
 
 
-def oval(pairs, center, end=0, **kw):
+def oval(pairs, center, end=0, *, start=0, **kw):
     return (head(1, **kw) + integer(len(pairs)-1) + points(*pairs)
-            + struct.pack("<4f", *center, 0, end) + bytes(31))
+            + struct.pack("<4f", *center, start, end) + bytes(31))
 
 
 ROWS = ("PIN_11", "", "5 мВ", "М1", "W()x", "GND")

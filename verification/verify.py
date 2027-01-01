@@ -3,6 +3,7 @@ import argparse
 import math
 import os
 from pathlib import Path
+import struct
 import subprocess
 import sys
 import tempfile
@@ -14,7 +15,8 @@ import ezdxf
 
 sys.dont_write_bytecode = True
 from eskd import check_dxf
-from fixtures import EDGE_TEXT, PIXEL, ROWS, bitmap, integer, legacy7_project, line, malformed, page, part, project, text, valid
+from fixtures import (EDGE_TEXT, PIXEL, ROWS, bitmap, integer, legacy7_project, line,
+                      malformed, oval, page, part, points, project, text, valid)
 
 
 def check(ok, why):
@@ -43,7 +45,7 @@ def read_dxf(path, source):
     check(doc.dxfversion == "AC1024" and doc.units == 4, "Expected DXF 2010 in mm")
     check(doc.layers.get("SP_HIDDEN").is_off(), "Hidden layer is enabled")
     check("SPLAN8" in doc.appids, "Missing XDATA registration")
-    w, h = {"frame": (594, 420), "two_002": (210, 297), "three_002": (420, 297),
+    w, h = {"ovals": (1189, 841), "frame": (594, 420), "two_002": (210, 297), "three_002": (420, 297),
             "three_003": (367, 333)}.get(path.stem, (297, 210))
     near(doc.header["$EXTMIN"], (0, 0, 0))
     near(doc.header["$EXTMAX"], (w, h, 0))
@@ -223,6 +225,53 @@ def verify(path, source):
     else:
         check(labels == [{"two_002": "Б", "three_002": "Два", "frame": "Проба",
                           "Пример с пробелом": "Файл с пробелами"}[name]], "Sheet label")
+
+
+def verify_ovals(exe, root):
+    """A short arc and an almost closed arc must both retain their endpoints."""
+    center = (5000, 4000)
+
+    def samples(cx, cy, rx, ry, start=0, end=math.tau, steps=64):
+        angles = (start + (end - start) * i / steps for i in range(steps + 1))
+        # Compare against the actual float32 coordinates saved in the SPL8.
+        data = points(*((cx + rx * math.cos(a), cy + ry * math.sin(a)) for a in angles))
+        return list(struct.iter_unpack("<ff", data))
+
+    end = math.tau - 5e-6
+    short_end = math.pi + 8e-6
+    short = samples(1000, 1000, 1000, 1000, math.pi, short_end, 3)
+    gap = samples(*center, 3500, 3500, end=end)
+    ellipse = samples(*center, 3500, 3499.5)
+    circle = samples(*center, 3500, 3500)
+    source = project(page(
+        oval(short, (1000, 1000), start=math.pi, end=short_end),
+        oval(gap, center, end=end),
+        oval(ellipse, center, end=math.tau, clear=0, fill=255),
+        oval(circle, center, end=math.tau, clear=0, fill=255),
+        width=1189, height=841))
+    asset = root / "ovals.spl8"
+    asset.write_bytes(source)
+    subprocess.run([exe, "--quiet", asset], cwd=root, check=True, capture_output=True, timeout=30)
+    _, items = read_dxf(asset.with_suffix(".dxf"), source)
+    kinds = [item.dxftype() for item in items]
+    check(kinds == "LWPOLYLINE LWPOLYLINE HATCH LWPOLYLINE HATCH CIRCLE".split(),
+          f"Unexpected arc, ellipse or circle geometry: {kinds}")
+    tiny, almost, fill, outline, disk, ring = items
+    check(not tiny.closed and not almost.closed and outline.closed, "Incorrect arc or ellipse closure")
+    path, = fill.paths
+    check(path.is_closed and fill.dxf.solid_fill, "Ellipse fill must be a closed solid hatch")
+    for vertices, saved in ((tiny.vertices(), short), (almost.vertices(), gap),
+                            (outline.vertices(), ellipse[:-1]), (path.vertices, ellipse[:-1])):
+        for point, (x, y) in zip(vertices, saved, strict=True):
+            near(point[:2], (x / 10, 841 - y / 10))
+    near(ring.dxf.center, (500, 441, 0))
+    check(math.isclose(ring.dxf.radius, 350, abs_tol=5e-5), "Circle radius changed")
+    first, second = disk.paths[0].edges
+    for arc in (first, second):
+        near(arc.center, (500, 441))
+        near([arc.radius], [ring.dxf.radius])
+    near((first.start_angle, first.end_angle, second.start_angle, second.end_angle), (0, 180, 180, 360))
+    print("PASS  Two open arcs, 700 x 699.9 mm ellipse and 700 mm circle with matching fills")
 
 
 def verify_workbook(exe, root):
@@ -427,6 +476,7 @@ def main():
                 picture, = [e for e in entities if e.dxftype() == "IMAGE"]
                 check(picture.image_def.dxf.filename == image.name, "Broken archive reference")
         check(archive_src.read_bytes() == payload, "Changed ZIP input")
+        verify_ovals(exe, root)
         verify_workbook(exe, root)
         verify_cad_samples(exe, root)
         for name, data in bad.items():

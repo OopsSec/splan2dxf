@@ -478,6 +478,36 @@ func allCoincident(pts []Point) bool {
 	return true
 }
 
+// A stored sPlan coordinate or angle is a float32. Bound the rounding error
+// by half the larger of the two adjacent steps, including at powers of two.
+func halfStep(x float64) float64 {
+	v := float32(math.Abs(x))
+	return float64(math.Nextafter32(v, math.MaxFloat32)-v) / 2
+}
+
+func fullTurn(start, end float64) bool {
+	// Equal angles also encode a complete outline. A small nonzero sweep
+	// must stay open, even when the sampled vertices are nearly coincident.
+	return start == end || math.Abs(math.Abs(end-start)-2*math.Pi) <= halfStep(start)+halfStep(end)
+}
+
+// Test the original samples before scaling and flipping Y. Each point and
+// the center can both have rounded. All samples must admit a common radius.
+func circularSamples(pts []Point, center Point) bool {
+	lo, hi := 0., math.Inf(1)
+	cx, cy := halfStep(center.X), halfStep(center.Y)
+	for _, p := range pts {
+		x, y := math.Abs(p.X-center.X), math.Abs(p.Y-center.Y)
+		dx, dy := cx+halfStep(p.X), cy+halfStep(p.Y)
+		lo = max(lo, math.Hypot(max(0, x-dx), max(0, y-dy)))
+		hi = min(hi, math.Hypot(x+dx, y+dy))
+		if lo > hi {
+			return false
+		}
+	}
+	return true
+}
+
 // The closing edge is implicit in closed polylines and hatch loops. A
 // WIPEOUT adds exactly one closing vertex when writing its clipping path.
 // Only compact the converted contour, never the original or a spline.
@@ -758,19 +788,18 @@ func (d *drawing) draw(o *Item, part bool) error {
 			return nil
 		}
 		f := func(off int) float64 { return float64(math.Float32frombits(uint32(i32(o.Tail, off)))) }
-		center := Point{f(0), f(4)}.world(float64(d.sheet.H))
-		a := math.Abs(f(8) - f(12))
-		full := a < 1e-5 || math.Abs(a-2*math.Pi) < 1e-5
-		hi, lo, sum := 0., math.Inf(1), 0.
-		for _, p := range pts {
-			r := p.sub(center).norm()
-			hi = max(hi, r)
-			lo = min(lo, r)
-			sum += r
+		source := Point{f(0), f(4)}
+		center := source.world(float64(d.sheet.H))
+		full := fullTurn(f(8), f(12))
+		radius := 0.
+		if full && circularSamples(o.Points, source) {
+			for _, p := range pts {
+				radius += p.sub(center).norm()
+			}
+			radius /= float64(len(pts))
 		}
-		radius := sum / float64(len(pts))
 		pts = contour(pts, full)
-		if !full || hi-lo >= max(.001, radius*.0002) || radius <= 1e-7 || !hasArea(pts) {
+		if radius <= 1e-7 || !hasArea(pts) {
 			radius = 0
 		}
 		if err := d.fill(o, pts, center, radius); err != nil || fillOnly {
