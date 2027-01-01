@@ -1,45 +1,51 @@
-# Directory drafts
+# Directory submissions · Заявки в каталоги
 
-## Open-file.ru
+Before submitting, check the directory rules and search for `splan2dxf`, the project URL and any open requests. Use the channel the maintainer asks for. Keep follow-ups in the existing thread. A suggestion is not a published listing.
 
-[Карточка SPL7](https://open-file.ru/types/spl7) · [Дополнение к справочнику](https://open-file.ru/add)
+Перед отправкой проверьте правила каталога, поищите название проекта, адрес репозитория и прежние обращения. Выберите один раздел и заполните его шаблон. Вопросы об импорте и приглашения к тестированию оставьте для [профильных обсуждений](../docs/SHARE.md#русский).
 
-> Предлагаю добавить splan2dxf в список программ для открытия файлов ABACOM sPlan с расширениями .spl8 и .spl7. Поддержка sPlan 7 пока в бета-версии. В браузере можно посмотреть схему, сравнить два листа, распечатать PDF и сохранить DXF. Чертежи обрабатываются на устройстве. Проект бесплатный, исходный код открыт по лицензии MIT.
->
-> Просмотрщик https://oopssec.github.io/splan2dxf/ru/otkryt-spl8/
->
-> Код https://github.com/OopsSec/splan2dxf
+## Existing threads · Уже созданные обращения
 
-## FileInfo
+| Directory | Scope and submission format | Thread |
+| --- | --- | --- |
+| [Awesome CAD](https://github.com/mlightcad/awesome-cad#adding-a-project) | CAD File Converters & Interoperability. One entry with supported formats, platforms and a working example. | [#93](https://github.com/mlightcad/awesome-cad/issues/93) |
+| [Awesome CLI](https://github.com/toolleeo/awesome-cli-apps-in-a-csv/blob/master/CONTRIBUTING.md) | File format converters. Supply name, homepage, clonable Git URL, description and a reproducible difference. PRs change the CSV only. | [#1110](https://github.com/toolleeo/awesome-cli-apps-in-a-csv/issues/1110) |
+| [Open Source Power Electronics](https://github.com/upb-lea/awesome-open-source-power-electronics#drawing-and-documentation) | Drawing and Documentation. Describe reuse of archived schematics and include a preview. | [#30](https://github.com/upb-lea/awesome-open-source-power-electronics/issues/30) |
+| [Free Embedded Dev Tools](https://github.com/cifertech/free-embedded-dev-tools/blob/main/.github/ISSUE_TEMPLATE/suggest-a-tool.md) | PCB Design & EDA. Explain what is free, the actual limits and a hardware use case. | [#7](https://github.com/cifertech/free-embedded-dev-tools/issues/7) |
+| [Made with WebAssembly](https://github.com/torch2424/made-with-webassembly#showcase-projects) | Showcase enquiry. The submission format is a Markdown file under `showcase/` with name, description and space-separated keywords. Check the rendered page before proposing a patch. | [#157](https://github.com/torch2424/made-with-webassembly/issues/157) |
+| [Scoop Directory](https://rasa.github.io/scoop-directory/search) | Account rename for the existing bucket. Check the published index and [manifest](../bucket/splan2dxf.json) before reporting a discrepancy. | [#162](https://github.com/rasa/scoop-directory/issues/162) |
+
+## Listing details · Данные проекта
+
+| Field | Suggested value |
+| --- | --- |
+| Name | splan2dxf |
+| Homepage | https://oopssec.github.io/splan2dxf/ |
+| Repository | https://github.com/OopsSec/splan2dxf |
+| Git | `https://github.com/OopsSec/splan2dxf.git` |
+| License | [MIT](../LICENSE) |
+| Description | View ABACOM sPlan 8 schematics and convert them to editable DXF locally. sPlan 7 support is in beta. |
+| Описание | Просмотр схем ABACOM sPlan 8 и перевод в редактируемый DXF на устройстве пользователя. Поддержка sPlan 7 в бета-версии. |
+| Try it | [Open the A4 example](https://oopssec.github.io/splan2dxf/spl8-viewer/#a4) · [Открыть пример А4](https://oopssec.github.io/splan2dxf/ru/otkryt-spl8/#a4) |
+| Limits | [16 MiB and 100 sheets per browser project](../docs/LIMITS.md#english). DXF carries drawing geometry and text. It does not preserve electrical connectivity. |
+| Evidence | [CAD checks](../docs/COMPATIBILITY.md#english) · [Comparison on the A4 example](../docs/COMPARISON.md#checks) · [Windows ZIP and checksums](https://github.com/OopsSec/splan2dxf/releases/latest) |
+
+Use only the fields requested. Identify your role, link to the relevant example and state the applicable limits. Keep version numbers in the release or package manifest where possible. Do not claim a verified CAD import without a named test. Use only a contact address approved for the specific directory.
+
+## File references · Справочники форматов
+
+### Open-file.ru
+
+[Карточка SPL7](https://open-file.ru/types/spl7) · [Изменение записи](https://open-file.ru/add)
+
+Запрос по SPL7 и SPL8 уже отправлялся. Подтверждения приёма нет. Сначала проверьте существующую запись. Повторять отправку из-за ошибки ответа не нужно.
+
+### FileInfo
 
 [SPL7 entry](https://fileinfo.com/extension/spl7) · [Update a File Type](https://fileinfo.com/contact?ext=spl7&form=update)
 
 **File Extension** `spl7`
 
-**File Information**
+**File Information** (maintainer draft)
 
-```text
-Please consider adding splan2dxf under “Programs that open SPL7 files” (Web). This independent open-source viewer opens supported sPlan 7 drawings locally in the browser and exports DXF without uploading or modifying the original. SPL7 support is in beta.
-
-Viewer https://oopssec.github.io/splan2dxf/spl8-viewer/
-Compatibility notes https://github.com/OopsSec/splan2dxf/blob/main/docs/SPLAN7.md
-```
-
-## [mlightcad/awesome-cad](https://github.com/mlightcad/awesome-cad#adding-a-project)
-
-**CAD File Converters & Interoperability**
-
-```markdown
-#### splan2dxf [![GitHub Stars](https://img.shields.io/github/stars/OopsSec/splan2dxf?style=social)](https://github.com/OopsSec/splan2dxf)
-
-<https://github.com/OopsSec/splan2dxf>
-
-Converts ABACOM sPlan electrical schematics to editable AutoCAD DXF 2010 without installing sPlan or a CAD application.
-
-**Key Features**
-
--   Reads `.spl8` and `.spl7` (beta).
--   Writes millimetre-scale geometry, editable TEXT entities, layers and groups.
--   Runs locally via WebAssembly in a browser or standalone HTML file.
--   Converts entire folders on Windows x64.
-```
+> I maintain splan2dxf, an independent MIT-licensed viewer. Could you list it under Web for SPL7? It opens supported ABACOM sPlan 7 schematics locally in a browser. [SPL7 support is in beta](https://github.com/OopsSec/splan2dxf/blob/main/docs/SPLAN7.md#english). Use the [viewer](https://oopssec.github.io/splan2dxf/spl8-viewer/) to inspect a drawing and export DXF. The original file stays unchanged.

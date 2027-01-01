@@ -4,9 +4,11 @@
 
 ## Русский
 
-**sPlan → KOMPAS-3D · FRW / CDW**
+Перед публикацией проверьте правила сообщества и найдите похожие темы. Если участвуете в проекте, скажите об этом. Выберите один пример по теме и объясните действие прямо в сообщении. Для каталогов есть [отдельная памятка](../.github/DIRECTORIES.md).
 
-> Есть КОМПАС-3D? Помогите проверить перенос схем из sPlan. Откройте полный DXF как фрагмент FRW или вставьте копию без рамки в чертёж CDW. Между центрами XT1 и XT2 получилось 102 мм? Напишите версию КОМПАС, FRW или CDW и результат замера. Обе версии примера доступны по ссылке. Свои чертежи присылать не нужно.
+**КОМПАС-3D · приглашение от автора**
+
+> Я разрабатываю splan2dxf и ищу пользователей КОМПАС-3D для проверки импорта. Откройте полный DXF как фрагмент FRW или вставьте копию без рамки в CDW. Какое расстояние получилось между центрами XT1 и XT2? Напишите версию КОМПАС, формат и результат в миллиметрах. Оба файла учебные, свои чертежи присылать не нужно.
 >
 > https://oopssec.github.io/splan2dxf/ru/splan-v-kompas/#trial
 
@@ -18,9 +20,9 @@
 
 **Преподавателям · занятие без интернета**
 
-> Перед занятием скачайте комплект, распакуйте архив целиком и откройте START.html в браузере на компьютере. Студенты измерят расстояние между клеммами, найдут деталь в PDF и проверят свой DXF по образцу. Лист заданий печатается без ответов.
+> На странице задания скачайте комплект для работы без интернета, распакуйте архив целиком и откройте START.html в браузере на компьютере. Студенты измерят расстояние между клеммами, найдут деталь в PDF и проверят свой DXF по образцу. Лист заданий печатается без ответов.
 >
-> https://oopssec.github.io/splan2dxf/splan-lab-ru.zip
+> https://oopssec.github.io/splan2dxf/ru/praktikum-splan/#worksheet
 
 **Практикум на телефоне**
 
@@ -56,9 +58,11 @@ splan2dxf открывает `.spl8` и `.spl7` (бета) на вашем ус�
 
 ## English
 
-**sPlan → KOMPAS-3D · FRW / CDW**
+Read the community rules and look for an existing thread. If you work on the project, say so. Pick one relevant example and explain the steps in the post itself. See the [directory notes](../.github/DIRECTORIES.md) for submissions.
 
-> Do you use KOMPAS-3D? Try our full sPlan sample as an FRW fragment or insert the frameless DXF into a CDW drawing. Do the centres of XT1 and XT2 measure 102 mm apart? Please share your KOMPAS version, FRW or CDW and the measurement. Both sample files are on the same page. No personal files needed.
+**KOMPAS-3D · maintainer request**
+
+> I maintain splan2dxf and would like to check how KOMPAS-3D imports one sample. Open the full DXF as an FRW fragment or insert the frameless copy into a CDW drawing. What distance do you get between the centres of XT1 and XT2? Please include your KOMPAS version, format and measurement in mm. Both files are public examples.
 >
 > https://oopssec.github.io/splan2dxf/splan-to-kompas/#trial
 
@@ -70,9 +74,9 @@ splan2dxf открывает `.spl8` и `.spl7` (бета) на вашем ус�
 
 **For teachers · offline lab**
 
-> Download the pack before class, extract the entire ZIP and open START.html in a desktop browser. Students measure the distance between terminals, find a component in a PDF and check their DXF against a reference file. The worksheet prints without answers.
+> Download the offline pack from the worksheet page before class, extract the entire ZIP and open START.html in a desktop browser. Students measure the distance between terminals, find a component in a PDF and check their DXF against a reference file. The worksheet prints without answers.
 >
-> https://oopssec.github.io/splan2dxf/splan-lab-en.zip
+> https://oopssec.github.io/splan2dxf/splan-lab/#worksheet
 
 **Phone exercise**
 
@@ -106,9 +110,11 @@ splan2dxf opens `.spl8` and `.spl7` (beta) on your device and exports editable D
 
 ## Deutsch
 
-**sPlan → KOMPAS-3D · FRW / CDW**
+Prüfen Sie die Regeln und suchen Sie nach einem passenden Beitrag. Wenn Sie am Projekt mitwirken, erwähnen Sie das. Wählen Sie ein Beispiel aus und erklären Sie die Schritte direkt im Beitrag.
 
-> Nutzen Sie KOMPAS-3D? Öffnen Sie das vollständige sPlan-Beispiel als FRW-Fragment oder fügen Sie die DXF ohne Rahmen in eine CDW-Zeichnung ein. Liegen die Mittelpunkte von XT1 und XT2 genau 102 mm auseinander? Bitte nennen Sie die KOMPAS-Version, das Format (FRW oder CDW) und den Messwert. Beide Beispiele finden Sie unter dem Link. Eigene Dateien sind nicht erforderlich.
+**KOMPAS-3D · Anfrage aus dem Projektteam**
+
+> Ich arbeite an splan2dxf und suche jemanden, der den Import in KOMPAS-3D ausprobieren kann. Öffnen Sie die vollständige DXF als FRW-Fragment oder fügen Sie die Kopie ohne Rahmen in eine CDW-Zeichnung ein. Welchen Abstand messen Sie zwischen den Mittelpunkten von XT1 und XT2? Version, Format und Messwert in mm genügen. Beide Beispieldateien sind öffentlich.
 >
 > https://oopssec.github.io/splan2dxf/de/splan-in-kompas/#trial
 
@@ -120,9 +126,9 @@ splan2dxf opens `.spl8` and `.spl7` (beta) on your device and exports editable D
 
 **Für Lehrkräfte · Übung ohne Internet**
 
-> Laden Sie das Paket vor dem Unterricht herunter, entpacken Sie das Archiv vollständig und öffnen Sie START.html am PC im Browser. Die Gruppe misst den Klemmenabstand, sucht ein Bauteil im PDF und vergleicht die eigene DXF-Datei mit der Vorlage. Das Arbeitsblatt wird ohne Lösungen gedruckt.
+> Laden Sie auf der Seite zum Arbeitsblatt das Offline-Paket herunter, entpacken Sie das Archiv vollständig und öffnen Sie START.html am PC im Browser. Die Gruppe misst den Klemmenabstand, sucht ein Bauteil im PDF und vergleicht die eigene DXF-Datei mit der Vorlage. Das Arbeitsblatt wird ohne Lösungen gedruckt.
 >
-> https://oopssec.github.io/splan2dxf/splan-lab-de.zip
+> https://oopssec.github.io/splan2dxf/de/splan-uebung/#worksheet
 
 **Übung auf dem Smartphone**
 
@@ -162,7 +168,7 @@ splan2dxf öffnet `.spl8` und `.spl7` (Beta) lokal auf Ihrem Gerät und exportie
 - **EN** The centres of XT1 and XT2 should be **102 mm** apart. Can you edit the **330** label?
 - **DE** Der Abstand zwischen den Mittelpunkten von XT1 und XT2 beträgt **102 mm**. Lässt sich **330** ändern?
 
-[Указать САПР, версию и результат · Report CAD name, version and result · Programm, Version und Ergebnis melden](https://github.com/OopsSec/splan2dxf/issues/new?template=compatibility.yml)
+[КОМПАС-3D · FRW / CDW](https://github.com/OopsSec/splan2dxf/issues/36) · [AutoCAD · A4](https://github.com/OopsSec/splan2dxf/issues/39) · [Другие проверки · Other CAD tests · Weitere CAD-Tests](https://github.com/OopsSec/splan2dxf/issues/new?template=compatibility.yml)
 
 [GitHub](https://github.com/OopsSec/splan2dxf) · [Windows x64](https://github.com/OopsSec/splan2dxf/releases/latest) · [Examples](https://github.com/OopsSec/splan2dxf/tree/main/examples) · [SPL7 β](SPLAN7.md) · [Ideas](https://github.com/OopsSec/splan2dxf/discussions/categories/ideas)
 

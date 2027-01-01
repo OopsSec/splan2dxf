@@ -6,7 +6,9 @@
 
 ## Быстрый старт
 
-[**Преобразовать в браузере**](https://oopssec.github.io/splan2dxf/ru/) или [**скачать ZIP для Windows x64**](https://github.com/OopsSec/splan2dxf/releases/latest/download/SPlan8ToDXF_Win64.zip).
+[**Преобразовать свою схему**](https://oopssec.github.io/splan2dxf/ru/) · [**Открыть пример А4**](https://oopssec.github.io/splan2dxf/ru/otkryt-spl8/#a4)
+
+[Скачать ZIP для Windows x64](https://github.com/OopsSec/splan2dxf/releases/latest/download/SPlan8ToDXF_Win64.zip). У EXE **нет цифровой подписи**. Перед запуском [сверьте SHA-256 архива](docs/SIGNING.md#русский) с [контрольной суммой из того же выпуска](https://github.com/OopsSec/splan2dxf/releases/latest/download/SHA256SUMS.txt).
 
 В Windows распакуйте архив и перетащите файл или папку на `SPlan8ToDXF.exe`. Рядом с исходником появится по одному DXF на лист. Для просмотра без интернета откройте `SPlanViewer.html`.
 
@@ -16,7 +18,7 @@
 
 **[Как перенести схему из sPlan в КОМПАС-3D?](https://oopssec.github.io/splan2dxf/ru/splan-v-kompas/)** Скачайте DXF и прочитайте его в графический документ. Фрагмент FRW или чертёж CDW сохраняет сам КОМПАС. Если в чертеже уже есть штамп, в веб-просмотрщике доступна отдельная копия **DXF без рамки** для листов со слоем SP_FRAME. На этом слое может быть и перечень.
 
-**Нужна проверка в КОМПАС.** Линии, заливки и текст могут отличаться. [Попробуйте А4 без своих файлов](https://oopssec.github.io/splan2dxf/ru/splan-v-kompas/#trial) и сообщите версию программы, размер между XT1 и XT2 и отличия от PDF.
+**Нужна проверка в КОМПАС.** [Выберите пример А4 с рамкой или без неё](https://oopssec.github.io/splan2dxf/ru/splan-v-kompas/#trial). В [теме №36](https://github.com/OopsSec/splan2dxf/issues/36) укажите версию КОМПАС, FRW или CDW, расстояние между центрами XT1 и XT2 и отличия от PDF.
 
 <a href="https://oopssec.github.io/splan2dxf/ru/sravnit-shemy-splan/#compare"><img src="docs/overview.svg" width="840" alt="Выбран лист 2. Номинал R1 на схеме и в перечне совпадает, 470 Ом. Открыть сравнение двух листов."></a>
 
@@ -38,7 +40,7 @@
 - [Проверьте DXF](https://oopssec.github.io/splan2dxf/ru/splan-v-dxf/#inspect) или посмотрите [результаты проверок в разных САПР](docs/COMPATIBILITY.md#русский).
 - [Практикум на три минуты](https://oopssec.github.io/splan2dxf/ru/praktikum-splan/) · [Задание с QR-кодом для печати](https://oopssec.github.io/splan2dxf/ru/praktikum-splan/#worksheet) · [Разбор оформления листа А4](https://oopssec.github.io/splan2dxf/ru/praktikum-splan/#eskd)
 - Ограничения сайта и автономного просмотрщика — 16 МиБ и 100 листов на проект. [Все ограничения](docs/LIMITS.md#русский) · [Другие программы](docs/COMPARISON.md#русский)
-- У EXE для Windows нет цифровой подписи. [Как проверить архив](docs/SIGNING.md#русский) · [Установка через Scoop](docs/SCOOP.md#русский)
+- [Установка через Scoop](docs/SCOOP.md#русский)
 
 </details>
 
@@ -59,6 +61,9 @@ go build -buildvcs=false -trimpath -o splan2dxf .
 
 ## Как помочь
 
-[Сообщите результат проверки в САПР](https://github.com/OopsSec/splan2dxf/issues/new?template=compatibility.yml). Укажите версию программы и расстояние между клеммами в учебном примере. На телефоне можно [проверить линейку и поиск по PDF](https://github.com/OopsSec/splan2dxf/issues/17).
+Напишите результат в подходящей теме. Достаточно версии программы и наблюдения на учебном примере. Рабочие схемы и снимки экрана не нужны.
+
+- **На компьютере** — [импорт в КОМПАС](https://github.com/OopsSec/splan2dxf/issues/36), [рамка А4 в AutoCAD](https://github.com/OopsSec/splan2dxf/issues/39) или [выбор R1 мышью в demo.dxf](https://github.com/OopsSec/splan2dxf/issues/7). Для [другой проверки САПР](https://github.com/OopsSec/splan2dxf/issues/new?template=compatibility.yml) есть отдельная форма.
+- **На телефоне** — [линейка и поиск в PDF](https://github.com/OopsSec/splan2dxf/issues/17) или [перечень элементов в Safari на iPhone и iPad](https://github.com/OopsSec/splan2dxf/issues/13).
 
 [Участие в разработке](.github/CONTRIBUTING.md#русский) · [План развития](docs/ROADMAP.md#русский) · [Предложить улучшение](https://github.com/OopsSec/splan2dxf/discussions/categories/ideas)

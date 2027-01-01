@@ -6,7 +6,9 @@
 
 ## Quick start
 
-[**Convert in your browser**](https://oopssec.github.io/splan2dxf/) or [**download the Windows x64 ZIP**](https://github.com/OopsSec/splan2dxf/releases/latest/download/SPlan8ToDXF_Win64.zip).
+[**Convert your drawing in the browser**](https://oopssec.github.io/splan2dxf/) · [**Try the A4 sample**](https://oopssec.github.io/splan2dxf/spl8-viewer/#a4)
+
+[Download the Windows x64 ZIP](https://github.com/OopsSec/splan2dxf/releases/latest/download/SPlan8ToDXF_Win64.zip). The EXE is **unsigned**. Before running it, [check the ZIP's SHA-256](docs/SIGNING.md#english) against [the checksum from the same release](https://github.com/OopsSec/splan2dxf/releases/latest/download/SHA256SUMS.txt).
 
 Unpack the Windows ZIP and drop a file or folder onto `SPlan8ToDXF.exe`. Each sheet gets a DXF beside the original file. Open `SPlanViewer.html` to view drawings offline.
 
@@ -16,7 +18,7 @@ In an [AutoCAD 2024 Core Console test](docs/AUTOCAD.md#english), the terminals i
 
 **[How do I transfer a drawing from sPlan to KOMPAS-3D?](https://oopssec.github.io/splan2dxf/splan-to-kompas/)** Import the DXF as a graphic document in KOMPAS to create an FRW fragment or work in a CDW drawing. If the drawing already has a title block, the web viewer can save a separate copy without SP_FRAME. Check whether that layer also contains your parts list.
 
-**Help test KOMPAS import.** Lines, fills and labels may vary. [Use our A4 example](https://oopssec.github.io/splan2dxf/splan-to-kompas/#trial) and report your version, XT1 to XT2 distance and differences from the reference PDF.
+**Help test KOMPAS import.** [Try the full or frameless A4 example](https://oopssec.github.io/splan2dxf/splan-to-kompas/#trial). Reply in [issue #36](https://github.com/OopsSec/splan2dxf/issues/36) with the KOMPAS version, FRW or CDW, the distance between the centres of XT1 and XT2 and any differences from the PDF.
 
 <a href="https://oopssec.github.io/splan2dxf/compare-splan/#compare"><img src="docs/overview.svg" width="840" alt="Sheet 2 is selected. R1 is 470 Ω in both the circuit and the parts list. Compare sheets 1 and 2."></a>
 
@@ -38,7 +40,7 @@ The [ESKD frame check](docs/VIEWER.md#english) covers selected lines of the fram
 - [Check a DXF](https://oopssec.github.io/splan2dxf/splan-to-dxf/#inspect) or look up [results by CAD application](docs/COMPATIBILITY.md#english).
 - [Try the three-minute lab](https://oopssec.github.io/splan2dxf/splan-lab/), [print the worksheet](https://oopssec.github.io/splan2dxf/splan-lab/#worksheet) or [inspect the A4 layout](https://oopssec.github.io/splan2dxf/splan-lab/#eskd).
 - The browser and offline HTML viewer accept up to 16 MiB and 100 sheets per project. [All limits](docs/LIMITS.md#english) · [Other tools](docs/COMPARISON.md#english)
-- The Windows EXE is unsigned. [Verify the download](docs/SIGNING.md#english) · [Install with Scoop](docs/SCOOP.md#english)
+- [Install with Scoop](docs/SCOOP.md#english)
 
 </details>
 
@@ -59,6 +61,9 @@ go build -buildvcs=false -trimpath -o splan2dxf .
 
 ## Contribute
 
-[Report a CAD result](https://github.com/OopsSec/splan2dxf/issues/new?template=compatibility.yml) with the application version and the distance you measured. Use the public sample. On a phone, [try the ruler and PDF search](https://github.com/OopsSec/splan2dxf/issues/17).
+Reply in the matching thread with your software version and what you saw on the public sample. No work files or screenshots needed.
+
+- **Desktop** — [KOMPAS import](https://github.com/OopsSec/splan2dxf/issues/36), [A4 frame in AutoCAD](https://github.com/OopsSec/splan2dxf/issues/39) or [selecting R1 with a mouse in demo.dxf](https://github.com/OopsSec/splan2dxf/issues/7). Use [the CAD form](https://github.com/OopsSec/splan2dxf/issues/new?template=compatibility.yml) for a different test.
+- **Mobile** — [ruler and PDF search](https://github.com/OopsSec/splan2dxf/issues/17) or [parts list in Safari on iPhone or iPad](https://github.com/OopsSec/splan2dxf/issues/13).
 
 [Contributing](.github/CONTRIBUTING.md#english) · [Roadmap](docs/ROADMAP.md#english) · [Suggest a feature](https://github.com/OopsSec/splan2dxf/discussions/categories/ideas)

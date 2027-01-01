@@ -6,9 +6,17 @@ body:
   - type: markdown
     attributes:
       value: |
-        Successful tests help too. Write in English or Russian. Reports are public. No drawing or screenshot is needed.
+        **Testing a public sample? / Проверили учебный пример?**
 
-        Полезен и успешный результат. Достаточно пары строк на русском или английском. Отчёт увидят все. Схема и снимок экрана не нужны.
+        Reply in the matching thread. / Оставьте комментарий в подходящей теме.
+
+        - [KOMPAS-3D · FRW / CDW](https://github.com/OopsSec/splan2dxf/issues/36)
+        - [AutoCAD · A4 frame / Рамка А4](https://github.com/OopsSec/splan2dxf/issues/39)
+        - [demo.dxf · R1 group selection / Выбор группы R1](https://github.com/OopsSec/splan2dxf/issues/7)
+
+        Use this form for other tests. Successes help too. Reports are public. Omit private files, paths and names.
+
+        Для остальных проверок заполните форму. Успешные результаты тоже полезны. Ответ публичный. Уберите рабочие файлы, пути и имена.
   - type: input
     id: viewer
     attributes:
@@ -17,6 +25,15 @@ body:
       placeholder: "AutoCAD 2025, Windows 11"
     validations:
       required: true
+  - type: dropdown
+    id: sample
+    attributes:
+      label: "Drawing / Какую схему открыли?"
+      options:
+        - "indicator.dxf · Full A4 / Полный лист А4"
+        - "indicator_001_no_frame.dxf · Without frame / Без рамки"
+        - "demo.dxf · 34 mm"
+        - "Other drawing / Другая схема"
   - type: dropdown
     id: outcome
     attributes:
@@ -32,6 +49,7 @@ body:
     attributes:
       label: "What did you check? / Что проверили?"
       description: |
-        Include the example name and any known versions. For distances, say where you measured them (model, PDF or paper), the scale and the method. Remove personal details from warnings.
+        For a measurement, include the points, units, scale and where you measured (model, PDF or paper). If opening failed, paste the error without personal details.
 
-        Укажите название примера и известные версии программ. Для замеров уточните, где измеряли расстояние (модель, PDF или бумага), каким способом и при каком масштабе. Удалите личные данные из предупреждений.
+        Для замера укажите точки, единицы, масштаб и где измеряли (модель, PDF или бумага). Если DXF не открылся, приведите ошибку без личных данных.
+      placeholder: "XT1–XT2, 102 mm, 1:1, model / модель"

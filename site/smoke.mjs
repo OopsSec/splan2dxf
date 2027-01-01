@@ -131,9 +131,10 @@ for (const [lang, path] of Object.entries(routes)) {
   for (const label of ["feedback", "failure", "share", "share-status"]) {
     assert.equal(page.split('id="' + label + '"').length, 2);
   }
-  for (const path of ["issues/new?template=compatibility.yml", "discussions/categories/ideas",
+  const support = page.split('<section id="support">')[1].split('</section>')[0];
+  for (const path of ["issues/36", "issues/39", "issues/7", "issues/new?template=compatibility.yml", "discussions/categories/ideas",
     "issues/new?template=bug.yml", "discussions/categories/q-a"]) {
-    assert.ok(page.includes('href="https://github.com/OopsSec/splan2dxf/' + path + '"'));
+    assert.ok(support.includes('href="https://github.com/OopsSec/splan2dxf/' + path + '"'), lang + " " + path);
   }
   assert.match(page, /<title>[^<]*DXF[^<]*<\/title>/i);
   assert.match(page, /<meta name="description" content="[^"]+">/);
