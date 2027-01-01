@@ -13,8 +13,10 @@
     if (!raw) key = "empty";
     else if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw) || !(value > 0)) key = "invalid";
     else if (near(102)) key = "centres";
-    else if (near(99) || near(100.5)) key = "rims";
+    else if ([99, 100.5, 103.5, 105].some(near)) key = "rims";
     else if (near(102 * 25.4) || near(102 / 25.4)) key = "inch";
+    else if (near(102 * 1000) || Math.abs(value - 102 / 1000) < .0005) key = "metric";
+    else if ([1.02, 10.2, 1020, 10200].some(near)) key = "scale";
     field.setAttribute("aria-invalid", String(key === "invalid"));
     hint.dataset.kind = key;
     hint.textContent = key === "empty" ? initial : hint.dataset[key];

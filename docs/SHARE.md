@@ -6,7 +6,7 @@
 
 **sPlan → KOMPAS-3D · FRW / CDW**
 
-> Проверяете схемы в КОМПАС-3D? Попробуйте открыть наш учебный DXF как фрагмент FRW или вставить его в чертёж CDW. Получилось 102 мм между центрами XT1 и XT2? Напишите версию программы и что изменилось при переносе. Свои файлы выкладывать не нужно.
+> Есть КОМПАС-3D? Помогите проверить перенос схем из sPlan. Откройте полный DXF как фрагмент FRW или вставьте копию без рамки в чертёж CDW. Между центрами XT1 и XT2 получилось 102 мм? Напишите версию КОМПАС, FRW или CDW и результат замера. Обе версии примера доступны по ссылке. Свои чертежи присылать не нужно.
 >
 > https://oopssec.github.io/splan2dxf/ru/splan-v-kompas/#trial
 
@@ -58,7 +58,7 @@ splan2dxf открывает `.spl8` и `.spl7` (бета) на вашем ус�
 
 **sPlan → KOMPAS-3D · FRW / CDW**
 
-> Can you open our sample DXF as an FRW fragment or in a CDW drawing in KOMPAS-3D? Check for 102 mm between the centres of XT1 and XT2 and tell us your version and any differences. No personal files needed.
+> Do you use KOMPAS-3D? Try our full sPlan sample as an FRW fragment or insert the frameless DXF into a CDW drawing. Do the centres of XT1 and XT2 measure 102 mm apart? Please share your KOMPAS version, FRW or CDW and the measurement. Both sample files are on the same page. No personal files needed.
 >
 > https://oopssec.github.io/splan2dxf/splan-to-kompas/#trial
 
@@ -108,7 +108,7 @@ splan2dxf opens `.spl8` and `.spl7` (beta) on your device and exports editable D
 
 **sPlan → KOMPAS-3D · FRW / CDW**
 
-> Nutzen Sie KOMPAS-3D? Testen Sie den DXF-Import als FRW-Fragment oder in einer CDW-Zeichnung. Messen Sie 102 mm zwischen den Mittelpunkten von XT1 und XT2? Nennen Sie bitte die Version und Abweichungen. Eigene Dateien sind nicht erforderlich.
+> Nutzen Sie KOMPAS-3D? Öffnen Sie das vollständige sPlan-Beispiel als FRW-Fragment oder fügen Sie die DXF ohne Rahmen in eine CDW-Zeichnung ein. Liegen die Mittelpunkte von XT1 und XT2 genau 102 mm auseinander? Bitte nennen Sie die KOMPAS-Version, das Format (FRW oder CDW) und den Messwert. Beide Beispiele finden Sie unter dem Link. Eigene Dateien sind nicht erforderlich.
 >
 > https://oopssec.github.io/splan2dxf/de/splan-in-kompas/#trial
 
