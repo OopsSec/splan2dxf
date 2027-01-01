@@ -267,6 +267,12 @@ def check_kompas(tab, url):
     expect(tab.locator("#save-cad")).to_have_attribute("href", original)
     tab.click("#close")
     tab.uncheck("#librecad")
+    # A local file clears both public share targets. The quick download must
+    # leave them cleared. Start the separate public A4 trial on a fresh page.
+    tab.click("#share-open")
+    expect(tab.locator("#share-url")).to_have_value(canonical)
+    tab.click("#share-close")
+    tab.goto(url + "#trial")
     tab.click("#indicator")
     tab.wait_for_selector("#drawing[open]")
     viewer_copy = check_frame_copy(tab)
