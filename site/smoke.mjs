@@ -600,6 +600,38 @@ console.log("PASS  DXF inventory, real WASM exports, spaces, blocks, units, dama
   assert.deepEqual(diff(circle(0,0), circle(10,10)).unmatched, [1,1]);
   // Conflicting fixed X and Y candidates must not be resolved by array order.
   assert.deepEqual(diff(terminals, circle(0,10) + circle(10,0)).unmatched, [2,2]);
+  // Filtering a point with two possible axes must not make its neighbour unique.
+  assert.deepEqual(diff(circle(1,0) + circle(2,0), circle(3,0) + circle(2,4)).unmatched, [2,2]);
+  // An independent sheet without SPLAN8 metadata. The join between the arcs,
+  // edge order and traversal direction are not features of the filled dot.
+  const dot = (x,y,r=1.5,seam=0,ccw=1) => {
+    const arc = start => [72,2,10,x,20,y,40,r,50,start,51,(start+180)%360,73,ccw];
+    return [0,"HATCH",8,"SP_DOT",10,0,20,0,30,0,210,0,220,0,230,1,2,"SOLID",70,1,71,0,
+      91,1,92,1,93,2,...arc(seam),...arc((seam+180)%360),97,0,75,0,76,1,98,0,""].join("\n");
+  };
+  const mark = dot(-17,24);
+  const resaved = diff(mark, dot(-17,24,1.5,217.25,0));
+  assert.deepEqual([resaved.paired, resaved.changes, resaved.skipped], [1,0,[0,0]]);
+  assert.equal(diff(mark, dot(-15.75,24)).items[0].moved, 1.25);
+  assert.deepEqual(diff(mark, dot(-17,24,2)).items[0].after.props, [2]);
+  assert.deepEqual(diff(mark, circle(24,-17)).unmatched, [1,1]);
+  assert.equal(diff(mark + circle(24,-17), dot(-16,24) + circle(24,-16)).changes, 2);
+  assert.equal(diff(dot(0,0) + dot(10,10), dot(0,10) + dot(10,0)).ambiguous, 2);
+  assert.equal(diff(dot(0,1) + dot(0,2), dot(0,3) + dot(4,2)).ambiguous, 2);
+  const swapped = diff(dot(0,0,1) + dot(0,10,2), dot(0,0,2) + dot(0,10,1));
+  assert.deepEqual([swapped.changes, swapped.ambiguous, swapped.unmatched], [0,2,[2,2]]);
+  for (const bad of [
+    mark.replace("91\n1", "450\n1\n91\n1"), mark.replace("91\n1", "72\n2\n91\n1"),
+    mark.replace("SP_DOT", "SP_FILL"), mark.replace("SP_DOT", "SP_DOT\n60\n1"),
+    mark.replace("30\n0\n210", "30\n5\n210"), mark.replace("230\n1", "230\n-1"),
+    mark.replace("70\n1", "70\n0"), mark.replace("91\n1", "91\n2"),
+    mark.replace("92\n1", "92\n3"), mark.replace("93\n2", "93\n999999999"),
+    mark.replace("72\n2", "72\n1"), mark.replace("73\n1", "73\n0"),
+    mark.replace("40\n1.5", "40\n1"), mark.replace("-17", "-18"), dot(1,1,0),
+    mark.replace("51\n180", "51\n179"), mark.replace("50\n180\n51\n0", "50\n0\n51\n180"),
+    mark.replace("97\n0\n", ""), mark + "450\n1\n"
+  ]) assert.equal(snap(bad).skipped, 1);
+  console.log("PASS  Round HATCH dots, radius, shifted centres, ambiguous axes, unsupported fills");
   assert.equal(diff(text, label("R1",1)).changes, 1);
   assert.equal(diff(label("R1",1,1), label("R1",2,1)).changes, 0);
   assert.equal(diff(label("R1",1,5), label("R1",1,5,11)).items[0].moved, 1);

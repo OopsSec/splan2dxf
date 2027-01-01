@@ -76,6 +76,7 @@ export function inspect(bytes, types, snapshot) {
       else record = value;
       row = snapshot && !snapshot.limited && section === "ENTITIES" && supported.has(record) ? {} : null;
       if (row && record === "LWPOLYLINE") row.path = [];
+      if (row && record === "HATCH") row.hatch = [];
     } else if (section === "HEADER") {
       if (code === 9) variable = value;
       else if (variable === "$INSUNITS" && code === 70) {
@@ -97,8 +98,29 @@ export function inspect(bytes, types, snapshot) {
 
 // Collect only flat model-space primitives. Unknown fields stay out of the
 // projection. The inventory above remains available even after these limits.
-const supported = new Set(["LINE", "CIRCLE", "TEXT", "LWPOLYLINE", "SOLID"]);
+const supported = new Set(["LINE", "CIRCLE", "TEXT", "LWPOLYLINE", "SOLID", "HATCH"]);
 const pathKind = r => r.kind === "LWPOLYLINE" || r.kind === "SOLID";
+const roundKind = r => r.kind === "CIRCLE" || r.kind === "HATCH";
+// disk() in dxf.go writes one external edge path. Codes 10/20 also occur
+// in the elevation and seed data, so never collect all XY pairs as centres.
+const arcCodes = [72, 10, 20, 40, 50, 51, 73];
+const dotCodes = [91, 92, 93, ...arcCodes, ...arcCodes, 97, 75, 76, 98];
+function junction(row) {
+  if (row[8]?.toUpperCase() !== "SP_DOT" || row[2] !== "SOLID" || row[70] !== 1 ||
+      row[71] !== 0 || row[10] !== 0 || row[20] !== 0 || row.hatch.length !== dotCodes.length) return;
+  const [paths, flags, edges, type, x, y, radius, start, end, ccw,
+    type2, x2, y2, radius2, start2, end2, ccw2, refs, style, pattern, seeds] = row.hatch;
+  if (paths !== 1 || flags !== 1 || edges !== 2 || type !== 2 || type2 !== 2 ||
+      refs || seeds || ![0,1,2].includes(style) || pattern !== 1 ||
+      rounded(x) !== rounded(x2) || rounded(y) !== rounded(y2) ||
+      rounded(radius) <= 0 || rounded(radius) !== rounded(radius2)) return;
+  // Two copies of the same semicircle are not a disk. A changed seam or
+  // reversing both edges leaves the centre and radius unchanged.
+  const angle = a => rounded((a % 360 + 360) % 360) % 360;
+  if (![0,1].includes(ccw) || ccw !== ccw2 || angle(end - start) !== 180 ||
+      angle(end2 - start2) !== 180 || angle(start2 - start) !== 180) return;
+  return {points:[[rounded(x), rounded(y)]], props:[rounded(radius)]};
+}
 const fields = new Set([1, 8, 10, 11, 12, 13, 20, 21, 22, 23, 30, 31, 32, 33, 38, 39, 40,
   41, 42, 43, 50, 60, 70, 72, 73, 90, 210, 220, 230]);
 function capture(row, code, value) {
@@ -107,14 +129,26 @@ function capture(row, code, value) {
   else if (row.source && code >= 1000 && row.source.length < 4) {
     row.source.push(value.length <= 64 ? [code, value] : null);
   }
-  if (!fields.has(code) || row.bad) return;
-  if (code in row || value.length > (code === 1 ? 2048 : 256)) {
+  if (row.bad) return;
+  const boundary = row.hatch && code < 1000 && (code === 91 || row.hatch.length);
+  if (boundary) {
+    // Strict, bounded grammar. Reject extra loops, seeds, gradients or
+    // partial edges instead of allocating from a count supplied by a DXF.
+    if (code !== dotCodes[row.hatch.length]) { row.bad = true; return; }
+  } else if (row.hatch && ((code >= 72 && code <= 99) || (code >= 450 && code <= 470) ||
+             (code >= 40 && code <= 53))) {
+    // Edge, pattern and gradient data cannot precede the path count.
     row.bad = true;
-  } else if (code === 1 || code === 8) row[code] = value;
+    return;
+  } else if (!fields.has(code) && !(row.hatch && (code === 2 || code === 71))) return;
+  if ((!boundary && code in row) || value.length > (code === 1 ? 2048 : 256)) {
+    row.bad = true;
+  } else if (code === 1 || code === 2 || code === 8) row[code] = value;
   else if (/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(value) &&
            Math.abs(Number(value)) <= 1e9) {
     const n = Number(value);
-    if (row.path && (code === 10 || code === 20)) {
+    if (boundary) row.hatch.push(n);
+    else if (row.path && (code === 10 || code === 20)) {
       // Do not preallocate from a declared vertex count. Require complete XY pairs.
       if (row.path.length >= 256 || code !== (row.path.length % 2 ? 20 : 10)) row.bad = true;
       else row.path.push(rounded(n));
@@ -133,6 +167,10 @@ function project(kind, row) {
   const source = row.source;
   const id = source?.length === 4 && source[0]?.[0] === 1071 && source[1]?.[0] === 1070 &&
     source[2]?.[0] === 1000 && [1070,1071].includes(source[3]?.[0]) ? JSON.stringify(source) : "";
+  if (kind === "HATCH") {
+    const dot = junction(row);
+    return dot && {kind, ...dot, id};
+  }
   const point = code => [row[code], row[code + 10]].map(rounded);
   let points = [point(10)], props = [];
   if (kind === "LWPOLYLINE") {
@@ -269,9 +307,9 @@ export function compareContent(left, right) {
   pair(r => r.id && r.kind + r.id, (x,y) => {
     const vertices = new Set(x.points.map(String));
     return y.points.some(p => vertices.has(String(p))) ||
-      ((x.kind === "CIRCLE" || x.kind === "TEXT") && x.props[0] === y.props[0]);
+      ((roundKind(x) || x.kind === "TEXT") && x.props[0] === y.props[0]);
   });
-  pair(r => (r.kind === "CIRCLE" || r.kind === "TEXT") && r.kind + r.points[0]);
+  pair(r => r.kind === "TEXT" && r.kind + r.points[0]);
   // Without source tags use shared vertices, rejecting contradictory matches.
   // A crowded junction never expands into a product of candidate pairs.
   const anchors = new Map();
@@ -300,18 +338,27 @@ export function compareContent(left, right) {
     if (keys.size >= 2 || (keys.size === 1 && r.points.length === 2)) return [...keys].sort()[0];
   });
   pair(r => r.kind === "TEXT" && r.props[0]);
-  // A terminal may move along one axis after all source tags were lost.
-  // Match on radius and the fixed coordinate only if there is a single
-  // candidate on both sides. Check both axes for conflicting candidates.
-  const axes = [0,1].map(i => {
-    const key = r => r.kind === "CIRCLE" && r.props[0] + "/" + r.points[0][i];
+  // Without source tags a changed radius at a fixed centre can also look
+  // like a move along an axis. Check all three cues on the same unmatched
+  // set. Filtering out a conflict must not make a neighbour look unique.
+  const cues = [
+    r => r.points[0],
+    r => r.props[0] + "/" + r.points[0][0],
+    r => r.props[0] + "/" + r.points[0][1]
+  ].map((cue,i) => {
+    const key = r => roundKind(r) && r.kind + "/" + i + "/" + cue(r);
     return {key, first:index(a,key), second:index(b,key)};
   });
   pair(r => {
-    if (r.kind !== "CIRCLE") return;
-    const hits = axes.filter(({key, first, second}) =>
-      first.get(key(r))?.length && second.get(key(r))?.length);
-    if (hits.length === 1) return axes.indexOf(hits[0]) + "/" + hits[0].key(r);
+    if (!roundKind(r)) return;
+    let hit;
+    for (const {key, first, second} of cues) {
+      const k = key(r), left = first.get(k), right = second.get(k);
+      if (!left || !right) continue;
+      if (hit || left.length !== 1 || right.length !== 1) return;
+      hit = k;
+    }
+    return hit;
   });
   // Index a line by its unchanged endpoint, regardless of drawing direction.
   const ends = new Map();

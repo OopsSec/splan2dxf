@@ -64,7 +64,7 @@
     const lang = document.documentElement.lang || "en";
     const number = new Intl.NumberFormat(lang, {maximumFractionDigits:6, useGrouping:false});
     const unit = delta.units === 4 ? words.mm : units[delta.units] || "#" + delta.units;
-    const length = n => number.format(n) + " " + unit;
+    const length = n => number.format(n) + "\u00a0" + unit;
     const coord = p => "(" + p.map(number.format).join(" / ") + ")";
     const arrow = (x,y) => x + " → " + y;
     add("strong", words.pairs + " " + paired + " · " + words.changes + " " + changes);
@@ -73,7 +73,8 @@
       const line = add("div", "");
       line.className = "dxf-edit";
       const a = before.props, b = after.props;
-      const main = add("div", before.kind, line);
+      const dot = before.kind === "HATCH";
+      const main = add("div", dot ? words.junction + " · HATCH" : before.kind, line);
       if (before.kind === "TEXT") {
         // Distinguish scripts and whitespace even if two glyphs look identical.
         const quoted = s => "«" + s + "»";
@@ -91,8 +92,10 @@
         if (a[1] !== b[1]) add("div", words.height + " " + arrow(length(a[1]), length(b[1])), line);
         if (a[2] !== b[2]) add("div", words.angle + " " + arrow(number.format(a[2])+"°", number.format(b[2])+"°"), line);
         if (a[3] !== b[3] || a[4] !== b[4]) add("div", words.align, line);
-      } else if (before.kind === "CIRCLE" && a[0] !== b[0]) main.append(" · R " + arrow(length(a[0]), length(b[0])));
-      if (moved) add("div", words.moved + " " + length(moved), line);
+      } else if ((dot || before.kind === "CIRCLE") && a[0] !== b[0]) {
+        add("div", words.radius + " " + arrow(length(a[0]), length(b[0])), line);
+      }
+      if (moved) add("div", (dot ? words.centreShift : words.moved) + " " + length(moved), line);
       if (before.kind === "SOLID" || before.kind === "LWPOLYLINE") {
         const path = row => row.props[0] ? words.closedPath : words.openPath;
         if (before.kind === "LWPOLYLINE") main.append(" · " + (a[0] === b[0] ?

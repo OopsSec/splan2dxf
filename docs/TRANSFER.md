@@ -6,7 +6,9 @@
 
 **1 January 2027.** The question is whether an engineer can open a sheet, change one component, save and reopen it without losing anything else. These are targeted observations about [this build][build]. The synthetic cases exercise specific layouts. They cannot estimate success on arbitrary user drawings.
 
-**New comparison check.** The [checker](../site/inspect.mjs) supplements the original counts with a local comparison. Run the [probes](../verification/transfer_probes.py) and compare `inventoryChanged` with `content`. The original A4 and an unedited ezdxf save match on 158 of 162 records, including ten LWPOLYLINE paths and six SOLID arrowheads. The four HATCH records are counted only. In addition to the four edits below, the probes change a wire corner by 0.4 mm, move one SOLID vertex by 0.5 mm or close a wire. Each edit changes one pair. Reversing paths without XDATA causes no differences. Changing units suppresses coordinate comparison. Desktop CAD round trips remain open.
+**Local comparison.** Run the [probes](../verification/transfer_probes.py) and compare `inventoryChanged` with `content`. On A4, counts stay constant across all nine edits. The [checker](../site/inspect.mjs) matches 162 of 162 entities after a clean ezdxf save, including the four round SP_DOT hatches. Each edit changes one pair. In addition to the four edits below, try moving a wire corner by 0.4 mm or a SOLID vertex by 0.5 mm, closing a wire, shifting a junction by 1 mm or reducing its radius from 0.75 to 0.5 mm. Reordering the two arcs without XDATA gives no change. A triangle on the same layer is skipped and the original dot has no match. Different units stop coordinate comparison.
+
+**Check in CAD.** For an independent check of copies B, J and K below, record [COMPAREHATCH][ac-hatch] in AutoCAD 2026. Its initial value of 0 omits hatches from drawing comparison. Repeat with 1. In [KOMPAS-3D v24][km-hatch], test original and optimised hatch boundaries in separate imports. Save, reopen and check the centre and radius at (55, 255) mm as well as the other three dots. These are test instructions. Desktop results are still needed.
 
 ### What should change first
 
@@ -27,7 +29,12 @@
 
 **1 января 2027 года.** Главный вопрос для инженера — можно ли открыть лист, поправить один элемент, сохранить и получить обратно все остальные детали без изменений. Здесь описаны отдельные проверки [этой сборки][build]. Искусственные примеры не позволяют оценить долю успешных переносов на произвольных проектах.
 
-**Новая проверка содержимого.** [Модуль сравнения](../site/inspect.mjs) дополняет прежние счётчики. Запустите [тест](../verification/transfer_probes.py) и сравните `inventoryChanged` с `content`. У А4 и его копии после сохранения в ezdxf без правок совпадают 158 из 162 объектов, включая десять полилиний LWPOLYLINE и шесть наконечников SOLID. Четыре объекта HATCH учитываются только в счётчиках. К четырём правкам ниже добавлены сдвиг угла провода на 0,4 мм, смещение вершины SOLID на 0,5 мм и замыкание провода. Каждая правка меняет одну пару. Обратный обход полилиний без XDATA отличий не даёт. При смене единиц сравнение координат пропускается. Для проверки переноса в настольные САПР нужны отдельные прогоны.
+**Локальное сравнение.** Запустите [тест](../verification/transfer_probes.py) и сравните `inventoryChanged` с `content`. Во всех девяти опытах с правкой счётчики А4 остаются прежними. После пересохранения в ezdxf без правок [проверка](../site/inspect.mjs) сопоставляет 162 из 162 объектов, включая четыре круглые заливки SP_DOT. Каждая правка меняет одну пару. В дополнение к четырём правкам ниже попробуйте сдвинуть угол провода на 0,4 мм или вершину SOLID на 0,5 мм, замкнуть провод, сдвинуть точку соединения на 1 мм или уменьшить её радиус с 0,75 до 0,5 мм. Перестановка двух дуг без XDATA отличий не даёт. Треугольник на том же слое пропускается, а исходная точка остаётся без пары. При разных единицах координаты не сравниваются.
+
+**Проверка в САПР.** Для копий B, J и K из практикума запишите значение [COMPAREHATCH][ac-hatch] в AutoCAD 2026. При исходном значении 0 сравнение чертежей пропускает штриховки. Повторите со значением 1. В [КОМПАС-3D v24][km-hatch] отдельно проверьте импорт с исходными границами штриховок и с их оптимизацией. Сохраните файл, откройте снова, проверьте центр и радиус точки у (55, 255) мм и три соседние точки. Результатов этих опытов пока нет.
+
+[ac-hatch]: https://help.autodesk.com/view/ACD/2026/ENU/index.html?guid=GUID-BBB5E4A0-B607-4898-9A6B-A65C51551EE5
+[km-hatch]: https://help.ascon.ru/KOMPAS/24/ru-RU/chtenie_strelok_razmer_vinosok.html
 
 ### Что менять в первую очередь
 
@@ -64,13 +71,17 @@ The 16 external files are a separate manual check. For each SPL8 under [fixtures
 
 ### Exercise
 
-After the build described above, use a new ZIP filename. The command runs the probes first. It packages the same nine compatible DXF copies, the offline checker, the reference drawing and its PDF. Share only `student/` with the class and keep `teacher/answers.txt` separately. The two controls preserve the supported geometry. Each of the other seven files has one detected change. The incompatible units case stays in the test suite.
+After the build described above, use a new ZIP filename. The command runs the probes first. It packages the same eleven compatible DXF copies, the offline checker, the reference drawing and its PDF. Share only `student/` with the class and keep `teacher/answers.txt` separately. The two controls preserve the supported geometry. Each of the other nine files has one detected change. The incompatible units case stays in the test suite.
 
-После сборки укажите новое имя архива. Скрипт сначала проверит девять копий с одинаковыми единицами и соберёт их вместе с автономной проверкой, эталоном и PDF. Студентам выдайте только папку `student/`. Ответы лежат в `teacher/answers.txt`. Две контрольные копии сохраняют проверяемую геометрию, в остальных семи обнаруживается по одной правке. Пример с другими единицами остаётся в тестах.
+После сборки укажите новое имя архива. Скрипт сначала проверит одиннадцать копий с одинаковыми единицами и соберёт их вместе с автономной проверкой, эталоном и PDF. Студентам выдайте только папку `student/`. Ответы лежат в `teacher/answers.txt`. Две контрольные копии сохраняют проверяемую геометрию, в остальных девяти обнаруживается по одной правке. Пример с другими единицами остаётся в тестах.
 
 ~~~sh
 python verification/transfer_probes.py --exercise dxf-lab.zip
 ~~~
+
+**Independent check.** In the extracted `student` folder, run `ogrinfo -ro -al -json -features J.dxf` and repeat for K, B, F and the original. GDAL 3.10.3 returned four SP_DOT polygons in each file. For the top one, the midpoint and half-width of its X range were 56 and 0.75 mm in J, 55 and 0.5 mm in K, 55 and 0.75 mm elsewhere. This works here because these arcs include the left and right extrema as endpoints. A polygon approximation can miss extrema at other angles.
+
+**Независимая проверка.** В распакованной папке `student` выполните `ogrinfo -ro -al -json -features J.dxf`. Повторите для K, B, F и оригинала. GDAL 3.10.3 вернул по четыре многоугольника SP_DOT. У верхнего середина диапазона X и половина его ширины составили 56 и 0,75 мм в J, 55 и 0,5 мм в K, 55 и 0,75 мм в трёх остальных файлах. Здесь концы дуг совпадают с крайними точками по X. При других углах многоугольная аппроксимация может их пропустить.
 
 ## Code
 

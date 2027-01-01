@@ -60,8 +60,27 @@ def check(tab, url, variants):
     copy("clean", variants["resave"], 0)
     expect(report).to_have_attribute("data-ambiguous", "0")
     expect(report).to_contain_text("SP_HIDDEN")
-    copy("reversed", variants["reversed"], 0)
-    expect(report).to_have_attribute("data-ambiguous", "0")
+    words = tab.locator("#inspect").evaluate("el => JSON.parse(el.dataset.labels).content")
+    for name in ("reversed", "arcs"):
+        copy(name, variants[name], 0)
+        expect(report).to_have_attribute("data-ambiguous", "0")
+        expect(report).to_contain_text(words["pairs"] + " 162")
+        expect(report).to_contain_text(words["skipped"] + " 0 → 0")
+
+    edit = report.locator(".dxf-edit")
+    copy("junction", variants["junction"], 1)
+    expect(edit).to_contain_text(words["junction"])
+    expect(edit).to_contain_text(words["centreShift"] + " 1 " + words["mm"])
+    expect(edit).to_contain_text("(55 / 255) → (56 / 255)")
+    copy("radius", variants["radius"], 1)
+    expect(edit).to_contain_text(words["junction"])
+    expect(edit).to_contain_text(words["radius"])
+    expect(edit).to_contain_text(re.compile(r"0[.,]75\s*(?:mm|мм) → 0[.,]5\s*(?:mm|мм)"))
+    expect(edit).not_to_contain_text(words["centreShift"])
+    copy("polygon", variants["polygon"], 0)
+    expect(report).to_contain_text(words["unmatched"] + " 1 → 0")
+    expect(report).to_contain_text(words["skipped"] + " 0 → 1")
+
     for name, expected in (
         ("bend", ("LWPOLYLINE", re.compile(r"0[.,]40*\s*(?:mm|мм)"))),
         ("tip", ("SOLID", re.compile(r"0[.,]50*\s*(?:mm|мм)"))),
@@ -76,7 +95,6 @@ def check(tab, url, variants):
             expect(report).to_contain_text(item)
 
     copy("closure", variants["closure"], 1)
-    words = tab.locator("#inspect").evaluate("el => JSON.parse(el.dataset.labels).content")
     expect(report).to_contain_text(words["openPath"] + " → " + words["closedPath"])
     expect(report).not_to_contain_text(words["moved"])
 
@@ -86,7 +104,7 @@ def check(tab, url, variants):
     tab.click("#copy-dxf")
     note = tab.locator("#copy-note")
     expect(note).to_contain_text("model=162")
-    expect(note).to_contain_text("paired=158 · changed=1 · unmatched=0/0 · skipped=4/4")
+    expect(note).to_contain_text("paired=162 · changed=1 · unmatched=0/0 · skipped=0/0")
     assert all(s not in note.inner_text() for s in ("XT1", "ХТ1", "private", ".dxf"))
 
     compare.set_input_files(file("invalid", b"not DXF"))
@@ -117,12 +135,14 @@ def check_exercise(variants):
         with ZipFile(path) as z:
             assert z.testzip() is None
             files = {"indicator.dxf", "indicator.pdf", "DXFCheck.html", "LICENSE", "NOTICES.txt"}
-            answers = z.read("teacher/answers.txt").decode("utf-8-sig").splitlines()[2:]
-            order = ("wire", "resave", "letter", "bend", "terminal", "reversed", "value", "closure", "tip")
+            header, _, *answers = z.read("teacher/answers.txt").decode("utf-8-sig").splitlines()
+            assert "162 paired · 0 skipped" in header
+            order = ("wire", "resave", "letter", "bend", "terminal", "reversed", "value", "closure", "tip",
+                     "junction", "radius")
             expected = {"student/" + name for name in files}
             for name in files:
                 assert z.read("student/" + name) == (PAGES / name).read_bytes()
-            for letter, key, answer in zip("ABCDEFGHI", order, answers, strict=True):
+            for letter, key, answer in zip("ABCDEFGHIJK", order, answers, strict=True):
                 name = f"student/{letter}.dxf"
                 assert answer.startswith(letter + " ")
                 assert z.read(name) == variants[key]
@@ -153,7 +173,7 @@ def main():
             check(tab, url, variants)
             assert not errors, errors
             tab.close()
-            print("PASS ", width, url, "seven edits, reversed paths, resave, retry, privacy, reordered and ambiguous labels")
+            print("PASS ", width, url, "nine edits, reordered arcs, unsupported fill, reversed paths, resave, retry, privacy, reordered and ambiguous labels")
         browser.close()
         server.shutdown()
 
