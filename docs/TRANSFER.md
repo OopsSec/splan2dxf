@@ -62,6 +62,16 @@ The 16 external files are a separate manual check. For each SPL8 under [fixtures
 
 16 внешних примеров проверены отдельно. Каждый SPL8 из [fixtures][fixtures] выгружен с настройками браузера по умолчанию, записаны предупреждения и результат аудита ezdxf. Скрипт создаёт свои искусственные данные. Внешние файлы он не загружает и не распространяет.
 
+### Exercise
+
+After the build described above, use a new ZIP filename. The command runs the probes first. It packages the same nine compatible DXF copies, the offline checker, the reference drawing and its PDF. Share only `student/` with the class and keep `teacher/answers.txt` separately. The two controls preserve the supported geometry. Each of the other seven files has one detected change. The incompatible units case stays in the test suite.
+
+После сборки укажите новое имя архива. Скрипт сначала проверит девять копий с одинаковыми единицами и соберёт их вместе с автономной проверкой, эталоном и PDF. Студентам выдайте только папку `student/`. Ответы лежат в `teacher/answers.txt`. Две контрольные копии сохраняют проверяемую геометрию, в остальных семи обнаруживается по одной правке. Пример с другими единицами остаётся в тестах.
+
+~~~sh
+python verification/transfer_probes.py --exercise dxf-lab.zip
+~~~
+
 ## Code
 
 | Project | Code paths / Участки кода |

@@ -74,6 +74,7 @@ report.content = {};
 for (const [name, raw] of Object.entries(edits)) {
   const copy = {};
   report.inventoryChanged[name] = !isDeepStrictEqual(baseline, inventory(raw, copy));
+  assert.equal(report.inventoryChanged[name], name === "unit", name);
   const {changes, items, paired, unmatched, skipped, incompatible} = compareContent(original, copy);
   report.content[name] = {changes, paired, unmatched, skipped, incompatible, movement:items[0]?.moved};
   assert.equal(incompatible, name === "unit");
@@ -92,8 +93,6 @@ for (const [name, raw] of Object.entries(edits)) {
     assert.equal(items[0].moved, undefined);
   }
 }
-assert.equal(report.inventoryChanged.resave, false);
-assert.equal(report.inventoryChanged.unit, true);
 report.sheets = {};
 for (const [name, raw] of Object.entries(metadata)) {
   const result = checked(raw);

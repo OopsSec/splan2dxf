@@ -14,6 +14,7 @@ from pathlib import Path
 import struct
 import subprocess
 import sys
+from zipfile import ZIP_DEFLATED, ZipFile
 
 import ezdxf
 
@@ -169,11 +170,53 @@ def qet_observations(modules, inputs):
     return results
 
 
+def exercise(path, pages, copies):
+    """Package the exact copies that passed transfer_probes.mjs, with a separate key."""
+    cases = (
+        ("wire", "LINE −0.3 mm", "Провод укорочен на 0,3 мм"),
+        ("resave", "Unchanged after saving", "Пересохранение без правок"),
+        ("letter", "Latin XT1 → Cyrillic ХТ1", "Латиница XT1 заменена кириллицей ХТ1"),
+        ("bend", "LWPOLYLINE vertex +0.4 mm", "Угол провода смещён на 0,4 мм"),
+        ("terminal", "XT2 +1 mm on Y, spacing 101 mm", "Клемма XT2 поднята на 1 мм, расстояние 101 мм"),
+        ("reversed", "Same geometry, reverse traversal", "Обратный обход без изменения геометрии"),
+        ("value", "TEXT 330 → 470", "Номинал 330 заменён на 470"),
+        ("closure", "Open wire closed", "Разомкнутая полилиния замкнута"),
+        ("tip", "SOLID vertex +0.5 mm", "Вершина наконечника смещена на 0,5 мм"),
+    )
+    if {k for k, _, _ in cases} != set(copies) - {"unit"}:
+        raise ValueError("Update the exercise key for the current controls")
+    files = {name: (pages / name).read_bytes() for name in
+             ("DXFCheck.html", "indicator.dxf", "indicator.pdf", "LICENSE", "NOTICES.txt")}
+    files["START.txt"] = (
+        "Extract the entire folder. Open DXFCheck.html in a desktop browser.\n"
+        "Choose indicator.dxf as the original. Compare A.dxf through I.dxf one at a time.\n"
+        "For each copy record the counts, changed object and evidence, or explain why it matches.\n"
+        "Use the PDF to locate XT1 and XT2. Verify the spacing in CAD. Which objects were skipped?\n\n"
+        "Распакуйте папку целиком. Откройте DXFCheck.html в браузере на компьютере.\n"
+        "Выберите исходный indicator.dxf. По очереди сравните с ним копии от A.dxf до I.dxf.\n"
+        "Запишите счётчики. Для каждой копии обоснуйте совпадение или назовите объект и правку.\n"
+        "Найдите XT1 и XT2 в PDF и проверьте расстояние в САПР. Что пропущено при сравнении?\n"
+    ).encode("utf-8-sig")
+    key = ["indicator.dxf · XT1 – XT2 = 102 mm · 162 entities · 158 paired · 4 HATCH skipped", ""]
+    for letter, (name, en, ru) in zip("ABCDEFGHI", cases, strict=True):
+        files[letter + ".dxf"] = copies[name]
+        key.append(f"{letter}   {en}  /  {ru}")
+    # Never overwrite a teacher's existing archive or include arbitrary workspace files.
+    with ZipFile(path, "x", compression=ZIP_DEFLATED) as archive:
+        for name, data in files.items():
+            archive.writestr("student/" + name, data)
+        archive.writestr("teacher/answers.txt", ("\n".join(key) + "\n").encode("utf-8-sig"))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pages", type=Path, default=Path("build/pages"))
+    parser.add_argument("--exercise", type=Path, metavar="NEW.zip",
+                        help="Save the nine checked A4 copies, offline checker and answer key")
     parser.add_argument("--qet", type=Path, help="Trusted local tools/splan_import directory")
     args = parser.parse_args()
+    if args.exercise and (args.exercise.suffix.lower() != ".zip" or args.exercise.exists()):
+        parser.error("--exercise requires a new .zip file")
     for module in ("splan8.py", "splan_analysis.py"):
         if args.qet and not (args.qet / module).is_file():
             parser.error(f"Missing {args.qet / module}")
@@ -192,6 +235,8 @@ def main():
     report["wasm_sha256"] = hashlib.sha256((args.pages / "converter.wasm").read_bytes()).hexdigest()
     if args.qet:
         report["qet"] = qet_observations(args.qet, groups["metadata"] | groups["wires"] | groups["examples"])
+    if args.exercise:
+        exercise(args.exercise, args.pages, groups["edits"])
     print(json.dumps(report, indent=2, ensure_ascii=False))
 
 
