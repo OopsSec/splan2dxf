@@ -130,6 +130,12 @@ func TestTextSpanScriptBoundaries(t *testing.T) {
 		{124, "a\u200c"},
 		{124, "\u0600١"},
 		{124, "ｶﾞ"},
+		{124, "กำ"},
+		{124, "ກຳ"},
+		{122, "क्\u093cष"},
+		{124, "\u0d4eക"},
+		{123, "ផ្ឯ"},
+		{123, "\U00016d63\U00016d68"},
 	} {
 		prefix := strings.Repeat("X", tc.prefix)
 		spans := textSpans(prefix + tc.tail)

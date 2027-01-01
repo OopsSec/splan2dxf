@@ -53,13 +53,30 @@ func joinsHangul(a, b rune) bool {
 	return false
 }
 
-// Common viramas followed immediately by a letter (Unicode 15.1 InCB Linker).
-func joinsVirama(a, b rune) bool {
-	switch a {
-	case 0x094d, 0x09cd, 0x0acd, 0x0b4d, 0x0c4d, 0x0d4d:
-		return unicode.IsLetter(b)
+// Additional Unicode 17 Grapheme_Cluster_Break=Prepend letters that
+// are not format characters in Prepended_Concatenation_Mark.
+func prependsLetter(ch rune) bool {
+	switch ch {
+	case 0x0d4e, 0x111c2, 0x111c3, 0x113d1, 0x1193f, 0x11941, 0x11d46, 0x11f02:
+		return true
+	}
+	return ch >= 0x11a84 && ch <= 0x11a89 || unicode.Is(unicode.Prepended_Concatenation_Mark, ch)
+}
+
+// Unicode 17 Indic_Conjunct_Break=Linker. Retain the link over
+// intervening combining marks, but not over a non-joiner.
+func indicLinker(ch rune) bool {
+	switch ch {
+	case 0x094d, 0x09cd, 0x0acd, 0x0b4d, 0x0c4d, 0x0d4d, 0x1039, 0x17d2,
+		0x1a60, 0x1b44, 0x1bab, 0xa9c0, 0xaaf6, 0x10a3f, 0x11133, 0x113d0,
+		0x1193e, 0x11a47, 0x11a99, 0x11f42:
+		return true
 	}
 	return false
+}
+
+func kiratVowel(ch rune) bool {
+	return ch == 0x16d63 || ch >= 0x16d67 && ch <= 0x16d6a
 }
 
 func textSpans(s string) []string {
@@ -67,7 +84,7 @@ func textSpans(s string) []string {
 	start, bytes8, bytes16 := 0, 0, 0
 	cluster, prefix8, prefix16 := 0, 0, 0
 	var prev rune
-	oddRegional := false
+	oddRegional, linker := false, false
 	for i, ch := range s {
 		n8, n16 := utf8.RuneLen(ch), 2
 		switch {
@@ -82,10 +99,13 @@ func textSpans(s string) []string {
 		// Prefer boundaries between common clusters. Regional indicators
 		// form pairs, so consecutive flags can still split between flags.
 		regional := unicode.Is(unicode.Regional_Indicator, ch)
-		joined := unicode.IsMark(ch) || unicode.Is(unicode.Other_Grapheme_Extend, ch) ||
-			unicode.Is(unicode.Prepended_Concatenation_Mark, prev) || joinsHangul(prev, ch) ||
-			joinsVirama(prev, ch) || joinsAdvance(prev, ch) || regional && oddRegional || ch == 0x200d ||
+		mark := unicode.IsMark(ch)
+		joined := mark || unicode.Is(unicode.Other_Grapheme_Extend, ch) ||
+			ch == 0x0e33 || ch == 0x0eb3 || prependsLetter(prev) ||
+			joinsHangul(prev, ch) || kiratVowel(prev) && kiratVowel(ch) ||
+			linker && unicode.IsLetter(ch) || regional && oddRegional || ch == 0x200d ||
 			prev == 0x200d || prev == '^' || ch >= 0x1f3fb && ch <= 0x1f3ff
+		linker = indicLinker(ch) || linker && (mark || ch == 0x200d)
 		oddRegional = regional && !oddRegional
 		if !joined {
 			cluster, prefix8, prefix16 = i, bytes8, bytes16
