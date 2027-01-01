@@ -32,16 +32,13 @@ body:
       options:
         - "indicator.dxf · Full A4 / Полный лист А4"
         - "indicator_001_no_frame.dxf · Without frame / Без рамки"
-        - "demo.dxf · 34 mm"
+        - "demo.dxf · R1"
         - "Other drawing / Другая схема"
-  - type: dropdown
+  - type: input
     id: outcome
     attributes:
-      label: "What happened? / Как открылся DXF?"
-      options:
-        - "Opened as expected / Без замечаний"
-        - "Opened with warnings or differences / Есть предупреждения или отличия"
-        - "Could not open / Не удалось открыть"
+      label: "Import result / Результат импорта"
+      description: "In a few words, what happened when you opened the DXF? / Коротко опишите, что произошло при открытии DXF."
     validations:
       required: true
   - type: textarea
@@ -52,4 +49,4 @@ body:
         For a measurement, include the points, units, scale and where you measured (model, PDF or paper). If opening failed, paste the error without personal details.
 
         Для замера укажите точки, единицы, масштаб и где измеряли (модель, PDF или бумага). Если DXF не открылся, приведите ошибку без личных данных.
-      placeholder: "XT1–XT2, 102 mm, 1:1, model / модель"
+      placeholder: "Points, distance, units, scale / Точки, расстояние, единицы, масштаб"
