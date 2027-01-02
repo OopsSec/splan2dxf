@@ -34,6 +34,12 @@ SPlan8ToDXF.exe --encoding auto --zip "Проекты"
 
 До печати сверьте окончания линий, дуги, маски, шрифты и узлы с оригиналом. При неизвестном типе записи, неверной длине, неподдерживаемой картинке или ошибке чтения следующего листа экспорт проекта прекращается. Сохраните текст ошибки и позицию в файле для [сообщения об ошибке](../SUPPORT.md#русский). Для старого `.spl` или неподдерживаемого файла попробуйте сохранить отдельную копию из sPlan 8. Переименование файла не меняет его структуру.
 
+## relay.spl7
+
+[Open the relay circuit](https://oopssec.github.io/splan2dxf/spl8-viewer/#spl7). Switch to Western (1252), then back to Cyrillic (1251). The label below S1 should change from `Êëþ÷` to `Ключ`. Download the DXF and search for that word. This example is generated for the reader, not saved by sPlan.
+
+[Открыть схему с реле](https://oopssec.github.io/splan2dxf/ru/otkryt-spl8/#spl7). Выберите западноевропейскую кодировку (1252), затем верните кириллицу (1251). Под S1 вместо `Êëþ÷` появится `Ключ`. Скачайте DXF и найдите это слово. Пример собран для проверки конвертера. Открытие в самом sPlan не проверялось.
+
 <a id="sources"></a>
 
 ## v1.5.0 · Test set / Выборка

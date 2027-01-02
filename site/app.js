@@ -12,6 +12,7 @@
   const sampleSheet = document.getElementById("sample-sheet");
   const frameDemo = document.getElementById("frame-demo");
   const indicator = document.getElementById("indicator");
+  const relay = document.getElementById("relay");
   const variants = document.getElementById("variants");
   const partsFirst = Boolean(document.getElementById("parts-example"));
   const cadMode = document.getElementById("librecad");
@@ -122,11 +123,12 @@
       encoding.parentElement.hidden = !output.encoding;
       encoding.value = output.encoding || "";
       // Reuse the same bytes when switching a legacy code page.
-      encoding.onchange = output.encoding && source ? () => {
+      encoding.onchange = output.encoding && bytes ? () => {
         const selected = encoding.value;
         encoding.value = code;
         document.getElementById("drawing").close();
-        void convert([source], "", selected, false, bytes);
+        // Built-in examples have a snapshot but no File from the picker.
+        void convert([source || {name:inputName}], "", selected, false, bytes);
       } : null;
     }
     if (listing) {
@@ -253,6 +255,7 @@
     if (view) view.disabled = true;
     if (compareDemo) compareDemo.disabled = true;
     if (sampleSheet) sampleSheet.disabled = true;
+    if (relay) relay.disabled = true;
     if (variants) variants.disabled = true;
     if (indicator) indicator.disabled = true;
     if (frameDemo) frameDemo.disabled = true;
@@ -280,6 +283,7 @@
       if (compareDemo) compareDemo.disabled = false;
       choose.disabled = demo.disabled = false;
       if (sampleSheet) sampleSheet.disabled = false;
+      if (relay) relay.disabled = false;
       if (variants) variants.disabled = false;
       if (indicator) indicator.disabled = false;
       if (frameDemo) frameDemo.disabled = false;
@@ -338,6 +342,10 @@
       }
     };
   }
+  if (relay) {
+    relay.disabled = false;
+    relay.onclick = () => convert([], "relay.spl7");
+  }
   if (variants) {
     variants.disabled = false;
     variants.onclick = () => convert([], "variants.spl8");
@@ -374,6 +382,7 @@
   if (sampleSheet && location.hash === "#demo") demo.click();
   if (frameDemo && location.hash === "#frame") frameDemo.click();
   if (indicator && location.hash === "#a4") indicator.click();
+  if (relay && location.hash === "#spl7") relay.click();
   if (variants && location.hash === "#sheets") variants.click();
   if (compareDemo && location.hash === "#compare") compareDemo.click();
 })();

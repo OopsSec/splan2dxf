@@ -18,6 +18,7 @@ Extract `SPlan8ToDXF_Win64.zip` and drop a `.spl8` or `.spl7` drawing onto `SPla
 | The file was rejected | Try `.spl7` directly (beta). For `.spl` and unsupported layouts save a copy in sPlan 8. Renaming the extension does not convert the file. For a failed `.spl8`, keep the error message and sheet number. |
 | Cannot save | Copy the drawing into an empty folder you can write to, then convert the copy. |
 | Images are missing | Keep the generated `SP_*.bmp` files beside the DXF. Extract the whole project ZIP before opening a sheet. |
+| I can see Ключ but cannot find it | Copy the label from the text editor in CAD into the search box. If that works, check the first letter. Cyrillic К (U+041A) looks like Latin K (U+004B). Check the source before replacing any identifiers. |
 | The drawing looks different | Measure a known distance in model space in millimetres. Compare text, arrowheads and masks with the original. Check print preview at 1:1 with automatic fitting off. |
 
 [More checks before printing](docs/COMPATIBILITY.md#english) · [File limits](docs/LIMITS.md#english)
@@ -28,6 +29,7 @@ To find the converter version, right-click `SPlan8ToDXF.exe` and open **Properti
 
 - [Ask the community](https://github.com/OopsSec/splan2dxf/discussions/categories/q-a) or look through previous answers.
 - [Report a bug](https://github.com/OopsSec/splan2dxf/issues/new?template=bug.yml) if conversion fails or something is missing or misplaced.
+- Can you read «Ключ» and 330 Ω in a PDF? Help test [PDF output in LibreCAD](https://github.com/OopsSec/splan2dxf/issues/61). Without CAD, try the [parts list exercise](https://github.com/OopsSec/splan2dxf/discussions/62).
 - Reply to the matching test for [KOMPAS](https://github.com/OopsSec/splan2dxf/issues/36), [AutoCAD A4](https://github.com/OopsSec/splan2dxf/issues/39) or [selecting R1 in demo.dxf](https://github.com/OopsSec/splan2dxf/issues/7). Use the [CAD form](https://github.com/OopsSec/splan2dxf/issues/new?template=compatibility.yml) for other results. Include the program version, sample and what you observed.
 - [Discuss an idea](https://github.com/OopsSec/splan2dxf/discussions/categories/ideas) if you are exploring possible solutions.
 
@@ -49,6 +51,7 @@ To find the converter version, right-click `SPlan8ToDXF.exe` and open **Properti
 | Программа отклонила файл | Откройте `.spl7` напрямую (бета). Для `.spl` и неподдерживаемых вариантов сохраните копию в sPlan 8. Смена расширения не меняет формат. Если возникла ошибка с `.spl8`, запишите её текст и номер листа. |
 | Не удаётся сохранить | Скопируйте чертёж в пустую папку, где вы можете создавать файлы. Запустите конвертацию копии. |
 | Пропали изображения | Храните созданные `SP_*.bmp` рядом с DXF. Перед открытием листа распакуйте архив проекта целиком. |
+| На схеме видно «Ключ», но поиск его не находит | В редакторе текста САПР скопируйте надпись и вставьте в поиск. Если так она нашлась, проверьте первую букву. Кириллическая К (U+041A) похожа на латинскую K (U+004B). Сверьтесь с исходником перед заменой обозначений. |
 | Чертёж выглядит иначе | Измерьте в модели отрезок известной длины. Единицы модели — миллиметры. Сравните надписи, стрелки и маски с оригиналом. Проверьте предварительный просмотр печати в масштабе 1:1 без автоматической подгонки. |
 
 [Проверка перед печатью](docs/COMPATIBILITY.md#русский) · [Лимиты файлов и ресурсов](docs/LIMITS.md#русский)
@@ -59,6 +62,7 @@ To find the converter version, right-click `SPlan8ToDXF.exe` and open **Properti
 
 - [Спросить у сообщества](https://github.com/OopsSec/splan2dxf/discussions/categories/q-a) или посмотреть готовые ответы.
 - [Сообщить об ошибке](https://github.com/OopsSec/splan2dxf/issues/new?template=bug.yml), если конвертация прервалась или элемент чертежа пропал либо сместился.
+- Хорошо ли видны «Ключ» и 330 Ω? Помогите проверить [печать в PDF из LibreCAD](https://github.com/OopsSec/splan2dxf/issues/61). Без САПР можно [найти ошибку в перечне элементов](https://github.com/OopsSec/splan2dxf/discussions/62).
 - Оставить результат в теме [КОМПАС](https://github.com/OopsSec/splan2dxf/issues/36), [А4 в AutoCAD](https://github.com/OopsSec/splan2dxf/issues/39) или [выбора R1 в demo.dxf](https://github.com/OopsSec/splan2dxf/issues/7). Для других проверок есть [форма отчёта](https://github.com/OopsSec/splan2dxf/issues/new?template=compatibility.yml). Укажите версию программы, пример и что получилось.
 - [Обсудить идею](https://github.com/OopsSec/splan2dxf/discussions/categories/ideas), если пока выбираете способ решения.
 

@@ -15,6 +15,7 @@ from offline import make_viewer
 from offline_check import make_check
 from check import CHECK, sample_buttons
 from classroom import make_kits
+from legacy_sample import relay_sample
 from guides import GUIDES
 from kompas_text import KOMPAS_TEXT
 from lab_text import LAB_TEXT
@@ -76,7 +77,7 @@ def public_links(lang, routes, text):
     if routes is GUIDE:
         links += ((GUIDE, "#dist", "measure_title"),)
     if routes is VIEW:
-        links += ((VIEW, "#frame", "frame_demo"),)
+        links += ((VIEW, "#frame", "frame_demo"), (VIEW, "#spl7", "relay_label"))
     if routes is LAB:
         links += ((LAB, "#worksheet", "lab_class"), (LAB, "#eskd", "eskd_title"))
     else:
@@ -269,6 +270,7 @@ def build():
         if f"<title>{BASE}{route}</title>" not in code.read_text(encoding="utf-8"):
             raise ValueError(f"Update {code} using site/lab_qr.py")
         shutil.copyfile(code, OUT / code.name)
+    (OUT / "relay.spl7").write_bytes(relay_sample())
     css = styles("public")
     (OUT / "site.css").write_text(css, encoding="utf-8", newline="\n")
     compile_engine(OUT)

@@ -69,6 +69,44 @@ def verify(tab, base, route, width):
     print("PASS", route, width, "px, comparison, share targets, manual copying and local files")
 
 
+def verify_relay(tab, base, route, direct):
+    requests = []
+    tab.on("request", lambda r: requests.append(r.url) if r.url.endswith("/relay.spl7") else None)
+    tab.goto(base + route + "?local=private.spl7" + ("#spl7" if direct else ""))
+    if not direct:
+        tab.focus("#relay")
+        tab.keyboard.press("Enter")
+    for i, code in enumerate(("1251", "1252", "1251")):
+        if i:
+            tab.select_option("#encoding", code)
+        expect(tab.locator("#drawing[open] #encoding")).to_have_value(code, timeout=25000)
+        expect(tab.locator("#drawing-file")).to_have_text("relay.spl7")
+        caption = "Ключ" if code == "1251" else "Êëþ÷"
+        tab.fill("#find-label", caption)
+        expect(tab.locator("#match")).to_have_text("1 / 1")
+        with tab.expect_download() as saved:
+            tab.click("#save-cad")
+        assert saved.value.suggested_filename == "relay.dxf"
+        data = saved.value.path().read_text(encoding="utf-8").split("\nENTITIES\n")[1]
+        assert data.count("\nTEXT\n") == 10 and "\n  1\n" + caption + "\n" in data
+    assert requests == [base + "relay.spl7"], requests
+    tab.click("#share-example")
+    expect(tab.locator("#share-url")).to_have_value(BASE + route + "#spl7")
+    tab.click("#share-close")
+    tab.click("#close")
+    with tab.expect_download() as source:
+        tab.locator('a[download][href$="relay.spl7"]').click()
+    assert source.value.path().read_bytes().startswith(b"\x07SPLAN70")
+    tab.set_input_files("#file", {"name": "private.spl7", "mimeType": "application/octet-stream",
+                                  "buffer": source.value.path().read_bytes()})
+    expect(tab.locator("#drawing[open] #drawing-file")).to_have_text("private.spl7")
+    expect(tab.locator("#share-example")).to_be_hidden()
+    tab.click("#close")
+    tab.click("#share-open")
+    expect(tab.locator("#share-url")).to_have_value(BASE + route)
+    print("PASS", route, "relay.spl7, one fetch, three DXF downloads and safe public link")
+
+
 def main():
     root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("build/pages")
     handler = functools.partial(Handler, directory=root)
@@ -86,6 +124,15 @@ def main():
                 tab.on("request", lambda r: issues.append(r.url) if r.method != "GET" or
                        not r.url.startswith((base, "blob:", "data:")) else None)
                 verify(tab, base, route, width)
+                tab.close()
+                assert not issues, issues
+            for route, width in [("ru/otkryt-spl8/", 375), ("de/spl8-oeffnen/", 320), ("spl8-viewer/", 1366)]:
+                tab = browser.new_page(viewport={"width": width, "height": 812}, has_touch=width < 600)
+                issues = []
+                tab.on("pageerror", lambda err: issues.append(str(err)))
+                tab.on("request", lambda r: issues.append(r.url) if r.method != "GET" or
+                       not r.url.startswith((base, "blob:", "data:")) else None)
+                verify_relay(tab, base, route, direct=width < 600)
                 tab.close()
                 assert not issues, issues
             tab = browser.new_page()

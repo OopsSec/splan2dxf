@@ -129,7 +129,7 @@ def internal_target(root, url, ref):
 def check_fragment(dest, fragment, ref):
     # Some fragments trigger the built-in samples instead of scrolling to an ID.
     action = {"demo": "sample-sheet", "sheets": "variants", "compare": "compare-demo",
-              "a4": "indicator", "frame": "frame-demo"}
+              "a4": "indicator", "frame": "frame-demo", "spl7": "relay"}
     command = "drawing" in dest.ids and action.get(fragment) in dest.ids
     samples = {"demo": "try-dxf", "indicator": "try-indicator"}
     inspector = "inspect" in dest.ids and samples.get(fragment) in dest.ids
@@ -226,7 +226,10 @@ def audit(root):
                 for fragment in ("#trial", "#a4", "#steps", "#formats"):
                     check(url + fragment in page.destinations, f"missing KOMPAS share link {fragment}")
             else:
-                count = 11 if lab or "frame-demo" in page.ids or "autocad" in page.ids else 10
+                count = 11 if lab or "autocad" in page.ids else 10
+                if "frame-demo" in page.ids:
+                    count = 12
+                    check("relay" in page.ids and url + "#spl7" in page.destinations, "missing SPL7 example")
                 check(any("kompas/" in ref for ref in page.destinations), "missing KOMPAS link")
             if url in (BASE, BASE + "ru/", BASE + "de/"):
                 count += 1
