@@ -271,6 +271,44 @@ def check(tab, url, variants):
     expect(note).to_contain_text("encoding.ambiguous=0/2")
     assert all(s not in note.inner_text() for s in ("Ключ", "Реле", ".dxf"))
 
+    # A type swap is invisible in the inventory. Show both directions,
+    # distinguish it from a moved endpoint and keep the source IDs private.
+    def strokes(*items):
+        data = [0,"SECTION",2,"HEADER",9,"$INSUNITS",70,4,0,"ENDSEC",0,"SECTION",2,"ENTITIES"]
+        for item in items:
+            data.extend(item)
+        return "\n".join(map(str, data + [0,"ENDSEC",0,"EOF",""])).encode()
+
+    def line(end):
+        return [0,"LINE",10,0,20,0,11,end,21,0]
+
+    def poly(end):
+        return [0,"LWPOLYLINE",90,2,10,end,20,0,10,0,20,0]
+
+    original("two", strokes(line(10), poly(20)))
+    copy("same", strokes(poly(20), line(10)), 0)
+    types = report.locator(".dxf-segments")
+    expect(types).to_have_count(0)
+    copy("both", strokes(line(20), poly(10)), 0)
+    expect(types).to_contain_text(words["retyped"] + " · 2")
+    for direction in ("LINE → LWPOLYLINE", "LWPOLYLINE → LINE"):
+        expect(types).to_contain_text(direction + " · 1")
+    expect(tab.locator("#dxf-comparison")).to_have_text(
+        tab.locator("#dxf-comparison").get_attribute("data-changed"))
+    original("source", strokes(line(10) + [1001,"SPLAN8",1071,991731,1070,1,1000,"wire",1070,0]))
+    copy("end", strokes(poly(10.3)), 1)
+    expect(types).to_contain_text(words["endEdits"] + " · 1")
+    expect(report).to_contain_text(words["segmentTags"] + " 1 → 0")
+    expect(edit).to_contain_text("LINE → LWPOLYLINE")
+    expect(edit).to_contain_text(re.compile(r"0[.,]3\s*(?:mm|мм)"))
+    expect(edit).to_contain_text(re.compile(r"\(10 / 0\) → \(10[.,]3 / 0\)"))
+    tab.click("#copy-dxf")
+    expect(note).to_contain_text("lineToPoly=1 · polyToLine=0 · endEdits=1 · segmentTags=1/0")
+    assert all(s not in note.inner_text() for s in ("991731", "10.3", "10,3", ".dxf"))
+    copy("plain", strokes(line(10)), 0)
+    expect(types).to_have_count(0)
+    expect(edit).to_have_count(0)
+
     # The same three segments can change units with or without rescaling.
     def lengths(unit, divisor=1, *, imperial=False):
         fields = [0,"SECTION",2,"HEADER"]

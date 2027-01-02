@@ -95,6 +95,24 @@ def check_fonts(tab, base):
         check_width(tab, "html")
 
 
+    def segment(name, body):
+        fields = [0,"SECTION",2,"HEADER",9,"$INSUNITS",70,4,0,"ENDSEC",0,"SECTION",2,"ENTITIES"]
+        data = "\n".join(map(str, fields + body + [0,"ENDSEC",0,"EOF",""])).encode()
+        return {"name":name, "mimeType":"image/vnd.dxf", "buffer":data}
+
+    line = segment("line.dxf", [0,"LINE",10,0,20,0,11,10,21,0])
+    poly = segment("poly.dxf", [0,"LWPOLYLINE",90,2,10,10.3,20,0,10,0,20,0])
+    for first, second, direction in [(line,poly,"LINE → LWPOLYLINE"),(poly,line,"LWPOLYLINE → LINE")]:
+        tab.set_input_files("#dxf-input", first)
+        expect(tab.locator("#dxf-status")).to_have_text(first["name"])
+        tab.set_input_files("#second-dxf", second)
+        expect(tab.locator("#dxf-status")).to_have_text(first["name"] + " → " + second["name"])
+        expect(result.locator(".dxf-segments")).to_contain_text(direction + " · 1")
+        expect(result.locator(".dxf-edit")).to_contain_text("0,3 мм")
+        check_width(tab, "#dxf-content")
+        check_width(tab, "html")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("engine", choices=("firefox", "webkit"))

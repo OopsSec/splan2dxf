@@ -181,8 +181,23 @@
     coverage.push("paired=" + paired, "changed=" + changes, "unmatched=" + unmatched.join("/"),
       "skipped=" + skipped.join("/"));
     const styles = delta.styles;
-    const what = styles.labels ? words.geometry : words.changes;
+    const what = styles.labels || delta.segments ? words.geometry : words.changes;
     add("strong", words.pairs + " " + paired + " · " + what + " " + changes);
+    if (delta.segments) {
+      const {toPoly, toLine, moved} = delta.segments;
+      coverage.push("lineToPoly=" + toPoly, "polyToLine=" + toLine, "endEdits=" + moved);
+      const box = add("div", "");
+      box.className = "dxf-segments";
+      add("strong", words.retyped + " ·\u00a0" + (toPoly + toLine), box);
+      if (toPoly) add("div", "LINE → LWPOLYLINE · " + toPoly, box);
+      if (toLine) add("div", "LWPOLYLINE → LINE · " + toLine, box);
+      add("div", words.endEdits + " ·\u00a0" + moved, box);
+      add("small", words.segmentHelp, box);
+    }
+    if (delta.segmentTags) {
+      coverage.push("segmentTags=" + delta.segmentTags.join("/"));
+      add("small", words.segmentTags + " " + arrow(...delta.segmentTags));
+    }
     if (changes > items.length) add("div", words.first);
     function script(c) {
       if (!c) return;
@@ -196,7 +211,8 @@
       const a = before.props, b = after.props;
       const dot = before.layer === "SP_DOT", fill = before.layer === "SP_FILL";
       const title = dot ? words.junction : fill ? words.fill : "";
-      const main = add("div", title ? title + " · HATCH" : before.kind, line);
+      const type = before.kind === after.kind ? before.kind : arrow(before.kind,after.kind);
+      const main = add("div", title ? title + " · HATCH" : type, line);
       if (before.kind === "TEXT" || before.kind === "MTEXT") {
         // Distinguish scripts and whitespace even if two glyphs look identical.
         const quoted = s => "«" + s + "»";
@@ -222,6 +238,10 @@
         add("div", words.radius + " " + arrow(length(a[0]), length(b[0])), line);
       }
       if (moved) add("div", (dot ? words.centreShift : words.moved) + " " + length(moved), line);
+      if (focus && (before.kind === "LINE" || after.kind === "LINE")) {
+        add("small", "XY · " + arrow(...focus.map(coord)) + "\u00a0" + unit, line);
+        continue;
+      }
       if (fill || before.kind === "SOLID" || before.kind === "LWPOLYLINE") {
         const path = row => row.props[0] ? words.closedPath : words.openPath;
         if (before.kind === "LWPOLYLINE") main.append(" · " + (a[0] === b[0] ?
@@ -312,7 +332,8 @@
       }
     }
     details.hidden = !details.childElementCount;
-    let differences = !details.hidden || delta?.changes || delta?.unmatched?.some(Boolean);
+    let differences = !details.hidden || delta?.changes || delta?.segments || delta?.segmentTags ||
+      delta?.unmatched?.some(Boolean);
     for (const cell of results.querySelectorAll("[data-field]")) {
       const key = cell.dataset.field, old = original.stats[key], value = stats[key];
       // Missing and zero INSUNITS both display as unspecified.

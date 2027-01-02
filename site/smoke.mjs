@@ -928,6 +928,54 @@ console.log("PASS  DXF inventory, real WASM exports, spaces, blocks, units, dama
 
   const poly = (points, flags = 0) => "0\nLWPOLYLINE\n90\n" + points.length + "\n70\n" + flags +
     "\n" + points.map(([x,y]) => "10\n" + x + "\n20\n" + y + "\n").join("");
+  const straight = (x,y,flags = 0) => poly([[x,0],[y,0]],flags);
+  const tag = n => "1001\nSPLAN8\n1071\n" + n + "\n1070\n1\n1000\nwire\n1070\n0\n";
+  const swappedTypes = diff(l + straight(0,20), line(0,20) + straight(10,0,128));
+  assert.deepEqual([swappedTypes.paired,swappedTypes.changes,swappedTypes.segments],
+    [2,0,{toPoly:1,toLine:1,moved:0}]);
+  const fixed = snap(l + tag(1)), edited = snap(straight(10.3,0));
+  for (const reverse of [false,true]) {
+    const d = reverse ? compareContent(edited,fixed) : compareContent(fixed,edited);
+    assert.deepEqual([d.paired,d.changes,d.items[0].moved], [1,1,0.3]);
+    assert.deepEqual(d.items[0].focus, reverse ? [[10.3,0],[10,0]] : [[10,0],[10.3,0]]);
+    assert.deepEqual(d.segments, {toPoly:+!reverse,toLine:+reverse,moved:1});
+    assert.deepEqual(d.segmentTags, reverse ? [0,1] : [1,0]);
+  }
+  assert.equal(diff(l + tag(1), l).segments, undefined);
+  assert.deepEqual(diff(l + tag(1), l).segmentTags, [1,0]);
+  assert.deepEqual(diff(l, straight(0,10).repeat(2)).unmatched, [0,1]);
+  assert.deepEqual(diff(l + l, straight(0,10.3)).unmatched, [2,1]);
+  for (const first of [line,straight]) for (const second of [line,straight]) {
+    const pivot = diff(first(0,0.1),second(-0.2,0)).items[0];
+    assert.deepEqual([pivot.moved,pivot.focus], [0.3,[[0.1,0],[-0.2,0]]]);
+  }
+  const conflictingEnds = diff(l + straight(20,30), line(0,30) + straight(20,10));
+  assert.deepEqual([conflictingEnds.paired,conflictingEnds.ambiguous,conflictingEnds.unmatched], [0,2,[2,2]]);
+  const crowd = l + line(0,2);
+  assert.equal(diff(crowd, straight(0,5) + straight(0,3)).paired, 0);
+  assert.equal(diff(crowd, straight(0,5) + straight(0,2)).items[0].moved, 5);
+  for (const order of [[1,2],[2,1]]) {
+    const group = order.map(i => l + tag(i)).join("") + line(0,2) + tag(3);
+    const others = straight(0,5) + tag(2) + straight(0,3);
+    assert.equal(diff(group, l + tag(1) + others).changes, 2);
+    assert.equal(diff(group, l + others).changes, 0);
+    // A second use of a tag from a partially cancelled stack is unsafe
+    // even if that tag happens to disappear when we cancel the first row.
+    const repeated = order.map(i => l + tag(i)).join("") + line(0,2) + tag(2);
+    assert.deepEqual(diff(repeated, l + others).unmatched, [2,2]);
+  }
+  assert.equal(diff(l + tag(1),straight(0,5) + tag(2)).paired, 0);
+  assert.equal(diff(l + tag(1),straight(5,6) + tag(1)).paired, 0);
+  const longer = poly([[0,0],[5,0],[10,0]]);
+  assert.equal(diff(straight(0,10),longer).changes, 1);
+  for (const bad of [longer,straight(10,0,1),straight(0,0),
+      ...[30,38,39,40,41,42,43,210,220,230].map(k => straight(0,10) + k + "\n-1\n")]) {
+    assert.equal(diff(l + tag(1),bad + tag(1)).paired, 0);
+  }
+  assert.equal(diff(line(0,0),straight(0,1)).paired, 0);
+  assert.equal(compareContent(fixed,snap(straight(0,10),1)).paired, 0);
+  console.log("PASS  LINE and two-vertex polylines, type swaps, tags, duplicate stacks and fixed endpoints");
+
   const solid = ([a,b,c,d]) => "0\nSOLID\n" + [a,b,d || c,c].map(([x,y],i) =>
     (10+i) + "\n" + x + "\n" + (20+i) + "\n" + y + "\n").join("");
   const square = [[0,0],[4,0],[4,4],[0,4]];

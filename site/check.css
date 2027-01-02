@@ -17,8 +17,8 @@
 #inspect p:last-child {margin-bottom:0}
 #dxf-results dl .changed {background:#fff6e6}
 #dxf-results .changed dd {font-weight:700;color:#86450c}
-#dxf-types:not([hidden]) {display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;margin:.5rem 0;padding:0;list-style:none}
-#dxf-types li {margin:0;font:600 .92rem/1.5 ui-monospace,monospace;color:#86450c}
+#dxf-types:not([hidden]) {display:flex;flex-wrap:wrap;row-gap:.3rem;margin:.5rem 0;padding:0;list-style:none}
+#dxf-types li {margin:0 1.2rem 0 0;font:600 .92rem/1.5 ui-monospace,monospace;color:#86450c}
 #dxf-comparison {margin:.35rem 0;color:var(--body)}
 @media(min-width:601px) {
   #dxf-actions #font-example {margin-inline-start:.35rem}
@@ -88,6 +88,7 @@
 #dxf-content .dxf-style bdi {font-weight:600}
 #dxf-content strong {color:var(--ink)}
 #dxf-content small {display:block;font-size:.86rem;margin-top:.25rem}
+#dxf-content .dxf-segments {margin:.45rem 0;padding:.45rem .7rem;border-left:3px solid var(--accent,var(--green))}
 #dxf-content .dxf-scale {border-left:3px solid var(--accent,var(--green));margin-bottom:.65rem;padding:.45rem .7rem}
 #dxf-content .dxf-scale div {margin:.3rem 0}
 #dxf-content .dxf-scale:not([data-scale="converted"]) {background:#fff6e6;border-color:#a65107;color:#693700}

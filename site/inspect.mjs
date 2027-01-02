@@ -586,12 +586,23 @@ function pathChange(before, after) {
   return {moved:rounded(best), focus};
 }
 
-function movement(a, b) {
+// Both projections already sort the ends. project() rejects width, bulge,
+// non-planar geometry and invalid vertex counts before matching starts.
+const segment = r => (r.kind === "LINE" && String(r.points[0]) !== String(r.points[1])) ||
+  (r.kind === "LWPOLYLINE" && r.points.length === 2 && !r.props[0]);
+
+function displacement(a,b) {
   const dist = (p,q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  if (segment(a) && segment(b)) {
+    // The fixed end is the evidence for this match. Choosing the shortest
+    // alignment instead can swap the ends when a vertex moves past it.
+    const free = (x,y) => x.points.find(p => !y.points.some(q => String(p) === String(q)));
+    const p = free(a,b), q = free(b,a);
+    return {moved:rounded(dist(p,q)), focus:[p,q]};
+  }
+  if (pathKind(a)) return pathChange(a,b);
   const [p,q] = a.points, [r,s] = b.points;
-  if (!q || !s) return dist(p,r);
-  const forward = Math.max(dist(p,r), dist(q,s));
-  return a.kind === "LINE" ? Math.min(forward, Math.max(dist(p,s), dist(q,r))) : forward;
+  return {moved:rounded(q && s ? Math.max(dist(p,r), dist(q,s)) : dist(p,r))};
 }
 
 // Font differences are independent of geometry and wording. Count affected
@@ -718,18 +729,50 @@ export function compareContent(left, right) {
   const styles = styleChanges(result);
   const pool = index(b, exact, true);
   const uncertain = new Set();
-  function cancel(x,y,ambiguous) {
+  function cancel(x,y,ambiguous,changed = false) {
+    if (x.kind !== y.kind) {
+      const counts = result.segments ||= {toPoly:0, toLine:0, moved:0};
+      if (x.kind === "LINE") counts.toPoly++;
+      else counts.toLine++;
+      if (changed) counts.moved++;
+    }
     a.delete(x);
     b.delete(y);
     result.paired++;
     inline?.(x,y,ambiguous);
     styles(x,y,ambiguous);
   }
+  // On identical segments preserve shared source IDs before cancelling
+  // by count. The ID of an arbitrary remainder cannot identify a move.
+  const ambiguousIDs = new Set();
+  function cancelSegments(xs,ys) {
+    const byID = index(ys, r => !uncertain.has(r) && r.id, true);
+    for (const x of xs) {
+      const y = !uncertain.has(x) && byID.get(x.id)?.pop();
+      if (y) cancel(x,y,false);
+    }
+    const rest = xs.filter(r => a.has(r)), copies = ys.filter(r => b.has(r));
+    const n = Math.min(rest.length,copies.length);
+    for (let i = 0; i < n; i++) cancel(rest[i],copies[i],false);
+    if (n && rest.length !== copies.length) {
+      // Any of these IDs could survive. Do not let file order make one
+      // of them appear unique on a different segment at the same junction.
+      const stack = rest.length > copies.length ? rest : copies;
+      for (const r of stack) {
+        uncertain.add(r);
+        if (r.id) ambiguousIDs.add(r.id);
+      }
+    }
+  }
   for (const [key, group] of index(a, exact, true)) {
     const matches = pool.get(key);
     if (!matches) continue;
     if (group.length === 1 && matches.length === 1) {
       cancel(group[0],matches[0],false);
+      continue;
+    }
+    if (segment(group[0])) {
+      cancelSegments(group,matches);
       continue;
     }
     // Cancel identical style references first on stacks of otherwise equal
@@ -749,6 +792,14 @@ export function compareContent(left, right) {
     }
     for (let i = 0; i < Math.min(xs.length,ys.length); i++) cancel(xs[i],ys[i],ambiguous);
   }
+  // Only after like-for-like matches, cancel identical straight geometry
+  // across types. Do this before *any* inferred movement, even by source ID.
+  const shape = r => segment(r) && JSON.stringify(r.points);
+  const copies = index(b, shape, true);
+  for (const [key, group] of index(a, shape, true)) {
+    const matches = copies.get(key);
+    if (matches) cancelSegments(group,matches);
+  }
   function pair(key, compatible) {
     const first = index(a, key), second = index(b, key);
     for (const [k, group] of first) {
@@ -756,23 +807,23 @@ export function compareContent(left, right) {
       if (group.length !== 1 || other?.length !== 1) continue;
       const before = group[0], after = other[0];
       if (before.blocked || after.blocked || (compatible && !compatible(before, after))) continue;
-      a.delete(before);
-      b.delete(after);
-      result.paired++;
-      const ambiguous = uncertain.has(before) || uncertain.has(after);
-      inline?.(before, after, ambiguous);
-      styles(before, after, ambiguous);
+      cancel(before,after,uncertain.has(before) || uncertain.has(after),true);
       result.changes++;
       if (result.items.length < 12) {
-        const delta = pathKind(before) ? pathChange(before, after) : {moved:rounded(movement(before, after))};
-        result.items.push({before, after, ...delta});
+        result.items.push({before, after, ...displacement(before,after)});
       }
     }
   }
   // Prefer consistent source metadata, then landmarks surviving XDATA removal.
   // An offset is local to a particular export. Do not pair an unrelated
   // drawing by its offset alone. Require a shared geometric or text cue.
-  pair(r => r.id && family(r) + r.id, (x,y) => {
+  // Short and long polylines may still pair after a vertex is added.
+  // A LINE can only cross types with a straight two-point polyline.
+  const stroke = r => (segment(r) || r.kind === "LWPOLYLINE") ? "stroke" : family(r);
+  const related = (x,y) => x.kind === y.kind || (segment(x) && segment(y));
+  pair(r => r.id && stroke(r) + r.id, (x,y) => {
+    if (!related(x,y)) return false;
+    if (stroke(x) === "stroke" && ambiguousIDs.has(x.id)) return false;
     const vertices = new Set(x.points.map(String));
     return y.points.some(p => vertices.has(String(p))) ||
       ((roundKind(x) || x.kind === "TEXT") && x.props[0] === y.props[0]);
@@ -786,31 +837,38 @@ export function compareContent(left, right) {
     (x,y) => x.props[0] === y.props[0] || (!namesA.has(y.props[0]) && !namesB.has(x.props[0])));
   // Without source tags use shared vertices, rejecting contradictory matches.
   // A crowded junction never expands into a product of candidate pairs.
-  const anchors = new Map();
-  for (const rows of [a,b]) for (const r of rows) if (pathKind(r)) {
-    const side = rows === a ? 0 : 1;
-    for (const p of r.points) {
-      const k = r.kind + p;
-      if (!anchors.has(k)) anchors.set(k, [null,null]);
-      const slot = anchors.get(k);
-      if (slot[side] !== r) slot[side] = slot[side] === null ? r : false;
+  function byVertices(accept, group, required, compatible) {
+    const anchors = new Map();
+    for (const rows of [a,b]) for (const r of rows) if (accept(r)) {
+      const side = rows === a ? 0 : 1;
+      for (const p of r.points) {
+        const k = group(r) + p;
+        if (!anchors.has(k)) anchors.set(k, [null,null]);
+        const slot = anchors.get(k);
+        if (slot[side] !== r) slot[side] = slot[side] === null ? r : false;
+      }
     }
+    pair(r => {
+      if (!accept(r)) return;
+      const keys = new Set();
+      let candidate;
+      for (const p of r.points) {
+        const k = group(r) + p;
+        const [left,right] = anchors.get(k);
+        if (!left || !right) continue;
+        const other = left === r ? right : left;
+        if (candidate && candidate !== other) return;
+        candidate = other;
+        keys.add(k);
+      }
+      if (keys.size >= required) return [...keys].sort()[0];
+    }, compatible);
   }
-  pair(r => {
-    if (!pathKind(r)) return;
-    const keys = new Set();
-    let candidate;
-    for (const p of r.points) {
-      const k = r.kind + p;
-      const [left,right] = anchors.get(k);
-      if (!left || !right) continue;
-      const other = left === r ? right : left;
-      if (candidate && candidate !== other) return;
-      candidate = other;
-      keys.add(k);
-    }
-    if (keys.size >= 2 || (keys.size === 1 && r.points.length === 2)) return [...keys].sort()[0];
-  });
+  // A path with an extra vertex can still have both original landmarks.
+  // Only compare single anchors among the remaining straight segments.
+  byVertices(pathKind, family, 2);
+  byVertices(segment, () => "segment", 1, (x,y) =>
+    !x.id || !y.id || x.id === y.id || uncertain.has(x) || uncertain.has(y));
   pair(r => r.kind === "TEXT" && r.props[0]);
   // Without source tags a changed radius at a fixed centre can also look
   // like a move along an axis. Check all three cues on the same unmatched
@@ -834,23 +892,13 @@ export function compareContent(left, right) {
     }
     return hit;
   });
-  // Index a line by its unchanged endpoint, regardless of drawing direction.
-  const ends = new Map();
-  for (const rows of [a,b]) for (const r of rows) if (r.kind === "LINE") {
-    for (const p of r.points) {
-      const k = String(p);
-      if (!ends.has(k)) ends.set(k, [0,0]);
-      ends.get(k)[rows === a ? 0 : 1]++;
-    }
-  }
-  pair(r => {
-    if (r.kind !== "LINE") return;
-    const keys = r.points.map(String).filter(k => ends.get(k).every(n => n === 1));
-    if (keys.length === 1) return keys[0];
-  });
+  // Count readable source tags across the comparable segment inventory.
+  // Do not attribute a missing tag to an arbitrary member of a stack.
+  const tags = [left,right].map(s => s.rows.filter(r => r.id && segment(r)).length);
+  if (tags[0] !== tags[1]) result.segmentTags = tags;
   result.unmatched = [a.size, b.size];
-  for (const kind of new Set(Array.from(a, family))) {
-    const count = rows => Array.from(rows).filter(row => family(row) === kind).length;
+  for (const kind of new Set(Array.from(a, stroke))) {
+    const count = rows => Array.from(rows).filter(row => stroke(row) === kind).length;
     result.ambiguous += Math.min(count(a), count(b));
   }
   return result;
