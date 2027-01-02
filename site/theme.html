@@ -1,0 +1,21 @@
+<button type="button" id="settings-open" aria-haspopup="dialog" aria-label="{settings_label}" title="{settings_label}" hidden>
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <path d="M2 7h4m6 0h10M2 17h10m6 0h4"/>
+    <circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>
+  </svg>
+</button>
+<dialog id="settings" aria-labelledby="settings-heading">
+  <div class="settings-title">
+    <h2 id="settings-heading">{settings_label}</h2>
+    <button id="settings-close" type="button" aria-label="{close}">×</button>
+  </div>
+  <fieldset>
+    <legend>{appearance}</legend>
+    <label><input type="radio" name="theme" value="blue" checked>{blue}<i aria-hidden="true"></i></label>
+    <label><input type="radio" name="theme" value="graphite">{graphite}<i aria-hidden="true"></i></label>
+    <label><input type="radio" name="theme" value="classic">{classic}<i aria-hidden="true"></i></label>
+    <label><input type="radio" name="theme" value="mint">{mint}<i aria-hidden="true"></i></label>
+  </fieldset>
+  <p>{note}</p>
+  <p id="theme-temporary" role="status" hidden>{temporary}</p>
+</dialog>

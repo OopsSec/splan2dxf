@@ -1,4 +1,4 @@
-body {background:#f3f6f7}
+body {background:var(--panel)}
 header {background:#fff;border-bottom:1px solid var(--line)}
 header .row {gap:1rem;min-height:4.25rem}
 header .brand {margin:0}

@@ -20,6 +20,63 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+def choose_theme(tab, theme):
+    tab.click("#settings-open")
+    panel = tab.locator("#settings")
+    panel.locator(f'input[value="{theme}"]').check()
+    expect(tab.locator("html")).to_have_attribute("data-theme", theme)
+    assert panel.evaluate("p => p.scrollWidth <= p.clientWidth + 1")
+    tab.keyboard.press("Escape")
+    expect(panel).to_be_hidden()
+    assert tab.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def check_themes(browser, base):
+    context = browser.new_context(viewport={"width": 320, "height": 720})
+    tab = context.new_page()
+    tab.set_default_timeout(8000)
+    root = tab.locator("html")
+    tab.goto(base + "ru/")
+    expect(root).to_have_attribute("data-theme", "blue")
+    tab.click("#demo")
+    link = tab.locator("#status a[download]")
+    href = link.get_attribute("href")
+    peer = context.new_page()
+    peer.goto(base + "de/")
+    for theme, graphic, colour in [
+        ("graphite", "demo-graphite.svg", "rgb(191, 55, 27)"),
+        ("classic", "demo.svg", "rgb(0, 108, 90)"),
+        ("mint", "demo.svg", "rgb(0, 108, 90)"),
+        ("blue", "demo-plot.svg", "rgb(0, 99, 190)"),
+    ]:
+        choose_theme(tab, theme)
+        expect(peer.locator("html")).to_have_attribute("data-theme", theme)
+        assert tab.locator(".drawing-sample image").get_attribute("href").endswith(graphic)
+        tab.mouse.move(0, 0)
+        expect(tab.locator("#choose")).to_have_css("background-color", colour)
+        assert link.get_attribute("href") == href
+        assert tab.evaluate("localStorage.getItem('splan2dxf.theme')") == theme
+    choose_theme(tab, "mint")
+    tab.goto(base + ROUTES[0][1])
+    expect(root).to_have_attribute("data-theme", "mint")
+    tab.evaluate("localStorage.setItem('splan2dxf.theme', 'retired')")
+    tab.reload()
+    expect(root).to_have_attribute("data-theme", "blue")
+    peer.close()
+    tab.add_init_script("""Object.defineProperty(window, 'localStorage', {
+        get() { throw new DOMException('Disabled', 'SecurityError'); }
+    })""")
+    tab.goto(base)
+    choose_theme(tab, "graphite")
+    tab.click("#settings-open")
+    expect(tab.locator("#theme-temporary")).to_be_visible()
+    tab.click("#settings-close")
+    tab.click("#demo")
+    expect(link).to_have_attribute("download", "demo.dxf")
+    context.close()
+    print("PASS  Themes, cross-tab updates, language navigation, blocked storage and preserved DXF")
+
+
 def check(tab, base, routes, width):
     for index, route in enumerate(routes):
         tab.goto(base + route)
@@ -104,6 +161,7 @@ def check(tab, base, routes, width):
 
 
 def check_sizes(browser, base):
+    check_themes(browser, base)
     for width, height in [(320, 640), (375, 812), (768, 1024), (1366, 768)]:
         tab = browser.new_page(viewport={"width": width, "height": height}, has_touch=width < 800)
         tab.set_default_timeout(10000)

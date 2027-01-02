@@ -5,12 +5,12 @@
 * {box-sizing:border-box}
 body,h1,h2,p,figure {margin:0}
 h1,h2,strong {line-height:1.13;text-wrap:balance}
-h1,h2 {font-weight:800}
+h1,h2 {font-weight:var(--heading-weight)}
 h1 {font-size:clamp(2.4rem,4.5vw,3.65rem);letter-spacing:-.045em;margin:.24em 0}
 h2 {font-size:clamp(1.74rem,3vw,2.25rem);letter-spacing:-.042em}
 p {color:var(--body);margin:1rem 0}
-a,button {color:var(--ink);font:inherit;font-weight:600;text-underline-offset:.2em}
-a {text-decoration:underline;text-decoration-color:#0063be}
+a,button {color:var(--link);font:inherit;font-weight:600;text-underline-offset:.2em}
+a {text-decoration:underline;text-decoration-color:var(--accent)}
 .masthead a,.win,a.primary,.formats a {text-decoration:none}
 a:hover,button:hover {text-decoration:underline;text-decoration-thickness:2px}
 button {border:none;cursor:pointer;padding:0;background:none}
@@ -22,7 +22,7 @@ button:disabled {cursor:wait;opacity:.62}
 .row,.brand,nav,.links,.notice,.tag,.win {display:flex;align-items:center}
 .row {gap:2rem;min-height:4.65rem}
 .brand,.github,nav a {color:var(--ink)}
-.brand {font-size:1.42rem;letter-spacing:-.05em;gap:.5rem;margin-right:auto;font-weight:800}
+.brand {font-size:1.42rem;letter-spacing:-.05em;gap:.5rem;margin-right:auto;font-weight:var(--heading-weight)}
 .github {font-size:.91rem}
 .languages {gap:1px}
 .languages a {padding:.27rem .52rem;font-size:.8rem;border-radius:3px}
@@ -30,7 +30,7 @@ button:disabled {cursor:wait;opacity:.62}
 .pair,.questions {display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(2rem,7vw,6rem);align-items:center;padding-block:clamp(2.5rem,4vw,4rem)}
 .hero {
   border-bottom:1px solid var(--line);
-  background:#f5f8fc;
+  background:var(--panel);
 }
 .hero .pair {padding-block:clamp(1.75rem,3.2vw,3rem)}
 .hero .lead {min-width:0}
@@ -74,15 +74,15 @@ button:disabled {cursor:wait;opacity:.62}
 .win,.primary {min-height:3rem;border-radius:3px;display:inline-flex;align-items:center;justify-content:center;padding:.65rem 1.15rem;gap:.6rem;text-align:center}
 .win {background:var(--ink);color:white}
 .win:hover {background:var(--accent)}
-.primary {background:var(--accent);color:white}
-.primary:hover {background:var(--ink)}
+.primary {background:var(--action);color:white}
+.primary:hover {background:var(--hover)}
 .win:hover,.primary:hover {text-decoration:none}
 .small,.notice {color:var(--faint);font-size:.866rem;line-height:1.5}
 .small {margin:.74rem 0 0;max-width:51ch}
 #convert {min-width:0;padding:1.25rem;border-radius:6px;background:white;border:1px solid var(--line);text-align:center;scroll-margin-top:1rem}
 #area {font-size:1.27rem;margin:.2rem 0 1.2rem;letter-spacing:-.03em}
 .zone {padding:1rem .5rem .75rem;display:flex;align-items:center;flex-direction:column;border-radius:3px;border:1.5px dashed var(--field-border);background:#fff}
-.drag .zone {background:#0063be0d;border-color:var(--accent)}
+.drag .zone {background:var(--wash);border-color:var(--accent)}
 .sheet {color:var(--ink);margin-bottom:.4rem;max-width:100%}
 .file-formats {color:var(--body);font-size:.96rem;margin-top:.24rem}
 .zone strong {font-size:1.19rem;letter-spacing:-.03em}
@@ -111,7 +111,7 @@ button:disabled {cursor:wait;opacity:.62}
 #share-status {overflow-wrap:anywhere;user-select:all}
 .notice {gap:.5rem;margin:1.05rem 0 0;justify-content:center}
 .notice svg {flex:none}
-#status:not(:empty) {margin-top:1rem;padding:.9rem .6rem;background:#f5f8fc;border-radius:3px;overflow-wrap:anywhere;font-size:.9rem}
+#status:not(:empty) {margin-top:1rem;padding:.9rem .6rem;background:var(--panel);border-radius:3px;overflow-wrap:anywhere;font-size:.9rem}
 #status.error:not(:empty) {color:#9b241a;background:#fff1ed}
 #status a {margin-top:.72rem}
 #status p {margin:.4rem 0 0}
@@ -136,7 +136,7 @@ summary::-webkit-details-marker {display:none}
 summary::after {content:"+";color:var(--accent);font-size:1.4rem;line-height:1}
 details[open] > summary::after {content:"−"}
 details p {margin-bottom:.1rem}
-#support {border-block:1px solid var(--line);background:#f5f8fc}
+#support {border-block:1px solid var(--line);background:var(--panel)}
 #support p {margin-bottom:1.15rem}
 .actions a {border-bottom:1px solid var(--line);display:flex;justify-content:space-between;padding:.9rem 0}
 footer {padding-block:1.8rem}
@@ -279,7 +279,7 @@ body:has(#sample-sheet) #demo {display:none}
 #review summary {justify-content:flex-start}
 #review ul {padding-left:1.2rem}
 #drawing #zoom {gap:.26rem}
-#drawing button:hover:enabled {background:#0063be0d;text-decoration:none}
+#drawing button:hover:enabled {background:var(--wash);text-decoration:none}
 #drawing #measure[aria-pressed=true],#drawing #print-sheet:hover:enabled {background:var(--accent);color:white}
 #drawing #print-sheet {background:var(--ink);color:white;border-color:transparent}
 #drawing .sheet-files {align-items:center;gap:.5rem 1rem}

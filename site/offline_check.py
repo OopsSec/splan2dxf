@@ -7,6 +7,7 @@ from pathlib import Path
 from check import CHECK, sample_buttons
 from offline import digest, encoded, text
 from translations import PAGES
+from themes import icon_variants, settings
 from viewer_assets import with_font
 
 
@@ -45,6 +46,7 @@ def make_check(output):
     for lang, labels in LABELS.items():
         copy = {**PAGES[lang], **CHECK[lang], **labels}
         params = {k: escape(v) for k, v in copy.items() if isinstance(v, str)}
+        params.update(theme_menu=settings(lang), icon_variants=icon_variants())
         params.update(icon=icon, license_text=escape(text("LICENSE")),
                       check_labels=escape(json.dumps(copy["errors"], ensure_ascii=False)))
         params["dxf_samples"] = sample_buttons(copy)
@@ -56,7 +58,7 @@ def make_check(output):
     # reject module workers from opaque origins. Keep the parser unchanged.
     worker = '"use strict";\n' + text("site/inspect.mjs").replace(
         "export function ", "function ")
-    script = text("site/offline_check.js") + "\n" + text("site/check.js")
+    script = "\n".join(text("site/" + name) for name in ("offline_check.js", "theme.js", "check.js"))
     if "</script" in (worker + script).lower() or "</style" in css.lower():
         raise ValueError("Unexpected end tag in bundled source")
     html = f"""<!doctype html>
@@ -66,7 +68,7 @@ def make_check(output):
 <meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; worker-src blob:; font-src data:; img-src data:; style-src 'sha256-{digest(css)}'; script-src 'sha256-{digest(script)}'">
 <title>splan2dxf · DXF</title>
-<link rel="icon" href="{icon}">
+<link rel="icon" {icon_variants()} href="{icon}">
 <style>{css}</style>
 </head><body>
 <noscript>Enable JavaScript. Включите JavaScript. Bitte JavaScript aktivieren.</noscript>

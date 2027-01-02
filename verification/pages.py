@@ -80,7 +80,8 @@ class Page(HTMLParser):
                     check(not directives & {"noindex", "none", "nofollow"}, f"{key} blocks indexing or links")
                 if key == "og:image":
                     self.refs.append((tag, value))
-            for attr in ("href", "src", "poster", "data-worker", "data-demo", "data-indicator"):
+            for attr in ("href", "src", "poster", "data-worker", "data-demo", "data-indicator",
+                         "data-graphite", "data-classic"):
                 if attr in a:
                     self.refs.append((tag, a[attr]))
         if tag == "template":
@@ -192,6 +193,7 @@ def audit(root):
         url = urls[path]
         try:
             page.one("h1")
+            check({"settings", "settings-open", "settings-close"} <= page.ids, "missing appearance controls")
             if "inspect" in page.ids:
                 check({"try-dxf", "try-indicator", "dxf-reference"} <= page.ids, "missing DXF sample controls")
                 check(f"]({url}#indicator)" in practice, "missing A4 deep link in docs/PRACTICE.md")

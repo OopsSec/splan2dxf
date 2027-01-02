@@ -7,6 +7,8 @@ import tempfile
 
 from playwright.sync_api import expect, sync_playwright
 
+from layout import choose_theme
+
 
 def drop(tab, *files):
     transfer = tab.evaluate_handle("""entries => {
@@ -31,6 +33,8 @@ def check(tab, path, lang):
         assert received.value.path().read_bytes() == Path("examples", name + ".dxf").read_bytes()
 
     tab.click("#try-indicator")
+    choose_theme(tab, "mint")
+    choose_theme(tab, "blue")
     expect(stats).to_have_text(["162", "66", "4", "11", "0", "0", "6", "0", "mm"])
     expect(reference).to_have_attribute("data-sample", "indicator")
     expect(reference).to_have_attribute("data-match", "true")

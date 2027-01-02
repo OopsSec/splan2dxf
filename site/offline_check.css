@@ -1,4 +1,4 @@
-body {background:#f3f6f7}
+body {background:var(--panel)}
 header {background:white;border-bottom:1px solid var(--line)}
 header .row {max-width:850px;min-height:3.75rem}
 #language {font:inherit;font-size:.92rem;background:white;color:var(--ink);padding:.55rem;border:1px solid #a9c0c9;border-radius:4px}

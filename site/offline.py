@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from translations import PAGES
+from themes import icon_variants, settings
 from view import VIEW_TEXT
 from viewer_assets import DEMO_BUTTON, SCRIPTS, styles
 from counts_text import COUNTS_TEXT
@@ -48,7 +49,7 @@ def make_viewer(folder, repo):
     version = text("VERSION").strip()
     css = styles("offline")
     worker = text(folder / "wasm_exec.js") + "\n" + text("site/worker.js")
-    js = "\n".join(text("site/" + name) for name in ("offline.js", *SCRIPTS))
+    js = "\n".join(text("site/" + name) for name in ("offline.js", "theme.js", *SCRIPTS))
     if "</script" in (worker + js).lower() or "</style" in css.lower():
         raise ValueError("Unexpected end tag in bundled source")
     svg = "data:image/svg+xml;base64,"
@@ -56,6 +57,7 @@ def make_viewer(folder, repo):
         trans = {**PAGES[lang], **VIEW_TEXT[lang], **COUNTS_TEXT[lang], **copy}
         status = {**trans["status"], **{k: trans[k] for k in ("reading", "loading", "cancel", "cancelled", "failed")}}
         params = {k: escape(v) for k, v in trans.items() if isinstance(v, str)}
+        params.update(theme_menu=settings(lang), icon_variants=icon_variants())
         params.update(messages=escape(json.dumps(status, ensure_ascii=False)), engine=version,
                       version=version, repo=repo, anchor="english", icon=svg + encoded("res/icon.svg"),
                       circuit=svg + encoded("examples/circuit.svg"), card_alt=escape(PDF_TEXT[lang]["card_alt"]),
@@ -75,7 +77,7 @@ def make_viewer(folder, repo):
 <meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; worker-src blob:; font-src data:; img-src blob: data:; style-src 'sha256-{digest(css)}'; script-src 'sha256-{digest(js)}' 'wasm-unsafe-eval'">
 <title>splan2dxf · Offline viewer · {version}</title>
-<link rel="icon" href="{svg + encoded('res/icon.svg')}">
+<link rel="icon" {icon_variants()} href="{svg + encoded('res/icon.svg')}">
 <style id="viewer-style">{css}</style>
 </head><body data-viewer="auto">
 <noscript>Enable JavaScript to view drawings. Для просмотра схем включите JavaScript. Bitte JavaScript aktivieren.</noscript>

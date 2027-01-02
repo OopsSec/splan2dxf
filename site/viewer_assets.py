@@ -16,6 +16,7 @@ def with_font(css):
     fonts = Path("site/fonts")
     licence = (fonts / "OFL.txt").read_text(encoding="utf-8")
     data = b64encode((fonts / "montserrat.woff2").read_bytes()).decode("ascii")
+    css += "\n" + Path("site/theme.css").read_text(encoding="utf-8")
     return (f"/* {licence}*/\n"
             "@font-face{font-family:Montserrat;font-style:normal;font-weight:100 900;"
             f"font-display:swap;src:url(data:font/woff2;base64,{data}) format('woff2')}}\n"

@@ -6,6 +6,11 @@
 
 ## English
 
+Open **Settings → Appearance** in the header to choose Blue (default), Graphite, Classic or Mint.
+The site stores only the theme identifier under `splan2dxf.theme` for this preference. Pages on the same origin share it across updates.
+A standalone HTML file can have separate storage. If storage is unavailable, selection still works for the open page.
+Keep new tools on the shared header, use the variables in `theme.css` and `site.css`, and keep drawing and print styles independent.
+
 The DXF checker opens [demo.dxf (34 mm)](https://oopssec.github.io/splan2dxf/splan-to-dxf/#demo) and [indicator.dxf (A4, 102 mm)](https://oopssec.github.io/splan2dxf/splan-to-dxf/#indicator). Both files are built into `DXFCheck.html`. Check dimensions separately in CAD. Run `python verification/offline_check.py build/pages/DXFCheck.html` to test two-file comparison without a network.
 
 `python3 site/build.py --offline dist/SPlanViewer.html` builds just the portable viewer. The site and Windows builds embed the viewer from their respective source revisions. A published ZIP can lag behind the site. It embeds the same WebAssembly, worker and demo files. No HTTP server is required to open this file. Check it via `file://` with networking disabled. The Node smoke test verifies the embedded binaries and script/style hashes.
@@ -33,6 +38,11 @@ Use `view.py` for the viewer, `parts_text.py` for Excel export and `pdf_text.py`
 Use translations.py for the converter and guides.py for the export guides. Detailed diagnostics use the Go messages in [locale.go](../internal/converter/locale.go). German uses English diagnostics. The build copies an explicit allowlist to build/pages. On the main repository, the deployment workflow compares the tools and guides in all three languages with their previous public versions. After a successful deployment it can notify [IndexNow](https://www.indexnow.org/documentation) about changed URLs only. The verification key is public and scoped to the project path. Preview builds do not submit URLs.
 
 ## Русский
+
+В шапке откройте **Настройки → Оформление**. Доступны «Синий» (по умолчанию), «Графит», «Классика» и «Мята».
+Браузер запоминает код темы в `splan2dxf.theme`. После обновления сайта он сохраняется по тому же адресу.
+У отдельного HTML-файла может быть своё хранилище. Если запись запрещена, тема действует до перезагрузки страницы.
+Для новых инструментов используйте общий заголовок и переменные из `theme.css` и `site.css`. Печать и файлы чертежа от темы не зависят.
 
 В проверке DXF можно открыть [demo.dxf (34 мм)](https://oopssec.github.io/splan2dxf/ru/splan-v-dxf/#demo) и [indicator.dxf (А4, 102 мм)](https://oopssec.github.io/splan2dxf/ru/splan-v-dxf/#indicator). Оба примера встроены в `DXFCheck.html`. Размеры сверьте отдельно в САПР. Команда `python verification/offline_check.py build/pages/DXFCheck.html` проверяет сравнение двух файлов без интернета.
 
