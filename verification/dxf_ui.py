@@ -73,8 +73,19 @@ def samples(tab, url):
     expect(tab.locator("#share-url")).to_have_value(canonical.get_attribute("href"))
     tab.click("#share-close")
 
+    # Keep interception stable while Chromium starts each new DXF worker.
+    # Removing a one-shot route during startup can stall the module request.
+    samples_url = re.compile(r"/(?:indicator|demo)\.dxf(?:\?.*)?$")
+    response = Path("examples/demo.dxf").read_bytes()
+
+    def serve_example(route):
+        if response is None:
+            route.continue_()
+        else:
+            route.fulfill(body=response)
+
     # A valid DXF at the wrong URL must not get a green reference check.
-    tab.route("**/indicator.dxf*", lambda route: route.fulfill(path="examples/demo.dxf"), times=1)
+    tab.route(samples_url, serve_example)
     tab.click("#try-indicator")
     expect(reference).to_be_visible()
     expect(reference).to_have_attribute("data-match", "false")
@@ -90,17 +101,19 @@ def samples(tab, url):
         original = Path("examples", name + ".dxf").read_bytes()
         assert original.count(field) == 1
         for replacement, units in ((field.replace(b"4", b"1"), "in"), (field.replace(b"4", b"0"), unset), (b"", unset)):
-            data = original.replace(field, replacement)
-            tab.route(f"**/{name}.dxf*", lambda route: route.fulfill(body=data), times=1)
+            response = original.replace(field, replacement)
             tab.click(button)
+            expect(status).to_have_text(name + ".dxf")
             expect(stats).to_have_text([*counts[:-1], units])
             expect(reference).to_have_attribute("data-sample", name)
             expect(reference).to_have_attribute("data-match", "false")
             expect(reference.locator("strong")).to_have_text(warning)
             expect(tab.locator("#check-unit")).to_be_visible()
+        response = None
         tab.click(button)
         verify(name)
         expect(tab.locator("#check-unit")).to_be_hidden()
+    tab.unroute(samples_url, serve_example)
 
 
 def check_cad(tab, url):
