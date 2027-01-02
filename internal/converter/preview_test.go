@@ -127,3 +127,38 @@ func TestPreviewReferences(t *testing.T) {
 		t.Fatalf("unexpected positions %+v for %q", labels, doc.Text)
 	}
 }
+
+func TestPreviewFieldPairs(t *testing.T) {
+	d := testDrawing(t, fixtureLabel(3, "R1"), fixturePart(), fixturePart(), fixturePart(), fixturePart(), fixturePart())
+	for i, o := range d.sheet.Items[1:] {
+		ref, value := o.Kids[len(o.Kids)-2], o.Kids[len(o.Kids)-1]
+		ref.Hidden, value.Hidden = i == 1, i == 2
+		ref.Lines, value.Lines = []string{"R1"}, []string{"330 Ω"}
+		if i == 3 {
+			value.Lines = []string{strings.Repeat("X", 300)}
+		}
+		if i == 4 {
+			value.Lines = []string{"470 Ω"}
+		}
+	}
+	d.previewLabels = &previewLabels{}
+	if err := d.emit(io.Discard); err != nil {
+		t.Fatal(err)
+	}
+	var doc struct {
+		Text []string `xml:"text"`
+	}
+	if err := xml.Unmarshal([]byte(d.previewSVG(maxPreviewBytes)), &doc); err != nil {
+		t.Fatal(err)
+	}
+	pairs := d.previewLabels.pairs
+	if len(pairs) != 2 {
+		t.Fatalf("pairs %v for %q", pairs, doc.Text)
+	}
+	for j, want := range []string{"330 Ω", "470 Ω"} {
+		i := pairs[j]
+		if i < 1 || i+1 >= len(doc.Text) || doc.Text[i] != "R1" || doc.Text[i+1] != want {
+			t.Fatalf("pair %d at %d in %q", j, i, doc.Text)
+		}
+	}
+}

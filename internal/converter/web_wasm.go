@@ -256,6 +256,13 @@ func webConvert(l language, data []byte, libreCAD bool, encoding string, request
 					return nil, err
 				}
 				page["references"] = string(refs)
+				if len(d.previewLabels.pairs) > 0 {
+					pairs, err := json.Marshal(d.previewLabels.pairs)
+					if err != nil {
+						return nil, err
+					}
+					page["fieldPairs"] = string(pairs)
+				}
 			}
 			previews = append(previews, page)
 		}

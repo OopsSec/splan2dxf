@@ -191,7 +191,7 @@ VIEW_TEXT = {
         cancel="Отменить", cancelled="Конвертация отменена.",
     ),
     "de": dict(
-        short_find="Suchen", search_example_part="R1 oder 47 Ω",
+        short_find="Text suchen", search_example_part="R1 oder 47 Ω",
         whole_short="Exakt", whole_label="Ganzes Kennzeichen oder ganzen Wert suchen", filtered_rows="Zeilen",
         match_case="Groß- und Kleinschreibung beachten",
         copy_label="DXF ohne Rahmen",

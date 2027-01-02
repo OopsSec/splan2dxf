@@ -26,6 +26,25 @@ const (
 type previewLabels struct {
 	visible int
 	refs    map[int]int
+	pairs   []int
+}
+
+// Both readers put the reference and value last in a component. Record only
+// the first SVG ordinal of a verified pair of single, visible text nodes.
+// Never infer ownership from nearby text or a matching reference on the sheet.
+func (p *previewLabels) component(o *Item) {
+	n := len(o.Kids)
+	if o.Hidden || n < 2 {
+		return
+	}
+	ref, value := o.Kids[n-2], o.Kids[n-1]
+	if ref.Kind != -1 || value.Kind != -2 || ref.Hidden || value.Hidden ||
+		len(ref.Lines) != 1 || len(value.Lines) != 1 {
+		return
+	}
+	if i, ok := p.refs[ref.Pos]; ok && i >= 0 && p.visible == i+2 && p.visible <= maxPreviewEntities {
+		p.pairs = append(p.pairs, i)
+	}
 }
 
 // The position of the reference field survives parsing the same file again

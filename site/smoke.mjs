@@ -235,6 +235,9 @@ for (const [i, value] of ["330", "470", "680"].entries()) {
   assert.ok(variations.previews[i].svg.includes(value + " Ω"));
   const refs = JSON.parse(variations.previews[i].references);
   const labels = [...variations.previews[i].svg.matchAll(/<text [^>]*>(.*?)<\/text>/g)];
+  const pairs = JSON.parse(variations.previews[i].fieldPairs);
+  assert.deepEqual(pairs.map(n => [labels[n][1], labels[n+1][1]]),
+    [["S1", "Ключ"], ["R1", value + " Ω"], ["VD1", "Красный"]]);
   assert.ok(Object.keys(refs).every(pos => Number(pos) > 0));
   assert.deepEqual(Object.values(refs).map(index => labels[index][1]).sort(), ["R1", "S1", "VD1"]);
 }

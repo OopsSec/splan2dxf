@@ -229,6 +229,9 @@ func (d *drawing) collection(o *Item, part bool) error {
 			return err
 		}
 	}
+	if d.previewLabels != nil && o.Kind == 7 {
+		d.previewLabels.component(o)
+	}
 	d.active = d.active[:len(d.active)-1]
 	if len(g.members) == 0 {
 		return nil

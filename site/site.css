@@ -241,6 +241,8 @@ footer .row a:first-child {margin-right:auto}
 .cad-mode ~ .notice {margin-top:.4rem}
 #find-tools {display:flex;align-items:center;flex-wrap:wrap;gap:.36rem;max-width:100%}
 #find-label {font:inherit;font-size:1rem;width:min(14rem,100%);min-height:44px;color:var(--ink);border:1px solid var(--field-border);border-radius:7px;padding:.35rem .65rem}
+#match-detail {max-width:min(16rem,100%);min-width:0;font-size:.85rem;font-weight:600;
+  text-overflow:ellipsis;overflow:hidden;white-space:nowrap;color:var(--ink)}
 #match {font-size:.83rem;color:var(--body);font-variant-numeric:tabular-nums}
 #match:not(:empty) {justify-self:start;padding:.22rem .48rem;border-radius:6px;background:var(--wash);color:var(--ink);font-weight:600}
 .lookup {display:flex;min-width:0;max-width:100%;align-items:stretch}
@@ -414,6 +416,7 @@ body:has(#sample-sheet) #demo {display:none}
   #drawing:not(.expanded,.comparing) #zoom :is(#fit,#measure) {flex:auto}
   #drawing #find-tools {display:flex;flex-wrap:wrap;gap:.25rem}
   #drawing #find-tools .lookup {flex:1 1 100%;min-width:0}
+  #drawing #match-detail {flex:1 1 4rem;text-align:center}
   #drawing #scope {gap:.3rem;font-size:.82rem;margin-left:auto}
   #drawing #match {margin:0;overflow-wrap:anywhere}
   #drawing #match:empty ~ button,#drawing #match ~ button:disabled {display:none}

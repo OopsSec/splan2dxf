@@ -14,6 +14,25 @@
   const expand = byId("expand");
   const search = byId("find-label");
   const match = byId("match");
+  const detail = byId("match-detail");
+  const companions = new WeakMap();
+  function showDetail(value = "") {
+    detail.hidden = !value;
+    detail.title = detail.textContent = value;
+  }
+  function pairedLabel(page, position, labels) {
+    if (!page.fieldPairs) return "";
+    if (!companions.has(page)) {
+      const pairs = new Map();
+      for (const i of JSON.parse(page.fieldPairs)) {
+        pairs.set(i, i + 1);
+        pairs.set(i + 1, i);
+      }
+      companions.set(page, pairs);
+    }
+    const other = companions.get(page).get(position);
+    return other === undefined ? "" : labels[other]?.textContent || "";
+  }
   const next = byId("next-match");
   const prev = byId("prev-match");
   let primary, pages, filename, blob, marked, zoom, drag, timer;
@@ -33,6 +52,7 @@
     clearTimeout(timer);
     timer = null;
     search.value = match.textContent = "";
+    showDetail();
     prev.disabled = next.disabled = true;
     results = [];
     note.hidden = true;
@@ -145,6 +165,7 @@
       marked = null;
     }
     if (!results.length) {
+      showDetail();
       match.textContent = search.value.trim() ? match.dataset.empty : "";
       if (blob) image.src = blob;
       return;
@@ -156,7 +177,9 @@
       select.selectedIndex = pageIndex;
       show();
     }
-    const text = activeDoc().getElementsByTagName("text")[labelIndex];
+    const labels = activeDoc().getElementsByTagName("text");
+    const text = labels[labelIndex];
+    showDetail(pairedLabel(pages[pageIndex], labelIndex, labels));
     const width = Number(text.getAttribute("textLength"));
     const height = Number(text.getAttribute("font-size"));
     const transform = text.getAttribute("transform");
