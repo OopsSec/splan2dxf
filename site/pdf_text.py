@@ -1,6 +1,10 @@
 """Instructions for printing a drawing and checking the scale on paper."""
 PDF_TEXT = {
     "ru": dict(
+        offline_title="Как сохранить схему sPlan в PDF без интернета",
+        offline_open="Скачайте SPlanViewer.html. Отключите интернет и откройте файл в браузере на компьютере.",
+        offline_find="Выберите встроенный пример А4. Нажмите Ctrl+F и введите XT1 латиницей. На листе два совпадения.",
+        offline_check="Нажмите «Печать / PDF», сохраните лист как PDF и найдите XT1 в полученном файле. Если видны оба совпадения, поиск работает и после печати.",
         pdf_link="sPlan в PDF", title="sPlan в PDF — печать SPL8 и SPL7 на А4 и А3",
         description="Сохраните схему sPlan 8 или 7 в PDF в браузере. Выберите листы и поля, проверьте масштаб 1:1 и поиск по кириллице на готовом примере А4.",
         heading="sPlan в PDF", area="Открыть чертёж", share="Скопировать ссылку на инструкцию",
@@ -20,6 +24,10 @@ PDF_TEXT = {
         card_alt="Три цепи с выключателями SA1–SA3 и светодиодами HL1–HL3",
     ),
     "en": dict(
+        offline_title="How to save an sPlan drawing as PDF offline",
+        offline_open="Download SPlanViewer.html. Disconnect from the internet and open the file in a desktop browser.",
+        offline_find="Open the built-in A4 example. Press Ctrl+F and search for XT1. There are two matches on the sheet.",
+        offline_check="Click Print / PDF and save the sheet as a PDF. Search for XT1 in the saved file. Both matches should still be searchable.",
         pdf_link="sPlan to PDF", title="sPlan to PDF | Print SPL8 and SPL7 drawings on A4, A3 or Letter",
         description="Save sPlan 8 and 7 schematics as PDF in your browser. Choose sheets and margins, then check 1:1 scale and search for labels in the A4 sample.",
         heading="sPlan to PDF", area="Open a drawing", share="Copy the link to this guide",
@@ -39,6 +47,10 @@ PDF_TEXT = {
         card_alt="Three circuits with switches SA1–SA3 and LEDs HL1–HL3",
     ),
     "de": dict(
+        offline_title="Wie speichere ich einen sPlan-Schaltplan offline als PDF?",
+        offline_open="Laden Sie SPlanViewer.html herunter. Trennen Sie die Internetverbindung und öffnen Sie die Datei im Browser am Computer.",
+        offline_find="Öffnen Sie das integrierte A4-Beispiel. Drücken Sie Strg+F und suchen Sie nach XT1. Auf dem Blatt gibt es zwei Treffer.",
+        offline_check="Klicken Sie auf „Drucken / PDF“ und speichern Sie das Blatt als PDF. Suchen Sie in der PDF-Datei nach XT1. Sie sollten wieder beide Treffer sehen.",
         pdf_link="sPlan als PDF", title="sPlan als PDF speichern | SPL8 und SPL7 auf A4 oder A3 drucken",
         description="Schaltpläne aus sPlan 8 und 7 im Browser als PDF speichern. Blätter und Ränder wählen, Maßstab 1:1 und Textsuche am A4-Beispiel prüfen.",
         heading="sPlan als PDF", area="Schaltplan öffnen", share="Link zur Anleitung kopieren",
