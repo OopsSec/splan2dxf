@@ -309,6 +309,48 @@ def check(tab, url, variants):
     expect(types).to_have_count(0)
     expect(edit).to_have_count(0)
 
+    # A matching Fit endpoint can become the LEFT edge of MTEXT.
+    # Change the characters in one field and just the space in another.
+    def fit_text(x, text):
+        return [0,"TEXT",10,x-5,20,3,40,2.5,1,text,72,5,11,x,21,3]
+
+    def lower_left(x, text):
+        return [0,"MTEXT",1,text,10,x,20,3,40,2.5,71,7]
+
+    def labels_mm(*items):
+        return strokes(*items).replace(b"9\n$INSUNITS", b"9\n$ACADVER\n1\nAC1024\n9\n$INSUNITS")
+
+    fits = labels_mm(fit_text(51.52,"Ключ"),fit_text(92.52,"330 Ω"))
+    saved = labels_mm(lower_left(92.52,r"330\~Ω"),lower_left(51.52,"Kлюч"))
+    panel = report.locator(".dxf-fit")
+    for name, before, after, direction in [
+        ("to", fits, saved, "U+041A → U+004B"), ("back", saved, fits, "U+004B → U+041A")
+    ]:
+        original("anchor",before)
+        copy(name,after,0)
+        expect(panel).to_contain_text(words["fitTitle"] + " · 2")
+        expect(panel).to_contain_text(words["fitEdits"] + " · 1")
+        expect(panel).to_contain_text(words["fitSpaces"] + " · 1")
+        expect(panel.locator(".dxf-loss")).to_be_visible()
+        expect(panel).to_contain_text(direction)
+        expect(panel).not_to_contain_text(words["moved"])
+        panel.locator("summary").click()
+        expect(panel).to_contain_text("U+00A0")
+        expect(report).to_contain_text(words["mainCheck"])
+        tab.click("#copy-dxf")
+        expect(note).to_contain_text("fitText=2 · fitEdits=1 · fitSpaces=1 · fitUnpaired=0/0")
+        assert all(s not in note.inner_text() for s in ("Ключ", "Kлюч", "330", "51.52", "51,52", ".dxf"))
+        assert tab.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    original("anchor",fits)
+    copy("identical",labels_mm(lower_left(51.52,"Ключ")),0)
+    expect(panel.locator(".dxf-loss")).to_be_visible()
+    expect(panel).to_contain_text(words["fitLeft"] + " 1 → 0")
+    copy("ambiguous",labels_mm(lower_left(51.52,"Ключ"),lower_left(51.520006,"Kлюч")),0)
+    expect(panel).to_contain_text(words["fitLeft"] + " 2 → 2")
+    expect(panel).not_to_contain_text("Kлюч")
+    copy("restored",fits,0)
+    expect(panel).to_have_count(0)
+
     # The same three segments can change units with or without rescaling.
     def lengths(unit, divisor=1, *, imperial=False):
         fields = [0,"SECTION",2,"HEADER"]

@@ -183,6 +183,16 @@ export function inspect(bytes, types, snapshot) {
       }
       if (row.directive) collectInline(snapshot, row);
       const item = project(record, row);
+      if (record === "TEXT" && item && row.fitExcluded) item.fitExcluded = true;
+      if (!item && (row.mtext || record === "TEXT")) {
+        const pos = !row.mtext && (row[72] || row[73]) ? 11 : 10;
+        if (Number.isFinite(row[pos]) && Number.isFinite(row[pos+10])) {
+          if (!snapshot.fitObstacles) snapshot.fitObstacles = [];
+          if (snapshot.fitObstacles.length < 20000) {
+            snapshot.fitObstacles.push([rounded(row[pos]),rounded(row[pos+10])]);
+          } else snapshot.fitCrowded = true;
+        }
+      }
       if (row.mtext) {
         if (!item) omitted[row.reason || "layout"]++;
         if (Number.isFinite(row[10]) && Number.isFinite(row[20])) {
@@ -282,6 +292,9 @@ export function inspect(bytes, types, snapshot) {
       capture(row,code,text);
     } else if (row && code === 7 && (record === "TEXT" || record === "MTEXT")) {
       row.style = row.style === undefined ? styleString(value, version >= 1021) : null;
+    } else if (row && record === "TEXT" && (code === 71 || code === 51)) {
+      // A mirrored or oblique baseline is outside the Fit check.
+      if (Number(value) !== 0) row.fitExcluded = true;
     } else if (row) capture(row, code, value);
   }
   if (!done || !entities) fail("invalid");
@@ -451,7 +464,10 @@ function capture(row, code, value) {
   else if (row.source && code >= 1000 && row.source.length < 4) {
     row.source.push(value.length <= 64 ? [code, value] : null);
   }
-  if (row.bad && !(row.mtext && (code === 10 || code === 20))) return;
+  // Even an unreadable label can occupy a candidate location. Some writers
+  // put the content before its coordinates. Never clear the rejection flag.
+  if (row.bad && !(row.mtext && (code === 10 || code === 20)) &&
+      !("legacy" in row && [10,20,11,21,72,73].includes(code))) return;
   const boundary = row.hatch && code < 1000 && (code === 91 || row.hatch.length);
   if (boundary) {
     // Strict, bounded grammar. Reject extra loops, seeds, gradients or
@@ -699,6 +715,90 @@ function scaleHint(left, right) {
   }
 }
 
+// A writer may attach lower-left MTEXT at the *end* of a Fit baseline.
+// This is a cue for checking the wording, never evidence of equal placement.
+// Keep both entities unmatched in the ordinary geometry and font reports.
+function compareFit(left,right,a,b) {
+  if (left.units !== 4 || left.fitCrowded || right.fitCrowded) return;
+  function eligible(r) {
+    if (r.kind === "MTEXT") return r.props[3] === 7;
+    if (r.kind !== "TEXT" || r.props[3] !== 5 || r.props[4] || r.props[2] || r.fitExcluded) return false;
+    const [p,q] = r.points;
+    return p[0] < q[0] && p[1] === q[1] && r.props[1] > 0 &&
+      r.props[0] && !/[\\{}^\x00-\x1f\x7f-\x9f\u2028\u2029\ufffd]|%%|%</u.test(r.props[0]);
+  }
+  const xs = Array.from(a).filter(eligible), ys = Array.from(b).filter(eligible);
+  const has = (rows,kind) => rows.some(row => row.kind === kind);
+  if (!(has(xs,"TEXT") && has(ys,"MTEXT")) && !(has(xs,"MTEXT") && has(ys,"TEXT"))) return;
+
+  // Work in millionths of a millimetre, the existing projection precision.
+  // Only this test allows a radius of 0.00001 mm and the same height tolerance.
+  // Search adjacent cells too. Each 10 × 10 cell has at most 100 distinct
+  // positions, no matter how many copies overlap at one position.
+  const micro = n => Math.round(n*1e6);
+  const point = r => r.points[1] || r.points[0];
+  function lookup(snapshot) {
+    const cells = new Map();
+    function insert(p,row) {
+      const x = micro(p[0]), y = micro(p[1]);
+      const key = Math.floor(x/10) + "," + Math.floor(y/10);
+      if (!cells.has(key)) cells.set(key,[]);
+      const bin = cells.get(key);
+      const same = bin.find(hit => hit.x === x && hit.y === y);
+      if (same) same.row = null;
+      else bin.push({x,y,row});
+    }
+    // A skipped, overlapping or already matched neighbour must not turn
+    // another row into a unique candidate.
+    for (const r of snapshot.rows) {
+      if (r.kind === "TEXT" || r.kind === "MTEXT") insert(point(r),r);
+    }
+    for (const p of snapshot.fitObstacles || []) insert(p,null);
+    return r => {
+      const [x,y] = point(r).map(micro);
+      const u = Math.floor(x/10), v = Math.floor(y/10);
+      let found;
+      for (let i=u-1; i<=u+1; i++) for (let j=v-1; j<=v+1; j++) {
+        const bin = cells.get(i + "," + j);
+        if (!bin) continue;
+        for (const hit of bin) {
+          if ((hit.x-x)**2 + (hit.y-y)**2 > 100) continue;
+          if (found || !hit.row) return;
+          found = hit.row;
+        }
+      }
+      return found;
+    };
+  }
+  const first = lookup(left), second = lookup(right);
+  const report = {paired:0, edits:0, spaces:0, toMText:0, toText:0, examples:[]};
+  const plain = s => s.replace(/\u00a0/g," ");
+  for (const x of xs) {
+    const y = second(x);
+    if (!y || !b.has(y) || x.kind === y.kind || !eligible(y) ||
+        x.blocked || y.blocked || x.overlap || y.overlap || first(y) !== x ||
+        Math.abs(micro(x.props[1])-micro(y.props[1])) > 10) continue;
+    report.paired++;
+    if (y.kind === "MTEXT") report.toMText++;
+    else report.toText++;
+    const from = x.props[0], to = y.props[0];
+    const sample = {from,to,fitFirst:x.kind === "TEXT",
+      baseline:(x.kind === "TEXT" ? x : y).points, insertion:point(x.kind === "MTEXT" ? x : y)};
+    if (from === to) {
+      if (!report.same) report.same = sample;
+    } else if (plain(from) === plain(to)) {
+      report.spaces++;
+      if (!report.space) report.space = sample;
+    } else {
+      report.edits++;
+      if (report.examples.length < 12) report.examples.push(sample);
+    }
+  }
+  report.left = xs.length - report.paired;
+  report.right = ys.length - report.paired;
+  return report;
+}
+
 // Cancel equal records as a multiset, then require a unique candidate in
 // both directions. Never turn a stack of overlapping labels into arbitrary pairs.
 export function compareContent(left, right) {
@@ -896,6 +996,8 @@ export function compareContent(left, right) {
   // Do not attribute a missing tag to an arbitrary member of a stack.
   const tags = [left,right].map(s => s.rows.filter(r => r.id && segment(r)).length);
   if (tags[0] !== tags[1]) result.segmentTags = tags;
+  const fit = compareFit(left,right,a,b);
+  if (fit) result.fit = fit;
   result.unmatched = [a.size, b.size];
   for (const kind of new Set(Array.from(a, stroke))) {
     const count = rows => Array.from(rows).filter(row => stroke(row) === kind).length;

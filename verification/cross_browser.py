@@ -112,6 +112,18 @@ def check_fonts(tab, base):
         check_width(tab, "#dxf-content")
         check_width(tab, "html")
 
+    fit = segment("fit.dxf", [0,"TEXT",1,"R1",10,1,20,4,11,10,21,4,40,2.5,72,5])
+    mt = segment("mt.dxf", [0,"MTEXT",1,"R2",10,10,20,4,40,2.5,71,7])
+    tab.set_input_files("#dxf-input", fit)
+    expect(tab.locator("#dxf-status")).to_have_text("fit.dxf")
+    tab.set_input_files("#second-dxf", mt)
+    expect(tab.locator("#dxf-status")).to_have_text("fit.dxf → mt.dxf")
+    expect(result.locator(".dxf-fit .dxf-loss")).to_be_visible()
+    expect(result.locator(".dxf-wording")).to_contain_text("«R1» → «R2»")
+    expect(result.locator(".dxf-wording")).to_contain_text("U+0031 → U+0032")
+    check_width(tab, ".dxf-fit")
+    check_width(tab, "html")
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

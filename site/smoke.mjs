@@ -785,6 +785,54 @@ console.log("PASS  DXF inventory, real WASM exports, spaces, blocks, units, dama
   assert.deepEqual([bounded.limited,bounded.paired,bounded.changes,bounded.ambiguous], [false,1,0,1]);
   console.log("PASS  MTEXT escapes, lookalikes, skipped neighbours, ambiguous positions and limits");
 
+  // GDAL can start MTEXT at the *right* end of Fit TEXT. Even equal
+  // wording must not turn into a claim about placement or typeface.
+  const fitted = (s,end=10) => label(s,0,5,end);
+  const asFit = s => snap(s,4,"AC1024");
+  const wording = (a,b) => compareContent(asFit(a),asFit(b)).fit;
+  const originalFit = fitted("Ключ") + fitted("330 Ω",12) + fitted("+5 В",14);
+  const returned = mt("+5\\~В",14) + mt("470\\~Ω",12) + mt("Kлюч",10);
+  for (const reverse of [false,true]) {
+    const a = asFit(originalFit), b = asFit(returned);
+    const d = reverse ? compareContent(b,a) : compareContent(a,b);
+    assert.deepEqual([d.paired,d.styles.labels,d.changes,d.unmatched], [0,0,0,[3,3]]);
+    const f = d.fit;
+    assert.deepEqual([f.paired,f.edits,f.spaces,f.left,f.right], [3,2,1,0,0]);
+    assert.deepEqual([f.toMText,f.toText], reverse ? [0,3] : [3,0]);
+    const word = f.examples.find(e => e.insertion[0] === 10);
+    assert.deepEqual([word.from,word.to], reverse ? ["Kлюч","Ключ"] : ["Ключ","Kлюч"]);
+    assert.deepEqual(word.baseline, [[0,4],[10,4]]);
+    assert.equal(f.space.to,reverse ? "+5 В" : "+5\u00a0В");
+  }
+  const fitA = fitted("A"), mtA = mt("A",10);
+  assert.equal(wording(fitA,mtA).same.from,"A");
+  assert.equal(wording(fitA,mt("B",10.00001)).edits,1);
+  assert.equal(wording(fitA,mt("B",10.000011)).paired,0);
+  assert.equal(wording(fitA,mt("B",10.000008).replace("20\n4\n","20\n4.000008\n")).paired,0);
+  assert.equal(wording(fitA,mtA.replace("2.5","2.51")).paired,0);
+  assert.equal(wording(fitA,mtA + [11,12,13].map(i=>mt("B",10+i/1e6)).join("")).paired,1);
+  for (const extra of [mtA,mt("B",10.000004),mt("a\\Pb",9.999999),mt("B",10,"50\n90\n")]) {
+    assert.equal(wording(fitA,mtA + extra).paired,0);
+    assert.equal(wording(extra + mtA,fitA).paired,0);
+  }
+  const corrupt = "0\nTEXT\n1\nX\n1\nY\n10\n0\n20\n4\n72\n5\n11\n10\n21\n4\n";
+  assert.equal(wording(fitA + corrupt,mtA).paired,0);
+  assert.equal(wording(fitA + fitA,mtA).paired,0);
+  assert.equal(wording(fitA,mtA + mt("B",11)).right,1);
+  assert.equal(wording(fitA + fitted("B",11),mtA).left,1);
+  for (const bad of [label("A",0),fitted("A",0),fitted("A",-1),fitA+"71\n4\n",
+      fitA+"51\n10\n",fitA+"50\n90\n",fitA+"30\n1\n",fitA+"8\nSP_HIDDEN\n"]) {
+    assert.equal(wording(bad,mtA),undefined);
+  }
+  assert.equal(wording(fitA,mtA.replace("71\n7","71\n1")),undefined);
+  assert.equal(wording(fitA,mt("A\\PB",10)),undefined);
+  for (const unit of [0,1,5]) assert.equal(compareContent(snap(fitA,unit),snap(mtA,unit)).fit,undefined);
+  assert.equal(compareContent(snap(fitA),snap(mtA,1)).fit,undefined);
+  const fitMany = wording(Array.from({length:16},(_,i)=>fitted("A",i+1)).join(""),
+    Array.from({length:16},(_,i)=>mt("B",i+1)).join(""));
+  assert.deepEqual([fitMany.edits,fitMany.examples.length],[16,12]);
+  console.log("PASS  Fit wording, lower-left MTEXT, lookalikes, spaces, dense neighbours and exclusions");
+
   // Eight style references change in the LibreCAD profile. Three labels
   // already requested regular Arial, so only five font records differ.
   const normal = snapshot(convert(input,"en",false).data);

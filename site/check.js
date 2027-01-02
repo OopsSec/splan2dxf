@@ -180,6 +180,43 @@
     const {changes, items, paired, unmatched, skipped} = delta;
     coverage.push("paired=" + paired, "changed=" + changes, "unmatched=" + unmatched.join("/"),
       "skipped=" + skipped.join("/"));
+    if (delta.fit) {
+      const f = delta.fit, box = add("section", "");
+      box.className = "dxf-fit";
+      coverage.push("fitText=" + f.paired, "fitEdits=" + f.edits, "fitSpaces=" + f.spaces,
+        "fitUnpaired=" + f.left + "/" + f.right, "fitToMT=" + f.toMText, "mtToFit=" + f.toText);
+      const count = (label,n) => label + " ·\u00a0" + n;
+      add("strong", count(words.fitTitle,f.paired), box);
+      if (f.paired) {
+        if (f.toMText) add("div", count("TEXT Fit → MTEXT",f.toMText), box);
+        if (f.toText) add("div", count("MTEXT → TEXT Fit",f.toText), box);
+        const warning = add("div", words.fitRisk, box);
+        warning.className = "dxf-loss";
+        add("div", count(words.fitEdits,f.edits), box);
+        add("div", count(words.fitSpaces,f.spaces), box);
+      }
+      if (f.left || f.right) add("div", words.fitLeft + " " + arrow(f.left,f.right), box);
+      function example(row) {
+        const line = add("div", "", box);
+        line.className = "dxf-wording";
+        showWords(add("div","",line),line,row.from,row.to);
+        const fit = "TEXT Fit · X " + row.baseline.map(p => number.format(p[0])).join(" … ");
+        const mt = "MTEXT · XY " + coord(row.insertion);
+        add("small", (row.fitFirst ? fit : mt) + "\u00a0" + unit, line);
+        add("small", (row.fitFirst ? mt : fit) + "\u00a0" + unit, line);
+      }
+      for (const row of f.examples) example(row);
+      if (f.edits > f.examples.length) add("div", words.first, box);
+      if (f.space) {
+        const sample = add("details", "", box);
+        add("summary",words.fitSpaceExample,sample);
+        const line = add("div","",sample);
+        showWords(add("div","",line),line,f.space.from,f.space.to);
+      }
+      if (!f.edits && (f.same || f.space)) example(f.same || f.space);
+      if (f.paired) add("small",words.fitNote,box);
+      add("strong", words.mainCheck).className = "dxf-main-title";
+    }
     const styles = delta.styles;
     const what = styles.labels || delta.segments ? words.geometry : words.changes;
     add("strong", words.pairs + " " + paired + " · " + what + " " + changes);
@@ -205,6 +242,22 @@
       if (/\p{Script=Latin}/u.test(c)) return words.latin;
       if (/\p{Script=Greek}/u.test(c)) return words.greek;
     }
+    function showWords(main,line,first,second) {
+      // Distinguish scripts and whitespace even if two glyphs look identical.
+      const quoted = s => "«" + s + "»";
+      add("bdi", quoted(first), main);
+      if (first !== second) {
+        main.append(" → ");
+        add("bdi", quoted(second), main);
+        const u = s => s ? "U+" + s.codePointAt(0).toString(16).toUpperCase().padStart(4,"0") : "∅";
+        const x = Array.from(first), y = Array.from(second);
+        let i = 0;
+        while (x[i] === y[i]) i++;
+        const from = script(x[i]), to = script(y[i]);
+        if (from && to && from !== to) add("div", arrow(from,to), line);
+        add("small", words.char + " " + (i+1) + " · " + arrow(u(x[i]), u(y[i])), line);
+      }
+    }
     for (const {before, after, moved, focus} of items) {
       const line = add("div", "");
       line.className = "dxf-edit";
@@ -214,21 +267,8 @@
       const type = before.kind === after.kind ? before.kind : arrow(before.kind,after.kind);
       const main = add("div", title ? title + " · HATCH" : type, line);
       if (before.kind === "TEXT" || before.kind === "MTEXT") {
-        // Distinguish scripts and whitespace even if two glyphs look identical.
-        const quoted = s => "«" + s + "»";
         main.append(" · ");
-        add("bdi", quoted(a[0]), main);
-        if (a[0] !== b[0]) {
-          main.append(" → ");
-          add("bdi", quoted(b[0]), main);
-          const u = s => s ? "U+" + s.codePointAt(0).toString(16).toUpperCase().padStart(4,"0") : "∅";
-          const x = Array.from(a[0]), y = Array.from(b[0]);
-          let i = 0;
-          while (x[i] === y[i]) i++;
-          const from = script(x[i]), to = script(y[i]);
-          if (from && to && from !== to) add("div", arrow(from,to), line);
-          add("small", words.char + " " + (i+1) + " · " + arrow(u(x[i]), u(y[i])), line);
-        }
+        showWords(main,line,a[0],b[0]);
         if (a[1] !== b[1]) add("div", words.height + " " + arrow(length(a[1]), length(b[1])), line);
         if (a[2] !== b[2]) add("div", words.angle + " " + arrow(number.format(a[2])+"°", number.format(b[2])+"°"), line);
         if (before.kind === "MTEXT") {
@@ -332,7 +372,7 @@
       }
     }
     details.hidden = !details.childElementCount;
-    let differences = !details.hidden || delta?.changes || delta?.segments || delta?.segmentTags ||
+    let differences = !details.hidden || delta?.changes || delta?.segments || delta?.segmentTags || delta?.fit ||
       delta?.unmatched?.some(Boolean);
     for (const cell of results.querySelectorAll("[data-field]")) {
       const key = cell.dataset.field, old = original.stats[key], value = stats[key];
