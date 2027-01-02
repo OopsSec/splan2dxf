@@ -53,7 +53,7 @@ func workbookUnits(s string) int {
 // Before a preview exists, omit links to split labels and to characters
 // that DXF rejects or SVG replaces. The actual preview verifies the target.
 func canLocateReference(ref string) bool {
-	if len(ref) > textTagBytes {
+	if !singlePreviewLabel(ref) {
 		return false
 	}
 	for _, r := range ref {
@@ -61,7 +61,7 @@ func canLocateReference(ref string) bool {
 			return false
 		}
 	}
-	return len(textSpans(ref)) == 1
+	return true
 }
 
 // The viewer and workbook share the same traversal, duplicate detection
@@ -112,8 +112,11 @@ func componentTables(sheets []Sheet, indices []int, lang string, view *partsView
 				hit.count++
 				seen[key] = hit
 				if view != nil {
-					view.tags[hit.first-1].repeat = 1
-					view.tags[len(view.tags)-1].repeat = hit.count
+					// The first detail row is a stable, nonzero group ID. Share
+					// the workbook's decision without re-folding Unicode in JS.
+					first, current := &view.tags[hit.first-1], &view.tags[len(view.tags)-1]
+					first.repeat, first.group = 1, hit.first
+					current.repeat, current.group = hit.count, hit.first
 				}
 			} else {
 				seen[key] = occurrence{first: len(rows), count: 1}

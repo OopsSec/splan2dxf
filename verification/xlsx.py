@@ -238,6 +238,108 @@ def check_reasons(tab, lang):
     expect(tab.locator("#count-body tr")).to_contain_text("K3")
 
 
+def check_value_search(tab):
+    values = ["4,7 кОм", "4,7\u00a0кОм", "4,7\u202fкОм"]
+    open_file(tab, project(page(*(placed_part(f"R{i}", v, i) for i, v in enumerate(values, 1)))))
+    for query in values:
+        tab.fill("#find-label", query)
+        tab.press("#find-label", "Enter")
+        expect(tab.locator("#match")).to_have_text("1 / 3")
+    tab.fill("#find-label", "4,7кОм")
+    expect(tab.locator("#next-match")).to_be_disabled()
+    tab.click("#parts-toggle")
+    cells = tab.locator("#count-body td:nth-child(3)")
+    for query in values:
+        tab.fill("#count-find", query)
+        expect(cells).to_have_count(3)
+        assert sorted(cells.all_text_contents()) == values
+        tab.fill("#count-find", "4.7 кОм")
+        expect(tab.locator("#count-empty")).to_be_visible()
+    _, rows = workbook(tab)
+    assert [row[3] for row in rows] == values
+
+
+def check_unit_case(tab):
+    values = ["1 mA", "1 MA", "1 мА", "1 МА"]
+    open_file(tab, project(*(page(placed_part(f"R{i}", value, i))
+                             for i, value in enumerate(values, 1))))
+    tab.fill("#find-label", values[0])
+    expect(tab.locator("#match")).to_have_text("1 / 2")
+    tab.press("#find-case", "Space")
+    expect(tab.locator("#match")).to_have_text("1 / 1")
+    for i, value in enumerate(values):
+        tab.fill("#find-label", value)
+        tab.press("#find-label", "Enter")
+        expect(tab.locator("#sheet")).to_have_value(str(i))
+        expect(tab.locator("#match")).to_have_text("1 / 1")
+    tab.click("#find-case")
+    expect(tab.locator("#match")).to_have_text("1 / 2")
+    tab.fill("#print-range", "*")
+    tab.click("#parts-toggle")
+    tab.fill("#count-find", "1 мА")
+    cells = tab.locator("#count-body td:nth-child(3)")
+    expect(cells).to_have_count(2)
+    tab.click("#count-case")
+    expect(cells).to_have_text(["1 мА"])
+    tab.fill("#count-find", "1 МА")
+    expect(cells).to_have_text(["1 МА"])
+    tab.click("#count-reset")
+    expect(tab.locator("#count-case")).to_have_attribute("aria-pressed", "false")
+    expect(cells).to_have_count(4)
+
+
+def check_exact_search(tab):
+    # A comma can be a literal part of a label or a separator added by Counts.
+    group = [placed_part(f"R{n}", "47 Ω", n) for n in range(1, 17)]
+    first = page(*group, placed_part("R1, R2", "470 Ω", 17), placed_part("R100", "1 MA", 18))
+    second = page(placed_part("R1", "47\u202fΩ", 1), placed_part("R10", "1 mA", 2))
+    open_file(tab, project(first, second))
+    tab.fill("#find-label", "r1")
+    expect(tab.locator("#match")).to_have_text("1 / 12")
+    tab.press("#find-exact", "Space")
+    expect(tab.locator("#match")).to_have_text("1 / 2")
+    expect(tab.locator("#match-detail")).to_have_text("47 Ω")
+    tab.click("#next-match")
+    expect(tab.locator("#sheet")).to_have_value("1")
+    assert tab.text_content("#match-detail") == "47\u202fΩ"
+    tab.uncheck("#all-sheets")
+    expect(tab.locator("#match")).to_have_text("1 / 1")
+    tab.click("#find-case")
+    expect(tab.locator("#match")).not_to_contain_text("/")
+    expect(tab.locator("#match-detail")).to_be_hidden()
+    tab.fill("#find-label", "R1")
+    check_highlight(tab, "R1")
+    tab.fill("#find-label", "1 mA")
+    expect(tab.locator("#match-detail")).to_have_text("R10")
+    tab.fill("#print-range", "*")
+    tab.click("#parts-toggle")
+    tab.fill("#count-find", "r1")
+    tab.click("#count-exact")
+    hits = tab.locator("#count-body .search-hit")
+    expect(hits).to_have_text(["R1", "R1"])
+    expect(tab.locator("#count-matched")).to_have_text("2 / 5")
+    expect(tab.locator("#count-body td:nth-child(4)")).to_have_text(["16", "1"])
+    tab.fill("#count-find", "R1, R2")
+    expect(tab.locator("#count-body tr")).to_have_count(1)
+    expect(hits).to_have_text(["R1, R2"])
+    tab.fill("#count-find", "47 Ω")
+    expect(hits).to_have_text(["47 Ω", "47 Ω"])
+    tab.fill("#count-find", "R15")
+    expect(hits).to_have_text(["R15"])
+    hits.press("Enter")
+    check_highlight(tab, "R15")
+    tab.click("#parts-toggle")
+    expect(hits).to_be_focused()
+    _, records = workbook(tab)
+    assert len(records) == 20
+    tab.click("#count-reset")
+    expect(tab.locator("#count-exact")).to_have_attribute("aria-pressed", "false")
+    expect(hits).to_have_count(0)
+    open_file(tab, project(first))
+    for name in ("find-case", "find-exact", "count-case", "count-exact"):
+        expect(tab.locator("#" + name)).to_have_attribute("aria-pressed", "false")
+
+
 def check_pages(tab):
     different = [placed_part(f"R{n}", str(n), n) for n in range(3, 43)]
     open_file(tab, project(page(placed_part("R1", "330 Ω", 1), placed_part("R2", "330 Ω", 2),
@@ -299,9 +401,9 @@ def check_large_group(tab):
     assert len(data) == 25
 
 
-def check_highlight(tab, ref, occurrence=0):
+def check_highlight(tab, ref, occurrence=0, counter="1 / 1"):
     # Read the displayed blob independently of the SVG download.
-    expect(tab.locator("#match")).to_have_text("1 / 1")
+    expect(tab.locator("#match")).to_have_text(counter)
     with tab.expect_download() as marked:
         tab.locator("#drawing-image").evaluate("""img => {
             const a = document.createElement("a");
@@ -314,6 +416,105 @@ def check_highlight(tab, ref, occurrence=0):
     markers = [i for i, e in enumerate(svg) if e.get("fill") == "#ffdf63"]
     assert len(markers) == 1 and svg[markers[0] + 1] is target
     assert svg[markers[0]].get("transform") == target.get("transform")
+
+
+def check_repeated_reference(tab):
+    # A note, a nominal value and a different sheet also say R1. The parts
+    # list should step between the two real R1 references on sheet 1 only.
+    long = "100 kΩ ±0.1% 0.25 W 0805 RMCF0805FT100K"
+    code = "W" * 72
+    first = page(label("R1"), placed_part("R1", code, 1), placed_part("R1", long, 2),
+                 placed_part("R10", "R1", 3))
+    open_file(tab, project(first, page(placed_part("R1", "220 Ω", 1))))
+    if not tab.locator("#parts-panel").is_visible():
+        tab.click("#parts-toggle")
+    tab.fill("#print-range", "*")
+    expect(tab.locator("#count-total")).to_have_text("4")
+    tab.fill("#count-find", "RMCF0805")
+    ref = tab.locator("#count-body button[data-part]")
+    expect(ref).to_have_text(["R1"])
+    ref.press("Enter")
+    detail = tab.locator("#match-detail")
+    for index, value in ((2, long), (1, code)):
+        check_highlight(tab, "R1", index, f"{index} / 2")
+        expect(detail).to_have_text(value)
+        expect(tab.locator("#sheet")).to_have_value("0")
+        for el in (detail, tab.locator("#drawing")):
+            assert el.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+        assert detail.evaluate("el => el.scrollHeight <= el.clientHeight + 1")
+        tab.click("#next-match")
+    expect(detail).to_have_text(long)
+    tab.press("#find-label", "Shift+Enter")
+    expect(detail).to_have_text(code)
+    tab.click("#parts-toggle")
+    expect(ref).to_be_focused()
+    expect(tab.locator("#count-find")).to_have_value("RMCF0805")
+    expect(tab.locator("#print-range")).to_have_value("*")
+    _, rows = workbook(tab)
+    assert [row[3] for row in rows if row[2] == "R1"] == [code, long, "220 Ω"]
+
+
+def check_long_hint(tab):
+    long = "W" * 2048
+    open_file(tab, project(page(placed_part("R1", long, 1), placed_part("R2", "470 Ω", 2))))
+    if tab.locator("#parts-panel").is_visible():
+        tab.click("#parts-toggle")
+    tab.fill("#find-label", "R")
+    tab.press("#find-label", "Enter")
+    hint = tab.locator("#match-detail")
+    expect(hint).to_have_text(long)
+    expect(hint).to_have_attribute("tabindex", "0")
+    assert hint.evaluate("""e => e.scrollHeight > e.clientHeight && e.clientHeight <= innerHeight * .22 + 1
+        && e.scrollWidth <= e.clientWidth + 1""")
+    assert tab.locator("#paper").bounding_box()["y"] < tab.viewport_size["height"]
+    hint.focus()
+    hint.evaluate("e => e.scrollTop = e.scrollHeight")
+    assert hint.evaluate("e => e.scrollTop > 0")
+    tab.click("#next-match")
+    expect(hint).to_have_text("470 Ω")
+    assert hint.get_attribute("tabindex") is None
+    tab.click("#prev-match")
+    expect(hint).to_have_text(long)
+    assert hint.evaluate("e => e.scrollTop == 0")
+
+
+def check_mixed_references(tab):
+    # Two interleaved sets of duplicates. Ignore the caption, the R10 value
+    # and the same reference on the second sheet, even in reversed order.
+    first = page(label("R1"), placed_part("R1", "10 Ω", 1), placed_part(" r1 ", "15 Ω", 2),
+                 placed_part("R10", "R1", 3), placed_part("r1", "22 Ω", 4),
+                 placed_part("R10", "100 kΩ", 5))
+    open_file(tab, project(first, page(placed_part("R1", "220 Ω", 1))))
+    if not tab.locator("#parts-panel").is_visible():
+        tab.click("#parts-toggle")
+    tab.fill("#print-range", "2,1")
+    expect(tab.locator("#count-total")).to_have_text("6")
+    expect(tab.locator("#count-issues")).to_have_text("5")
+    _, rows = workbook(tab)
+    assert [r[2] for r in rows] == ["R1", "R1", " r1 ", "R10", "r1", "R10"]
+    assert [bool(r[6]) for r in rows] == [False, True, True, True, True, True]
+    tab.fill("#count-find", "15 Ω")
+    button = tab.locator("#count-body button[data-part]")
+    expect(button).to_have_count(1)
+    button.press("Enter")
+    for n, ref, value in [(2, " r1 ", "15 Ω"), (3, "r1", "22 Ω"), (1, "R1", "10 Ω")]:
+        check_highlight(tab, ref, int(ref == "R1"), f"{n} / 3")
+        expect(tab.locator("#find-label")).to_have_value(ref)
+        expect(tab.locator("#match-detail")).to_have_text(value)
+        expect(tab.locator("#sheet")).to_have_value("0")
+        tab.click("#next-match")
+    # A new query wins over an immediate arrow press on the old group.
+    tab.evaluate("""() => {
+        const field = document.getElementById("find-label");
+        field.value = "100 kΩ";
+        field.dispatchEvent(new Event("input", {bubbles: true}));
+        document.getElementById("prev-match").click();
+    }""")
+    check_highlight(tab, "100 kΩ")
+    expect(tab.locator("#match-detail")).to_have_text("R10")
+    tab.click("#parts-toggle")
+    expect(button).to_be_focused()
+    expect(tab.locator("#count-find")).to_have_value("15 Ω")
 
 
 def check_part_targets(tab):
@@ -361,7 +562,7 @@ def check_part_targets(tab):
         target = buttons.nth(i)
         target.click()
         expect(tab.locator("#sheet")).to_have_value("1")
-        check_highlight(tab, "R5", occurrence)
+        check_highlight(tab, "R5", occurrence, f"{i + 1} / 2")
         if i == 1:
             with tab.expect_download() as clean:
                 tab.click("#save-svg")
@@ -431,6 +632,9 @@ def check_full(tab, lang, base):
     check_variants(tab, lang)
     if not base:
         check_fields(tab)
+        check_exact_search(tab)
+        check_unit_case(tab)
+        check_value_search(tab)
         check_pages(tab)
         check_large_group(tab)
         return
@@ -509,6 +713,9 @@ def main():
                         check_navigation(tab)
                     check_reasons(tab, lang)
                     check_part_targets(tab)
+                    check_repeated_reference(tab)
+                    check_mixed_references(tab)
+                    check_long_hint(tab)
                     tab.close()
                     assert not errors, errors
                     print("PASS", lang, "website" if origin else viewer.name, width, "px",

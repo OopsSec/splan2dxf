@@ -14,13 +14,43 @@
   const expand = byId("expand");
   const search = byId("find-label");
   const match = byId("match");
+  const detail = byId("match-detail");
+  const companions = new WeakMap();
+  function detailFocus() {
+    if (detail.scrollHeight > detail.clientHeight) detail.tabIndex = 0;
+    else detail.removeAttribute("tabindex");
+  }
+  if (window.ResizeObserver) new ResizeObserver(detailFocus).observe(detail);
+  function showDetail(value = "") {
+    detail.hidden = !value;
+    detail.title = detail.textContent = value;
+    detail.scrollTop = 0;
+    detailFocus();
+  }
+  function pairedLabel(page, position, labels) {
+    if (!page.fieldPairs) return "";
+    if (!companions.has(page)) {
+      const pairs = new Map();
+      for (const i of JSON.parse(page.fieldPairs)) {
+        pairs.set(i, i + 1);
+        pairs.set(i + 1, i);
+      }
+      companions.set(page, pairs);
+    }
+    const other = companions.get(page).get(position);
+    return other === undefined ? "" : labels[other]?.textContent || "";
+  }
   const next = byId("next-match");
   const prev = byId("prev-match");
   let primary, pages, filename, blob, marked, zoom, drag, timer;
   const all = byId("all-sheets");
   const note = byId("scope-note");
   let parsed, index, results, current;
-  const normalize = text => text.normalize("NFC").toLowerCase();
+  const lookup = window.splanSearch("find", caseChanged => {
+    // Switching between partial and full labels can reuse the same index.
+    if (caseChanged) index = [];
+    find();
+  });
   const parse = page => new DOMParser().parseFromString(page.svg, "image/svg+xml");
   const activeDoc = () => parsed ??= parse(pages[select.selectedIndex]);
   const makeImage = text => URL.createObjectURL(new Blob([text], {type: "image/svg+xml;charset=utf-8"}));
@@ -29,19 +59,43 @@
     clearTimeout(timer);
     timer = null;
     search.value = match.textContent = "";
+    showDetail();
     prev.disabled = next.disabled = true;
     results = [];
     note.hidden = true;
   }
-  // Keep the same drawing point under the centre of the viewport. The
-  // letterbox around a portrait page changes when the toolbars disappear.
+  // Remember a drawing point in mm, not scroll pixels. A phone can rotate
+  // while the parts list is open. Only an actual sheet owns a position:
+  // comparison overlays reuse the same pane and must not overwrite it.
+  const views = new WeakMap();
+  let displayed;
+  const ratio = page => Math.min(image.clientWidth / page.width, image.clientHeight / page.height);
+  function suspend() {
+    // A pending search cannot fit a result once the pane is hidden.
+    if (timer) find();
+    if (!displayed) return;
+    const k = zoom && ratio(displayed);
+    if (k) {
+      views.set(displayed, {zoom,
+        x:(pane.scrollLeft + (pane.clientWidth - image.clientWidth) / 2) / k,
+        y:(pane.scrollTop + (pane.clientHeight - image.clientHeight) / 2) / k});
+    } else views.delete(displayed);
+    displayed = null;
+  }
+  function resume(fit = false) {
+    if (!blob || pane.hidden || window.splanParts?.active() || window.splanCompare?.active) return;
+    displayed = pages[select.selectedIndex];
+    const view = !fit && views.get(displayed);
+    if (!view) return scale(0);
+    setZoom(view.zoom);
+    const k = ratio(displayed);
+    pane.scrollLeft = left = (image.clientWidth - pane.clientWidth) / 2 + view.x * k;
+    pane.scrollTop = top = (image.clientHeight - pane.clientHeight) / 2 + view.y * k;
+  }
+  window.splanViewport = {suspend, resume};
   function setExpanded(on, keepPosition = true) {
     if (on === dialog.classList.contains("expanded")) return;
-    const page = pages[select.selectedIndex];
-    const ratio = () => Math.min(image.clientWidth / page.width, image.clientHeight / page.height);
-    const k = keepPosition && zoom && ratio();
-    const x = k && (pane.scrollLeft + (pane.clientWidth - image.clientWidth) / 2) / k;
-    const y = k && (pane.scrollTop + (pane.clientHeight - image.clientHeight) / 2) / k;
+    if (keepPosition) suspend();
     dialog.classList.toggle("expanded", on);
     const label = on ? expand.dataset.close : expand.dataset.open;
     expand.setAttribute("aria-label", label);
@@ -49,11 +103,7 @@
     expand.title = label + " (F)";
     if (!keepPosition) return;
     dialog.scrollTop = 0;
-    if (k) {
-      const nextRatio = ratio();
-      pane.scrollLeft = left = (image.clientWidth - pane.clientWidth) / 2 + x * nextRatio;
-      pane.scrollTop = top = (image.clientHeight - pane.clientHeight) / 2 + y * nextRatio;
-    }
+    resume();
     expand.focus({preventScroll:true});
   }
   expand.onclick = () => setExpanded(!dialog.classList.contains("expanded"));
@@ -64,6 +114,7 @@
   });
 
   function clearImage() {
+    suspend();
     setExpanded(false, false);
     window.splanPrintSheet?.();
     window.splanRuler?.();
@@ -78,14 +129,17 @@
   // actual scroll position, and doubling that error five times is visible.
   let left = 0, top = 0;
   const precise = (target, actual) => Math.abs(target - actual) < 1 ? target : actual;
-  function scale(level, x = pane.clientWidth / 2, y = pane.clientHeight / 2) {
-    const before = image.getBoundingClientRect();
-    const cx = (precise(left, pane.scrollLeft) + x) / (before.width || 1);
-    const cy = (precise(top, pane.scrollTop) + y) / (before.height || 1);
+  function setZoom(level) {
     zoom = Math.min(5, Math.max(0, level));
     pane.dataset.zoom = String(zoom);
     less.disabled = !zoom;
     more.disabled = zoom === 5;
+  }
+  function scale(level, x = pane.clientWidth / 2, y = pane.clientHeight / 2) {
+    const before = image.getBoundingClientRect();
+    const cx = (precise(left, pane.scrollLeft) + x) / (before.width || 1);
+    const cy = (precise(top, pane.scrollTop) + y) / (before.height || 1);
+    setZoom(level);
     const after = image.getBoundingClientRect();
     pane.scrollLeft = left = zoom ? cx * after.width - x : 0;
     pane.scrollTop = top = zoom ? cy * after.height - y : 0;
@@ -100,7 +154,7 @@
     pane.scrollLeft = (pane.scrollWidth - pane.clientWidth) / 2 + (x - w/2) * ratio;
     pane.scrollTop = (pane.scrollHeight - pane.clientHeight) / 2 + (y - h/2) * ratio;
   }
-  function show() {
+  function show(fit = false) {
     clearImage();
     const i = select.selectedIndex;
     const page = pages[i];
@@ -128,31 +182,35 @@
       save.href = blob;
       save.download = filename + (pages.length > 1 ? "_" + String(i+1).padStart(3, "0") : "") + ".svg";
     }
-    scale(0);
+    resume(fit);
     window.splanRuler?.(page, activeDoc);
     window.splanFrame?.(page, activeDoc, i, fitBox);
   }
 
   // Search visible text only. Reuse the parsed sheet until the dialog closes.
   // Position a temporary rectangle in the same local coordinates as FIT text.
-  function highlight(step) {
+  function highlight(step, focus = true) {
     if (marked) {
       URL.revokeObjectURL(marked);
       marked = null;
     }
     if (!results.length) {
+      showDetail();
       match.textContent = search.value.trim() ? match.dataset.empty : "";
       if (blob) image.src = blob;
       return;
     }
     current = (current + step + results.length) % results.length;
     match.textContent = (current + 1) + " / " + results.length;
-    const [pageIndex, labelIndex] = results[current];
+    const [pageIndex, labelIndex, reference] = results[current];
+    if (reference !== undefined) search.value = reference;
     if (pageIndex !== select.selectedIndex) {
       select.selectedIndex = pageIndex;
-      show();
+      show(true);
     }
-    const text = activeDoc().getElementsByTagName("text")[labelIndex];
+    const labels = activeDoc().getElementsByTagName("text");
+    const text = labels[labelIndex];
+    showDetail(pairedLabel(pages[pageIndex], labelIndex, labels));
     const width = Number(text.getAttribute("textLength"));
     const height = Number(text.getAttribute("font-size"));
     const transform = text.getAttribute("transform");
@@ -165,6 +223,7 @@
     marked = makeImage(new XMLSerializer().serializeToString(parsed.documentElement));
     rect.remove();
     image.src = marked;
+    if (!focus) return;
     const page = pages[select.selectedIndex];
     // Fit the whole highlight after rotation or mirroring. A long label
     // can already span the sheet at the smallest zoom level.
@@ -177,21 +236,26 @@
   }
   // A click in the parts list supplies an exact sheet-local TEXT ordinal.
   // If the preview cannot confirm it, leave the full sheet visible.
-  window.splanLocate = (sheet, position, ref) => {
+  window.splanLocate = (sheet, position, entries) => {
     if (sheet !== select.selectedIndex || !pages[sheet]?.svg || !blob) return;
-    const label = activeDoc().getElementsByTagName("text")[position];
-    if (label?.textContent !== ref) return;
+    const labels = activeDoc().getElementsByTagName("text");
+    // A repeated reference can also occur as a caption or a value. Only
+    // navigate the component fields supplied by the parts list.
+    // Keep each original spelling, even for duplicates such as R1 and r1.
+    const confirmed = entries.filter(([i, ref]) => labels[i]?.textContent === ref);
+    const selected = confirmed.findIndex(([i]) => i === position);
+    if (selected < 0) return;
     clearSearch();
-    search.value = ref;
     all.checked = false;
-    results = [[sheet, position]];
-    current = 0;
+    results = confirmed.map(([i, ref]) => [sheet, i, ref]);
+    current = selected;
+    prev.disabled = next.disabled = results.length < 2;
     highlight(0);
   };
   function find() {
     clearTimeout(timer);
     timer = null;
-    const needle = normalize(search.value.trim());
+    const needle = lookup.key(search.value.trim());
     results = [];
     let missing = 0;
     if (needle) pages.forEach((page, i) => {
@@ -200,10 +264,10 @@
       // Retain just the normalized strings, never a document tree per sheet.
       if (!index[i]) {
         const doc = i === select.selectedIndex ? activeDoc() : parse(page);
-        index[i] = Array.from(doc.getElementsByTagName("text"), el => normalize(el.textContent));
+        index[i] = Array.from(doc.getElementsByTagName("text"), el => lookup.key(el.textContent));
       }
       index[i].forEach((label, j) => {
-        if (label.includes(needle)) results.push([i,j]);
+        if (lookup.matches(label, needle)) results.push([i,j]);
       });
     });
     note.hidden = !missing;
@@ -237,11 +301,15 @@
   search.onkeydown = event => {
     if (event.key !== "Enter") return;
     event.preventDefault();
-    if (timer) find();
-    else highlight(event.shiftKey ? -1 : 1);
+    navigate(event.shiftKey ? -1 : 1);
   };
-  prev.onclick = () => highlight(-1);
-  next.onclick = () => highlight(1);
+  function navigate(step) {
+    // A click before the debounce expires must use the new query.
+    if (timer) find();
+    else highlight(step);
+  }
+  prev.onclick = () => navigate(-1);
+  next.onclick = () => navigate(1);
 
   pane.addEventListener("wheel", event => {
     if (event.ctrlKey || !event.deltaY) return;
@@ -276,7 +344,7 @@
   less.onclick = () => scale(zoom - 1);
   more.onclick = () => scale(zoom + 1);
   byId("fit").onclick = () => scale(0);
-  select.onchange = () => { clearSearch(); show(); };
+  select.onchange = event => { clearSearch(); show(event.detail?.fit); };
   byId("close").onclick = () => dialog.close();
   dialog.onclose = () => {
     if (!dialog.open) {
@@ -311,10 +379,11 @@
   }
   byId("compare").onclick = () => {
     if (!window.splanCompare || !pages?.length || !dialog.open) return;
-    clearSearch();
     clearImage();
     window.splanCompare.open(primary, select.selectedIndex, display, () => {
       show();
+      // Repaint the original match without undoing a manual zoom or pan.
+      if (results.length) highlight(0, false);
       byId("compare").focus();
     });
   };
@@ -344,6 +413,7 @@
     pages = sheetInfo || previews;
     // A code page change decodes the same project. A different file,
     // even with an identical name, must start with a fresh selection.
+    if (!recoded) lookup.reset();
     const sheet = recoded ? select.selectedIndex : 0;
     if (!recoded) byId("print-range").value = pages?.length > 1 && byId("parts-example") ? "*" : "";
     primary = {pages, name:sourceName, encoding, libreCAD};

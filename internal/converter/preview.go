@@ -12,6 +12,7 @@ import (
 	"math"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 )
 
 const (
@@ -20,12 +21,53 @@ const (
 	totalPreviewBytes  = 8 << 20
 )
 
+// Bound a single SVG label and its optional search hint. Longer source
+// lines keep their original per-TEXT rendering and search behaviour.
+const maxJoinedRunes = 2048
+
+func singlePreviewLabel(s string) bool {
+	return len(s) <= maxJoinedRunes*utf8.UTFMax && utf8.RuneCountInString(s) <= maxJoinedRunes
+}
+
+// One-based DXF entity ordinals, inclusive. Record boundaries at the writer,
+// never by guessing from adjacent text, identical styles or shared endpoints.
+type previewRun struct{ first, last int }
+
+func (d *drawing) trackLabel(o *Item, line string, spans int) {
+	if spans > 1 && singlePreviewLabel(line) {
+		d.joinedLabels = append(d.joinedLabels, previewRun{d.count + 1, d.count + spans})
+		spans = 1
+	}
+	if d.previewLabels != nil {
+		d.previewLabels.add(o, spans)
+	}
+}
+
 // Only the browser needs the ordinal of each visible reference in the SVG.
 // A caption, pin or value may have exactly the same text as a reference.
-// Split labels occupy multiple text nodes and cannot be targeted as one.
+// Unjoined spans occupy multiple text nodes and cannot be targeted as one.
 type previewLabels struct {
 	visible int
 	refs    map[int]int
+	pairs   []int
+}
+
+// Both readers put the reference and value last in a component. Record only
+// the first SVG ordinal of a verified pair of single, visible text nodes.
+// Never infer ownership from nearby text or a matching reference on the sheet.
+func (p *previewLabels) component(o *Item) {
+	n := len(o.Kids)
+	if o.Hidden || n < 2 {
+		return
+	}
+	ref, value := o.Kids[n-2], o.Kids[n-1]
+	if ref.Kind != -1 || value.Kind != -2 || ref.Hidden || value.Hidden ||
+		len(ref.Lines) != 1 || len(value.Lines) != 1 {
+		return
+	}
+	if i, ok := p.refs[ref.Pos]; ok && i >= 0 && p.visible == i+2 && p.visible <= maxPreviewEntities {
+		p.pairs = append(p.pairs, i)
+	}
 }
 
 // The position of the reference field survives parsing the same file again
@@ -44,11 +86,15 @@ func (p *previewLabels) add(o *Item, spans int) {
 	p.visible += spans
 }
 
+// Decode each DXF group before joining. Percent runs are escaped
+// independently and can otherwise form new escapes across a boundary.
+var literalText = strings.NewReplacer("^ ", "^", "%%%%%%", "%%")
+
 // Values are never spliced into markup. Geometry is parsed as numbers, the
 // only free-form content goes into an escaped text node. No scripts, fonts,
 // stylesheets, filenames or other external resources are referenced.
 var previewText = strings.NewReplacer(
-	"&", "&amp;", "<", "&lt;", ">", "&gt;", "^ ", "^", "%%%%%%", "%%",
+	"&", "&amp;", "<", "&lt;", ">", "&gt;",
 )
 
 func xmlText(s string) string {
@@ -71,7 +117,7 @@ type vectorEntity struct {
 func (e *vectorEntity) read(code int, value string) bool {
 	switch code {
 	case 1:
-		e.text = value
+		e.text = literalText.Replace(value)
 	case 6:
 		e.line = value
 	case 7:
@@ -243,8 +289,32 @@ func (d *drawing) previewVectors(limit int, images *[]previewImage) string {
 	w, h := strconv.Itoa(d.sheet.W), strconv.Itoa(d.sheet.H)
 	b.WriteString(`<svg xmlns="http://www.w3.org/2000/svg" width="` + w + `mm" height="` + h + `mm" viewBox="0 0 ` + w + " " + h + `" font-family="Arial,sans-serif" fill="none" stroke-linejoin="round" stroke-linecap="round"><rect width="100%" height="100%" fill="white"/>`)
 	var e vectorEntity
+	var line strings.Builder
+	var start Point
+	runs, ordinal := d.joinedLabels, 0
 	flush := func() bool {
-		return e.kind == "" || (e.render(&b, float64(d.sheet.H), images) && b.Len() <= limit)
+		if e.kind == "" {
+			return true
+		}
+		ordinal++
+		if len(runs) > 0 && ordinal >= runs[0].first {
+			if e.kind != "TEXT" {
+				return false
+			}
+			// Use the outer FIT endpoints for the complete source line.
+			if ordinal == runs[0].first {
+				start = Point{e.fields[10], e.fields[20]}
+			}
+			line.WriteString(e.text)
+			if ordinal < runs[0].last {
+				return true
+			}
+			e.fields[10], e.fields[20] = start.X, start.Y
+			e.text = line.String()
+			line.Reset()
+			runs = runs[1:]
+		}
+		return e.render(&b, float64(d.sheet.H), images) && b.Len() <= limit
 	}
 	for s := d.ent.String(); len(s) > 0; {
 		k, rest, ok := strings.Cut(s, "\r\n")
@@ -269,7 +339,7 @@ func (d *drawing) previewVectors(limit int, images *[]previewImage) string {
 			return ""
 		}
 	}
-	if !flush() {
+	if !flush() || len(runs) != 0 {
 		return ""
 	}
 	b.WriteString("</svg>")

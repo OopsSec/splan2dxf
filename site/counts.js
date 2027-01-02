@@ -147,7 +147,10 @@
       sheet.dispatchEvent(new Event("change", {bubbles:true}));
       return;
     }
-    setMode(!active());
+    const listing = !active();
+    if (listing) window.splanViewport.suspend();
+    setMode(listing);
+    if (!listing) window.splanViewport.resume();
     range.dispatchEvent(new Event("input", {bubbles:true}));
   };
   // Positions identify fields in this file, even when the same reference is
@@ -158,17 +161,24 @@
     const index = references.get(page)[position];
     if (Number.isInteger(index) && index >= 0) return index;
   }
-  async function openSheet(index, button, ref, position) {
+  async function openSheet(index, button, ref, position, group) {
     const row = button.closest("tr");
     const origin = row && {row:row.sectionRowIndex, id:row.dataset.id, column:button.parentElement.cellIndex,
                     part:button.dataset.part, tableTop:scroll.scrollTop, dialogTop:dialog.scrollTop};
     if (attach && !await buildDrawing()) return;
     const target = referenceIndex(pages[index], position);
+    // Capture duplicates before the sheet change clears the table. Preserve
+    // list order even when the SVG draws a nested part before its parent.
+    const repeats = group && target !== undefined ? rows
+      .filter(r => r.target?.group === group && Number(r[0]) === index + 1)
+      .map(r => [referenceIndex(pages[index], r.target.positions[0]), r[4]])
+      .filter(([i]) => Number.isInteger(i)) : [[target, ref]];
     returnTo = origin;
     setMode(false);
     sheet.selectedIndex = index;
-    sheet.dispatchEvent(new Event("change", {bubbles:true}));
-    if (target !== undefined) window.splanLocate?.(index, target, ref);
+    // A sheet link requests the whole drawing, even on a previous visit.
+    sheet.dispatchEvent(new CustomEvent("change", {bubbles:true, detail:{fit:true}}));
+    if (target !== undefined) window.splanLocate?.(index, target, repeats);
     if (button === findDrawing && !byId("find-tools").hidden) byId("find-label").focus();
     else toggle.focus({preventScroll:true});
   }
@@ -176,15 +186,20 @@
 
   const groupSize = 12;
   const groupStarts = new Map();
+  const lookup = window.splanSearch("count", () => filter());
   let appliedQuery = "";
+  // A single nonstandard label may itself contain a comma and a space.
+  function referencesOf(row) {
+    return Number(row[3]) > 1 ? row[4].split(", ") : [row[4]];
+  }
+  function hit(text) {
+    return appliedQuery !== "" && lookup.matches(lookup.key(text), appliedQuery);
+  }
   function drawReferences(field, row, index, sheetTitle, suffix) {
-    const text = row[4];
-    // Only grouped numbered references can be split safely. A single
-    // nonstandard label may itself contain a comma and a space.
-    const names = Number(row[3]) > 1 ? text.split(", ") : [text];
+    const names = referencesOf(row);
     const positions = row.target?.positions;
     if (positions?.length !== names.length) {
-      field.textContent = text || "—";
+      field.textContent = row[4] || "—";
       return;
     }
     const many = names.length > 1;
@@ -194,10 +209,10 @@
       start = 0;
       const query = appliedQuery;
       if (query && names.length > groupSize) {
-        const keys = names.map(name => name.normalize("NFC").toLowerCase());
+        const keys = names.map(lookup.key);
         const exact = keys.indexOf(query);
-        const hit = exact >= 0 ? exact : keys.findIndex(name => name.includes(query));
-        if (hit > 0) start = Math.floor(hit / groupSize) * groupSize;
+        const first = exact >= 0 ? exact : keys.findIndex(name => lookup.matches(name, query));
+        if (first > 0) start = Math.floor(first / groupSize) * groupSize;
       }
     }
     // Bound the number of interactive elements even for thousands of parts.
@@ -210,16 +225,18 @@
         if (!position || !ref.trim() || (!attach && referenceIndex(pages[index], position) === undefined)) {
           const label = document.createElement("span");
           label.textContent = ref.trim() ? ref : "—";
+          if (hit(ref)) label.className = "search-hit";
           field.append(label);
           continue;
         }
         const locate = document.createElement("button");
         locate.type = "button";
         locate.textContent = ref;
+        if (hit(ref)) locate.className = "search-hit";
         locate.dataset.part = String(i);
         locate.title = body.dataset.locate + " " + ref + suffix;
         locate.setAttribute("aria-label", locate.title + " · " + sheetTitle);
-        locate.onclick = () => openSheet(index, locate, ref, position);
+        locate.onclick = () => openSheet(index, locate, ref, position, row.target.group);
         field.append(locate);
       }
       if (names.length <= groupSize) return;
@@ -264,7 +281,9 @@
       link.onclick = () => openSheet(index, link);
       tr.insertCell().append(link);
       drawReferences(tr.insertCell(), row, index, link.title, suffix);
-      tr.insertCell().textContent = value || "—";
+      const rating = tr.insertCell();
+      rating.textContent = value || "—";
+      if (hit(value)) rating.className = "search-hit";
       tr.insertCell().textContent = count || "—";
       tr.insertCell().textContent = review;
       if (review) tr.className = "check";
@@ -282,17 +301,19 @@
   next.onclick = () => { offset += perPage; paint(); };
   function filter(restore = false) {
     clearTimeout(filterTimer);
-    const q = search.value.trim().normalize("NFC").toLowerCase();
+    const q = lookup.key(search.value.trim());
     // Opening a drawing can cancel a pending search before the table updates.
     if (q !== appliedQuery) {
       restore = false;
       returnTo = null;
       appliedQuery = q;
     }
-    reset.hidden = byId("count-filter-note").hidden = !q && !flag.checked;
+    byId("count-filter-note").hidden = !q && !flag.checked;
+    reset.hidden = !q && !flag.checked && !lookup.active;
     const selected = reason.value;
     matches = rows.filter(row => (!flag.checked || row[5]) && (!selected || row[5] === selected) &&
-      (!q || [row[4], row[2]].some(s => s.normalize("NFC").toLowerCase().includes(q))));
+      (!q || hit(row[2]) || (lookup.exact ? referencesOf(row).some(hit) : hit(row[4]))));
+    byId("count-matched").textContent = matches.length + " / " + rows.length;
     if (restore !== true) groupStarts.clear();
     if (restore !== true || offset >= matches.length) offset = 0;
     paint();
@@ -310,6 +331,7 @@
     filter();
   };
   reset.onclick = () => {
+    lookup.reset();
     search.value = reason.value = "";
     flag.checked = false;
     filter();
@@ -421,6 +443,7 @@
   window.splanParts = {
     active, clear, workbook:() => book,
     start(recoded, initial, onDrawing) {
+      if (!recoded) lookup.reset();
       firstList = initial;
       attach = onDrawing;
       returnTo = null;

@@ -113,7 +113,7 @@ func TestPreviewReferences(t *testing.T) {
 	if err := xml.Unmarshal([]byte(svg), &doc); err != nil {
 		t.Fatal(err)
 	}
-	if len(labels.refs) != 3 || labels.visible != len(doc.Text) {
+	if len(labels.refs) != 3 || labels.visible != len(doc.Text) || len(doc.Text) < 2 || doc.Text[1] != strings.Repeat("a", 300) {
 		t.Fatalf("unexpected references %+v for %q", labels, doc.Text)
 	}
 	var positions []int
@@ -125,5 +125,88 @@ func TestPreviewReferences(t *testing.T) {
 	if k < 4 || k >= r1 || r1 >= r2 || r2 >= len(doc.Text) || doc.Text[k] != "K8" ||
 		doc.Text[r1] != "R8" || doc.Text[r2] != "R8" || strings.Count(strings.Join(doc.Text[:k], "|"), "K8") != 2 {
 		t.Fatalf("unexpected positions %+v for %q", labels, doc.Text)
+	}
+}
+
+func TestPreviewFieldPairs(t *testing.T) {
+	d := testDrawing(t, fixtureLabel(3, "R1"),
+		fixturePart(), fixturePart(), fixturePart(), fixturePart(), fixturePart(), fixturePart())
+	for i, o := range d.sheet.Items[1:] {
+		ref, value := o.Kids[len(o.Kids)-2], o.Kids[len(o.Kids)-1]
+		ref.Hidden, value.Hidden = i == 1, i == 2
+		ref.Lines, value.Lines = []string{"R1"}, []string{"330 Ω"}
+		switch i {
+		case 3:
+			value.Lines = []string{strings.Repeat("X", 300)}
+		case 4:
+			// Too long to join. Its fragments must not shift the next pair.
+			value.Lines = []string{strings.Repeat("漢", 2049)}
+		case 5:
+			value.Lines = []string{"470 Ω"}
+		}
+	}
+	d.previewLabels = &previewLabels{}
+	if err := d.emit(io.Discard); err != nil {
+		t.Fatal(err)
+	}
+	var doc struct {
+		Text []string `xml:"text"`
+	}
+	if err := xml.Unmarshal([]byte(d.previewSVG(maxPreviewBytes)), &doc); err != nil {
+		t.Fatal(err)
+	}
+	pairs := d.previewLabels.pairs
+	if len(pairs) != 3 {
+		t.Fatalf("pairs %v for %q", pairs, doc.Text)
+	}
+	for j, want := range []string{"330 Ω", strings.Repeat("X", 300), "470 Ω"} {
+		i := pairs[j]
+		if i < 1 || i+1 >= len(doc.Text) || doc.Text[i] != "R1" || doc.Text[i+1] != want {
+			t.Fatalf("pair %d at %d in %q", j, i, doc.Text)
+		}
+	}
+}
+
+func TestPreviewSplitLines(t *testing.T) {
+	// Only pieces from the same source row can share a baseline. Include
+	// control escapes across multiple boundaries and a hidden neighbour.
+	for _, label := range []string{
+		strings.Repeat("A", 123) + "XT1",
+		strings.Repeat("%", 300) + " ^2 <тест> & 30%%",
+		strings.Repeat("漢", 2048),
+	} {
+		d := testDrawing(t, fixtureLabel(3, "prefix"), fixtureLabel(3, "secret"), fixtureLabel(3, "suffix"))
+		d.sheet.Items[1].Hidden = true
+		d.sheet.Items[1].Lines = []string{strings.Repeat("secret", 31)}
+		d.sheet.Items[0].Lines = []string{label, label}
+		d.sheet.Items[0].Points = []Point{{100, 100}, {100, 300}, {150, 300}, {150, 100}}
+		if err := d.emit(io.Discard); err != nil {
+			t.Fatal(err)
+		}
+		if d.ntext != 2*len(textSpans(label))+3 {
+			t.Fatalf("unexpected DXF TEXT count %d", d.ntext)
+		}
+		var doc struct {
+			Text []struct {
+				Value     string  `xml:",chardata"`
+				Transform string  `xml:"transform,attr"`
+				Width     float64 `xml:"textLength,attr"`
+			} `xml:"text"`
+		}
+		svg := d.previewSVG(maxPreviewBytes)
+		if err := xml.Unmarshal([]byte(svg), &doc); err != nil {
+			t.Fatal(err)
+		}
+		if len(doc.Text) != 3 || doc.Text[2].Value != "suffix" {
+			t.Fatalf("wrong source rows, got %d text nodes", len(doc.Text))
+		}
+		for _, row := range doc.Text[:2] {
+			if row.Value != label || row.Width != 19.4 || row.Transform != "translate(13.5 10.3) rotate(-270) scale(1 -1)" {
+				t.Fatalf("failed to restore rotated, mirrored text (%d bytes, %s, %.4f)", len(row.Value), row.Transform, row.Width)
+			}
+		}
+		if d.previewSVG(len(svg)-1) != "" || d.previewSVG(len(svg)) != svg {
+			t.Fatal("joined text bypassed preview limit")
+		}
 	}
 }

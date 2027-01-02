@@ -79,13 +79,13 @@ for (const [lang, path] of Object.entries(routes)) {
   for (const html of [view, page, print, table, review, lab, transfer]) {
     assert.match(html, /id="expand"[^>]*aria-pressed="false"/);
     assert.match(html, /id="view" data-previous="[^"]+"/);
-    for (const id of ["file","view","drawing","find-label","sheet","drawing-image","paper","save-cad","save-svg","librecad",
+    for (const id of ["file","view","drawing","find-label","find-case","find-exact","count-case","count-exact","sheet","drawing-image","paper","save-cad","save-svg","librecad",
                       "all-sheets","measure","snap","ruler","length","paper-length","frame-check","frame-layer","print-sheet","print-pages","print-range","print-note","print-error",
                       "frame-copy","save-unframed","paper-size","paper-margin","paper-binding","print-scale","save-parts","save-xlsx","pick-sheets","sheet-selector","parts-panel","parts-toggle"]) {
       assert.equal(html.split('id="' + id + '"').length, 2);
     }
     for (const key of ["reading","loading","cancel","cancelled"]) assert.ok(html.includes("&quot;" + key + "&quot;:"));
-    for (const script of ["counts.js", "ruler.js", "print.js", "frame-geometry.js", "frame.js", "preview.js", "diff.js", "compare.js", "folder.js"]) {
+    for (const script of ["search.js", "counts.js", "ruler.js", "print.js", "frame-geometry.js", "frame.js", "preview.js", "diff.js", "compare.js", "folder.js"]) {
       assert.ok(html.includes(script + "?v=" + createHash("sha256").update(read(script)).digest("hex").slice(0,12)));
     }
     assert.ok(html.includes('data-engine="' + engine + '"'));
@@ -235,6 +235,9 @@ for (const [i, value] of ["330", "470", "680"].entries()) {
   assert.ok(variations.previews[i].svg.includes(value + " Ω"));
   const refs = JSON.parse(variations.previews[i].references);
   const labels = [...variations.previews[i].svg.matchAll(/<text [^>]*>(.*?)<\/text>/g)];
+  const pairs = JSON.parse(variations.previews[i].fieldPairs);
+  assert.deepEqual(pairs.map(n => [labels[n][1], labels[n+1][1]]),
+    [["S1", "Ключ"], ["R1", value + " Ω"], ["VD1", "Красный"]]);
   assert.ok(Object.keys(refs).every(pos => Number(pos) > 0));
   assert.deepEqual(Object.values(refs).map(index => labels[index][1]).sort(), ["R1", "S1", "VD1"]);
 }

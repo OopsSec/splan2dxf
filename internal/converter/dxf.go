@@ -93,6 +93,7 @@ type drawing struct {
 	defByName                    map[string]*raster
 	warnings                     map[string]int
 	previewLabels                *previewLabels
+	joinedLabels                 []previewRun
 }
 
 // Only leaf records have a title-block flag. Hidden component fields
@@ -228,6 +229,9 @@ func (d *drawing) collection(o *Item, part bool) error {
 		if err := d.draw(item, part || o.Kind == 7); err != nil {
 			return err
 		}
+	}
+	if d.previewLabels != nil && o.Kind == 7 {
+		d.previewLabels.component(o)
 	}
 	d.active = d.active[:len(d.active)-1]
 	if len(g.members) == 0 {
@@ -379,8 +383,8 @@ func (d *drawing) text(o *Item) error {
 			angle += 360
 		}
 		spans := textSpans(s)
-		if d.previewLabels != nil && !o.Hidden {
-			d.previewLabels.add(o, len(spans))
+		if !o.Hidden && d.count+len(spans) <= maxPreviewEntities {
+			d.trackLabel(o, s, len(spans))
 		}
 		start, units, used := p, 0., 0.
 		if len(spans) > 1 {

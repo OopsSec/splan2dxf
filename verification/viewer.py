@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import tempfile
 import threading
+from xml.etree import ElementTree as ET
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -410,6 +411,23 @@ def check_project(tab):
     expect(tab.locator("#print-output")).to_have_count(0)
 
 
+def check_split_label(tab):
+    # The last character of XT1 is in the next 250-byte DXF TEXT.
+    caption = "A" * 123 + "XT1"
+    box = ((100, 300), (2800, 300), (2800, 350), (100, 350))
+    open_file(tab, project(page(label(caption, box=box))))
+    tab.fill("#find-label", "XT1")
+    tab.press("#find-label", "Enter")
+    expect(tab.locator("#match")).to_have_text("1 / 1")
+    with tab.expect_download() as saved:
+        tab.click("#save-svg")
+    svg = ET.fromstring(saved.value.path().read_bytes())
+    assert [e.text for e in svg.findall("{*}text")] == [caption]
+    with pdf(tab) as doc:
+        assert doc[0].get_text().strip() == caption
+    tab.click("#close")
+
+
 def check_search_fit(tab):
     boxes = {
         "Horizontal": ((100, 300), (2800, 300), (2800, 400), (100, 400)),
@@ -452,6 +470,80 @@ def check_recode_selection(tab):
     expect(tab.locator("#sheet")).to_have_value("0")
     expect(tab.locator("#print-range")).to_have_value("")
     tab.click("#close")
+
+
+def check_sheet_views(tab):
+    # The three variants share a size and a reference, but not a viewport.
+    paper = tab.locator("#paper")
+    sheet = tab.locator("#sheet")
+
+    def centre():
+        box = paper.bounding_box()
+        x, y = point(tab, 80, 40)
+        unit = point(tab, 81, 40)[0] - x
+        return ((box["x"] + box["width"] / 2 - x) / unit,
+                (box["y"] + box["height"] / 2 - y) / unit)
+
+    def restored(level, expected):
+        expect(paper).to_have_attribute("data-zoom", str(level))
+        actual = centre()
+        assert max(abs(a - b) for a, b in zip(actual, expected)) < .4, (actual, expected)
+
+    sheet.select_option("2")
+    tab.click("#larger")
+    tab.click("#larger")
+    paper.evaluate("p => { p.scrollLeft += 51; p.scrollTop -= 32; }")
+    third = centre()
+    sheet.select_option("1")
+    expect(paper).to_have_attribute("data-zoom", "0")
+    sheet.select_option("2")
+    restored(2, third)
+    tab.fill("#find-label", "R1")
+    expect(tab.locator("#match")).to_have_text("1 / 3")
+    tab.click("#next-match")
+    tab.click("#fit")
+    tab.click("#larger")
+    paper.evaluate("p => { p.scrollLeft += 27; p.scrollTop += 15; }")
+    second = centre()
+    tab.click("#compare")
+    tab.click("#fit")
+    tab.click("#diff-back")
+    restored(1, second)
+    expect(tab.locator("#find-label")).to_have_value("R1")
+    expect(tab.locator("#match")).to_have_text("2 / 3")
+    expect(tab.locator("#match-detail")).to_have_text("470 Ω")
+    assert tab.get_attribute("#drawing-image", "src") != tab.get_attribute("#save-svg", "href")
+    sheet.select_option("2")
+    restored(2, third)
+
+    # Reordering the export and turning the phone must keep the same
+    # drawing point, even though the hidden pane had no dimensions.
+    size = tab.viewport_size
+    tab.fill("#print-range", "3,1")
+    tab.click("#parts-toggle")
+    links = tab.locator("#count-body td:first-child button")
+    expect(links).to_have_count(6)
+    tab.set_viewport_size({"width": size["height"], "height": size["width"]})
+    tab.click("#parts-toggle")
+    restored(2, third)
+    tab.click("#parts-toggle")
+    tab.set_viewport_size(size)
+    expect(links).to_have_count(6)
+    links.first.click()
+    expect(sheet).to_have_value("2")
+    expect(paper).to_have_attribute("data-zoom", "0")
+    sheet.select_option("1")
+    restored(1, second)
+    sheet.select_option("2")
+    expect(paper).to_have_attribute("data-zoom", "0")
+
+    # Loading the same sample again starts a new session.
+    tab.click("#close")
+    tab.click("#variants")
+    tab.wait_for_selector("#drawing[open]")
+    sheet.select_option("1")
+    expect(paper).to_have_attribute("data-zoom", "0")
+    sheet.select_option("0")
 
 
 def check_print_selection(tab):
@@ -576,6 +668,10 @@ def check_offline(browser, root):
         check_label(tab, "Схема")
         check_print_selection(tab)
         check_recode_selection(tab)
+        tab.click("#variants")
+        tab.wait_for_selector("#drawing[open]")
+        check_sheet_views(tab)
+        tab.click("#close")
         check_drop(tab)
         tab.click("#indicator")
         check_frame_copy(tab)
@@ -686,9 +782,11 @@ def main():
                 tab.click("#view")
                 tab.wait_for_selector("#drawing[open]")
                 check_project(tab)
+                check_split_label(tab)
                 check_search_fit(tab)
                 tab.goto(base + route + "?test=variants#sheets")
                 tab.wait_for_selector("#drawing[open]")
+                check_sheet_views(tab)
                 tab.fill("#find-label", "680")
                 expect(tab.locator("#sheet")).to_have_value("2")
                 tab.fill("#find-label", "R1")
