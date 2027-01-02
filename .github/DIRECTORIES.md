@@ -32,6 +32,8 @@ Before submitting, check the directory rules and search for `splan2dxf`, the pro
 | [Awesome No Signup Tools](https://github.com/NHTanvir/awesome-no-signup-tools) | PDF and file conversion. Browser example without a user account. | [#115](https://github.com/NHTanvir/awesome-no-signup-tools/issues/115) |
 | [GetBox](https://github.com/IncludeSpecial/GetBox) | Windows x64. Уточнить, подходит ли портативный ZIP без подписи и собственный Scoop-бакет. | [#10](https://github.com/IncludeSpecial/GetBox/issues/10) |
 | [Awesome No-Upload Tools](https://github.com/dicktracey909/awesome-no-upload-tools/blob/main/contributing.md) | Images. One line for the browser converter, with local processing and maintainer disclosure. | [#12](https://github.com/dicktracey909/awesome-no-upload-tools/issues/12) |
+| [WinSetup](https://github.com/wasd796-creator/WinSetup) | Утилиты. Портативный ZIP для Windows x64, EXE без подписи. Сохранить оба автономных HTML при распаковке. | [#1](https://github.com/wasd796-creator/WinSetup/issues/1) |
+| [StudentSuite](https://github.com/StudentSuite/awesome-student-resources) | Building & Competitions. Local browser conversion for lab drawings and a 34 mm scale check. | [#845](https://github.com/StudentSuite/awesome-student-resources/issues/845) |
 
 ## Editorial review · На рассмотрении
 
