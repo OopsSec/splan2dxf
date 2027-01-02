@@ -20,7 +20,8 @@
   const all = byId("all-sheets");
   const note = byId("scope-note");
   let parsed, index, results, current;
-  const normalize = text => text.normalize("NFC").toLowerCase();
+  // Fold only non-breaking spaces in search keys. Keep source text and exact counts intact.
+  const searchKey = text => text.normalize("NFC").replace(/[\u00a0\u202f]/g, " ").toLowerCase();
   const parse = page => new DOMParser().parseFromString(page.svg, "image/svg+xml");
   const activeDoc = () => parsed ??= parse(pages[select.selectedIndex]);
   const makeImage = text => URL.createObjectURL(new Blob([text], {type: "image/svg+xml;charset=utf-8"}));
@@ -191,7 +192,7 @@
   function find() {
     clearTimeout(timer);
     timer = null;
-    const needle = normalize(search.value.trim());
+    const needle = searchKey(search.value.trim());
     results = [];
     let missing = 0;
     if (needle) pages.forEach((page, i) => {
@@ -200,7 +201,7 @@
       // Retain just the normalized strings, never a document tree per sheet.
       if (!index[i]) {
         const doc = i === select.selectedIndex ? activeDoc() : parse(page);
-        index[i] = Array.from(doc.getElementsByTagName("text"), el => normalize(el.textContent));
+        index[i] = Array.from(doc.getElementsByTagName("text"), el => searchKey(el.textContent));
       }
       index[i].forEach((label, j) => {
         if (label.includes(needle)) results.push([i,j]);

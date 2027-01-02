@@ -238,6 +238,27 @@ def check_reasons(tab, lang):
     expect(tab.locator("#count-body tr")).to_contain_text("K3")
 
 
+def check_value_search(tab):
+    values = ["4,7 кОм", "4,7\u00a0кОм", "4,7\u202fкОм"]
+    open_file(tab, project(page(*(placed_part(f"R{i}", v, i) for i, v in enumerate(values, 1)))))
+    for query in values:
+        tab.fill("#find-label", query)
+        tab.press("#find-label", "Enter")
+        expect(tab.locator("#match")).to_have_text("1 / 3")
+    tab.fill("#find-label", "4,7кОм")
+    expect(tab.locator("#next-match")).to_be_disabled()
+    tab.click("#parts-toggle")
+    cells = tab.locator("#count-body td:nth-child(3)")
+    for query in values:
+        tab.fill("#count-find", query)
+        expect(cells).to_have_count(3)
+        assert sorted(cells.all_text_contents()) == values
+        tab.fill("#count-find", "4.7 кОм")
+        expect(tab.locator("#count-empty")).to_be_visible()
+    _, rows = workbook(tab)
+    assert [row[3] for row in rows] == values
+
+
 def check_pages(tab):
     different = [placed_part(f"R{n}", str(n), n) for n in range(3, 43)]
     open_file(tab, project(page(placed_part("R1", "330 Ω", 1), placed_part("R2", "330 Ω", 2),
@@ -431,6 +452,7 @@ def check_full(tab, lang, base):
     check_variants(tab, lang)
     if not base:
         check_fields(tab)
+        check_value_search(tab)
         check_pages(tab)
         check_large_group(tab)
         return

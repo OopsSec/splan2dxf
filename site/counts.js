@@ -176,6 +176,8 @@
 
   const groupSize = 12;
   const groupStarts = new Map();
+  // Fold only non-breaking spaces in search keys. Keep source text and exact counts intact.
+  const searchKey = text => text.normalize("NFC").replace(/[\u00a0\u202f]/g, " ").toLowerCase();
   let appliedQuery = "";
   function drawReferences(field, row, index, sheetTitle, suffix) {
     const text = row[4];
@@ -194,7 +196,7 @@
       start = 0;
       const query = appliedQuery;
       if (query && names.length > groupSize) {
-        const keys = names.map(name => name.normalize("NFC").toLowerCase());
+        const keys = names.map(searchKey);
         const exact = keys.indexOf(query);
         const hit = exact >= 0 ? exact : keys.findIndex(name => name.includes(query));
         if (hit > 0) start = Math.floor(hit / groupSize) * groupSize;
@@ -282,7 +284,7 @@
   next.onclick = () => { offset += perPage; paint(); };
   function filter(restore = false) {
     clearTimeout(filterTimer);
-    const q = search.value.trim().normalize("NFC").toLowerCase();
+    const q = searchKey(search.value.trim());
     // Opening a drawing can cancel a pending search before the table updates.
     if (q !== appliedQuery) {
       restore = false;
@@ -292,7 +294,7 @@
     reset.hidden = byId("count-filter-note").hidden = !q && !flag.checked;
     const selected = reason.value;
     matches = rows.filter(row => (!flag.checked || row[5]) && (!selected || row[5] === selected) &&
-      (!q || [row[4], row[2]].some(s => s.normalize("NFC").toLowerCase().includes(q))));
+      (!q || [row[4], row[2]].some(s => searchKey(s).includes(q))));
     if (restore !== true) groupStarts.clear();
     if (restore !== true || offset >= matches.length) offset = 0;
     paint();
