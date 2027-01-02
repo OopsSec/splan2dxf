@@ -88,4 +88,10 @@ Include your software version and what you saw on the sample. No work files or s
 
 </details>
 
+## Project listings and testing
+
+- [QElectroTech](https://github.com/qelectrotech/qelectrotech-source-mirror/pull/2403) credits OopsSec for reporting missing objects near the bottom of a sheet. See the [test cases and results](docs/COMPARISON.md#qelectrotech).
+- [Awesome WebAssembly Applications](https://github.com/mcuking/Awesome-WebAssembly-Applications#online-productive-tools) describes the in-browser Go converter and supported sPlan versions.
+- [Scoop Directory](https://github.com/rasa/scoop-directory/blob/master/by-bucket.md#back_OopsSec_splan2dxf) lists the Windows package and its Scoop bucket.
+
 [Contributing](.github/CONTRIBUTING.md#english) · [Roadmap](docs/ROADMAP.md#english) · [Suggest a feature](https://github.com/OopsSec/splan2dxf/discussions/categories/ideas)
