@@ -100,6 +100,33 @@ def check_return(tab, base):
     print("PASS  two edits, no inventory differences, swapped and incomplete requests refused")
 
 
+def check_decimal_return(tab):
+    # Modify only the example's TEXT value, keeping its original Fit anchors.
+    demo = Path("examples/demo.dxf").read_bytes()
+    source = demo.replace("330 Ω".encode(), "4,7 кОм".encode())
+    old = ("4,7 кОм", 75.48, 41.4)
+    new = ("6,8 кОм", *old[1:])
+    result = patch(source, old, new, ("R1", old[0], new[0]))
+    assert result == demo.replace("330 Ω".encode(), new[0].encode())
+    for text in ("6.8 кОм", "68,0 кОм", "6,8 kОм", "6,8\u00a0кОм", "6,8", "-6,8 кОм"):
+        try:
+            patch(source, old, (text, *old[1:]), ("R1", old[0], text))
+        except ValueError:
+            continue
+        raise AssertionError(text)
+    tab.set_input_files("#dxf-input", {"name": "decimal.dxf", "mimeType": "image/vnd.dxf",
+                                      "buffer": source})
+    expect(tab.locator("#dxf-status")).to_have_text("decimal.dxf")
+    tab.set_input_files("#second-dxf", {"name": "edited.dxf", "mimeType": "image/vnd.dxf",
+                                       "buffer": result})
+    report = tab.locator("#dxf-content")
+    expect(report).to_have_attribute("data-changes", "1")
+    expect(report.locator(".dxf-edit bdi")).to_have_text(["«4,7 кОм»", "«6,8 кОм»"])
+    expect(tab.locator("#dxf-results .changed")).to_have_count(0)
+    check_width(tab, "html")
+    print("PASS  one decimal change, Cyrillic unit and decimal comma preserved")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("engine", choices=("firefox", "webkit"))
@@ -114,6 +141,7 @@ def main():
             tab.on("pageerror", lambda error: errors.append(str(error)))
             check_viewer(tab, base)
             check_return(tab, base)
+            check_decimal_return(tab)
             assert not errors, errors
             print(f"PASS  {args.engine} {browser.version}, 320 px, A4, Cyrillic search and DXF sheets 3,1")
         finally:

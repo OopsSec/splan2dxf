@@ -60,7 +60,7 @@ def check_batch(app, home, job, resistors, data, marker, first):
     expect_refusal(job, "duplicate reference", r1, r1)
     expect_refusal(job, "missing first", None, r2)
     expect_refusal(job, "unique GROUP", r1, r3)
-    expect_refusal(job, "unexpected old", ("R2", "330", "470"), ("R1", "330", "560"))
+    expect_refusal(job, "unexpected new", ("R2", "330", "470"), ("R1", "330", "560"))
     expect_refusal(job, "unexpected old", r1, ("R2", "220", "560"))
     # A broken link on either component must also stop the first edit.
     for old, new, reason in [
@@ -108,8 +108,76 @@ def check_batch(app, home, job, resistors, data, marker, first):
     save(job, edits, move=True)
     expect_refusal(job, "unsupported", r1, r2)
     save(job, [(0, "470"), (1, "560 Ω")])
-    expect_refusal(job, "same-length", r1, ("R2", "330", "560 Ω"))
+    expect_refusal(job, "original space and unit", r1, ("R2", "330", "560 Ω"))
     print("Verified joint edits, reversed order, identical values and all-or-nothing refusal")
+
+
+def check_number_layout():
+    for value in ("0", "0,00", "001.50", "1" * 16,
+                  "1.234567890123456 мм²", "1,2\u00a0μF", "1.2\u202fµF"):
+        beta.number_layout(value)
+    for value in ("1" * 17, "0." + "0" * 16, "1,2.3", "1 ¼", "2 ²", "0,5 Ⅺ",
+                  "1e2", "4k7", "1.", ".5", "１.２", "1 234,5", "0,1\tF"):
+        try:
+            beta.number_layout(value)
+        except ValueError as exc:
+            if len(value) >= 17:
+                assert "16 digits" in str(exc)
+        else:
+            raise AssertionError(value)
+
+
+def check_decimals(app, folder, home):
+    # Keep the original example intact. Construct a second, mixed-locale sheet.
+    source = (folder/"demo.dxf").read_bytes()
+    old, new = "4,7 кОм", "6,8 кОм"
+    second, replacement = "0.10\u202fµF", "0.22\u202fµF"
+    data = source.replace("330 Ω".encode(), old.encode()).replace("Красный".encode(), second.encode())
+    src, job = home/"decimals.dxf", home/"decimals"
+    src.write_bytes(data)
+    start(src, job)
+    edit = job/"edit.FCStd"
+    reference = (job/"reference.FCStd").read_bytes()
+
+    def save(value, other):
+        edit.write_bytes(reference)
+        doc = app.openDocument(str(edit))
+        try:
+            labels = {o.Text[0]: o for o in doc.Objects if "Text" in o.PropertiesList}
+            labels[old].Text, labels[second].Text = [value], [other]
+            doc.recompute()
+            doc.save()
+        finally:
+            app.closeDocument(doc.Name)
+
+    first = ("R1", old, new)
+    save(old, second)
+    beta.apply(job, home/"decimal-control.dxf")
+    assert (home/"decimal-control.dxf").read_bytes() == data
+    save(new, second)
+    beta.apply(job, home/"decimal-single.dxf", first)
+    one = data.replace(old.encode(), new.encode())
+    assert (home/"decimal-single.dxf").read_bytes() == one
+    save(new, replacement)
+    pair = ("VD1", second, replacement)
+    expect_refusal(job, "U+202F, expected U+0020", first, ("VD1", "0.10 µF", replacement))
+    out = home/"decimal-pair.dxf"
+    beta.apply(job, None, first, pair)
+    beta.apply(job, out, pair, first)
+    assert out.read_bytes() == one.replace(second.encode(), replacement.encode())
+    start(out, home/"decimal-reopened")
+    beta.apply(home/"decimal-reopened", home/"decimal-copy.dxf")
+    assert (home/"decimal-copy.dxf").read_bytes() == out.read_bytes()
+
+    for changed, reason in [
+        ("0,22\u202fµF", "decimal mark"), ("02.2\u202fµF", "decimal mark"),
+        ("0.22\u202fμF", "U+03BC, expected U+00B5"),
+        ("0.22\u00a0µF", "U+00A0, expected U+202F"), ("-0.2\u202fµF", "same-length"),
+    ]:
+        save(new, changed)
+        expect_refusal(job, reason, first, ("VD1", second, changed))
+    assert src.read_bytes() == data
+    print("Verified decimal marks, exact unit symbols, whitespace and joint refusal")
 
 
 def check_example(folder, home):
@@ -145,7 +213,7 @@ def check_example(folder, home):
     # Check without writing, then repeat the guard when writing.
     beta.apply(job, None, expected)
     expect_refusal(job, "unique GROUP", ("R2", "330", "470"))
-    expect_refusal(job, "unexpected old", ("R1", "330", "560"))
+    expect_refusal(job, "unexpected new", ("R1", "330", "560"))
     expect_refusal(job, "unexpected old", ("R1", "220", "470"))
     expect_refusal(job, "ambiguous reference", ("RX", "330", "470"))
     beta.apply(job, changed, expected)
@@ -298,10 +366,12 @@ def check_example(folder, home):
     finally:
         app.closeDocument(doc.Name)
     first = ("R1", "330 Ω", "470 Ω")
-    expect_refusal(job, "unexpected old", first, ("ЛД1", "20 мА", "15 мA"))  # Latin A
+    expect_refusal(job, "U+0410, expected U+0041", first, ("ЛД1", "20 мА", "15 мA"))  # Latin A
     beta.apply(job, home/"units-out.dxf", ("ЛД1", "20 мА", "15 мА"), first)
     exact = raw.replace("330 Ω".encode(), "470 Ω".encode()).replace("20 мА".encode(), "15 мА".encode())
     assert (home/"units-out.dxf").read_bytes() == exact
+
+    check_decimals(app, folder, home)
 
     # A short oblique segment requires another native save to stabilize.
     line = b" 10\n16\n 20\n54\n 30\n0\n 11\n32.5\n 21\n54\n"
@@ -328,5 +398,6 @@ def check_example(folder, home):
 
 
 if __name__ == "__main__":
+    check_number_layout()
     with tempfile.TemporaryDirectory() as tmp:
         check_example(Path(sys.argv[1]).resolve(), Path(tmp))

@@ -165,13 +165,28 @@ Start a separate job from the **original** A4. In `pair/edit.FCStd`, change the 
 
 Both commands check the saved model. With `--expect`, the old and new values must match exactly. The reference text and the value must share one unambiguous DXF group with links in both directions. Editing R2 instead of R1 stops the write. Without this option the original position-based check still applies and an unchanged drawing yields an exact copy. Leave the source, reference model and checksums untouched. Use a fresh folder with `result.dxf` as the source for another correction.
 
-Use unambiguous numeric labels on `SP_TEXT` or `SP_VALUE`, one per group. Keep the digit count (1–16) and the unit, e.g. `--expect R1 "330 Ω" "470 Ω"` for demo. Review Fit spacing. Update the parts list and sPlan project separately. Before editing, the helper checks for two matching model snapshots, allowing up to five unedited saves. A short sloping edge needed an extra save to settle. Document view, tree expansion, display order and last editor can change on save. Geometry, object properties, creator and all other labels are checked against the paired model. Other imports, arbitrary FCStd files and geometric edits are outside this test.
+Use unambiguous numeric labels on `SP_TEXT` or `SP_VALUE`, one per group. Keep the digit count, spacing and unit, e.g. `--expect R1 "330 Ω" "470 Ω"` for demo. Review Fit spacing. Update the parts list and sPlan project separately. Before editing, the helper checks for two matching model snapshots, allowing up to five unedited saves. A short sloping edge needed an extra save to settle. Document view, tree expansion, display order and last editor can change on save. Geometry, object properties, creator and all other labels are checked against the paired model. Other imports, arbitrary FCStd files and geometric edits are outside this test.
 
 **Русский.** Откройте `pair.dxf`. Сверху вниз должно быть **470, 560, 330**, между центрами XT1 и XT2 — 102 мм. Если пропустить замену, дважды указать одну группу, перепутать числа или изменить ещё один номинал, файл не создаётся. Без `--expect` допускается не более одной правки.
 
 Обе команды заново проверяют сохранённую модель. Параметр `--expect` требует точного совпадения старого и нового значений. Обозначение и номинал должны входить в одну группу DXF с двусторонними ссылками. При ошибочной правке R2 вместо R1 запись остановится. Без параметра действует проверка по положению, а при отсутствии правок получится точная копия. Оставьте исходник, эталон и контрольные суммы без изменений. Для следующей правки запустите `start` с файлом `result.dxf` и новой папкой.
 
-Меняйте по одной однозначно определённой числовой надписи на группу на слоях `SP_TEXT` и `SP_VALUE`. Сохраните количество цифр (1–16) и единицу измерения. Для demo укажите `--expect R1 "330 Ω" "470 Ω"`. Проверьте ширину надписи. Перечень элементов и проект sPlan обновляются отдельно. Перед правкой скрипт ждёт совпадения двух последовательных состояний модели. Если за пять сохранений без правок совпадения нет, работа прекращается. Это важно для коротких наклонных отрезков. При сохранении могут измениться вид, раскрытие и порядок узлов дерева, имя последнего редактора. Скрипт сверяет геометрию, свойства объектов, автора и остальные надписи с парным эталоном. Произвольный FCStd, другие способы импорта и перенос изменений геометрии не поддерживаются.
+Меняйте по одной однозначно определённой числовой надписи на группу на слоях `SP_TEXT` и `SP_VALUE`. Сохраните количество цифр, пробел и единицу измерения. Для demo укажите `--expect R1 "330 Ω" "470 Ω"`. Проверьте ширину надписи. Перечень элементов и проект sPlan обновляются отдельно. Перед правкой скрипт ждёт совпадения двух последовательных состояний модели. Если за пять сохранений без правок совпадения нет, работа прекращается. Это важно для коротких наклонных отрезков. При сохранении могут измениться вид, раскрытие и порядок узлов дерева, имя последнего редактора. Скрипт сверяет геометрию, свойства объектов, автора и остальные надписи с парным эталоном. Произвольный FCStd, другие способы импорта и перенос изменений геометрии не поддерживаются.
+
+#### Decimal values · Дробные номиналы
+
+**English.** If the source already reads `4,7 кОм`, change the digits in FreeCAD to get `6,8 кОм`. Use `--expect R1 "4,7 кОм" "6,8 кОм"` with both commands. The unchanged demo reads `330 Ω`. The [test](test_freecad_text.py) makes its decimal examples on temporary copies.
+
+**Русский.** Если в исходнике уже написано `4,7 кОм`, в FreeCAD замените цифры, чтобы получилось `6,8 кОм`. В обеих командах укажите `--expect R1 "4,7 кОм" "6,8 кОм"`. В штатном demo стоит `330 Ω`. [Тест](test_freecad_text.py) создаёт примеры с дробями во временной папке.
+
+| Original · Исходник | Accepted · Допустимо | Refused · Отклоняется |
+|---|---|---|
+| `4,7 кОм` | `6,8 кОм` | `6.8 кОм` · `68,0 кОм` · `6,8 кOм` (Latin O) |
+| `0.10 µF` | `0.22 µF` | `0.2 µF` · `0.22 μF` (Greek μ) |
+
+Only change ASCII digits, 1–16 in total. Keep the same number of digits on each side of a comma or point. A single ordinary, non-breaking or narrow non-breaking space before the unit must stay exactly the same. Copy the original label when entering the command. An error can identify lookalikes by Unicode code point, e.g. `U+00B5` versus `U+03BC`. No conversion of units or number formats is performed.
+
+Меняйте только цифры от 0 до 9, всего от 1 до 16. Оставьте столько же цифр с каждой стороны запятой или точки. Перед единицей допустим один обычный, неразрывный или узкий неразрывный пробел. Скопируйте исходную надпись в команду, чтобы сохранить именно этот пробел. При подмене похожих символов смотрите их коды в сообщении об ошибке, например `U+00B5` и `U+03BC`. Скрипт не пересчитывает единицы и не меняет формат числа.
 
 [Local regression test / Локальная проверка](test_freecad_text.py)
 

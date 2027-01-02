@@ -3,7 +3,7 @@
 On Debian 13 with FreeCAD 1.0.0, use a new folder and a new output file:
   /usr/bin/python3 -I verification/freecad_text.py start examples/indicator.dxf job
   # Open job/edit.FCStd, change one number (same digit count), save and close.
-  # Keep any suffix unchanged, e.g. 330 Ω -> 470 Ω.
+  # Keep the decimal mark and unit exactly as written, e.g. 4,7 кОм -> 6,8 кОм.
   /usr/bin/python3 -I verification/freecad_text.py check job
   /usr/bin/python3 -I verification/freecad_text.py apply job result.dxf --expect R1 330 470
 
@@ -197,6 +197,16 @@ def group_membership(tags):
     return owners
 
 
+def require_exact(actual, wanted, reason):
+    """Make invisible spaces and similar-looking unit symbols distinguishable."""
+    if actual == wanted:
+        return
+    for a, b in zip(actual, wanted):
+        if a != b:
+            raise ValueError(f"{reason} (found U+{ord(a):04X}, expected U+{ord(b):04X})")
+    raise ValueError(f"{reason} (different length)")
+
+
 def verify_groups(tags, records, identities, targets, expectations):
     """Match by group, even when several components have identical values."""
     owners = group_membership(tags)
@@ -231,10 +241,24 @@ def verify_groups(tags, records, identities, targets, expectations):
         require(other != handle, "reference cannot be the edited value")
         require(counts[group, obj[1]] == 1, "multiple matching values in GROUP")
         require(links[handle] == links[other] == [group], "inconsistent GROUP links")
-        require((obj[1], value) == (old.encode(), new.encode()), f"{ref}: unexpected old or new value")
+        require_exact(obj[1].decode(), old, f"{ref}: unexpected old value")
+        require_exact(value.decode(), new, f"{ref}: unexpected new value")
         verified.append(ref)
     require(not pending, "expected change missing")
     return verified
+
+
+def number_layout(text):
+    """Keep the literal spelling. A float would lose punctuation and trailing zeros."""
+    match = re.fullmatch(r"([0-9]+)(?:([.,])([0-9]+))?([ \u00a0\u202f].{1,8})?", text)
+    require(match, "expected same-length numbers, e.g. 330 or 4,7 кОм")
+    whole, mark, fraction, suffix = match.groups("")
+    require(len(whole) + len(fraction) <= 16, "expected at most 16 digits in total")
+    if suffix:
+        # Keep mm² and mm³, but do not treat a fraction such as ¼ as a unit.
+        letters = suffix[1:-1] if suffix[-1] in "²³" else suffix[1:]
+        require(letters.isalpha(), "expected a unit after the space")
+    return (len(whole), mark, len(fraction)), suffix
 
 
 def patch_many(data, changes, expectations):
@@ -243,11 +267,12 @@ def patch_many(data, changes, expectations):
     require(len(changes) == 1 or expectations, "more than one label changed, repeat --expect for each")
     if expectations:
         require(len(expectations) == len(changes), "change count differs from --expect list")
-    number = re.compile(r"[0-9]{1,16}( [^\W\d_]{1,8})?")
     for old, new in changes:
-        a, b = number.fullmatch(old[0]), number.fullmatch(new[0])
-        require(a and b and len(old[0]) == len(new[0]) and a[1] == b[1],
-                "expected same-length numbers of 1-16 digits with any unit unchanged")
+        previous, suffix = number_layout(old[0])
+        updated, edited_suffix = number_layout(new[0])
+        require(previous == updated,
+                "expected same-length numbers with the same decimal mark in the same position")
+        require_exact(edited_suffix, suffix, "keep the original space and unit")
         require(old[1:] == new[1:] and old[0] != new[0], "expected a text-only change")
     lines = data.split(b"\n")
     rows = iter(s.removesuffix(b"\r") for s in (lines[:-1] if not lines[-1] else lines))
