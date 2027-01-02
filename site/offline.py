@@ -60,7 +60,7 @@ def make_viewer(folder, repo):
         params.update(theme_menu=settings(lang), icon_variants=icon_variants())
         params.update(messages=escape(json.dumps(status, ensure_ascii=False)), engine=version,
                       version=version, repo=repo, anchor="english", icon=svg + encoded("res/icon.svg"),
-                      circuit=svg + encoded("examples/circuit.svg"), card_alt=escape(PDF_TEXT[lang]["card_alt"]),
+                      circuit=svg + encoded("examples/circuit.svg"), card_alt=escape(PDF_TEXT[lang]["circuit_alt"]),
                       notices=escape(text("LICENSE") + "\n\n" + text("docs/NOTICES.txt")))
         picker = text("site/picker.html").format(cad_help="", picker_demo=DEMO_BUTTON.format(**params), **params)
         # Replace online feedback links with inert targets for shared UI state.
