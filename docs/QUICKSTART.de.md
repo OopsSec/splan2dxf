@@ -61,3 +61,8 @@ Für ein gemeinsames Archiv öffnen Sie PowerShell im entpackten Programmordner 
 Die Datei `Plan.zip` enthält alle Blätter und die benötigten Bilder. Entpacken Sie das Archiv vollständig in einen eigenen Ordner, bevor Sie die DXF-Dateien öffnen.
 
 Für **LibreCAD** können Sie ab splan2dxf 1.3.0 vor dem Dateipfad `--librecad` einfügen. Damit erhält der Text den Stil `lc_opengost-ar`.
+
+## Verzeichnisse
+
+- [Awesome WebAssembly Applications](https://github.com/mcuking/Awesome-WebAssembly-Applications#online-productive-tools) beschreibt die Konvertierung im Browser und die unterstützten sPlan-Versionen.
+- [Scoop Directory](https://github.com/rasa/scoop-directory/blob/master/by-bucket.md#back_OopsSec_splan2dxf) führt das Windows-Paket und den zugehörigen Scoop-Bucket auf.

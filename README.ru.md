@@ -88,4 +88,9 @@ go build -buildvcs=false -trimpath -o splan2dxf .
 
 </details>
 
+## Где ещё почитать о проекте
+
+- [Awesome WebAssembly Applications](https://github.com/mcuking/Awesome-WebAssembly-Applications#online-productive-tools) рассказывает о конвертации в браузере и поддерживаемых версиях sPlan.
+- [Scoop Directory](https://github.com/rasa/scoop-directory/blob/master/by-bucket.md#back_OopsSec_splan2dxf) содержит карточку пакета для Windows и ссылку на репозиторий Scoop.
+
 [Участие в разработке](.github/CONTRIBUTING.md#русский) · [План развития](docs/ROADMAP.md#русский) · [Предложить улучшение](https://github.com/OopsSec/splan2dxf/discussions/categories/ideas)

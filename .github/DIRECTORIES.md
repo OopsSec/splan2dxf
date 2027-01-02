@@ -21,6 +21,7 @@ Before submitting, check the directory rules and search for `splan2dxf`, the pro
 | [NoSignups](https://github.com/BraveOPotato/NoSignups#contribution-guidelines) | Utilities. Use the tool template with a direct link, 3–5 tags and a description under 140 characters. | [#3216](https://github.com/BraveOPotato/NoSignups/issues/3216) |
 | [Awesome WebAssembly Applications](https://github.com/mcuking/Awesome-WebAssembly-Applications) | Online Productive Tools. README change with a link to the Go build in the PR. | [PR #222](https://github.com/mcuking/Awesome-WebAssembly-Applications/pull/222) |
 | [Awesome CAD CAM CAE](https://github.com/shvyac/awesome-cad-cam-cae) | Browser DXF interchange. Keep the English and Japanese guides in sync. | [PR #24](https://github.com/shvyac/awesome-cad-cam-cae/pull/24) |
+| [Awesome Client-Side Web Tools](https://github.com/samsali-g/awesome-client-side-tools) | Documents & PDF. Offline A4 example with two searchable XT1 labels. | [#12](https://github.com/samsali-g/awesome-client-side-tools/issues/12) |
 
 ## Editorial review · На рассмотрении
 
