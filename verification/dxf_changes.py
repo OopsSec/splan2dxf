@@ -19,12 +19,16 @@ from transfer_probes import edits, exercise
 PAGES = Path("build/pages")
 
 
-def labels(*items):
+def labels(*items, mtext=False):
     """A CAD resave may reorder handles. These labels have no source XDATA."""
     drawing = ezdxf.new("R2010")
     drawing.units = 4
+    model = drawing.modelspace()
     for name, x in items:
-        drawing.modelspace().add_text(name, dxfattribs={"insert": (x, 12)})
+        if mtext:
+            model.add_mtext(name, dxfattribs={"insert": (x, 12), "char_height": 2.5})
+        else:
+            model.add_text(name, dxfattribs={"insert": (x, 12)})
     stream = io.StringIO()
     drawing.write(stream)
     return stream.getvalue().encode("utf-8")
@@ -77,6 +81,8 @@ def check(tab, url, variants):
 
     copy("clean", variants["resave"], 0)
     expect(report).to_have_attribute("data-ambiguous", "0")
+    report.locator("summary").click()
+    expect(report.locator("small")).to_be_visible()
     expect(report).to_contain_text("SP_HIDDEN")
     words = tab.locator("#inspect").evaluate("el => JSON.parse(el.dataset.labels).content")
     for name in ("reversed", "arcs"):
@@ -166,6 +172,31 @@ def check(tab, url, variants):
     copy("ambiguous", labels(("K1", 10), ("K2", 10)), 0)
     expect(report).to_have_attribute("data-ambiguous", re.compile(r"[1-9]\d*"))
 
+    # Use the real worker for the built-in pair, also with the network disabled.
+    button = tab.locator("#letters")
+    if tab.evaluate("navigator.maxTouchPoints"):
+        button.tap()
+    else:
+        button.press("Enter")
+    expect(status).to_have_text("start.dxf → edit.dxf")
+    expect(report).to_have_attribute("data-changes", "1")
+    expect(report).to_contain_text(words["pairs"] + " 2")
+    expect(edit).to_contain_text("MTEXT")
+    expect(edit).to_contain_text(words["cyrillic"] + " → " + words["latin"])
+    expect(edit).to_contain_text("U+041A → U+004B")
+    assert tab.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    tab.click("#copy-dxf")
+    expect(note).to_contain_text("paired=2 · changed=1 · unmatched=0/0 · skipped=0/0")
+    assert all(s not in note.inner_text() for s in ("Ключ", "Kлюч", "U+", ".dxf"))
+
+    original("shared", labels(("X", 10), ("{Y}", 10), mtext=True))
+    copy("regrouped", labels(("{X}", 10), ("Y", 10), mtext=True), 0)
+    expect(report).to_contain_text(words["uncertain"] + " ≤ 1")
+    expect(report).to_contain_text(words["markup"] + " 1 → 1")
+    original("unicode", labels(("Ключ", 10), mtext=True))
+    copy("legacy", labels(("Ключ", 10), mtext=True).replace(b"AC1024", b"AC1018"), 0)
+    expect(report).to_contain_text(words["encoding"] + " 0 → 1")
+
 
 def check_exercise(variants):
     with tempfile.TemporaryDirectory() as folder:
@@ -206,13 +237,13 @@ def main():
         for url, width in [(root + "splan-to-dxf/", 320), (root + "ru/splan-v-dxf/", 390),
                            (root + "de/splan-in-dxf/", 1280), ((PAGES / "DXFCheck.html").resolve().as_uri() + "#ru", 320)]:
             offline = url.startswith("file:")
-            tab = browser.new_page(offline=offline, viewport={"width": width, "height": 820})
+            tab = browser.new_page(offline=offline, has_touch=width < 400, viewport={"width": width, "height": 820})
             errors = []
             tab.on("pageerror", lambda error: errors.append(str(error)))
             check(tab, url, variants)
             assert not errors, errors
             tab.close()
-            print("PASS ", width, url, "nine A4 edits, two demo edits, reordered arcs, unsupported fill, reversed paths, resave, retry, privacy, reordered and ambiguous labels")
+            print("PASS ", width, url, "nine A4 edits, two demo edits, reordered arcs, unsupported fill, reversed paths, resave, retry, privacy, MTEXT scripts, omissions and ambiguous labels")
         browser.close()
         server.shutdown()
 

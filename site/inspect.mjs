@@ -8,7 +8,11 @@ const detail = new Set([
   "POINT", "POLYLINE", "RAY", "REGION", "SHAPE", "SPLINE", "TEXT", "TRACE", "XLINE"
 ]);
 export function inspect(bytes, types, snapshot) {
-  let row, size = 0, vertices = 0;
+  let row, version, size = 0, vertices = 0;
+  // Include skipped MTEXT at a shared insertion point. Omitting a formatted
+  // neighbour must never turn the remaining label into a unique candidate.
+  const anchors = new Map();
+  const omitted = {encoding:0, markup:0, layout:0};
   if (snapshot) Object.assign(snapshot, {rows:[], limited:false});
   const fail = reason => { throw new Error(reason); };
   if (bytes.byteLength > limit) fail("large");
@@ -34,7 +38,21 @@ export function inspect(bytes, types, snapshot) {
     stats.model++;
     if (row) {
       const item = project(record, row);
-      if (item) {
+      if (row.mtext) {
+        if (!item) omitted[row.reason || "layout"]++;
+        if (Number.isFinite(row[10]) && Number.isFinite(row[20])) {
+          const key = rounded(row[10]) + "," + rounded(row[20]);
+          if (anchors.has(key)) {
+            const previous = anchors.get(key);
+            if (previous) previous.overlap = true;
+            if (item) item.overlap = true;
+          } else if (anchors.size < 20000) anchors.set(key, item);
+          // Beyond the index budget only exact matches are safe. A long
+          // list of skipped labels must not disable comparison of other types.
+          else if (item) item.overlap = true;
+        }
+      }
+      if (item && !snapshot.limited) {
         size += row[1]?.length || 0;
         vertices += item.points.length;
         if (snapshot.rows.length >= 20000 || size > 1024 * 1024 || vertices > 100000) {
@@ -55,7 +73,7 @@ export function inspect(bytes, types, snapshot) {
     const key = line();
     if (!key && !src.slice(offset).trim()) break;
     if (!/^\d{1,4}$/.test(key)) fail("invalid");
-    const code = Number(key), value = line(code === 1 && record === "TEXT");
+    const code = Number(key), value = line(code === 1 && (record === "TEXT" || record === "MTEXT"));
     if (code === 999) continue;
     if (done || (variable === "$INSUNITS" && code !== 70)) fail("invalid");
     if (section === "?") {
@@ -77,9 +95,16 @@ export function inspect(bytes, types, snapshot) {
       row = snapshot && !snapshot.limited && section === "ENTITIES" && supported.has(record) ? {} : null;
       if (row && record === "LWPOLYLINE") row.path = [];
       if (row && record === "HATCH") row.hatch = [];
+      if (row && record === "MTEXT") {
+        row.mtext = true;
+        row.utf8 = version >= 1021;
+      }
     } else if (section === "HEADER") {
       if (code === 9) variable = value;
-      else if (variable === "$INSUNITS" && code === 70) {
+      else if (variable === "$ACADVER") {
+        version = version === undefined && code === 1 && /^AC[0-9]{4}$/.test(value) ? Number(value.slice(2)) : 0;
+        variable = "";
+      } else if (variable === "$INSUNITS" && code === 70) {
         if (!/^\d{1,5}$/.test(value)) fail("invalid");
         stats.units = Number(value);
         variable = "";
@@ -92,13 +117,13 @@ export function inspect(bytes, types, snapshot) {
     } else if (row) capture(row, code, value);
   }
   if (!done || !entities) fail("invalid");
-  if (snapshot) Object.assign(snapshot, {units:stats.units, skipped:stats.model - snapshot.rows.length});
+  if (snapshot) Object.assign(snapshot, {units:stats.units, omitted, skipped:stats.model - snapshot.rows.length});
   return stats;
 }
 
 // Collect only flat model-space primitives. Unknown fields stay out of the
 // projection. The inventory above remains available even after these limits.
-const supported = new Set(["LINE", "CIRCLE", "TEXT", "LWPOLYLINE", "SOLID", "HATCH"]);
+const supported = new Set(["LINE", "CIRCLE", "TEXT", "MTEXT", "LWPOLYLINE", "SOLID", "HATCH"]);
 // Keep the DXF type in reports, but never match a dot against a polygon,
 // even if source tags are identical and a vertex lies on the dot's centre.
 const family = r => r.layer || r.kind;
@@ -157,13 +182,35 @@ function hatch(row) {
 }
 const fields = new Set([1, 8, 10, 11, 12, 13, 20, 21, 22, 23, 30, 31, 32, 33, 38, 39, 40,
   41, 42, 43, 50, 60, 70, 72, 73, 90, 210, 220, 230]);
+// Single horizontal MTEXT only. In particular, group 71 is the attachment
+// point, not TEXT alignment. Group 3 chunks, columns and direction vectors
+// require a layout parser. Keep collecting XY even if the content is excluded.
+const mtextCodes = new Set([1, 5, 6, 7, 8, 10, 20, 30, 40, 41, 42, 43, 50, 60,
+  62, 71, 72, 100, 210, 220, 230, 330, 370, 410, 420]);
+
+function plainMtext(row) {
+  const raw = row[1];
+  if (!raw || raw.length >= 250) return "markup";
+  // Before R2007 only ASCII and explicit DXF escapes are unambiguous
+  // without a verified legacy code page. Decode once, never strip formatting.
+  if ((!row.utf8 && /[^\x00-\x7f]/.test(raw)) || raw.includes("\ufffd")) return "encoding";
+  const text = raw.replace(/\\(?:~|U\+([0-9a-fA-F]{4}))/g,
+    (_, hex) => hex ? String.fromCharCode(parseInt(hex, 16)) : "\u00a0");
+  if (/[\\{}^\x00-\x1f\x7f-\x9f\u2028\u2029\ud800-\udfff\ufffd]|%%|%<|>%/u.test(text)) return "markup";
+  row[1] = text;
+}
+
 function capture(row, code, value) {
+  if (row.mtext && !mtextCodes.has(code)) {
+    row.reason = code === 3 ? "markup" : "layout";
+    return;
+  }
   // SPLAN8 offsets distinguish repeated symbols on a resave. Handles do not.
   if (code === 1001) row.source = value === "SPLAN8" ? [] : null;
   else if (row.source && code >= 1000 && row.source.length < 4) {
     row.source.push(value.length <= 64 ? [code, value] : null);
   }
-  if (row.bad) return;
+  if (row.bad && !(row.mtext && (code === 10 || code === 20))) return;
   const boundary = row.hatch && code < 1000 && (code === 91 || row.hatch.length);
   if (boundary) {
     // Strict, bounded grammar. Reject extra loops, seeds, gradients or
@@ -174,7 +221,8 @@ function capture(row, code, value) {
     // Edge, pattern and gradient data cannot precede the path count.
     row.bad = true;
     return;
-  } else if (!fields.has(code) && !(row.hatch && (code === 2 || code === 71))) return;
+  } else if (!fields.has(code) && !(row.hatch && (code === 2 || code === 71)) &&
+             !(row.mtext && code === 71)) return;
   if ((!boundary && code in row) || value.length > (code === 1 ? 2048 : 256)) {
     row.bad = true;
   } else if (code === 1 || code === 2 || code === 8) row[code] = value;
@@ -226,6 +274,13 @@ function project(kind, row) {
   } else if (kind === "CIRCLE") {
     if (!(row[40] > 0)) return;
     props = [rounded(row[40])];
+  } else if (row.mtext) {
+    if (row.reason || !(rounded(row[40]) > 0) || row[41] || row[50] ||
+        !Number.isInteger(row[71]) || row[71] < 1 || row[71] > 9 ||
+        (row[72] ?? 1) !== 1) return;
+    row.reason = plainMtext(row);
+    if (row.reason) return;
+    props = [row[1], rounded(row[40]), 0, row[71], 0];
   } else {
     if (row[1] === undefined || row[1].includes("\ufffd") || !(row[40] > 0)) return;
     const h = row[72] || 0, v = row[73] || 0;
@@ -297,6 +352,7 @@ export function compareContent(left, right) {
     skipped:[left.skipped, right.skipped], limited:left.limited || right.limited,
     units:left.units, incompatible:!left.units || left.units !== right.units};
   if (result.incompatible || result.limited) return result;
+  result.omitted = [left.omitted, right.omitted];
   const a = new Set(left.rows), b = new Set(right.rows);
   function index(rows, key, duplicates = false) {
     const map = new Map();
@@ -344,6 +400,12 @@ export function compareContent(left, right) {
       ((roundKind(x) || x.kind === "TEXT") && x.props[0] === y.props[0]);
   });
   pair(r => r.kind === "TEXT" && r.kind + r.points[0]);
+  // Do not infer moves or TEXT↔MTEXT conversion. A competing label at
+  // another position can mean two identifiers swapped places.
+  const mtext = r => r.kind === "MTEXT" && r.props[0];
+  const namesA = index(a, mtext), namesB = index(b, mtext);
+  pair(r => r.kind === "MTEXT" && !r.overlap && r.kind + r.points[0],
+    (x,y) => x.props[0] === y.props[0] || (!namesA.has(y.props[0]) && !namesB.has(x.props[0])));
   // Without source tags use shared vertices, rejecting contradictory matches.
   // A crowded junction never expands into a product of candidate pairs.
   const anchors = new Map();

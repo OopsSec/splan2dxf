@@ -577,8 +577,9 @@ console.log("PASS  DXF inventory, real WASM exports, spaces, blocks, units, dama
 
 // A CAD editor may strip XDATA, renumber handles or reverse an unchanged line.
 {
-  const snap = (body, unit = 4) => {
-    const data = Buffer.from("0\nSECTION\n2\nHEADER\n9\n$INSUNITS\n70\n" + unit +
+  const snap = (body, unit = 4, version = "") => {
+    const acad = version ? "9\n$ACADVER\n1\n" + version + "\n" : "";
+    const data = Buffer.from("0\nSECTION\n2\nHEADER\n" + acad + "9\n$INSUNITS\n70\n" + unit +
       "\n0\nENDSEC\n" + mini + body + tail);
     const result = {};
     inspect(data, {}, result);
@@ -684,6 +685,51 @@ console.log("PASS  DXF inventory, real WASM exports, spaces, blocks, units, dama
     Array.from({length:20}, (_,i) => label("B",i)).join(""));
   assert.deepEqual([many.changes, many.items.length], [20,12]);
   console.log("PASS  DXF content, no XDATA, whitespace, Fit, duplicates, hidden and 3D records, bounds");
+
+  // GDAL can write group 1 before the coordinates. Compare the decoded label
+  // without treating a legacy byte sequence as UTF-8 or stripping whitespace.
+  const mt = (s,x=1,extra="") => "0\nMTEXT\n" + extra + "1\n" + s + "\n" +
+    "10\n" + x + "\n20\n4\n40\n2.5\n71\n7\n";
+  const key = mt("\\U+041a\\U+043b\\U+044e\\U+0447");
+  const old = snap(key,4,"AC1018"), modern = s => snap(mt(s),4,"AC1021");
+  const same = compareContent(old, modern("Ключ"));
+  assert.deepEqual([same.paired,same.changes,same.skipped], [1,0,[0,0]]);
+  const changed = compareContent(old, modern("Kлюч"));
+  assert.deepEqual([changed.paired,changed.changes,changed.ambiguous], [1,1,0]);
+  const [item] = changed.items;
+  assert.deepEqual([item.before.kind,item.before.props[0],item.after.props[0],item.moved],
+    ["MTEXT","Ключ","Kлюч",0]);
+  assert.equal(snap(mt("\\U+03a91\\~\\U+2126")).rows[0].props[0], "Ω1\u00a0Ω");
+  const voltage = compareContent(modern("𝑈 = 5 В"),modern("𝑈 = 6 В"));
+  assert.equal(voltage.changes, 1);
+  assert.deepEqual(voltage.items.map(x => [x.before.props[0],x.after.props[0]]), [["𝑈 = 5 В","𝑈 = 6 В"]]);
+  assert.equal(diff(mt(" X "),mt("X")).changes, 1);
+  assert.equal(modern("\ufffd").omitted.encoding, 1);
+  assert.equal(snap(mt("x".repeat(249))).skipped, 0);
+  assert.equal(diff(mt("X"),label("X",1)).paired, 0);
+  for (const version of ["", "AC1018", "ACbad"]) {
+    const missing = compareContent(old, snap(mt("Ключ"),4,version));
+    assert.deepEqual([missing.changes,missing.skipped,missing.unmatched], [0,[0,1],[1,0]]);
+    assert.equal(missing.omitted[1].encoding, 1);
+  }
+  for (const s of ["A\\PB", "{\\C1;A}", "%<X>%", "%%d", "\\U+0X00", "\\U+D800", "\\U+005cP", "x".repeat(250)]) {
+    assert.equal(snap(mt(s)).omitted.markup, 1, s);
+  }
+  for (const extra of ["41\n5\n", "50\n90\n", "11\n0\n21\n1\n", "75\n1\n", "1\nX\n"]) {
+    assert.equal(snap(mt("X",1,extra)).omitted.layout, 1, extra);
+  }
+  // Only formatting changed. Filtering a neighbour at the same insertion
+  // point must not manufacture an X1 → X2 edit, in either record order.
+  const overlap = diff(mt("X1") + mt("{\\C1;X2}"),mt("{\\C1;X1}") + mt("X2"));
+  assert.deepEqual([overlap.paired,overlap.changes,overlap.ambiguous,overlap.skipped], [0,0,1,[1,1]]);
+  const split = diff(mt("X1") + mt("tail",1,"3\nprefix\n"),mt("X2"));
+  assert.deepEqual([split.paired,split.omitted[0].markup], [0,1]);
+  const swappedNames = diff(mt("X1") + mt("X2",2),mt("X2") + mt("X1",2));
+  assert.deepEqual([swappedNames.changes,swappedNames.ambiguous], [0,2]);
+  const crowded = Array.from({length:20001}, (_,i) => mt("A\\PB",i)).join("");
+  const bounded = diff(crowded + mt("X",20000) + label("T",3), mt("Y",20000) + label("T",3));
+  assert.deepEqual([bounded.limited,bounded.paired,bounded.changes,bounded.ambiguous], [false,1,0,1]);
+  console.log("PASS  MTEXT escapes, lookalikes, skipped neighbours, ambiguous positions and limits");
 
   const poly = (points, flags = 0) => "0\nLWPOLYLINE\n90\n" + points.length + "\n70\n" + flags +
     "\n" + points.map(([x,y]) => "10\n" + x + "\n20\n" + y + "\n").join("");

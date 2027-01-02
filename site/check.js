@@ -69,6 +69,12 @@
     const arrow = (x,y) => x + " → " + y;
     add("strong", words.pairs + " " + paired + " · " + words.changes + " " + changes);
     if (changes > items.length) add("div", words.first);
+    function script(c) {
+      if (!c) return;
+      if (/\p{Script=Cyrillic}/u.test(c)) return words.cyrillic;
+      if (/\p{Script=Latin}/u.test(c)) return words.latin;
+      if (/\p{Script=Greek}/u.test(c)) return words.greek;
+    }
     for (const {before, after, moved, focus} of items) {
       const line = add("div", "");
       line.className = "dxf-edit";
@@ -76,7 +82,7 @@
       const dot = before.layer === "SP_DOT", fill = before.layer === "SP_FILL";
       const title = dot ? words.junction : fill ? words.fill : "";
       const main = add("div", title ? title + " · HATCH" : before.kind, line);
-      if (before.kind === "TEXT") {
+      if (before.kind === "TEXT" || before.kind === "MTEXT") {
         // Distinguish scripts and whitespace even if two glyphs look identical.
         const quoted = s => "«" + s + "»";
         main.append(" · ");
@@ -88,11 +94,15 @@
           const x = Array.from(a[0]), y = Array.from(b[0]);
           let i = 0;
           while (x[i] === y[i]) i++;
+          const from = script(x[i]), to = script(y[i]);
+          if (from && to && from !== to) add("div", arrow(from,to), line);
           add("small", words.char + " " + (i+1) + " · " + arrow(u(x[i]), u(y[i])), line);
         }
         if (a[1] !== b[1]) add("div", words.height + " " + arrow(length(a[1]), length(b[1])), line);
         if (a[2] !== b[2]) add("div", words.angle + " " + arrow(number.format(a[2])+"°", number.format(b[2])+"°"), line);
-        if (a[3] !== b[3] || a[4] !== b[4]) add("div", words.align, line);
+        if (before.kind === "MTEXT") {
+          if (a[3] !== b[3]) add("div", words.attachment + " " + arrow(a[3],b[3]), line);
+        } else if (a[3] !== b[3] || a[4] !== b[4]) add("div", words.align, line);
       } else if ((dot || before.kind === "CIRCLE") && a[0] !== b[0]) {
         add("div", words.radius + " " + arrow(length(a[0]), length(b[0])), line);
       }
@@ -112,8 +122,15 @@
       add("small", "XY · " + (moved ? arrow(at(before), at(after)) : at(before)) + " " + unit, line);
     }
     if (unmatched.some(Boolean)) add("div", words.unmatched + " " + arrow(...unmatched));
+    if (delta.ambiguous) add("div", words.uncertain + " ≤ " + delta.ambiguous);
     add("div", words.skipped + " " + arrow(...skipped));
-    add("small", words.scope);
+    for (const key of ["encoding", "markup", "layout"]) {
+      const counts = delta.omitted.map(side => side[key]);
+      if (counts.some(Boolean)) add("div", "MTEXT · " + words[key] + " " + arrow(...counts));
+    }
+    const scope = add("details", "");
+    add("summary", words.scopeTitle, scope);
+    add("small", words.scope, scope);
   }
 
   function show(file, stats, types, compare, sample, snapshot, delta) {
@@ -237,6 +254,21 @@
       note = byId("copy-dxf").dataset.copied;
     } catch { /* Leave the summary selectable when clipboard access is unavailable. */ }
     if (id === generation) byId("copy-note").textContent = note;
+  };
+  // Two complete inputs follow the same worker path as a dropped pair, even offline.
+  byId("letters").onclick = () => {
+    function example(name, label) {
+      const tags = [
+        0,"SECTION",2,"HEADER",9,"$ACADVER",1,"AC1024",9,"$INSUNITS",70,4,0,"ENDSEC",
+        0,"SECTION",2,"ENTITIES",
+        0,"LINE",5,"A",100,"AcDbEntity",8,"0",100,"AcDbLine",10,0,20,0,11,34,21,0,
+        0,"MTEXT",5,"B",100,"AcDbEntity",8,"0",100,"AcDbMText",10,2,20,2,40,2.5,71,7,1,label,
+        0,"ENDSEC",0,"EOF",""
+      ];
+      return new File([tags.join("\r\n")], name + ".dxf", {type:"image/vnd.dxf"});
+    }
+    if (!local && fromHash()) history.replaceState(history.state, "", "#inspect");
+    start(example("start", "Ключ"), false, example("edit", "Kлюч"));
   };
   choose.onclick = () => input.click();
   compareButton.onclick = () => secondary.click();
