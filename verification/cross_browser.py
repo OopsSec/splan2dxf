@@ -4,6 +4,8 @@ from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
+from restore_fit import restore
+from test_restore_fit import DEMO, resaved
 from xlsx import check_archive, serve
 
 
@@ -122,6 +124,20 @@ def check_fonts(tab, base):
     expect(result.locator(".dxf-wording")).to_contain_text("«R1» → «R2»")
     expect(result.locator(".dxf-wording")).to_contain_text("U+0031 → U+0032")
     check_width(tab, ".dxf-fit")
+    check_width(tab, "html")
+
+    # The recovered word must rejoin the main comparison. The deliberately
+    # changed resistor must stay visible as an unmodified MTEXT in the copy.
+    recovered, counts = restore(DEMO.read_bytes(), resaved(value=r"470\~\U+03a9"))
+    assert counts["restored"] == counts["edited"] == 1
+    tab.set_input_files("#dxf-input", DEMO)
+    expect(tab.locator("#dxf-status")).to_have_text("demo.dxf")
+    tab.set_input_files("#second-dxf", {"name":"fit-review.dxf", "mimeType":"image/vnd.dxf",
+                                        "buffer":recovered})
+    expect(tab.locator("#dxf-status")).to_have_text("demo.dxf → fit-review.dxf")
+    expect(result.locator(".dxf-fit")).to_contain_text("Сверка надписей · 1")
+    expect(result.locator(".dxf-wording")).to_contain_text("«330 Ω» → «470 Ω»")
+    check_width(tab, "#dxf-content")
     check_width(tab, "html")
 
 

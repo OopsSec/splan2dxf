@@ -27,6 +27,7 @@ def main():
     parser.add_argument("converter", type=Path)
     exe = parser.parse_args().converter.resolve()
     repo = Path(__file__).resolve().parents[1]
+    subprocess.run([sys.executable, repo / "verification/test_restore_fit.py"], check=True, timeout=90)
     with tempfile.TemporaryDirectory() as folder:
         work = Path(folder)
         shutil.copyfile(repo / "examples/demo.spl8", work / "demo.spl8")
