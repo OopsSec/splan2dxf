@@ -158,17 +158,23 @@
     const index = references.get(page)[position];
     if (Number.isInteger(index) && index >= 0) return index;
   }
-  async function openSheet(index, button, ref, position) {
+  async function openSheet(index, button, ref, position, repeated) {
     const row = button.closest("tr");
     const origin = row && {row:row.sectionRowIndex, id:row.dataset.id, column:button.parentElement.cellIndex,
                     part:button.dataset.part, tableTop:scroll.scrollTop, dialogTop:dialog.scrollTop};
     if (attach && !await buildDrawing()) return;
     const target = referenceIndex(pages[index], position);
+    // Capture duplicates before the sheet change clears the table. Preserve
+    // list order even when the SVG draws a nested part before its parent.
+    const repeats = repeated && target !== undefined ? rows
+      .filter(r => r.target?.repeat && Number(r[0]) === index + 1 && r[4] === ref)
+      .map(r => referenceIndex(pages[index], r.target.positions[0]))
+      .filter(Number.isInteger) : [target];
     returnTo = origin;
     setMode(false);
     sheet.selectedIndex = index;
     sheet.dispatchEvent(new Event("change", {bubbles:true}));
-    if (target !== undefined) window.splanLocate?.(index, target, ref);
+    if (target !== undefined) window.splanLocate?.(index, target, ref, repeats);
     if (button === findDrawing && !byId("find-tools").hidden) byId("find-label").focus();
     else toggle.focus({preventScroll:true});
   }
@@ -226,7 +232,7 @@
         locate.dataset.part = String(i);
         locate.title = body.dataset.locate + " " + ref + suffix;
         locate.setAttribute("aria-label", locate.title + " · " + sheetTitle);
-        locate.onclick = () => openSheet(index, locate, ref, position);
+        locate.onclick = () => openSheet(index, locate, ref, position, row.target.repeat);
         field.append(locate);
       }
       if (names.length <= groupSize) return;

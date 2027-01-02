@@ -401,9 +401,9 @@ def check_large_group(tab):
     assert len(data) == 25
 
 
-def check_highlight(tab, ref, occurrence=0):
+def check_highlight(tab, ref, occurrence=0, counter="1 / 1"):
     # Read the displayed blob independently of the SVG download.
-    expect(tab.locator("#match")).to_have_text("1 / 1")
+    expect(tab.locator("#match")).to_have_text(counter)
     with tab.expect_download() as marked:
         tab.locator("#drawing-image").evaluate("""img => {
             const a = document.createElement("a");
@@ -416,6 +416,42 @@ def check_highlight(tab, ref, occurrence=0):
     markers = [i for i, e in enumerate(svg) if e.get("fill") == "#ffdf63"]
     assert len(markers) == 1 and svg[markers[0] + 1] is target
     assert svg[markers[0]].get("transform") == target.get("transform")
+
+
+def check_repeated_reference(tab):
+    # A note, a nominal value and a different sheet also say R1. The parts
+    # list should step between the two real R1 references on sheet 1 only.
+    long = "100 kΩ ±0.1% 0.25 W 0805 RMCF0805FT100K"
+    code = "W" * 72
+    first = page(label("R1"), placed_part("R1", code, 1), placed_part("R1", long, 2),
+                 placed_part("R10", "R1", 3))
+    open_file(tab, project(first, page(placed_part("R1", "220 Ω", 1))))
+    if not tab.locator("#parts-panel").is_visible():
+        tab.click("#parts-toggle")
+    tab.fill("#print-range", "*")
+    expect(tab.locator("#count-total")).to_have_text("4")
+    tab.fill("#count-find", "RMCF0805")
+    ref = tab.locator("#count-body button[data-part]")
+    expect(ref).to_have_text(["R1"])
+    ref.press("Enter")
+    detail = tab.locator("#match-detail")
+    for index, value in ((2, long), (1, code)):
+        check_highlight(tab, "R1", index, f"{index} / 2")
+        expect(detail).to_have_text(value)
+        expect(tab.locator("#sheet")).to_have_value("0")
+        for el in (detail, tab.locator("#drawing")):
+            assert el.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+        assert detail.evaluate("el => el.scrollHeight <= el.clientHeight + 1")
+        tab.click("#next-match")
+    expect(detail).to_have_text(long)
+    tab.press("#find-label", "Shift+Enter")
+    expect(detail).to_have_text(code)
+    tab.click("#parts-toggle")
+    expect(ref).to_be_focused()
+    expect(tab.locator("#count-find")).to_have_value("RMCF0805")
+    expect(tab.locator("#print-range")).to_have_value("*")
+    _, rows = workbook(tab)
+    assert [row[3] for row in rows if row[2] == "R1"] == [code, long, "220 Ω"]
 
 
 def check_part_targets(tab):
@@ -463,7 +499,7 @@ def check_part_targets(tab):
         target = buttons.nth(i)
         target.click()
         expect(tab.locator("#sheet")).to_have_value("1")
-        check_highlight(tab, "R5", occurrence)
+        check_highlight(tab, "R5", occurrence, f"{i + 1} / 2")
         if i == 1:
             with tab.expect_download() as clean:
                 tab.click("#save-svg")
@@ -614,6 +650,7 @@ def main():
                         check_navigation(tab)
                     check_reasons(tab, lang)
                     check_part_targets(tab)
+                    check_repeated_reference(tab)
                     tab.close()
                     assert not errors, errors
                     print("PASS", lang, "website" if origin else viewer.name, width, "px",

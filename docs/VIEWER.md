@@ -4,6 +4,8 @@
 
 ## English
 
+**Find a component** · Enter `R1` and turn on **Exact** to skip `R10` and `R11`. Use **Aa** to distinguish `mA` from `MA`. When the reference and value are both visible as single labels on the same component, finding either shows the other beside the counter. If two parts on one sheet are both labelled `R1`, click one in **Parts list**. Use ↑ and ↓ beside the counter to switch between those parts. Click **Parts list** to return to the original row.
+
 **[Export selected sheets](PRACTICE.md#english)**. Click **Choose sheets**, clear the selection, tick sheets in export order and click **Apply**. The same selection controls DXF, PDF, XLSX and CSV. You can also enter `3,1`, leave the field blank for the current sheet or enter `*` for all. Repeated numbers count once, in order of first appearance. The full-project download is separate.
 
 **[Export to Excel](https://oopssec.github.io/splan2dxf/splan-to-excel/)**. The Excel page opens the list for all sheets. Save XLSX or CSV immediately. The first click on a reference, sheet number or **View drawing** starts drawing conversion. If you cancel it or DXF export fails, you can still use the list. In the viewer or `SPlanViewer.html`, click **Parts list**. If any rows need review, use **Needs review only** or choose a reason such as **Duplicate reference**. The number beside each reason counts rows by their first warning. Other warnings stay visible on the same row. Click a sheet number to see the whole drawing. In the [three-sheet example](https://oopssec.github.io/splan2dxf/splan-to-excel/#sheets), click the underlined R1 on sheet 2 to highlight the reference above the 470 Ω resistor. Click **Parts list** to return to the row. In the [web viewer](https://oopssec.github.io/splan2dxf/spl8-viewer/) and [current standalone HTML](https://oopssec.github.io/splan2dxf/SPlanViewer.html), choose a reference within a group. Groups show up to 12 references at a time. Search for one to open its page. Repeats on a sheet are numbered in file order. If a reference has no link, use the sheet number. XLSX and CSV include all records on the selected sheets, even when a filter is active.
@@ -48,6 +50,8 @@ The comparison pairs identical preview primitives one for one, including positio
 These checks cover the visible preview. They cannot establish electrical equivalence, verify hidden attributes, or rule out changes below rendering precision. Bitmaps use the generated preview, which may be reduced or missing. Inspect originals for critical details, especially where a mask overlaps other graphics. A failed read of B keeps the previous valid pair. Verify both names before printing.
 
 ## Русский
+
+**Как найти компонент** · Введите `R1` и нажмите **Целиком**, чтобы пропустить `R10` и `R11`. Для различения `мА` и `МА` включите **Aa**. Если обозначение и номинал детали видны на схеме как две отдельные подписи, при поиске одной рядом со счётчиком появится вторая. Если на одном листе два резистора `R1`, нажмите на один из них в перечне. Переключайтесь между ними стрелками ↑ и ↓ рядом со счётчиком. Нажмите **Перечень**, чтобы вернуться к исходной строке.
 
 **[Выгрузка выбранных листов](PRACTICE.md#русский)**. Нажмите **Выбрать листы**, затем **Снять все**. Отметьте листы в нужном порядке и нажмите **Применить**. Выбор общий для DXF, PDF, XLSX и CSV. Можно ввести номера вручную, например `3,1`. Пустое поле означает текущий лист, `*` выбирает все. Из повторяющихся номеров учитывается первый. Весь проект можно скачать отдельно.
 

@@ -204,15 +204,20 @@
   }
   // A click in the parts list supplies an exact sheet-local TEXT ordinal.
   // If the preview cannot confirm it, leave the full sheet visible.
-  window.splanLocate = (sheet, position, ref) => {
+  window.splanLocate = (sheet, position, ref, positions = [position]) => {
     if (sheet !== select.selectedIndex || !pages[sheet]?.svg || !blob) return;
-    const label = activeDoc().getElementsByTagName("text")[position];
-    if (label?.textContent !== ref) return;
+    const labels = activeDoc().getElementsByTagName("text");
+    // A repeated reference can also occur as a caption or a value. Only
+    // navigate the component fields supplied by the parts list.
+    const confirmed = positions.filter(i => labels[i]?.textContent === ref);
+    const selected = confirmed.indexOf(position);
+    if (selected < 0) return;
     clearSearch();
     search.value = ref;
     all.checked = false;
-    results = [[sheet, position]];
-    current = 0;
+    results = confirmed.map(i => [sheet, i]);
+    current = selected;
+    prev.disabled = next.disabled = results.length < 2;
     highlight(0);
   };
   function find() {
