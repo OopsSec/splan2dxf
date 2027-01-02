@@ -734,6 +734,8 @@ console.log("PASS  DXF inventory, real WASM exports, spaces, blocks, units, dama
     "\n0\nENDSEC\n"+mini+bars()+tail);
   assert.equal(inspect(measure(0)).imperialHint,true);
   assert.equal(inspect(measure(1)).imperialHint,undefined);
+  assert.equal(inspect(measure("0\n9\n$INSUNITS\n70\n0")).imperialHint,true);
+  assert.equal(inspect(measure("0\n9\n$INSUNITS\n70\n0\n9\n$INSUNITS\n70\n4")).imperialHint,undefined);
   assert.equal(inspect(measure("0\n9\n$INSUNITS\n70\n4")).imperialHint,undefined);
   assert.ok(compareContent(mm,snapshot(measure(0))).incompatible);
   console.log("PASS  Unit conversion, changed headers and geometry, unknown codes, conflicting units and imperial fallback");

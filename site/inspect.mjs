@@ -287,7 +287,7 @@ export function inspect(bytes, types, snapshot) {
   if (!done || !entities) fail("invalid");
   // FreeCAD 1.0 can fall back to imperial units in this case. This hint
   // must never supply missing units for the comparison.
-  if (stats.units === null && !stats.unitConflict && measurement === 0) stats.imperialHint = true;
+  if (!stats.units && !stats.unitConflict && measurement === 0) stats.imperialHint = true;
   if (snapshot) {
     Object.assign(snapshot, {units:stats.units, omitted, skipped:stats.model - snapshot.rows.length});
     for (const item of snapshot.rows) {
