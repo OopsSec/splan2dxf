@@ -44,6 +44,7 @@ class Page(HTMLParser):
         self.destinations = []
         self.alts = []
         self.fields = defaultdict(list)
+        self.themes = []
         self.templates = 0
         self.capture = None
         self.feed(path.read_text(encoding="utf-8"))
@@ -57,6 +58,9 @@ class Page(HTMLParser):
                 ident = a["id"]
                 check(ident and ident not in self.ids, f"empty or duplicate ID {ident!r}")
                 self.ids.add(ident)
+            if tag == "input" and a.get("name") == "theme":
+                check(a.get("type") == "radio", "expected theme radio button")
+                self.themes.append((a.get("value"), "checked" in a))
             if tag == "select":
                 self.sharing = a.get("id") == "share-target"
             if tag == "option" and self.sharing:
@@ -194,6 +198,10 @@ def audit(root):
         try:
             page.one("h1")
             check({"settings", "settings-open", "settings-close"} <= page.ids, "missing appearance controls")
+            expected_themes = [("blue", True), ("classic", False), ("graphite", False), ("mint", False)]
+            check(len(page.themes) == len(expected_themes) and set(page.themes) == set(expected_themes),
+                  "expected four distinct themes with blue selected")
+            check(page.one("theme-color").lower() == "#00008b", "wrong browser toolbar colour")
             if "inspect" in page.ids:
                 check({"try-dxf", "try-indicator", "dxf-reference"} <= page.ids, "missing DXF sample controls")
                 check(f"]({url}#indicator)" in practice, "missing A4 deep link in docs/PRACTICE.md")
