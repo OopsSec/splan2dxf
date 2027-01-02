@@ -216,7 +216,10 @@ def check(tab, url, variants):
     original("inline", base)
     copy("face", base.replace(b"Arial|i0|b0", b"Calibri|b0|i0"), 0)
     expect(inline).to_contain_text(words["inlineEdits"] + " 1 / 1")
-    expect(inline).to_contain_text("Arial|b0|i0 → Calibri|b0|i0")
+    regular = words["regular"]
+    expect(inline).to_contain_text(f"Arial ({regular}) → Calibri ({regular})")
+    expect(inline).to_contain_text("XY (10 / 12) " + words["mm"])
+    expect(inline).not_to_contain_text("|b0")
     tab.click("#copy-dxf")
     expect(note).to_contain_text("inlineEdits=1/1")
     assert all(s not in note.inner_text() for s in ("Ключ", "Arial", "Calibri", ".dxf"))

@@ -53,6 +53,11 @@
     }
     content.dataset.changes = String(delta.changes);
     content.dataset.ambiguous = String(delta.ambiguous);
+    const lang = document.documentElement.lang || "en";
+    const number = new Intl.NumberFormat(lang, {maximumFractionDigits:6, useGrouping:false});
+    const unit = delta.units === 4 ? words.mm : units[delta.units] || "#" + delta.units;
+    const length = n => number.format(n) + "\u00a0" + unit;
+    const coord = p => "(" + p.map(number.format).join(" / ") + ")";
     const arrow = (x,y) => x + " → " + y;
     if (stats.text < original.stats.text) {
       const loss = add("div", "");
@@ -63,6 +68,22 @@
     if (delta.inline) {
       const {counts, unknown, groups, changes, paired, examples, more} = delta.inline;
       coverage.push("inline=" + counts.join("/"), "inlineUnknown=" + unknown.join("/"));
+      function fontName(value) {
+        if (!value) return words.inherited;
+        const [name,...flags] = value.split("|");
+        const weight = flags.find(f => f[0] === "b"), slant = flags.find(f => f[0] === "i");
+        const parts = [];
+        if (weight && slant) {
+          if (weight === "b1") parts.push(words.bold);
+          if (slant === "i1") parts.push(words.italic);
+          if (!parts.length) parts.push(words.regular);
+        } else if (weight || slant) {
+          const key = weight ? words.bold : words.italic;
+          parts.push(key + " " + ((weight || slant)[1] === "1" ? words.yes : words.no));
+        }
+        parts.push(...flags.filter(f => /^[cp]/.test(f)));
+        return parts.length ? name + " (" + parts.join(", ") + ")" : name;
+      }
       const box = add("details", "");
       box.className = "dxf-inline";
       const title = words.inlineTitle + " " + arrow(...counts);
@@ -74,16 +95,17 @@
         coverage.push("inlineEdits=" + changes + "/" + paired);
         add("strong", words.inlineEdits + " " + changes + " / " + paired, box);
         for (const {point,from,to} of examples) {
-          const row = add("div", "(" + point.join(", ") + ")  ", box);
-          add("bdi", from || words.inherited, row);
+          const row = add("div", "", box);
+          add("small", "XY " + coord(point) + "\u00a0" + unit, row);
+          add("bdi", fontName(from), row);
           row.append(" → ");
-          add("bdi", to || words.inherited, row);
+          add("bdi", fontName(to), row);
         }
       }
       for (const {name,from,to} of groups) {
         const row = add("div", "", box);
         row.className = "dxf-style";
-        add("bdi", name, row);
+        add("bdi", fontName(name), row);
         row.append("  " + arrow(from,to));
       }
       if (more) add("small", words.moreStyles, box);
@@ -97,11 +119,6 @@
     const {changes, items, paired, unmatched, skipped} = delta;
     coverage.push("paired=" + paired, "changed=" + changes, "unmatched=" + unmatched.join("/"),
       "skipped=" + skipped.join("/"));
-    const lang = document.documentElement.lang || "en";
-    const number = new Intl.NumberFormat(lang, {maximumFractionDigits:6, useGrouping:false});
-    const unit = delta.units === 4 ? words.mm : units[delta.units] || "#" + delta.units;
-    const length = n => number.format(n) + "\u00a0" + unit;
-    const coord = p => "(" + p.map(number.format).join(" / ") + ")";
     const styles = delta.styles;
     const what = styles.labels ? words.geometry : words.changes;
     add("strong", words.pairs + " " + paired + " · " + what + " " + changes);

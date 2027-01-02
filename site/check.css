@@ -73,6 +73,8 @@
 #dxf-content {margin:.65rem 0;padding:.7rem .85rem;background:white;border:1px solid var(--line);border-radius:4px;color:var(--body);font-size:.91rem;overflow-wrap:anywhere}
 #dxf-content details {border:0;padding:0}
 #dxf-content summary {align-items:center;min-height:44px;color:var(--accent,var(--green))}
+#dxf-content .dxf-inline[open] {margin-bottom:.65rem;padding-bottom:.65rem;border-bottom:1px solid var(--line)}
+#dxf-content .dxf-inline>div {margin:.35rem 0}
 #dxf-content .dxf-style {padding:.45rem 0;border-top:1px solid var(--line)}
 #dxf-content .dxf-style bdi {font-weight:600}
 #dxf-content strong {color:var(--ink)}
