@@ -288,6 +288,53 @@ def check_unit_case(tab):
     expect(cells).to_have_count(4)
 
 
+def check_exact_search(tab):
+    # A comma can be a literal part of a label or a separator added by Counts.
+    group = [placed_part(f"R{n}", "47 Ω", n) for n in range(1, 17)]
+    first = page(*group, placed_part("R1, R2", "470 Ω", 17), placed_part("R100", "1 MA", 18))
+    second = page(placed_part("R1", "47\u202fΩ", 1), placed_part("R10", "1 mA", 2))
+    open_file(tab, project(first, second))
+    tab.fill("#find-label", "r1")
+    expect(tab.locator("#match")).to_have_text("1 / 12")
+    tab.press("#find-exact", "Space")
+    expect(tab.locator("#match")).to_have_text("1 / 2")
+    tab.click("#next-match")
+    expect(tab.locator("#sheet")).to_have_value("1")
+    tab.uncheck("#all-sheets")
+    expect(tab.locator("#match")).to_have_text("1 / 1")
+    tab.click("#find-case")
+    expect(tab.locator("#match")).not_to_contain_text("/")
+    tab.fill("#find-label", "R1")
+    check_highlight(tab, "R1")
+    tab.fill("#print-range", "*")
+    tab.click("#parts-toggle")
+    tab.fill("#count-find", "r1")
+    tab.click("#count-exact")
+    hits = tab.locator("#count-body .search-hit")
+    expect(hits).to_have_text(["R1", "R1"])
+    expect(tab.locator("#count-matched")).to_have_text("2 / 5")
+    expect(tab.locator("#count-body td:nth-child(4)")).to_have_text(["16", "1"])
+    tab.fill("#count-find", "R1, R2")
+    expect(tab.locator("#count-body tr")).to_have_count(1)
+    expect(hits).to_have_text(["R1, R2"])
+    tab.fill("#count-find", "47 Ω")
+    expect(hits).to_have_text(["47 Ω", "47 Ω"])
+    tab.fill("#count-find", "R15")
+    expect(hits).to_have_text(["R15"])
+    hits.press("Enter")
+    check_highlight(tab, "R15")
+    tab.click("#parts-toggle")
+    expect(hits).to_be_focused()
+    _, records = workbook(tab)
+    assert len(records) == 20
+    tab.click("#count-reset")
+    expect(tab.locator("#count-exact")).to_have_attribute("aria-pressed", "false")
+    expect(hits).to_have_count(0)
+    open_file(tab, project(first))
+    for name in ("find-case", "find-exact", "count-case", "count-exact"):
+        expect(tab.locator("#" + name)).to_have_attribute("aria-pressed", "false")
+
+
 def check_pages(tab):
     different = [placed_part(f"R{n}", str(n), n) for n in range(3, 43)]
     open_file(tab, project(page(placed_part("R1", "330 Ω", 1), placed_part("R2", "330 Ω", 2),
@@ -481,6 +528,7 @@ def check_full(tab, lang, base):
     check_variants(tab, lang)
     if not base:
         check_fields(tab)
+        check_exact_search(tab)
         check_unit_case(tab)
         check_value_search(tab)
         check_pages(tab)

@@ -6,7 +6,7 @@ from pathlib import Path
 DEMO_BUTTON = '<button class="demo" id="demo" disabled>{trydemo}</button>'
 
 SCRIPTS = (
-    "counts.js", "print.js", "ruler.js", "frame-geometry.js", "frame.js",
+    "search.js", "counts.js", "print.js", "ruler.js", "frame-geometry.js", "frame.js",
     "preview.js", "diff.js", "compare.js", "folder.js", "app.js",
 )
 

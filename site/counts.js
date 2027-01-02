@@ -176,26 +176,20 @@
 
   const groupSize = 12;
   const groupStarts = new Map();
-  // Fold only non-breaking spaces in search keys. Keep source text and exact counts intact.
-  const caseButton = byId("count-case");
-  let matchCase = false;
-  function setCase(enabled) {
-    matchCase = enabled;
-    caseButton.setAttribute("aria-pressed", String(enabled));
-  }
-  const searchKey = text => {
-    const key = text.normalize("NFC").replace(/[\u00a0\u202f]/g, " ");
-    return matchCase ? key : key.toLowerCase();
-  };
+  const lookup = window.splanSearch("count", () => filter());
   let appliedQuery = "";
+  // A single nonstandard label may itself contain a comma and a space.
+  function referencesOf(row) {
+    return Number(row[3]) > 1 ? row[4].split(", ") : [row[4]];
+  }
+  function hit(text) {
+    return appliedQuery !== "" && lookup.matches(lookup.key(text), appliedQuery);
+  }
   function drawReferences(field, row, index, sheetTitle, suffix) {
-    const text = row[4];
-    // Only grouped numbered references can be split safely. A single
-    // nonstandard label may itself contain a comma and a space.
-    const names = Number(row[3]) > 1 ? text.split(", ") : [text];
+    const names = referencesOf(row);
     const positions = row.target?.positions;
     if (positions?.length !== names.length) {
-      field.textContent = text || "—";
+      field.textContent = row[4] || "—";
       return;
     }
     const many = names.length > 1;
@@ -205,10 +199,10 @@
       start = 0;
       const query = appliedQuery;
       if (query && names.length > groupSize) {
-        const keys = names.map(searchKey);
+        const keys = names.map(lookup.key);
         const exact = keys.indexOf(query);
-        const hit = exact >= 0 ? exact : keys.findIndex(name => name.includes(query));
-        if (hit > 0) start = Math.floor(hit / groupSize) * groupSize;
+        const first = exact >= 0 ? exact : keys.findIndex(name => lookup.matches(name, query));
+        if (first > 0) start = Math.floor(first / groupSize) * groupSize;
       }
     }
     // Bound the number of interactive elements even for thousands of parts.
@@ -221,12 +215,14 @@
         if (!position || !ref.trim() || (!attach && referenceIndex(pages[index], position) === undefined)) {
           const label = document.createElement("span");
           label.textContent = ref.trim() ? ref : "—";
+          if (hit(ref)) label.className = "search-hit";
           field.append(label);
           continue;
         }
         const locate = document.createElement("button");
         locate.type = "button";
         locate.textContent = ref;
+        if (hit(ref)) locate.className = "search-hit";
         locate.dataset.part = String(i);
         locate.title = body.dataset.locate + " " + ref + suffix;
         locate.setAttribute("aria-label", locate.title + " · " + sheetTitle);
@@ -275,7 +271,9 @@
       link.onclick = () => openSheet(index, link);
       tr.insertCell().append(link);
       drawReferences(tr.insertCell(), row, index, link.title, suffix);
-      tr.insertCell().textContent = value || "—";
+      const rating = tr.insertCell();
+      rating.textContent = value || "—";
+      if (hit(value)) rating.className = "search-hit";
       tr.insertCell().textContent = count || "—";
       tr.insertCell().textContent = review;
       if (review) tr.className = "check";
@@ -293,7 +291,7 @@
   next.onclick = () => { offset += perPage; paint(); };
   function filter(restore = false) {
     clearTimeout(filterTimer);
-    const q = searchKey(search.value.trim());
+    const q = lookup.key(search.value.trim());
     // Opening a drawing can cancel a pending search before the table updates.
     if (q !== appliedQuery) {
       restore = false;
@@ -301,18 +299,15 @@
       appliedQuery = q;
     }
     byId("count-filter-note").hidden = !q && !flag.checked;
-    reset.hidden = !q && !flag.checked && !matchCase;
+    reset.hidden = !q && !flag.checked && !lookup.active;
     const selected = reason.value;
     matches = rows.filter(row => (!flag.checked || row[5]) && (!selected || row[5] === selected) &&
-      (!q || [row[4], row[2]].some(s => searchKey(s).includes(q))));
+      (!q || hit(row[2]) || (lookup.exact ? referencesOf(row).some(hit) : hit(row[4]))));
+    byId("count-matched").textContent = matches.length + " / " + rows.length;
     if (restore !== true) groupStarts.clear();
     if (restore !== true || offset >= matches.length) offset = 0;
     paint();
   }
-  caseButton.onclick = () => {
-    setCase(!matchCase);
-    filter();
-  };
   search.oninput = () => {
     clearTimeout(filterTimer);
     filterTimer = setTimeout(filter, 100);
@@ -326,7 +321,7 @@
     filter();
   };
   reset.onclick = () => {
-    setCase(false);
+    lookup.reset();
     search.value = reason.value = "";
     flag.checked = false;
     filter();
@@ -438,7 +433,7 @@
   window.splanParts = {
     active, clear, workbook:() => book,
     start(recoded, initial, onDrawing) {
-      if (!recoded) setCase(false);
+      if (!recoded) lookup.reset();
       firstList = initial;
       attach = onDrawing;
       returnTo = null;

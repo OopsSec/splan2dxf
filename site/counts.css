@@ -42,7 +42,7 @@
 .count-stats span {white-space:nowrap;color:var(--body)}
 .count-stats b {color:var(--ink)}
 #count-issues {color:#924c03}
-.count-queries .lookup {width:min(100%,25rem)}
+.count-queries .lookup {width:min(100%,30rem)}
 #count-find {min-width:0;width:100%;max-width:22rem;min-height:44px;border:1px solid var(--field-border);border-radius:6px;padding:.35rem .55rem;font:inherit;font-size:1rem}
 .count-queries label {display:flex;align-items:center;gap:.36rem;min-height:44px;cursor:pointer}
 #drawing #count-reason {min-width:0;max-width:100%;font:inherit}
@@ -70,6 +70,12 @@
 #drawing #count-body button:focus-visible {outline-offset:-3px}
 #count-nav {justify-content:center;margin-top:.52rem}
 #count-position {font-size:.82rem}
+#count-filter-note strong {display:inline-block;color:var(--ink);font-variant-numeric:tabular-nums;margin-right:.4rem}
+#drawing #count-body .search-hit {background:#ffebac;color:#422800;font-weight:700}
+#drawing #count-body button.search-hit {box-shadow:inset 0 -3px #a26200;border-radius:5px}
+@media(forced-colors:active) {
+  #drawing #count-body .search-hit {outline:2px solid Highlight;outline-offset:-3px}
+}
 @media(max-width:900px) {
   #drawing:not(.comparing) .viewer-heading {display:flex;flex-wrap:wrap;gap:.3rem .5rem}
   #drawing:not(.comparing) #drawing-file {flex:1 1 50%;order:3}

@@ -20,17 +20,11 @@
   const all = byId("all-sheets");
   const note = byId("scope-note");
   let parsed, index, results, current;
-  // Fold only non-breaking spaces in search keys. Keep source text and exact counts intact.
-  const caseButton = byId("find-case");
-  let matchCase = false;
-  function setCase(enabled) {
-    matchCase = enabled;
-    caseButton.setAttribute("aria-pressed", String(enabled));
-  }
-  const searchKey = text => {
-    const key = text.normalize("NFC").replace(/[\u00a0\u202f]/g, " ");
-    return matchCase ? key : key.toLowerCase();
-  };
+  const lookup = window.splanSearch("find", caseChanged => {
+    // Switching between partial and full labels can reuse the same index.
+    if (caseChanged) index = [];
+    find();
+  });
   const parse = page => new DOMParser().parseFromString(page.svg, "image/svg+xml");
   const activeDoc = () => parsed ??= parse(pages[select.selectedIndex]);
   const makeImage = text => URL.createObjectURL(new Blob([text], {type: "image/svg+xml;charset=utf-8"}));
@@ -201,7 +195,7 @@
   function find() {
     clearTimeout(timer);
     timer = null;
-    const needle = searchKey(search.value.trim());
+    const needle = lookup.key(search.value.trim());
     results = [];
     let missing = 0;
     if (needle) pages.forEach((page, i) => {
@@ -210,10 +204,10 @@
       // Retain just the normalized strings, never a document tree per sheet.
       if (!index[i]) {
         const doc = i === select.selectedIndex ? activeDoc() : parse(page);
-        index[i] = Array.from(doc.getElementsByTagName("text"), el => searchKey(el.textContent));
+        index[i] = Array.from(doc.getElementsByTagName("text"), el => lookup.key(el.textContent));
       }
       index[i].forEach((label, j) => {
-        if (label.includes(needle)) results.push([i,j]);
+        if (lookup.matches(label, needle)) results.push([i,j]);
       });
     });
     note.hidden = !missing;
@@ -222,11 +216,6 @@
     current = 0;
     highlight(0);
   }
-  caseButton.onclick = () => {
-    setCase(!matchCase);
-    index = []; // Only keep the index for the current case mode.
-    find();
-  };
   all.onchange = find;
   dialog.addEventListener("keydown", event => {
     if (event.isComposing || event.defaultPrevented || event.altKey || dialog.classList.contains("listing") || window.splanCompare?.active) return;
@@ -359,7 +348,7 @@
     pages = sheetInfo || previews;
     // A code page change decodes the same project. A different file,
     // even with an identical name, must start with a fresh selection.
-    if (!recoded) setCase(false);
+    if (!recoded) lookup.reset();
     const sheet = recoded ? select.selectedIndex : 0;
     if (!recoded) byId("print-range").value = pages?.length > 1 && byId("parts-example") ? "*" : "";
     primary = {pages, name:sourceName, encoding, libreCAD};

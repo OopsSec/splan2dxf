@@ -82,8 +82,9 @@
         <label class="sheet-picker">{sheet_label} <select id="sheet"></select></label>
         <div id="find-tools">
           <div class="lookup">
-            <input type="search" id="find-label" aria-label="{find}" placeholder="{find}" maxlength="120" autocapitalize="off" autocomplete="off" spellcheck="false">
-            <button type="button" class="case-toggle" id="find-case" aria-pressed="false" aria-label="{match_case}" title="{match_case}">Aa</button>
+            <input type="search" id="find-label" aria-label="{find}" placeholder="{short_find}" maxlength="120" autocapitalize="off" autocomplete="off" spellcheck="false">
+            <button type="button" class="search-switch" id="find-case" aria-pressed="false" aria-label="{match_case}" title="{match_case}">Aa</button>
+            <button type="button" class="search-switch" id="find-exact" aria-pressed="false" title="{whole_label}">{whole_short}</button>
           </div>
           <span id="match" role="status" data-empty="{no_match}"></span>
           <button id="prev-match" type="button" aria-label="{prev}" title="{prev}">↑</button>
@@ -217,8 +218,9 @@
           </div>
           <div class="count-queries">
             <div class="lookup">
-              <input id="count-find" type="search" aria-label="{table_search}" placeholder="{table_search}" maxlength="120" autocapitalize="off" autocomplete="off" spellcheck="false">
-              <button type="button" class="case-toggle" id="count-case" aria-pressed="false" aria-label="{match_case}" title="{match_case}">Aa</button>
+              <input id="count-find" type="search" aria-label="{table_search}" placeholder="{search_example_part}" maxlength="120" autocapitalize="off" autocomplete="off" spellcheck="false">
+              <button type="button" class="search-switch" id="count-case" aria-pressed="false" aria-label="{match_case}" title="{match_case}">Aa</button>
+              <button type="button" class="search-switch" id="count-exact" aria-pressed="false" title="{whole_label}">{whole_short}</button>
             </div>
             <label><input type="checkbox" id="count-flag"> {only_review}</label>
             <select id="count-reason" aria-label="{review_reason}" aria-describedby="count-reason-note" hidden>
@@ -227,7 +229,7 @@
             <button type="button" id="count-reset" hidden>{table_reset}</button>
           </div>
           <p id="count-reason-note" hidden>{reason_note}</p>
-          <p id="count-filter-note" hidden>{table_filter_note}</p>
+          <p id="count-filter-note" role="status" hidden><strong>{filtered_rows} <span id="count-matched"></span></strong> {table_filter_note}</p>
           <div id="count-scroll" role="region" aria-label="{table_title}" tabindex="0">
             <table>
               <thead><tr><th scope="col">{table_sheet}</th><th scope="col">{table_ref}</th><th scope="col">{table_value}</th><th scope="col">{table_qty}</th><th scope="col">{table_review}</th></tr></thead>

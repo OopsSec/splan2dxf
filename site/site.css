@@ -246,10 +246,13 @@ footer .row a:first-child {margin-right:auto}
 .lookup {display:flex;min-width:0;max-width:100%;align-items:stretch}
 #drawing .lookup input {flex:1;min-width:0;border-radius:7px 0 0 7px}
 #drawing .lookup input:focus-visible {position:relative;z-index:1}
-#drawing .case-toggle {flex:none;border-radius:0 7px 7px 0;margin-left:-1px;font-weight:600;padding-inline:.5rem}
-#drawing .lookup .case-toggle[aria-pressed="true"] {background:var(--ink);color:var(--on-dark);border-color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+#drawing .search-switch {flex:none;border-radius:0;margin-left:-1px;font-weight:600;padding-inline:.5rem}
+#drawing .lookup button:last-child {border-radius:0 7px 7px 0;font-size:.84rem}
+#drawing .lookup button[aria-pressed="true"] + button[aria-pressed="true"] {box-shadow:inset 1px 0 currentColor}
+#drawing .lookup button:focus-visible {outline:2px solid currentColor;outline-offset:-5px}
+#drawing .lookup .search-switch[aria-pressed="true"] {background:var(--ink);color:var(--on-dark);border-color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 @media(forced-colors:active) {
-  #drawing .lookup .case-toggle[aria-pressed="true"] {outline:2px solid Highlight;outline-offset:-5px}
+  #drawing .lookup .search-switch[aria-pressed="true"] {outline:2px solid Highlight;outline-offset:-5px}
 }
 #paper:not([data-zoom="0"]) {cursor:grab;user-select:none}
 #paper:not([data-zoom="0"]):active {cursor:grabbing}
@@ -409,12 +412,11 @@ body:has(#sample-sheet) #demo {display:none}
   #drawing #compare {grid-column:2;grid-row:1}
   #drawing:not(.expanded,.comparing) #zoom,#drawing #find-tools {grid-column:1/-1}
   #drawing:not(.expanded,.comparing) #zoom :is(#fit,#measure) {flex:auto}
-  #drawing #find-tools {display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:.42rem}
-  #drawing #find-tools .lookup {min-width:0}
-  #drawing #scope {grid-column:2/4;grid-row:1;gap:.3rem;font-size:.82rem}
-  #drawing #match:empty ~ button {display:none}
-  #drawing #match:not(:empty) {margin:0;grid-area:2/1}
-  #drawing #match:not(:empty) ~ button {grid-row:2}
+  #drawing #find-tools {display:flex;flex-wrap:wrap;gap:.25rem}
+  #drawing #find-tools .lookup {flex:1 1 100%;min-width:0}
+  #drawing #scope {gap:.3rem;font-size:.82rem;margin-left:auto}
+  #drawing #match {margin:0;overflow-wrap:anywhere}
+  #drawing #match:empty ~ button,#drawing #match ~ button:disabled {display:none}
   #drawing .sheet-files {gap:.25rem .45rem}
   #drawing .print-tools {display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:stretch;gap:.36rem}
   #drawing .print-tools > * {min-width:0}
