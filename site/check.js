@@ -5,6 +5,7 @@
   const box = byId("inspect"), input = byId("dxf-input"), status = byId("dxf-status");
   const results = byId("dxf-results"), labels = JSON.parse(box.dataset.labels);
   const units = {1:"in", 2:"ft", 4:"mm", 5:"cm", 6:"m", 7:"km"};
+  const unitNote = byId("check-unit"), unitTip = unitNote.textContent;
   const choose = byId("choose-dxf"), secondary = byId("second-dxf");
   const compareButton = byId("compare-dxf"), details = byId("dxf-types");
   const comparison = byId("dxf-comparison"), prompt = choose.textContent;
@@ -99,6 +100,24 @@
     const length = n => number.format(n) + "\u00a0" + unit;
     const coord = p => "(" + p.map(number.format).join(" / ") + ")";
     const arrow = (x,y) => x + " → " + y;
+    if (delta.scale) {
+      const {kind,count,factor} = delta.scale;
+      const group = add("div","");
+      group.className = "dxf-scale";
+      group.dataset.scale = kind;
+      const converted = kind === "converted";
+      const title = converted ? words.converted : kind === "header" ? words.insertion : words.scaling;
+      const symbol = n => n === 4 ? words.mm : n === 1 ? words.inches : units[n];
+      add("strong",title,group);
+      const pair = delta.units === stats.units ? symbol(delta.units) : arrow(symbol(delta.units),symbol(stats.units));
+      add("div",pair + " · " + words.segments + "\u00a0" + count,group);
+      add("div",words[kind+"Lengths"],group);
+      if (!converted) {
+        const ratio = (factor < 1 ? "÷\u00a0" : "×\u00a0") + number.format(factor < 1 ? 1/factor : factor);
+        add("strong",words.relative + " " + ratio,group);
+      }
+      coverage.push("scale=" + kind, "segments=" + count);
+    }
     if (stats.text < original.stats.text) {
       const loss = add("div", "");
       loss.className = "dxf-loss";
@@ -155,6 +174,7 @@
     if (delta.limited || delta.incompatible) {
       coverage.push("content=skipped");
       add("strong", delta.limited ? words.limit : words.units);
+      if (delta.incompatible) add("small", words.measure);
       return;
     }
     const {changes, items, paired, unmatched, skipped} = delta;
@@ -307,7 +327,14 @@
     byId("has-blocks").hidden = stats.inserts === 0;
     byId("has-images").hidden = stats.images === 0;
     byId("has-masks").hidden = stats.masks === 0;
-    byId("check-unit").hidden = stats.units === 4;
+    const words = labels.content, hints = [];
+    for (const [index,side] of (compare ? [original.stats,stats] : [stats]).entries()) {
+      const warning = side.unitConflict ? words.conflict :
+        side.units > 24 ? words.unknownUnit : side.imperialHint ? words.imperial : "";
+      if (warning) hints.push((compare ? (index ? words.readCopy : words.readSource) + " · " : "") + warning);
+    }
+    unitNote.textContent = hints.join(" ") || unitTip;
+    unitNote.hidden = !hints.length && (stats.units === 4 || delta?.incompatible);
     results.hidden = false;
   }
 

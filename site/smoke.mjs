@@ -688,6 +688,56 @@ console.log("PASS  DXF inventory, real WASM exports, spaces, blocks, units, dama
   assert.deepEqual([many.changes, many.items.length], [20,12]);
   console.log("PASS  DXF content, no XDATA, whitespace, Fit, duplicates, hidden and 3D records, bounds");
 
+  // A header edit and a physical unit conversion must not get the same
+  // advice. Neither permits normal XY matching across different units.
+  const bars = (scale=1, offset=0) => [[0,13],[15,18],[20,28]].map(([a,b])=>
+    line(offset+b*scale,offset+a*scale)).reverse().join("");
+  const mm = snap(bars()), inches = snap(bars(1/25.4,10),1);
+  for (const [a,b,kind,factor] of [
+    [mm,snap(bars(),1),"header",25.4], [mm,inches,"converted",1],
+    [mm,snap(bars(1/25.4)),"geometry",1/25.4], [mm,snap(bars(),6),"header",1000],
+    [mm,snap(bars(0.1),5),"converted",1], [mm,snap(bars(1000)),"geometry",1000]
+  ]) {
+    for (const [left,right,ratio] of [[a,b,factor],[b,a,1/factor]]) {
+      const d = compareContent(left,right);
+      assert.equal(d.incompatible,kind !== "geometry");
+      if (d.incompatible) assert.equal(d.paired,0);
+      assert.equal(d.scale.kind,kind);
+      assert.equal(d.scale.count,3);
+      assert.ok(Math.abs(d.scale.factor-ratio)<1e-10);
+    }
+  }
+  // GDAL writes open two-vertex paths. Some unit conversion libraries
+  // emit the +Z normal with a last-bit rounding error.
+  const roundedNormal = bars().replaceAll("0\nLINE\n","0\nLINE\n230\n0.9999999999999999\n");
+  const paths = bars().replaceAll("0\nLINE\n","0\nLWPOLYLINE\n90\n2\n70\n0\n")
+    .replaceAll("\n11\n","\n10\n").replaceAll("\n21\n","\n20\n");
+  assert.equal(compareContent(snap(roundedNormal),snap(paths,1)).scale.kind,"header");
+  assert.equal(snap(roundedNormal.replaceAll("0.9999999999999999","0.99")).rows.length,0);
+  assert.equal(snap(roundedNormal.replaceAll("0.9999999999999999","-1")).rows.length,0);
+  for (const other of [snap(bars(),0),snap(bars(),99),snap(bars(),8),snap(bars()),
+      snap(bars(2)),snap(bars(),"1\n9\n$INSUNITS\n70\n4\n9\n$INSUNITS\n70\n4"),
+      snap(bars()+line(1,4),1), snap(bars().replace("28","28.2"),1),
+      snap(paths.replaceAll("\n70\n0\n","\n70\n1\n"),1),big]) {
+    assert.equal(compareContent(mm,other).scale,undefined);
+  }
+  for (const set of [l,l+l,l.repeat(3),l+line(2,12)+line(5,15)]) {
+    assert.equal(compareContent(snap(set),snap(set,1)).scale,undefined);
+  }
+  for (const code of [0,99,65535,"1\n9\n$INSUNITS\n70\n4\n9\n$INSUNITS\n70\n4"]) {
+    const x = snap(bars(),code);
+    assert.ok(compareContent(x,x).incompatible);
+    assert.ok(compareContent(mm,x).incompatible);
+  }
+  assert.equal(compareContent(mm,snap(bars(),"4\n9\n$INSUNITS\n70\n4")).paired,3);
+  const measure = value => Buffer.from("0\nSECTION\n2\nHEADER\n9\n$MEASUREMENT\n70\n"+value+
+    "\n0\nENDSEC\n"+mini+bars()+tail);
+  assert.equal(inspect(measure(0)).imperialHint,true);
+  assert.equal(inspect(measure(1)).imperialHint,undefined);
+  assert.equal(inspect(measure("0\n9\n$INSUNITS\n70\n4")).imperialHint,undefined);
+  assert.ok(compareContent(mm,snapshot(measure(0))).incompatible);
+  console.log("PASS  Unit conversion, changed headers and geometry, unknown codes, conflicting units and imperial fallback");
+
   // GDAL can write group 1 before the coordinates. Compare the decoded label
   // without treating a legacy byte sequence as UTF-8 or stripping whitespace.
   const mt = (s,x=1,extra="") => "0\nMTEXT\n" + extra + "1\n" + s + "\n" +

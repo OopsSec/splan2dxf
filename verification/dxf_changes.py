@@ -271,6 +271,40 @@ def check(tab, url, variants):
     expect(note).to_contain_text("encoding.ambiguous=0/2")
     assert all(s not in note.inner_text() for s in ("Ключ", "Реле", ".dxf"))
 
+    # The same three segments can change units with or without rescaling.
+    def lengths(unit, divisor=1, *, imperial=False):
+        fields = [0,"SECTION",2,"HEADER"]
+        if unit is not None:
+            fields.extend([9,"$INSUNITS",70,unit])
+        if imperial:
+            fields.extend([9,"$MEASUREMENT",70,0])
+        fields.extend([0,"ENDSEC",0,"SECTION",2,"ENTITIES"])
+        for y, length in enumerate((8, 14, 18)):
+            fields.extend([0,"LINE",10,0,20,y/divisor,11,length/divisor,21,y/divisor])
+        return "\n".join(map(str, fields + [0,"ENDSEC",0,"EOF",""])).encode()
+
+    original("mm", lengths(4))
+    scale = report.locator(".dxf-scale")
+    copy("header", lengths(1), 0)
+    expect(scale).to_have_attribute("data-scale", "header")
+    expect(scale).to_contain_text(words["insertion"])
+    expect(scale).to_contain_text(re.compile(r"×\s*25[.,]4"))
+    expect(report).to_contain_text(words["units"])
+    tab.click("#copy-dxf")
+    expect(note).to_contain_text("scale=header · segments=3 · content=skipped")
+    assert ".dxf" not in note.inner_text()
+    copy("converted", lengths(1, 25.4), 0)
+    expect(scale).to_have_attribute("data-scale", "converted")
+    expect(scale).to_contain_text(words["convertedLengths"])
+    expect(scale).not_to_contain_text("×")
+    copy("absent", lengths(None, imperial=True), 0)
+    expect(scale).to_have_count(0)
+    expect(tab.locator("#check-unit")).to_contain_text(words["imperial"])
+    copy("original", lengths(4), 0)
+    expect(tab.locator("#check-unit")).to_be_hidden()
+    expect(report).to_contain_text(words["pairs"] + " 3")
+    expect(scale).to_have_count(0)
+
 
 def check_exercise(variants):
     with tempfile.TemporaryDirectory() as folder:

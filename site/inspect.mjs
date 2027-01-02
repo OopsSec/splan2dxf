@@ -164,6 +164,7 @@ export function inspect(bytes, types, snapshot) {
     offset = end + 1;
     return raw ? value : value.trim();
   }
+  let measurement;
   const stats = {model:0, text:0, hatches:0, masks:0, solids:0, groups:0, images:0, inserts:0, units:null};
   let section = "", variable = "", record = "", paper = false;
   let entities = false, done = false;
@@ -258,9 +259,16 @@ export function inspect(bytes, types, snapshot) {
       } else if (variable === "$DWGCODEPAGE") {
         if (reader) reader.declare(code === 3 ? value : "");
         variable = "";
+      } else if (variable === "$MEASUREMENT") {
+        measurement = measurement === undefined && code === 70 && /^[01]$/.test(value) ? Number(value) : null;
+        variable = "";
       } else if (variable === "$INSUNITS" && code === 70) {
         if (!/^\d{1,5}$/.test(value)) fail("invalid");
-        stats.units = Number(value);
+        // Once two declarations disagree, a later repetition cannot
+        // establish what an importer used.
+        const unit = Number(value);
+        if (stats.units !== null && stats.units !== unit) stats.unitConflict = true;
+        stats.units = stats.unitConflict ? null : unit;
         variable = "";
       }
     } else if (!section || (section === "ENTITIES" && !record)) fail("invalid");
@@ -277,6 +285,9 @@ export function inspect(bytes, types, snapshot) {
     } else if (row) capture(row, code, value);
   }
   if (!done || !entities) fail("invalid");
+  // FreeCAD 1.0 can fall back to imperial units in this case. This hint
+  // must never supply missing units for the comparison.
+  if (stats.units === null && !stats.unitConflict && measurement === 0) stats.imperialHint = true;
   if (snapshot) {
     Object.assign(snapshot, {units:stats.units, omitted, skipped:stats.model - snapshot.rows.length});
     for (const item of snapshot.rows) {
@@ -475,7 +486,9 @@ function capture(row, code, value) {
 const rounded = n => Math.round(n * 1e6) / 1e6;
 function project(kind, row) {
   if (row.bad || row[60] || row[8]?.toUpperCase() === "SP_HIDDEN" ||
-      row[30] || row[31] || row[32] || row[33] || row[38] || row[39] || row[210] || row[220] || (row[230] ?? 1) !== 1) return;
+      row[30] || row[31] || row[32] || row[33] || row[38] || row[39] || row[210] || row[220] ||
+      // Uniform unit conversion may serialize a +Z normal as 0.9999999999999999.
+      Math.abs((row[230] ?? 1)-1) > 4*Number.EPSILON) return;
   const source = row.source;
   const id = source?.length === 4 && source[0]?.[0] === 1071 && source[1]?.[0] === 1070 &&
     source[2]?.[0] === 1000 && [1070,1071].includes(source[3]?.[0]) ? JSON.stringify(source) : "";
@@ -624,12 +637,67 @@ function styleChanges(result) {
   };
 }
 
+// A CAD save can change LINE into an open two-vertex LWPOLYLINE. Compare
+// their length distributions and spans without pairing or converting any
+// entities. This is evidence about the segments only, not a drawing scale.
+const mmPerUnit = {1:25.4, 2:304.8, 4:1, 5:10, 6:1000, 7:1e6};
+function spans(rows) {
+  const lengths = [];
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const row of rows) {
+    if (row.kind !== "LINE" &&
+        !(row.kind === "LWPOLYLINE" && row.points.length === 2 && !row.props[0])) continue;
+    const [[x,y],[u,v]] = row.points;
+    const length = Math.hypot(x-u,y-v);
+    if (length < 1e-4) return;
+    lengths.push(length);
+    x0 = Math.min(x0,x,u); x1 = Math.max(x1,x,u);
+    y0 = Math.min(y0,y,v); y1 = Math.max(y1,y,v);
+  }
+  if (lengths.length < 3) return;
+  lengths.sort((a,b) => a-b);
+  // Repeated copies of one symbol are weak evidence for a unit change.
+  if (lengths[lengths.length-1] < lengths[0]*1.01) return;
+  return {lengths, width:x1-x0, height:y1-y0};
+}
+
+function scaleHint(left, right) {
+  const from = mmPerUnit[left.units], to = mmPerUnit[right.units];
+  if (!from || !to) return;
+  const a = spans(left.rows);
+  if (!a) return;
+  const b = spans(right.rows);
+  if (!b || a.lengths.length !== b.lengths.length) return;
+  const count = a.lengths.length;
+  // Only test the unit conversion implied by the headers or a common
+  // scale mistake. Allow rounding to six decimals at each endpoint.
+  function fits(factor) {
+    const close = (x,y) => Math.abs(x*factor-y) <= 0.000002*(factor+1);
+    return close(a.width,b.width) && close(a.height,b.height) &&
+      a.lengths.every((x,i) => close(x,b.lengths[i]));
+  }
+  if (from !== to) {
+    if (fits(1)) return {kind:"header", count, factor:to/from};
+    if (fits(from/to)) return {kind:"converted", count, factor:1};
+  } else {
+    for (const step of [10, 25.4, 100, 1000]) {
+      for (const factor of [step, 1/step]) {
+        if (fits(factor)) return {kind:"geometry", count, factor};
+      }
+    }
+  }
+}
+
 // Cancel equal records as a multiset, then require a unique candidate in
 // both directions. Never turn a stack of overlapping labels into arbitrary pairs.
 export function compareContent(left, right) {
   const result = {changes:0, items:[], paired:0, ambiguous:0,
     skipped:[left.skipped, right.skipped], limited:left.limited || right.limited,
-    units:left.units, incompatible:!left.units || left.units !== right.units};
+    units:left.units, incompatible:!(left.units >= 1 && left.units <= 24) || left.units !== right.units};
+  if (!result.limited) {
+    const scale = scaleHint(left,right);
+    if (scale) result.scale = scale;
+  }
   if (right.reading) result.copyReading = right.reading;
   const inline = inlineChanges(result,left.inline,right.inline);
   if (result.incompatible || result.limited) return result;

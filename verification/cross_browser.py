@@ -78,6 +78,22 @@ def check_fonts(tab, base):
     check_width(tab, "#dxf-reading")
     check_width(tab, "html")
 
+    # Test both directions of an insertion-unit change at phone width.
+    raw = (Path("build/pages") / "demo.dxf").read_bytes()
+    marker = b"$INSUNITS\r\n 70\r\n4\r\n"
+    assert raw.count(marker) == 1
+    alt = raw.replace(marker, marker.replace(b"4", b"1"))
+    for first, second, op in [(raw,alt,"×"),(alt,raw,"÷")]:
+        tab.set_input_files("#dxf-input", {"name":"a.dxf","mimeType":"image/vnd.dxf","buffer":first})
+        expect(tab.locator("#dxf-status")).to_have_text("a.dxf")
+        tab.set_input_files("#second-dxf", {"name":"b.dxf","mimeType":"image/vnd.dxf","buffer":second})
+        expect(tab.locator("#dxf-status")).to_have_text("a.dxf → b.dxf")
+        scale = result.locator(".dxf-scale")
+        expect(scale).to_have_attribute("data-scale","header")
+        expect(scale).to_contain_text(op + " 25,4")
+        check_width(tab, ".dxf-scale")
+        check_width(tab, "html")
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
