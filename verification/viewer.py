@@ -10,6 +10,7 @@ import threading
 from playwright.sync_api import expect, sync_playwright
 
 from fixtures import label, legacy7, legacy7_project, line, page, project, text
+import layout
 
 
 class Local(http.server.SimpleHTTPRequestHandler):
@@ -547,6 +548,12 @@ def check_offline(browser, root):
         tab.context.on("request", lambda req: errors.append(req.url[:120]) if
                        req.url.split("#")[0] != url and not req.url.startswith(("blob:", "data:")) else None)
         tab.goto(url + "#ru")
+        circuit = tab.locator("#indicator img")
+        source = circuit.get_attribute("src")
+        for theme in ("graphite", "classic", "mint"):
+            layout.choose_theme(tab, theme)
+            assert circuit.get_attribute("src") == source
+        layout.choose_theme(tab, "blue")
         open_file(tab, legacy7("Лист", "Ключ"), "check.SPL7")
         for index, encoding in enumerate(("1251", "1252", "1251")):
             if index:
@@ -616,6 +623,7 @@ def main():
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"), args=["--disable-webgl"])
         try:
             check_offline(browser, root)
+            layout.check_sizes(browser, base)
             tab = browser.new_page()
             tab.set_default_timeout(10000)
             tab.goto(base)

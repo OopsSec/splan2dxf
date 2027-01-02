@@ -4,28 +4,33 @@
 {header}
 <main class="converter">
   <div class="hero"><div class="wrap pair">
-    <div class="lead">
+    <div class="work">
       <h1>{heading}</h1>
       <p>{intro}</p>
-      <div class="links cad-guides"><a href="{guide_path}#autocad">{cad_link} →</a>
-        <a href="{kompas_path}">{kompas_link} →</a></div>
-      <a class="model" href="{view_path}#demo">
+{picker}
+    </div>
+    <div class="reference">
+      <div class="drawing-sample">
+        <div class="plot-label"><span>demo.spl8</span><span>{pitch}</span></div>
         <svg viewBox="0 0 176 80" width="528" height="240" role="img" aria-label="{alt}">
-          <image href="{path}demo.svg" x="16" width="160" height="80"/>
+          <image href="{path}demo-plot.svg" data-graphite="{path}demo-graphite.svg" data-classic="{path}demo.svg" x="16" width="160" height="80"/>
           <!-- Terminal centres in the demo are at (14,26) and (14,60). -->
           <path d="M27 26H7M27 60H7M10 26V60" fill="none" stroke="currentColor" stroke-width=".35"/>
           <path d="M10 26l-1 5h2zM10 60l-1-5h2z" fill="currentColor"/>
           <text transform="translate(8 43) rotate(-90)" text-anchor="middle" font-size="5.5" fill="currentColor">34</text>
         </svg>
-        <span><b>{demo_view}</b> <span>{pitch}</span></span>
-      </a>
+      </div>
+      <div class="sample-actions">
+        <a class="model" href="{view_path}#demo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6 10h8m-4-4v8"/>
+          </svg>
+          {demo_view}
+        </a>
+        {demo_button}
+      </div>
     </div>
-{picker}
   </div></div>
-  <aside class="wrap test-note">
-    <a href="{repo}/blob/main/docs/AUTOCAD.md#{anchor}">{cad_evidence} ↗</a> {cad_result}<br>
-    <strong>{kompas_test}</strong> {test_help}
-    <a href="{kompas_path}#trial">{test_link} →</a></aside>
   <div class="wrap downloads">
     <div>
       <a class="win" href="{zip}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path d="M0 0h8v8H0zM10 0h8v8h-8zM0 10h8v8H0zM10 10h8v8h-8z"/></svg>{desktop}</a>
@@ -38,6 +43,60 @@
     <p>{offline}{de_windows}</p>
     <div id="preview-link"><a class="portable" download="SPlanViewer.html" href="{path}SPlanViewer.html">{portable} ↓</a></div>
   </div>
+  <section id="challenge" class="wrap trials" aria-labelledby="trial-title">
+    <div>
+      <h2 id="trial-title">{challenge_title}</h2>
+      <p>{challenge_help}</p>
+      <button type="button" id="share-trial" hidden aria-haspopup="dialog">{challenge_share}</button>
+    </div>
+    <div>
+      <details>
+        <summary>{list_title}</summary>
+        <p>{list_task}</p>
+        <a href="{path}indicator.pdf" target="_blank" rel="noopener noreferrer">{list_sheet} ↗</a>
+        <details>
+          <summary>{list_check}</summary>
+          <p>{list_solution}</p>
+        </details>
+      </details>
+      <details>
+        <summary>{move_title}</summary>
+        <p>{move_task}</p>
+        <div class="links">
+          <a download href="{path}demo.dxf">demo.dxf ↓</a>
+          <a href="{repo}/issues/7">{move_response} ↗</a>
+        </div>
+      </details>
+      <details>
+        <summary>{phone_title}</summary>
+        <p>{phone_task}</p>
+        <div class="links">
+          <a href="{view_path}#a4">{a4_label}</a>
+          <a href="{repo}/issues/17">{phone_response} ↗</a>
+        </div>
+      </details>
+      <details>
+        <summary>{import_title}</summary>
+        <p>{import_task}</p>
+        <div class="links">
+          <a href="{kompas_path}#trial">{test_link}</a>
+          <a href="{repo}/issues/36">{import_response} ↗</a>
+        </div>
+      </details>
+    </div>
+  </section>
+  <aside class="wrap cad-guides">
+    <div>
+      <h2><a href="{guide_path}#autocad">{autocad_title}</a></h2>
+      <p>{cad_result}</p>
+      <a href="{repo}/blob/main/docs/AUTOCAD.md#{anchor}">{cad_evidence}</a>
+    </div>
+    <div>
+      <h2><a href="{kompas_path}">{kompas_title}</a></h2>
+      <p>{kompas_test}</p>
+      <a href="{kompas_path}#trial">{test_link}</a>
+    </div>
+  </aside>
   <section id="example" class="wrap pair">
     <figure class="paper"><a href="{view_path}#a4"><img src="{path}indicator.svg" alt="{drawing_alt}" width="630" height="891"></a></figure>
     <div><div class="tag">{sample} · A4 · 210 × 297 {mm}</div><h2>{example_title}</h2>

@@ -77,6 +77,12 @@
   target.onchange = refresh;
   field.onclick = () => field.select();
   open.onclick = () => show(selected);
+  const trial = byId("share-trial");
+  const trialIndex = destinations.indexOf(page + "#challenge");
+  if (trial && trialIndex >= 0) {
+    trial.hidden = false;
+    trial.onclick = () => show(trialIndex);
+  }
   if (example) example.onclick = () => show(selectedExample);
   byId("share-close").onclick = () => panel.close();
   if (navigator.share) {

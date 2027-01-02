@@ -80,7 +80,8 @@ class Page(HTMLParser):
                     check(not directives & {"noindex", "none", "nofollow"}, f"{key} blocks indexing or links")
                 if key == "og:image":
                     self.refs.append((tag, value))
-            for attr in ("href", "src", "poster", "data-worker", "data-demo", "data-indicator"):
+            for attr in ("href", "src", "poster", "data-worker", "data-demo", "data-indicator",
+                         "data-graphite", "data-classic"):
                 if attr in a:
                     self.refs.append((tag, a[attr]))
         if tag == "template":
@@ -192,6 +193,7 @@ def audit(root):
         url = urls[path]
         try:
             page.one("h1")
+            check({"settings", "settings-open", "settings-close"} <= page.ids, "missing appearance controls")
             if "inspect" in page.ids:
                 check({"try-dxf", "try-indicator", "dxf-reference"} <= page.ids, "missing DXF sample controls")
                 check(f"]({url}#indicator)" in practice, "missing A4 deep link in docs/PRACTICE.md")
@@ -218,6 +220,10 @@ def audit(root):
             else:
                 count = 11 if lab or "frame-demo" in page.ids or "autocad" in page.ids else 10
                 check(any("kompas/" in ref for ref in page.destinations), "missing KOMPAS link")
+            if url in (BASE, BASE + "ru/", BASE + "de/"):
+                count += 1
+                check({"challenge", "share-trial"} <= page.ids and url + "#challenge" in page.destinations,
+                      "missing community tests or public link")
             check(any(ref.endswith("#autocad") for ref in page.destinations), "missing AutoCAD link")
             check(len(set(page.destinations)) == len(page.destinations) == count, "missing or duplicate share links")
             if lab:

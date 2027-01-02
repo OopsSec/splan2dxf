@@ -56,6 +56,17 @@ def check_copy(tab, url):
 def check_handout(tab, lang, url):
     expect(tab.locator("html")).to_have_attribute("lang", lang)
     expect(tab.locator("footer a")).to_have_attribute("href", url + "#worksheet")
+    expect(tab.locator("html")).to_have_attribute("data-theme", "blue")
+    assert tab.evaluate("document.fonts.ready.then(() => document.fonts.check('16px Montserrat'))")
+    tab.click("#settings-open")
+    for theme, color in (("graphite", "rgb(191, 55, 27)"), ("classic", "rgb(0, 108, 90)"),
+                         ("mint", "rgb(0, 108, 90)"), ("blue", "rgb(0, 99, 190)")):
+        tab.locator(f'#settings input[value="{theme}"]').check()
+        expect(tab.locator("html")).to_have_attribute("data-theme", theme)
+        expect(tab.locator("#viewer")).to_have_css("background-color", color)
+        assert tab.locator("#settings").evaluate("p => p.scrollWidth <= p.clientWidth + 1")
+    tab.keyboard.press("Escape")
+    expect(tab.locator("#settings")).to_be_hidden()
     assert tab.locator("img").evaluate("e => e.naturalWidth > 0")
     assert tab.evaluate("document.documentElement.scrollWidth <= innerWidth")
     tab.click("summary")

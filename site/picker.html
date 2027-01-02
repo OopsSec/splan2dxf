@@ -12,15 +12,16 @@
           </g>
         </svg>
         <strong class="drop-instruction">{drop}</strong>
-        <span class="file-formats">{formats}</span>
-        <span class="small">{limit}</span>
+        <span class="file-formats" id="input-formats">{formats}</span>
+        <span class="small" id="input-limit">{limit}</span>
         <input id="file" type="file" accept=".spl7,.spl8" hidden>
-        <button class="primary" id="choose" disabled>{choose}</button>
-        <button class="demo" id="demo" disabled>{trydemo}</button>
+        <button class="primary" id="choose" aria-describedby="input-formats input-limit" disabled>{choose}</button>
+        {picker_demo}
       </div>
       <label class="cad-mode"><input type="checkbox" id="librecad"> {cad_font}</label>
       <div id="folder"></div>
       <noscript>{noscript}</noscript>
+      <p id="profile-note" role="status"></p>
       <div id="status" role="status" aria-live="polite" aria-atomic="true"></div>
       <div id="previous" hidden></div>
       <button type="button" id="view" data-previous="{preview_previous}" aria-haspopup="dialog" hidden>{preview_open} ↗</button>

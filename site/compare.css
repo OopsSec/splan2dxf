@@ -1,5 +1,5 @@
 #compare-demo {display:block;margin:.65rem 0 .9rem;font-size:.95rem;min-height:36px;text-align:left}
-#drawing #compare {background:#e8f7f3;color:#005f51;border-color:#a0cac0}
+#drawing #compare {background:var(--wash);color:var(--accent);border-color:var(--field-border)}
 #drawing.comparing .sheet-picker,#drawing.comparing #find-tools,#drawing.comparing #folder-nav,
 #drawing.comparing #compare,#drawing.comparing #measure,#drawing.comparing #legacy-options,
 #drawing.comparing #dimensions,#drawing.comparing #drawing-file,#drawing.comparing > .small,
@@ -19,7 +19,7 @@
 #diff-actions,#diff-pages,#diff-tools,#diff-switch,#diff-steps,#diff-counts,#diff-footer,#diff-text {display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
 #diff-actions {max-width:17rem}
 #drawing #diff-choose,#drawing #diff-print {background:var(--ink);color:white;border-color:transparent}
-#drawing #diff-choose:hover,#drawing #diff-print:hover {background:var(--green)}
+#drawing #diff-choose:hover,#drawing #diff-print:hover {background:var(--accent)}
 #diff-pages {padding-top:.5rem;flex-wrap:nowrap;overflow:auto;white-space:nowrap;font-size:.8rem;color:var(--faint)}
 #diff-pages button {min-height:34px;font-size:.86rem}
 #diff-out,#diff-note,#diff-status {color:#7e4107;font-size:.87rem;overflow-wrap:anywhere}

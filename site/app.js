@@ -15,6 +15,7 @@
   const variants = document.getElementById("variants");
   const partsFirst = Boolean(document.getElementById("parts-example"));
   const cadMode = document.getElementById("librecad");
+  const profileNote = document.getElementById("profile-note");
   const status = document.getElementById("status");
   const copy = JSON.parse(area.dataset.messages);
   const feedback = document.getElementById("feedback");
@@ -51,6 +52,10 @@
   function clearDownload() {
     if (download) URL.revokeObjectURL(download.href);
     download = notes = null;
+    if (cadMode && profileNote) {
+      cadMode.onchange = null;
+      profileNote.textContent = "";
+    }
     previous.replaceChildren();
     previous.hidden = true;
   }
@@ -78,6 +83,14 @@
     // Keep the last result available until a replacement is ready.
     clearDownload();
     if (view) view.textContent = viewLabel;
+    // Toggling the profile never regenerates a current or previous download.
+    if (cadMode && profileNote) {
+      const builtForLibreCAD = Boolean(output.libreCAD);
+      cadMode.onchange = () => {
+        profileNote.textContent = cadMode.checked === builtForLibreCAD ? "" : copy.profileChanged;
+      };
+      cadMode.onchange();
+    }
     download = link;
     notes = details;
     message([copy.done, copy.sheets + " " + sheets, copy.objects + " " + objects,

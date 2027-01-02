@@ -5,9 +5,11 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from check import CHECK, SAMPLES
 from lab_text import LAB_TEXT
-from offline import digest, encoded
+from offline import digest, encoded, text
 from routes import BASE, LAB
+from themes import settings
 from view import VIEW_TEXT
+from viewer_assets import with_font
 
 
 COPY = {
@@ -53,13 +55,15 @@ def worksheet(lang):
     copy = COPY[lang].copy()
     copy["start"] = copy["start"].format(**VIEW_TEXT[lang])
     labels = {**LAB_TEXT[lang], **copy, **CHECK[lang]}
-    css = Path("site/classroom.css").read_text(encoding="utf-8")
-    template = Path("site/classroom.html").read_text(encoding="utf-8")
+    css = with_font(text("site/site.css") + "\n" + text("site/classroom.css"))
+    script = text("site/theme.js")
+    template = text("site/classroom.html")
     _, entities, texts, groups, _, _ = SAMPLES["indicator"]
     return template.format(
         **{key: escape(value) for key, value in labels.items() if isinstance(value, str)},
         lang=lang, version=Path("VERSION").read_text().strip(), canonical=BASE + LAB[lang],
         css=css, digest=digest(css), circuit=encoded("examples/circuit.svg"),
+        script=script, script_digest=digest(script), theme_menu=settings(lang),
         entities=entities, texts=texts, group_count=groups,
     ).encode("utf-8")
 

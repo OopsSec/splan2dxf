@@ -22,9 +22,10 @@ from parts_text import PARTS_TEXT
 from counts_text import COUNTS_TEXT
 from routes import BASE, COMPARE, GUIDE, HOME, KOMPAS, LAB, PARTS, PDF, PUBLIC_PAGES, REPO, VIEW
 from view import VIEW_TEXT
-from viewer_assets import SCRIPTS, styles
+from viewer_assets import DEMO_BUTTON, SCRIPTS, styles
 from pdf_text import PDF_TEXT
 from translations import PAGES
+from themes import icon_variants, icons, settings
 from public_text import REVIEW, SHARE
 
 ZIP = REPO + "/releases/latest/download/SPlan8ToDXF_Win64.zip"
@@ -65,6 +66,8 @@ def public_links(lang, routes, text):
         (GUIDE, "#inspect", "share_check"),
         (GUIDE, "#autocad", "cad_link"),
     )
+    if routes is HOME:
+        links += ((HOME, "#challenge", "challenge_title"),)
     if routes is KOMPAS:
         links += ((KOMPAS, "#a4", "a4_label"), (KOMPAS, "#trial", "try_import"),
                   (KOMPAS, "#steps", "guide_short"), (KOMPAS, "#formats", "formats_label"))
@@ -166,6 +169,7 @@ def render(lang, page, template, alternates, assets):
         vendor_viewer="https://www.electronic-software-shop.com/" + ("support/kostenlose-datei-viewer/" if lang == "de" else "lng/en/support/free-viewer-software/"),
         de_windows=(' <a href="' + REPO + '/blob/main/docs/QUICKSTART.de.md">Windows-Anleitung ↗</a>' if lang == "de" else ""),
         tabs="".join(tabs), version=Path("VERSION").read_text().strip(),
+        theme_menu=settings(lang), icon_variants=icon_variants(prefix),
         choices="".join(choices), alternates=alternates, schema=schema, digest=digest,
         anchor="русский" if lang == "ru" else "english",
         lab_anchor={"en":"english", "ru":"русский", "de":"deutsch"}[lang],
@@ -192,6 +196,8 @@ def render(lang, page, template, alternates, assets):
             '<a id="kompas-help" href="{kompas_path}#steps" target="_blank" rel="noopener noreferrer">{kompas_link} ↗</a>'
             .format(**params) if routes in (HOME, VIEW) else ""
         )
+        params["demo_button"] = DEMO_BUTTON.format(**params)
+        params["picker_demo"] = "" if routes is HOME else params["demo_button"]
         picker = Path("site/picker.html").read_text(encoding="utf-8").format(**params)
         share = '<button type="button" id="share-example" hidden>{share_example}</button>'.format(**params)
         params["picker"] = picker.replace("</dialog>", share + "</dialog>", 1)
@@ -222,6 +228,25 @@ def compile_engine(folder):
     make_viewer(folder, REPO)
 
 
+def plot_preview(graphite=False):
+    """Give the cover its own drafting palette. Keep the reference and downloads intact."""
+    drawing = Path("examples/demo.svg").read_text(encoding="utf-8")
+    # Original, blue, graphite. The two light themes use demo.svg directly.
+    palette = (
+        ("#f8fbff", "#00008b", "#242628"),  # paper
+        ("#c7d9ee", "#0063be", "#85878a"),  # grid
+        ("#1164bc", "#ffffff", "#c5cbd0"),  # wires
+        ("#193554", "#ffffff", "#fffaf0"),  # symbols
+        ("#e5f1ff", "#0063be", "#383a3c"),  # resistor
+        ("#d53838", "#f05a28", "#ff895f"),  # LED
+    )
+    if not graphite:
+        drawing = re.sub(r'(<text [^>]*fill=")#d53838"', r'\1#ffffff"', drawing)
+    for original, blue, grey in palette:
+        drawing = drawing.replace(original, grey if graphite else blue)
+    return drawing
+
+
 def build():
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -229,12 +254,16 @@ def build():
     for src in ("res/icon.svg", "site/worker.js", *("site/" + name for name in SCRIPTS),
                 "site/lab.css", "site/lab.js",
                 "site/check.css", "site/check.js", "site/cad.js", "site/kompas.js", "site/inspect.mjs",
-                "site/share.js", "examples/demo.spl8", "examples/variants.spl8", "examples/demo.dxf",
+                "site/share.js", "site/theme.js", "examples/demo.spl8", "examples/variants.spl8", "examples/demo.dxf",
                 "examples/indicator.spl8", "examples/indicator.dxf", "examples/indicator.pdf", "examples/indicator.svg",
                 "examples/demo.svg", "docs/splan2dxf-ru.png", "docs/splan2dxf-ru.svg", "docs/NOTICES.txt", "LICENSE"):
         shutil.copyfile(src, OUT / Path(src).name)
     for card in sorted({page.card for page in PUBLIC_PAGES}):
         shutil.copyfile(Path("site", card), OUT / card)
+    for name, svg in icons().items():
+        (OUT / f"icon-{name}.svg").write_text(svg, encoding="utf-8", newline="\n")
+    (OUT / "demo-graphite.svg").write_text(plot_preview(graphite=True), encoding="utf-8", newline="\n")
+    (OUT / "demo-plot.svg").write_text(plot_preview(), encoding="utf-8", newline="\n")
     for lang, route in LAB.items():
         code = Path(f"site/lab-{lang}.svg")
         if f"<title>{BASE}{route}</title>" not in code.read_text(encoding="utf-8"):
@@ -248,7 +277,7 @@ def build():
     # PUBLISH is set by the Pages workflow only for the original project's deployment.
     if os.getenv("PUBLISH") == "true":
         shutil.copyfile(GOOGLE_FILE, OUT / GOOGLE_FILE.name)
-    assets = dict(share_js=revision("share.js"), inspector=revision("inspect.mjs"), check_js=revision("check.js"), check_css=revision("check.css"),
+    assets = dict(theme_js=revision("theme.js"), share_js=revision("share.js"), inspector=revision("inspect.mjs"), check_js=revision("check.js"), check_css=revision("check.css"),
                   viewer_scripts={name: revision(name) for name in SCRIPTS},
                   kompas_js=revision("kompas.js"), cad_js=revision("cad.js"), lab_css=revision("lab.css"), lab_js=revision("lab.js"),
                   css=revision("site.css"),

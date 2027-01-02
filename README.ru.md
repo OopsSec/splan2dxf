@@ -2,52 +2,70 @@
 
 [English](README.md) · [Deutsch](docs/QUICKSTART.de.md) · [Справка](SUPPORT.md#русский)
 
-**splan2dxf** переводит схемы ABACOM sPlan 8 (`.spl8`) и [sPlan 7](docs/SPLAN7.md#русский) (`.spl7`, бета) в редактируемый DXF для AutoCAD. Файлы остаются на вашем устройстве.
+**splan2dxf** сохраняет каждый лист схемы ABACOM sPlan 8 (`.spl8`) или [sPlan 7](docs/SPLAN7.md#русский) (`.spl7`, бета) в отдельный редактируемый DXF. Единица измерения — миллиметр.
 
 ## Быстрый старт
 
-[**Преобразовать свою схему**](https://oopssec.github.io/splan2dxf/ru/) · [**Открыть пример А4**](https://oopssec.github.io/splan2dxf/ru/otkryt-spl8/#a4)
+[**Преобразовать схему в браузере**](https://oopssec.github.io/splan2dxf/ru/#convert). Выберите файл и скачайте результат. Если в проекте несколько листов или есть изображения, вы получите ZIP. Распакуйте его целиком и оставьте файлы BMP рядом с DXF.
 
-[Скачать ZIP для Windows x64](https://github.com/OopsSec/splan2dxf/releases/latest/download/SPlan8ToDXF_Win64.zip). У EXE **нет цифровой подписи**. Перед запуском [сверьте SHA-256 архива](docs/SIGNING.md#русский) с [контрольной суммой из того же выпуска](https://github.com/OopsSec/splan2dxf/releases/latest/download/SHA256SUMS.txt).
+Схема остаётся на вашем устройстве. В браузере и автономном HTML-просмотрщике действуют [ограничения на проект](docs/LIMITS.md#русский) — до 16 МиБ и 100 листов.
 
-В Windows распакуйте архив и перетащите файл или папку на `SPlan8ToDXF.exe`. Рядом с исходником появится по одному DXF на лист. Для просмотра без интернета откройте `SPlanViewer.html`.
+[**Скачать ZIP для Windows x64**](https://github.com/OopsSec/splan2dxf/releases/latest/download/SPlan8ToDXF_Win64.zip). У EXE **нет цифровой подписи**. Перед запуском [сверьте SHA-256 архива](docs/SIGNING.md#русский) с [контрольной суммой из того же выпуска](https://github.com/OopsSec/splan2dxf/releases/latest/download/SHA256SUMS.txt).
 
-**[Как перенести схему из sPlan в Автокад?](https://oopssec.github.io/splan2dxf/ru/splan-v-dxf/#autocad)** Откройте DXF в AutoCAD и измерьте известный отрезок в модели командой `_DIST`. В [примере на А4](https://oopssec.github.io/splan2dxf/indicator.dxf) между центрами XT1 и XT2 должно быть 102 мм. Если нужен DWG, сохраните копию через «Сохранить как». [Проверить масштаб](https://oopssec.github.io/splan2dxf/ru/splan-v-dxf/#dist).
+Распакуйте архив и перетащите файл или папку на `SPlan8ToDXF.exe`. Чертежи появятся рядом с исходниками. Для просмотра без интернета откройте `SPlanViewer.html`.
 
-В [тесте AutoCAD 2024 Core Console](docs/AUTOCAD.md#русский) между центрами клемм в [demo.dxf](https://oopssec.github.io/splan2dxf/demo.dxf) получилось **34 мм**. После сохранения и открытия DWG новый номинал резистора сохранился. При сдвиге R1 между резистором и проводом остался зазор. [Помочь проверить обновлённую рамку А4 в AutoCAD](https://github.com/OopsSec/splan2dxf/issues/39).
+## Проверка масштаба
 
-**[Как перенести схему из sPlan в КОМПАС-3D?](https://oopssec.github.io/splan2dxf/ru/splan-v-kompas/)** Скачайте DXF и прочитайте его в графический документ. Фрагмент FRW или чертёж CDW сохраняет сам КОМПАС. Если в чертеже уже есть штамп, в веб-просмотрщике доступна отдельная копия **DXF без рамки** для листов со слоем SP_FRAME. На этом слое может быть и перечень.
+Преобразуйте [indicator.spl8](https://oopssec.github.io/splan2dxf/indicator.spl8) или откройте [готовый DXF](https://oopssec.github.io/splan2dxf/indicator.dxf). На [схеме А4](https://oopssec.github.io/splan2dxf/ru/otkryt-spl8/#a4) между центрами клемм XT1 и XT2 должно быть **102 мм**. В AutoCAD [измерьте расстояние](https://oopssec.github.io/splan2dxf/ru/splan-v-dxf/#dist) командой `_DIST` в пространстве модели.
 
-**Нужна проверка в КОМПАС.** [Выберите пример А4 с рамкой или без неё](https://oopssec.github.io/splan2dxf/ru/splan-v-kompas/#trial). В [теме №36](https://github.com/OopsSec/splan2dxf/issues/36) укажите версию КОМПАС, FRW или CDW, расстояние между центрами XT1 и XT2 и отличия от PDF.
-
-<a href="https://oopssec.github.io/splan2dxf/ru/sravnit-shemy-splan/#compare"><img src="docs/overview.svg" width="840" alt="Выбран лист 2. Номинал R1 на схеме и в перечне совпадает, 470 Ом. Открыть сравнение двух листов."></a>
-
-Щелчок по схеме откроет сравнение первых двух листов. В [перечне элементов](https://oopssec.github.io/splan2dxf/ru/splan-v-excel/#sheets) нажмите **R1** на втором листе. На схеме подсветится обозначение резистора **470 Ом**.
-
-**Для преподавателей.** Скачайте [учебный комплект для работы без интернета (ZIP)](https://oopssec.github.io/splan2dxf/splan-lab-ru.zip), распакуйте архив целиком и откройте `START.html` в браузере на компьютере. Внутри есть просмотрщик, программа для проверки DXF и лист заданий для печати. Если студенты работают на телефонах, [скопируйте два онлайн-задания для группы](https://oopssec.github.io/splan2dxf/ru/praktikum-splan/#worksheet).
-
-## Перед печатью
-
-Откройте [пример А4](https://oopssec.github.io/splan2dxf/ru/otkryt-spl8/#frame) и измерьте расстояние между центрами клемм XT1 и XT2. В модели должно быть **102 мм**. При подгонке под А4 с полями по 5 мм на бумаге получится около **97,14 мм**. Чтобы [сохранить PDF в масштабе 1:1](https://oopssec.github.io/splan2dxf/ru/splan-v-pdf/), оставьте исходный формат и при печати укажите 100 %.
-
-На листах А0–А4 [«Рамка ЕСКД»](docs/VIEWER.md#русский) проверяет отдельные линии рамки и основной надписи. Если в САПР перемещали компонент, проверьте соединения у его выводов. Провод может остаться на прежнем месте.
+После перемещения компонента в САПР проверьте соединения у его выводов. Провода могут остаться на прежнем месте.
 
 <details>
-<summary>Просмотр, учебные материалы и совместимость с САПР</summary>
+<summary>AutoCAD, КОМПАС-3D и проверка DXF</summary>
 
-- [Откройте схему](https://oopssec.github.io/splan2dxf/ru/otkryt-spl8/) и нажмите «Выбрать листы», чтобы задать порядок выгрузки в DXF, XLSX, CSV или PDF.
-- Распаковывайте ZIP целиком. Оставляйте изображения BMP рядом с DXF.
-- [Проверьте DXF](https://oopssec.github.io/splan2dxf/ru/splan-v-dxf/#inspect) или посмотрите [результаты проверок в разных САПР](docs/COMPATIBILITY.md#русский).
-- [Практикум на три минуты](https://oopssec.github.io/splan2dxf/ru/praktikum-splan/) · [Задание с QR-кодом для печати](https://oopssec.github.io/splan2dxf/ru/praktikum-splan/#worksheet) · [Разбор оформления листа А4](https://oopssec.github.io/splan2dxf/ru/praktikum-splan/#eskd)
-- Ограничения сайта и автономного просмотрщика — 16 МиБ и 100 листов на проект. [Все ограничения](docs/LIMITS.md#русский) · [Другие программы](docs/COMPARISON.md#русский)
-- [Установка через Scoop](docs/SCOOP.md#русский)
+В [AutoCAD](https://oopssec.github.io/splan2dxf/ru/splan-v-dxf/#autocad) откройте DXF и выберите «Сохранить как», если нужна копия в DWG.
+
+В [AutoCAD 2024 Core Console](docs/AUTOCAD.md#русский) проверили и другую схему — [demo.dxf](https://oopssec.github.io/splan2dxf/demo.dxf). Между центрами клемм получилось 34 мм. При сдвиге R1 на 5 мм между резистором и проводом образовался такой же зазор. Изменённый номинал сохранился после повторного открытия DWG.
+
+В [КОМПАС-3D](https://oopssec.github.io/splan2dxf/ru/splan-v-kompas/) можно прочитать DXF как фрагмент FRW или вставить его в чертёж CDW. Импорт наших примеров в КОМПАС пока не подтверждён. Если штамп уже есть, в просмотрщике можно скачать [копию без рамки](https://oopssec.github.io/splan2dxf/ru/splan-v-kompas/#trial). Вместе со слоем `SP_FRAME` может исчезнуть и перечень элементов.
+
+[Проверить DXF](https://oopssec.github.io/splan2dxf/ru/splan-v-dxf/#inspect) · [Результаты проверок в САПР](docs/COMPATIBILITY.md#русский) · [Сравнение программ](docs/COMPARISON.md#русский)
 
 </details>
 
 <details>
-<summary>Сборка и проверка консольной версии</summary>
+<summary>Печать, PDF и рамки ЕСКД</summary>
 
-Из корня репозитория запустите тесты и выгрузите сначала третий лист, затем первый.
+Для [печати в масштабе 1:1](https://oopssec.github.io/splan2dxf/ru/splan-v-pdf/) оставьте исходный формат листа и укажите 100 % в окне печати. При подгонке примера А4 под поля 5 мм без отступа под подшивку расстояние между XT1 и XT2 на бумаге уменьшится до **97,14 мм**.
+
+В [примере А4](https://oopssec.github.io/splan2dxf/ru/otkryt-spl8/#frame) можно посмотреть результат проверки [«Рамка ЕСКД»](docs/VIEWER.md#русский). Она проверяет отдельные линии рамки и основной надписи на листах А0–А4.
+
+</details>
+
+<details>
+<summary>Выбор листов, сравнение схем и перечень элементов</summary>
+
+В [просмотрщике](https://oopssec.github.io/splan2dxf/ru/otkryt-spl8/) нажмите «Выбрать листы», чтобы задать порядок выгрузки в DXF, XLSX, CSV или PDF.
+
+[Сравните первые два листа](https://oopssec.github.io/splan2dxf/ru/sravnit-shemy-splan/#compare) и выберите R1 в [перечне элементов](https://oopssec.github.io/splan2dxf/ru/splan-v-excel/#sheets) на втором листе. На схеме подсветится резистор номиналом 470 Ом.
+
+![Второй лист. Номинал R1 на схеме и в перечне — 470 Ом.](docs/overview.svg)
+
+</details>
+
+<details>
+<summary>Учебные материалы</summary>
+
+Для занятия без интернета распакуйте [учебный комплект (ZIP)](https://oopssec.github.io/splan2dxf/splan-lab-ru.zip) целиком и откройте `START.html` в браузере на компьютере. В комплекте есть просмотрщик, программа для проверки DXF и лист заданий для печати.
+
+[Практикум на три минуты](https://oopssec.github.io/splan2dxf/ru/praktikum-splan/) · [Два задания для телефона и лист с QR-кодом](https://oopssec.github.io/splan2dxf/ru/praktikum-splan/#worksheet) · [Оформление листа А4](https://oopssec.github.io/splan2dxf/ru/praktikum-splan/#eskd)
+
+</details>
+
+<details>
+<summary>Установка через Scoop, сборка и проверка</summary>
+
+В Windows можно [установить программу через Scoop](docs/SCOOP.md#русский). Команды ниже запускают тесты, собирают конвертер и выгружают сначала третий лист, затем первый. Выполняйте их из корня репозитория.
 
 ```sh
 go test ./...
@@ -59,11 +77,15 @@ go build -buildvcs=false -trimpath -o splan2dxf .
 
 </details>
 
-## Как помочь
+<details>
+<summary>Как сообщить о результатах проверки</summary>
 
-Напишите результат в подходящей теме. Достаточно версии программы и наблюдения на учебном примере. Рабочие схемы и снимки экрана не нужны.
+Укажите версию программы и результат на учебном примере. Рабочие схемы и снимки экрана не нужны.
 
-- **На компьютере** — [импорт в КОМПАС](https://github.com/OopsSec/splan2dxf/issues/36), [рамка А4 в AutoCAD](https://github.com/OopsSec/splan2dxf/issues/39) или [выбор R1 мышью в demo.dxf](https://github.com/OopsSec/splan2dxf/issues/7). Для [другой проверки САПР](https://github.com/OopsSec/splan2dxf/issues/new?template=compatibility.yml) есть отдельная форма.
-- **На телефоне** — [линейка и поиск в PDF](https://github.com/OopsSec/splan2dxf/issues/17) или [перечень элементов в Safari на iPhone и iPad](https://github.com/OopsSec/splan2dxf/issues/13).
+- [Импорт в КОМПАС-3D](https://github.com/OopsSec/splan2dxf/issues/36) — укажите формат FRW или CDW, расстояние между центрами XT1 и XT2 и отличия от PDF.
+- [Обновлённая рамка А4 в AutoCAD](https://github.com/OopsSec/splan2dxf/issues/39) · [Выбор R1 мышью в demo.dxf](https://github.com/OopsSec/splan2dxf/issues/7) · [Другая проверка САПР](https://github.com/OopsSec/splan2dxf/issues/new?template=compatibility.yml)
+- [Линейка и поиск в PDF на телефоне](https://github.com/OopsSec/splan2dxf/issues/17) · [Перечень элементов в Safari на iPhone и iPad](https://github.com/OopsSec/splan2dxf/issues/13)
+
+</details>
 
 [Участие в разработке](.github/CONTRIBUTING.md#русский) · [План развития](docs/ROADMAP.md#русский) · [Предложить улучшение](https://github.com/OopsSec/splan2dxf/discussions/categories/ideas)

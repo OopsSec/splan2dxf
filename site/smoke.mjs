@@ -152,6 +152,15 @@ for (const [lang, path] of Object.entries(routes)) {
   const digest = createHash("sha256").update(json).digest("base64");
   assert.ok(page.includes(`'sha256-${digest}'`), `Stale JSON-LD policy hash in ${lang}`);
 }
+// Only the presentation colours of the cover may differ from the reference.
+const referenceSVG = read("demo.svg").toString();
+const covers = ["demo-plot.svg", "demo-graphite.svg"].map(name => read(name).toString());
+const omitColour = svg => svg.replace(/#[0-9a-f]{6}\b/gi, "#colour");
+assert.notEqual(covers[0], covers[1]);
+for (const cover of covers) {
+  assert.notEqual(cover, referenceSVG);
+  assert.equal(omitColour(cover), omitColour(referenceSVG));
+}
 console.log("PASS  English, Russian and German pages, metadata and sitemap");
 
 const offline = read("SPlanViewer.html").toString();
