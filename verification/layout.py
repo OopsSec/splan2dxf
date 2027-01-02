@@ -23,6 +23,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 def check(tab, base, routes, width):
     for index, route in enumerate(routes):
         tab.goto(base + route)
+        assert tab.evaluate("""async () => {
+            await document.fonts.ready;
+            return [...document.fonts].some(f => f.family === "Montserrat" && f.status === "loaded");
+        }"""), route
         tools = tab.locator("nav.tools")
         assert tools.locator("a").evaluate_all("a => a.map(x => x.href)") == [base + p for p in routes]
         assert tools.locator("[aria-current=page]").evaluate("e => e.href") == base + route

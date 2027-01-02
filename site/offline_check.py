@@ -7,6 +7,7 @@ from pathlib import Path
 from check import CHECK, sample_buttons
 from offline import digest, encoded, text
 from translations import PAGES
+from viewer_assets import with_font
 
 
 LABELS = {
@@ -50,6 +51,7 @@ def make_check(output):
         params["controls"] = controls.format(**params)
         templates.append(f'<template id="ui-{lang}">{body.format(**params)}</template>')
     css = "\n".join(text(f"site/{name}.css") for name in ("site", "check", "offline_check"))
+    css = with_font(css)
     # A classic blob worker can run under file:// even in browsers that
     # reject module workers from opaque origins. Keep the parser unchanged.
     worker = '"use strict";\n' + text("site/inspect.mjs").replace(
@@ -62,7 +64,7 @@ def make_check(output):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; worker-src blob:; img-src data:; style-src 'sha256-{digest(css)}'; script-src 'sha256-{digest(script)}'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; worker-src blob:; font-src data:; img-src data:; style-src 'sha256-{digest(css)}'; script-src 'sha256-{digest(script)}'">
 <title>splan2dxf · DXF</title>
 <link rel="icon" href="{icon}">
 <style>{css}</style>

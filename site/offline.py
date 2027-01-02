@@ -73,7 +73,7 @@ def make_viewer(folder, repo):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; worker-src blob:; img-src blob: data:; style-src 'sha256-{digest(css)}'; script-src 'sha256-{digest(js)}' 'wasm-unsafe-eval'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; worker-src blob:; font-src data:; img-src blob: data:; style-src 'sha256-{digest(css)}'; script-src 'sha256-{digest(js)}' 'wasm-unsafe-eval'">
 <title>splan2dxf · Offline viewer · {version}</title>
 <link rel="icon" href="{svg + encoded('res/icon.svg')}">
 <style id="viewer-style">{css}</style>

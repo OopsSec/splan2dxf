@@ -230,10 +230,12 @@ def plot_preview():
     """Give the cover its own drafting palette. Keep the reference and downloads intact."""
     drawing = Path("examples/demo.svg").read_text(encoding="utf-8")
     palette = {
-        "#f8fbff": "#242628", "#c7d9ee": "#85878a",  # paper and dots
-        "#1164bc": "#c5cbd0", "#193554": "#fffaf0",  # connections and symbols
-        "#e5f1ff": "#383a3c", "#d53838": "#ff895f",  # resistor fill and LED
+        "#f8fbff": "#00008b", "#c7d9ee": "#0063be",  # paper and dots
+        "#1164bc": "#ffffff", "#193554": "#ffffff",  # connections and symbols
+        "#e5f1ff": "#0063be", "#d53838": "#f05a28",  # resistor fill and LED
     }
+    # Keep small type white, including the LED caption.
+    drawing = re.sub(r'(<text [^>]*fill=")#d53838"', r'\1#ffffff"', drawing)
     for original, display in palette.items():
         drawing = drawing.replace(original, display)
     return drawing
