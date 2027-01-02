@@ -78,6 +78,32 @@ Before updating a reference, convert the same inputs into two empty folders with
 python verification/dxf_regression.py --compare old new
 ```
 
+## Restore Fit
+
+**Experimental, separate from DXF Check.** Keep the original DXF exported by splan2dxf and a resave of the same drawing. If the editor put the lower-left corner of a single-line MTEXT at the old right endpoint, translating the text back can still leave it too wide. The [local tool](restore_fit.py) reapplies the two endpoints and original height as editable fitted TEXT. It keeps the copy’s wording, including non-breaking spaces, handle, layer, colour and style reference.
+
+**Экспериментальная утилита для копии.** Если начало MTEXT оказалось у правого края прежней строки, одного сдвига бывает мало. Слово «Масштаб» на учебном листе А4 после сдвига поместилось на бумаге, но при отрисовке в DejaVu Sans задело линию рамки. [Утилита](restore_fit.py) возвращает обе точки Fit и высоту из исходника. В новом редактируемом TEXT остаются символы копии, в том числе неразрывные пробелы, а также её идентификатор, слой, цвет и ссылка на стиль.
+
+Use trusted local drawings. Python 3.12 and ezdxf 1.4.5. From the repository root run the tests, preview the counts, then choose an unused name to save a review copy. The two inputs are read only.
+
+Из корня проекта установите зависимость, запустите [контрольные примеры](test_restore_fit.py) и укажите свои два доверенных файла. Сначала исходник, затем пересохранённый DXF. Без третьего имени вы увидите только сводку. С третьим именем создаётся новый DXF 2010 в UTF-8. Существующие файлы не заменяются.
+
+~~~sh
+python -m pip install -r verification/requirements.txt
+python verification/test_restore_fit.py
+python verification/restore_fit.py original.dxf resaved.dxf
+python verification/restore_fit.py original.dxf resaved.dxf review.dxf
+~~~
+
+- Both inputs must declare mm, have at least two common line segments and fit in 8 MiB each. Start with the original splan2dxf DXF 2010. The flat model-space copy must be DXF 2010 UTF-8 or DXF 2004 ASCII (also accepts byte A0 for a non-breaking space under ANSI_1252). No blocks, groups or paper-space entities in the copy. On upgrade, ezdxf rewrites document tables and metadata. The tool checks the reloaded model, text styles and header limits. It does not repair a lost frame, limits, units or groups.
+- Only horizontal, unformatted, unambiguous rows on editable layers qualify. The endpoint and height tolerance is 0.00001 mm. Moving an anchor intentionally to exactly the old endpoint is indistinguishable from this writer behaviour. Compare the two files in [DXF Check](../docs/TRANSFER.md) before accepting the result. Inspect the remaining MTEXT in CAD. A font substitution, new linework or a reader ignoring Fit can still change the appearance. Try another save and reopen before printing.
+- Оба входа должны быть в мм, размером до 8 МиБ каждый, с двумя общими отрезками. Для плоской копии без блоков, групп и объектов на листах подходят DXF 2010 в UTF-8 и DXF 2004 с байтами ASCII. В ANSI_1252 также допустим A0 для неразрывного пробела. При обновлении версии ezdxf перезаписывает таблицы и служебные данные. Утилита заново читает модель, проверяет стили и границы. Утраченные рамки, группы, единицы и настройки листа она не восстанавливает.
+- Сверяются однозначные горизонтальные строки без форматирования на доступных для правки слоях. Допуск для конечной точки и высоты 0,00001 мм. В отчёте edited означает правку, ambiguous — неоднозначность, no_match — отсутствие пары, nbsp — число восстановленных строк с неразрывным пробелом. Проверьте оставшиеся MTEXT. Намеренный перенос в ту же точку автоматически распознать нельзя. При подмене шрифта, новых линиях и в САПР без поддержки Fit начертание и габариты могут измениться. Сравните копию с исходником в [проверщике](../docs/TRANSFER.md), затем в своей САПР, в том числе после ещё одного сохранения.
+
+**GDAL 3.10.3.** Use a millimetre output template. When reading the new UTF-8 drawing use `--config DXF_ENCODING UTF-8`. In this version `-oo ENCODING=UTF-8` alone still corrupted text in our examples. A further GDAL write turned fitted TEXT back into MTEXT.
+
+**FreeCAD 1.0.0.** В Debian 13 через ImportGui.readDXF исходная позиция вернулась, но изменение длины Fit у R1 с 8,04 до 18,04 мм при той же высоте не изменило ширину в сцене. Правку номинала удалось сохранить в FCStd. В опыте с Import.writeDXFObject в режимах R12 и R14 все надписи исчезли. При отсутствии текста инструмент его не воссоздаёт.
+
 ## FreeCAD
 
 On Debian 13 with FreeCAD 1.0.0 installed, run the [optional import check](check_freecad.py) from the repository root in a separate process. It uses the system Python and a temporary profile. It does not run in CI.

@@ -4,6 +4,8 @@ from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
+from restore_fit import restore
+from test_restore_fit import DEMO, resaved
 from xlsx import check_archive, serve
 
 
@@ -49,6 +51,96 @@ def check_viewer(tab, base):
     check_width(tab, "html")
 
 
+def check_fonts(tab, base):
+    tab.goto(base + "ru/splan-v-dxf/#inspect")
+    tab.locator("#font-example").click()
+    result = tab.locator("#dxf-content")
+    expect(result).to_contain_text("arialbd.ttf → arial.ttf")
+    expect(result).to_have_attribute("data-changes", "0")
+    check_width(tab, "#dxf-content")
+    tab.locator("#letters").click()
+    expect(result).to_contain_text("U+041A → U+004B")
+    expect(result).not_to_contain_text("arialbd.ttf")
+    check_width(tab, "html")
+
+    # Test the worker's actual Windows decoder, not a Unicode string fixture.
+    def sample(name, version, codec):
+        data = "\n".join(map(str, [
+            0,"SECTION",2,"HEADER",9,"$ACADVER",1,version,9,"$DWGCODEPAGE",3,"ANSI_1251",
+            9,"$INSUNITS",70,4,0,"ENDSEC",0,"SECTION",2,"ENTITIES",
+            0,"TEXT",10,5,20,2,40,2.5,1,"Ключ",0,"ENDSEC",0,"EOF",""]))
+        return {"name":name, "mimeType":"image/vnd.dxf", "buffer":data.encode(codec)}
+
+    tab.set_input_files("#dxf-input", sample("old.dxf","AC1018","cp1251"))
+    expect(tab.locator("#dxf-reading")).to_contain_text("Ключ")
+    tab.set_input_files("#second-dxf", sample("new.dxf","AC1024","utf-8"))
+    expect(tab.locator("#dxf-status")).to_have_text("old.dxf → new.dxf")
+    expect(result).to_contain_text("Сопоставлено 1")
+    expect(result).to_have_attribute("data-changes", "0")
+    check_width(tab, "#dxf-reading")
+    check_width(tab, "html")
+
+    # Test both directions of an insertion-unit change at phone width.
+    raw = (Path("build/pages") / "demo.dxf").read_bytes()
+    marker = b"$INSUNITS\r\n 70\r\n4\r\n"
+    assert raw.count(marker) == 1
+    alt = raw.replace(marker, marker.replace(b"4", b"1"))
+    for first, second, op in [(raw,alt,"×"),(alt,raw,"÷")]:
+        tab.set_input_files("#dxf-input", {"name":"a.dxf","mimeType":"image/vnd.dxf","buffer":first})
+        expect(tab.locator("#dxf-status")).to_have_text("a.dxf")
+        tab.set_input_files("#second-dxf", {"name":"b.dxf","mimeType":"image/vnd.dxf","buffer":second})
+        expect(tab.locator("#dxf-status")).to_have_text("a.dxf → b.dxf")
+        scale = result.locator(".dxf-scale")
+        expect(scale).to_have_attribute("data-scale","header")
+        expect(scale).to_contain_text(op + " 25,4")
+        check_width(tab, ".dxf-scale")
+        check_width(tab, "html")
+
+
+    def segment(name, body):
+        fields = [0,"SECTION",2,"HEADER",9,"$INSUNITS",70,4,0,"ENDSEC",0,"SECTION",2,"ENTITIES"]
+        data = "\n".join(map(str, fields + body + [0,"ENDSEC",0,"EOF",""])).encode()
+        return {"name":name, "mimeType":"image/vnd.dxf", "buffer":data}
+
+    line = segment("line.dxf", [0,"LINE",10,0,20,0,11,10,21,0])
+    poly = segment("poly.dxf", [0,"LWPOLYLINE",90,2,10,10.3,20,0,10,0,20,0])
+    for first, second, direction in [(line,poly,"LINE → LWPOLYLINE"),(poly,line,"LWPOLYLINE → LINE")]:
+        tab.set_input_files("#dxf-input", first)
+        expect(tab.locator("#dxf-status")).to_have_text(first["name"])
+        tab.set_input_files("#second-dxf", second)
+        expect(tab.locator("#dxf-status")).to_have_text(first["name"] + " → " + second["name"])
+        expect(result.locator(".dxf-segments")).to_contain_text(direction + " · 1")
+        expect(result.locator(".dxf-edit")).to_contain_text("0,3 мм")
+        check_width(tab, "#dxf-content")
+        check_width(tab, "html")
+
+    fit = segment("fit.dxf", [0,"TEXT",1,"R1",10,1,20,4,11,10,21,4,40,2.5,72,5])
+    mt = segment("mt.dxf", [0,"MTEXT",1,"R2",10,10,20,4,40,2.5,71,7])
+    tab.set_input_files("#dxf-input", fit)
+    expect(tab.locator("#dxf-status")).to_have_text("fit.dxf")
+    tab.set_input_files("#second-dxf", mt)
+    expect(tab.locator("#dxf-status")).to_have_text("fit.dxf → mt.dxf")
+    expect(result.locator(".dxf-fit .dxf-loss")).to_be_visible()
+    expect(result.locator(".dxf-wording")).to_contain_text("«R1» → «R2»")
+    expect(result.locator(".dxf-wording")).to_contain_text("U+0031 → U+0032")
+    check_width(tab, ".dxf-fit")
+    check_width(tab, "html")
+
+    # The recovered word must rejoin the main comparison. The deliberately
+    # changed resistor must stay visible as an unmodified MTEXT in the copy.
+    recovered, counts = restore(DEMO.read_bytes(), resaved(value=r"470\~\U+03a9"))
+    assert counts["restored"] == counts["edited"] == 1
+    tab.set_input_files("#dxf-input", DEMO)
+    expect(tab.locator("#dxf-status")).to_have_text("demo.dxf")
+    tab.set_input_files("#second-dxf", {"name":"fit-review.dxf", "mimeType":"image/vnd.dxf",
+                                        "buffer":recovered})
+    expect(tab.locator("#dxf-status")).to_have_text("demo.dxf → fit-review.dxf")
+    expect(result.locator(".dxf-fit")).to_contain_text("Сверка надписей · 1")
+    expect(result.locator(".dxf-wording")).to_contain_text("«330 Ω» → «470 Ω»")
+    check_width(tab, "#dxf-content")
+    check_width(tab, "html")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("engine", choices=("firefox", "webkit"))
@@ -62,8 +154,9 @@ def main():
             errors = []
             tab.on("pageerror", lambda error: errors.append(str(error)))
             check_viewer(tab, base)
+            check_fonts(tab, base)
             assert not errors, errors
-            print(f"PASS  {args.engine} {browser.version}, 320 px, A4, Cyrillic search and DXF sheets 3,1")
+            print(f"PASS  {args.engine} {browser.version}, 320 px, A4, Cyrillic search, DXF sheets 3,1, styles and MTEXT")
         finally:
             browser.close()
 
