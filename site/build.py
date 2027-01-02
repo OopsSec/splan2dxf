@@ -22,7 +22,7 @@ from parts_text import PARTS_TEXT
 from counts_text import COUNTS_TEXT
 from routes import BASE, COMPARE, GUIDE, HOME, KOMPAS, LAB, PARTS, PDF, PUBLIC_PAGES, REPO, VIEW
 from view import VIEW_TEXT
-from viewer_assets import SCRIPTS, styles
+from viewer_assets import DEMO_BUTTON, SCRIPTS, styles
 from pdf_text import PDF_TEXT
 from translations import PAGES
 from public_text import REVIEW, SHARE
@@ -192,6 +192,8 @@ def render(lang, page, template, alternates, assets):
             '<a id="kompas-help" href="{kompas_path}#steps" target="_blank" rel="noopener noreferrer">{kompas_link} ↗</a>'
             .format(**params) if routes in (HOME, VIEW) else ""
         )
+        params["demo_button"] = DEMO_BUTTON.format(**params)
+        params["picker_demo"] = "" if routes is HOME else params["demo_button"]
         picker = Path("site/picker.html").read_text(encoding="utf-8").format(**params)
         share = '<button type="button" id="share-example" hidden>{share_example}</button>'.format(**params)
         params["picker"] = picker.replace("</dialog>", share + "</dialog>", 1)

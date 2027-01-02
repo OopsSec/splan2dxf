@@ -20,12 +20,13 @@ class Element {
   set textContent(s) { this.text = s; this.children = []; }
   get textContent() { return this.text; }
 }
-const ids = "convert file choose demo status feedback failure previous share share-status";
+const ids = "convert file choose demo status feedback failure previous share share-status librecad profile-note";
 const ui = Object.fromEntries(ids.split(" ").map(id => [id, new Element()]));
-const keys = "invalid size empty legacy signature htmlPage lfsPointer reading loading busy cancel cancelled failed timeout download previous done zip sheets objects texts";
+const keys = "invalid size empty legacy signature htmlPage lfsPointer reading loading busy cancel cancelled failed timeout download previous done zip sheets objects texts profileChanged";
 ui.convert.dataset.engine = engine;
 ui.convert.dataset.messages = JSON.stringify(Object.fromEntries(keys.split(" ").map(k => [k, k])));
 ui.previous.hidden = true;
+ui.librecad.checked = false;
 const document = {
   currentScript: {src: base + "app.js?v=other"}, documentElement: {lang: "ru"},
   getElementById: id => ui[id], createElement: tag => new Element(tag),
@@ -198,6 +199,30 @@ assert.equal(ui.status.children[1].download, "demo.dxf");
 assert.deepEqual(revoked, [link.href, zip.href]);
 assert.equal(ui.failure.hidden, true);
 console.log("PASS  Demo cancellation and fetch error allow retry, preview errors do not hide a download");
+
+// Changing a preference must not change an existing file or mislabel it.
+const original = ui.status.children[1].href;
+const note = ui["profile-note"];
+function profile(enabled) {
+  ui.librecad.checked = enabled;
+  ui.librecad.onchange();
+}
+profile(true);
+assert.equal(note.textContent, "profileChanged");
+assert.equal(ui.status.children[1].href, original);
+profile(false);
+assert.equal(note.textContent, "");
+profile(true);
+await drop(file("broken.spl8",""));
+assert.equal(ui.previous.children[0].href, original);
+assert.equal(note.textContent, "profileChanged");
+result = output("dxf");
+await ui.demo.onclick();
+assert.notEqual(ui.status.children[1].href, original);
+assert.equal(note.textContent, "");
+profile(false);
+assert.equal(note.textContent, "profileChanged");
+console.log("PASS  LibreCAD profile change, failed replacement and successful retry");
 
 const assets = [];
 const self = {location: new URL(workers[0]), postMessage() {}};

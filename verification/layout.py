@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 import threading
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 ROUTES = [
     ("", "spl8-viewer/", "splan-to-pdf/", "splan-to-dxf/#inspect"),
@@ -33,11 +33,21 @@ def check(tab, base, routes, width):
             assert choose.is_visible()
             box = choose.bounding_box()
             assert box["y"] + box["height"] <= tab.viewport_size["height"], (route, width, box)
-            if width > 740:
-                assert tab.locator(".model").is_visible()
-                assert tab.locator(".model").evaluate("a => a.href") == base + routes[1] + "#demo"
-            assert "demo.dxf" in tab.locator("#demo").inner_text()
-            tab.click("#demo")
+            preview = tab.locator(".model")
+            assert preview.is_visible() and preview.evaluate("a => a.href") == base + routes[1] + "#demo"
+            demo = tab.locator("#demo")
+            assert "demo.dxf" in demo.inner_text()
+            assert tab.locator("#convert #demo").count() == 0
+            for target in (preview, demo, choose):
+                rect = target.bounding_box()
+                assert min(rect["height"], rect["width"]) >= 44, (route, width, rect)
+            if width < 800:
+                demo.tap()
+            else:
+                preview.focus()
+                tab.keyboard.press("Tab")
+                expect(demo).to_be_focused()
+                tab.keyboard.press("Enter")
             link = tab.locator("#status a[download]")
             link.wait_for()
             assert link.get_attribute("download") == "demo.dxf"
@@ -45,6 +55,30 @@ def check(tab, base, routes, width):
             assert box["x"] >= 0 and box["x"] + box["width"] <= width, box
             if width >= 375:
                 assert 0 <= box["y"] <= tab.viewport_size["height"] - box["height"], (route, width, box)
+
+            # A preference is not a new conversion. Keep the download intact.
+            href = link.get_attribute("href")
+            mode = tab.locator("#librecad")
+            note = tab.locator("#profile-note")
+            expect(note).to_be_empty()
+            mode.check()
+            expect(note).to_be_visible()
+            expect(note).not_to_be_empty()
+            expect(link).to_have_attribute("href", href)
+            mode.uncheck()
+            expect(note).to_be_empty()
+            if width == 320:
+                # Enlarged text spacing must not require horizontal panning.
+                tab.evaluate("""() => {
+                    for (const el of document.querySelectorAll('body *')) {
+                        el.style.setProperty('letter-spacing', '0.12em', 'important');
+                        el.style.setProperty('word-spacing', '0.16em', 'important');
+                        el.style.setProperty('line-height', '1.5', 'important');
+                        if (el.tagName === 'P') el.style.setProperty('margin-bottom', '2em', 'important');
+                    }
+                }""")
+                assert tab.evaluate("document.documentElement.scrollWidth <= innerWidth"), route
+                assert tools.evaluate("e => e.scrollWidth <= e.clientWidth + 1"), route
 
 
 def check_sizes(browser, base):
@@ -54,7 +88,7 @@ def check_sizes(browser, base):
         for routes in ROUTES:
             check(tab, base, routes, width)
         tab.close()
-        print("PASS", width, "px, navigation and DXF download in EN, RU and DE")
+        print("PASS", width, "px, navigation, sample preview, DXF download and LibreCAD setting in EN, RU and DE")
 
 
 def main():

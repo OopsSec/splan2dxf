@@ -1,5 +1,5 @@
 :root {
-  --ink:#102d48; --body:#344f64; --faint:#4b6579; --line:#cfdfe6; --green:#006c5a; --mint:#5ef1c8;
+  --ink:#102d48; --body:#344f64; --faint:#4b6579; --line:#cfdfe6; --green:#006c5a; --mint:#5ef1c8; --field-border:#627e8b;
   color:var(--ink); font:17px/1.54 "Segoe UI",system-ui,-apple-system,sans-serif;
 }
 * {box-sizing:border-box}
@@ -13,7 +13,7 @@ a {text-decoration:none}
 a:hover,button:hover {text-decoration:underline}
 button {border:none;cursor:pointer;padding:0;background:none}
 button:disabled {cursor:wait;opacity:.62}
-:focus-visible {outline:3px solid #1883d8;outline-offset:5px}
+:focus-visible {outline:3px solid #166bb2;outline-offset:3px}
 .skip {position:absolute;left:1rem;top:-6rem;padding:.6rem;background:white}
 .skip:focus {top:.4rem}
 .wrap {width:min(1120px,90%);margin:auto}
@@ -98,6 +98,8 @@ button:disabled {cursor:wait;opacity:.62}
 #convert:has(#status a) .zone .primary {font-size:.93rem;min-height:44px;min-width:0;padding:.45rem .9rem}
 #convert:has(#status a) .zone .demo {padding:0 .45rem}
 #status .primary {line-height:1.3}
+#profile-note {margin:0}
+#profile-note:not(:empty) {color:#673c06;background:#fff6e6;border-left:3px solid #9c600e;padding:.5rem .75rem;font-size:.9rem;text-align:left}
 #convert:has(#status a) .notice {margin-top:.6rem}
 .demo {font-size:.91rem;min-height:2.75rem;padding-top:.35rem}
 #feedback,#failure {font-size:.86rem;margin-top:.9rem}
@@ -233,10 +235,10 @@ footer .row a:first-child {margin-right:auto}
   figcaption {flex-wrap:wrap;gap:.3rem}
 }
 .cad-mode {font-size:.88rem;color:var(--body);display:flex;align-items:center;justify-content:center;gap:.45rem;min-height:44px;cursor:pointer}
-.cad-mode input {accent-color:var(--green);margin:0;width:17px;height:17px}
+.cad-mode input {flex:none;accent-color:var(--green);margin:0;width:17px;height:17px}
 .cad-mode ~ .notice {margin-top:.4rem}
 #find-tools {display:flex;align-items:center;flex-wrap:wrap;gap:.36rem;max-width:100%}
-#find-label {font:inherit;font-size:1rem;width:min(14rem,100%);min-height:44px;color:var(--ink);border:1px solid #99b5ba;border-radius:7px;padding:.35rem .65rem}
+#find-label {font:inherit;font-size:1rem;width:min(14rem,100%);min-height:44px;color:var(--ink);border:1px solid var(--field-border);border-radius:7px;padding:.35rem .65rem}
 #match {font-size:.83rem;color:var(--body)}
 #paper:not([data-zoom="0"]) {cursor:grab;user-select:none}
 #paper:not([data-zoom="0"]):active {cursor:grabbing}
@@ -280,7 +282,7 @@ body:has(#sample-sheet) #demo {display:none}
 #drawing #print-sheet {background:var(--ink);color:white;border-color:transparent}
 #drawing .sheet-files {align-items:center;gap:.5rem 1rem}
 .print-tools {flex-wrap:wrap;margin-left:auto}
-#paper-margin,#paper-binding,#print-range {min-height:44px;padding:.35rem .6rem;font:inherit;font-size:1rem;width:9rem;border:1px solid #99b5ba;border-radius:7px}
+#paper-margin,#paper-binding,#print-range {min-height:44px;padding:.35rem .6rem;font:inherit;font-size:1rem;width:9rem;border:1px solid var(--field-border);border-radius:7px}
 #print-error {font-size:.86rem;color:#9b241a}
 #drawing :is(#paper-margin,#paper-binding) {width:4.8rem}
 #print-scale:not(:empty) {display:block;font-size:.83rem;line-height:1.5;margin-top:.3rem;color:var(--body);font-variant-numeric:tabular-nums;text-align:right}

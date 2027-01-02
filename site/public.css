@@ -1,5 +1,10 @@
 /* Site navigation and public examples. The portable viewer needs no web links. */
-.masthead .row {column-gap:clamp(.55rem,1.7vw,1.45rem)}
+.masthead {background:white}
+.masthead .row {column-gap:clamp(.55rem,1.7vw,1.45rem);flex-wrap:wrap}
+.masthead .tools {flex-wrap:wrap}
+.masthead .tools a[aria-current] {border-bottom:3px solid var(--green)}
+.masthead .tools a {font-weight:600}
+.skip:focus {z-index:1}
 #share-open {
   display:inline-flex;align-items:center;justify-content:center;gap:.4rem;
   border:1px solid var(--line);border-radius:5px;min-width:42px;min-height:42px;
@@ -19,7 +24,7 @@
 #public-links label {display:block;font-size:.93rem;font-weight:600}
 #public-links :is(textarea,select) {
   display:block;width:100%;min-height:44px;font:inherit;font-size:16px;padding:.45rem;
-  border:1px solid #86a6b5;color:var(--ink);background:white;border-radius:4px;margin:.4rem 0;
+  border:1px solid var(--field-border);color:var(--ink);background:white;border-radius:4px;margin:.4rem 0;
 }
 #public-links #share-url {background:#f5f8f9;font-size:.86rem;resize:vertical;word-break:break-all;line-height:1.35}
 .share-actions {margin-top:1rem}
@@ -46,8 +51,8 @@
 }
 @media(max-width:740px) {
   .masthead .row {column-gap:.4rem}
-  .masthead .tools {gap:.25rem}
-  .masthead .tools a {font-size:clamp(.78rem,3.94vw,.95rem)}
+  .masthead .tools {gap:0 .45rem}
+  .masthead .tools a {font-size:clamp(.78rem,3.85vw,.95rem)}
   .review-hero #compare-demo {margin:1rem auto 0}
 }
 @media(max-width:350px) {
@@ -91,41 +96,68 @@
   #parts-example th,#parts-example td {padding:.3rem .42rem}
 }
 
-/* A dimensioned view of the bundled model, separate from the file drop area. */
+/* Keep private input and the public example in distinct reading order. */
 .converter {background:white}
 .converter .hero {background:white;border:0}
-.converter .hero .pair {gap:clamp(2rem,5vw,4.5rem);padding:clamp(1.4rem,3vw,2.8rem) 0}
-.converter h1 {font-size:clamp(2rem,4vw,3.1rem);letter-spacing:-.035em;margin:0}
-.converter .lead>p:first-of-type {font-size:1rem;margin:.65rem 0 1.25rem;max-width:49ch}
-.model {display:block;background:#f8fbff;border:1px solid #bad0df;color:#344f64}
-.model svg {display:block;width:100%;height:auto}
-.model>span {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.2rem .75rem;border-top:1px solid #bad0df;background:white;padding:.5rem .85rem;font-size:.87rem;font-weight:400;font-variant-numeric:tabular-nums}
-.model b {color:var(--green);text-decoration:underline;text-underline-offset:.2em;font-weight:650}
-.model:hover {border-color:var(--green);text-decoration:none}
-.model:hover b {color:#03443b;text-decoration-thickness:2px}
-.converter #convert {border:0;border-radius:0;padding:0}
-.converter #area {font-size:1.25rem;margin:0 0 .85rem;letter-spacing:-.02em;text-align:left}
-.converter .zone {border:1.5px dashed #418279;border-radius:0;padding:1.65rem .65rem .75rem}
+.converter .hero .pair {grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);gap:clamp(1.8rem,5vw,4.5rem);padding:clamp(1.5rem,3.5vw,3rem) 0}
+.converter h1 {font-size:clamp(2rem,3.8vw,2.9rem);letter-spacing:-.035em;margin:0}
+.work>p {font-size:1rem;margin:.65rem 0 1.25rem;max-width:48ch}
+.converter #convert {border:0;border-radius:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr) auto}
+.converter #convert>* {grid-column:1/-1}
+.converter #area {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.converter .zone {border:1px dashed #47847d;border-radius:4px;padding:1.4rem 1rem;gap:.2rem .65rem;flex-flow:row wrap;justify-content:center}
 .converter .zone .sheet {display:none}
-.converter .zone .primary {width:min(100%,15rem)}
-.converter .notice {border-top:1px solid var(--line);margin-top:.4rem;padding-top:.8rem}
-.converter .cad-mode {margin-top:.45rem}
+.converter .zone .primary {width:min(100%,14rem);order:1;margin-top:.75rem}
+.converter #convert:has(#status a) .zone .primary {margin-top:0}
+.converter .drop-instruction {width:100%;font-size:1.08rem;letter-spacing:-.01em;margin-bottom:.25rem}
+.converter .zone .file-formats,.converter .zone .small {margin:0;font-size:.89rem}
+.converter .zone .small::before {content:"";border-left:1px solid #95afb3;padding-left:.65rem}
+.converter #convert .cad-mode {grid-column:1;justify-self:start;line-height:1.3;text-align:left}
+.converter #convert #folder {grid-column:2;justify-self:end;min-width:0}
+.converter #convert #folder:has(#folder-panel:not([hidden])) {grid-column:1/-1;width:100%}
+.converter #folder-open {font-size:.88rem}
+.converter .notice {justify-content:flex-start;text-align:left;margin-top:.15rem}
+.reference {position:relative;border:1px solid #b6cbd9;border-radius:3px}
+.drawing-sample {background:#f8fbff;color:#344f64}
+.drawing-sample svg {display:block;width:100%;height:auto}
+.drawing-sample span {display:block;text-align:right;padding:0 1rem .55rem;font-size:.82rem;font-variant-numeric:tabular-nums}
+.sample-actions {display:flex;align-items:center;justify-content:space-between;gap:.15rem .9rem;flex-wrap:wrap;border-top:1px solid #c5d6e1;padding:.2rem 1rem;font-size:.9rem}
+.sample-actions .model,.sample-actions .demo {display:inline-flex;align-items:center;gap:.45rem;min-height:44px;padding:0;font-size:inherit;text-align:left}
+.model::before {content:"";position:absolute;inset:0}
+.model:focus-visible {outline-offset:1px}
+.sample-actions .demo {position:relative;justify-content:center}
+.sample-actions .demo::after {content:"";width:.45rem;height:.45rem;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg);margin-right:.2rem}
+.reference:focus-within,.reference:hover {border-color:var(--green)}
+@media(max-width:1060px) {
+  .converter #convert {grid-template-columns:minmax(0,1fr)}
+  .sample-actions {display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0}
+  .sample-actions .model,.sample-actions .demo {justify-content:center;text-align:center;padding:.45rem .5rem;overflow-wrap:anywhere}
+  .sample-actions .demo {border-left:1px solid var(--line);align-self:stretch}
+  .sample-actions .model svg,.sample-actions .demo::after {display:none}
+  .converter #convert #folder {grid-column:1;justify-self:start}
+  .converter .zone .file-formats,.converter .zone .small {width:100%}
+  .converter .zone .small::before {content:none}
+}
 .downloads {display:grid;grid-template-columns:auto 1fr auto;gap:1.75rem;align-items:center;padding:1.15rem 0;border:solid var(--line);border-width:1px 0}
 .downloads p {margin:0;font-size:.91rem;max-width:44ch}
 .downloads .release-meta {margin-top:.35rem}
-.downloads .win {font-size:.94rem;min-height:46px}
+.downloads .win {font-size:.94rem;min-height:46px;color:var(--ink);background:white;border:1px solid #627e8b}
+.downloads .win:hover {background:#f2f6f8}
 .downloads .portable {display:inline-flex;align-items:center;margin:0;min-height:44px;text-decoration:underline}
 /* Keep the controls distinct in embedded browsers without flex gap. */
 @supports not (padding-block:1rem) {
-  .masthead .brand img,.converter .win svg,.converter .notice svg,.converter .cad-mode input,.converter #folder-open::before {margin-right:.45rem}
+  .masthead .brand img,.converter .win svg,.model svg,.converter .notice svg,.converter .cad-mode input,.converter #folder-open::before {margin-right:.45rem}
   .downloads .release-meta a {margin-right:.7rem}
+  .converter .zone .small {margin-left:.65rem}
+  #share-open span,.sample-actions .demo::after {margin-left:.4rem}
+  .masthead .tools a+a {margin-left:.45rem}
   @media(min-width:741px) {
     .masthead .tools a+a,.masthead .languages,.masthead .github,#share-open {margin-left:.6rem}
   }
 }
 .converter #example {grid-template-columns:1fr 1fr;gap:clamp(2rem,5vw,4.5rem)}
 .converter .paper {width:min(100%,380px);border-radius:0}
-.converter .paper:focus-within {outline:3px solid #1883d8;outline-offset:4px}
+.converter .paper:focus-within {outline:3px solid #166bb2;outline-offset:4px}
 .converter .lessons {display:grid;gap:0;font-size:.94rem}
 .converter .lessons a {padding:.5rem 0;border-bottom:1px solid var(--line)}
 .converter .questions h2,.converter #support h2,.converter #example h2 {font-size:clamp(1.5rem,2.5vw,2rem);letter-spacing:-.025em}
@@ -138,13 +170,14 @@
 @media(max-width:740px) {
   .converter .hero .pair,.converter #example {grid-template-columns:minmax(0,1fr);gap:0}
   .converter h1 {font-size:clamp(1.5rem,8.4vw,2.5rem)}
-  .converter .lead>p:first-of-type {font-size:.93rem;margin:.5rem 0 1rem}
-  .converter #area {font-size:1.04rem;margin-bottom:.55rem}
-  .converter .zone {padding-top:1rem}
-  .converter .model {display:none}
+  .work>p {font-size:.93rem;margin:.5rem 0 1rem}
+  .reference {margin-top:1rem}
+  .converter .zone {padding:.85rem .7rem}
+  .converter #convert #folder,.converter #convert .cad-mode {justify-self:start}
+  .converter .notice {font-size:.8rem}
   .downloads {grid-template-columns:minmax(0,1fr);gap:.4rem}
   .downloads p {grid-row:auto}
-  .downloads .win {width:100%}
+  .downloads .win {width:100%;padding-left:.5rem;padding-right:.5rem}
   .converter .paper {margin-top:1.4rem}
 }
 
@@ -157,7 +190,9 @@
 .cad-guides h2 a {color:var(--ink);text-decoration:underline;text-decoration-color:#a0b8c5}
 .cad-guides h2 a:hover {color:var(--green);text-decoration-color:currentColor}
 .cad-guides p {margin:.4rem 0}
-.cad-guides div>a {text-decoration:underline}
+.cad-guides div>a {display:inline-flex;align-items:center;min-height:32px;text-decoration:underline}
+.converter #example>div>a,footer a {display:inline-block;min-height:28px}
+.converter .questions a,.converter #support a,.converter #example a,footer a {overflow-wrap:anywhere}
 @media(max-width:740px) {
   .cad-guides {grid-template-columns:1fr;gap:1.2rem}
 }
@@ -174,7 +209,7 @@
 .terminal-check svg {display:block;width:100%;overflow:hidden}
 .terminal-check figcaption {text-align:center;border-top:1px solid var(--line);padding:.5rem;font-size:.9rem;font-variant-numeric:tabular-nums}
 #terminal-form label {display:block;font-size:.9rem;font-weight:600}
-#terminal-reading {margin-top:.3rem;padding:.4rem .6rem;font:inherit;width:9rem;max-width:100%;min-height:44px;border:1px solid #84a8b4;border-radius:4px}
+#terminal-reading {margin-top:.3rem;padding:.4rem .6rem;font:inherit;width:9rem;max-width:100%;min-height:44px;border:1px solid var(--field-border);border-radius:4px}
 #terminal-hint {display:block;line-height:1.4;margin-bottom:0;color:var(--body)}
 #terminal-hint[data-kind=centres] {color:var(--green)}
 #terminal-hint[data-kind=invalid] {color:#9b241a}

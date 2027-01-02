@@ -4,10 +4,13 @@
 {header}
 <main class="converter">
   <div class="hero"><div class="wrap pair">
-    <div class="lead">
+    <div class="work">
       <h1>{heading}</h1>
       <p>{intro}</p>
-      <a class="model" href="{view_path}#demo">
+{picker}
+    </div>
+    <div class="reference">
+      <div class="drawing-sample">
         <svg viewBox="0 0 176 80" width="528" height="240" role="img" aria-label="{alt}">
           <image href="{path}demo.svg" x="16" width="160" height="80"/>
           <!-- Terminal centres in the demo are at (14,26) and (14,60). -->
@@ -15,10 +18,18 @@
           <path d="M10 26l-1 5h2zM10 60l-1-5h2z" fill="currentColor"/>
           <text transform="translate(8 43) rotate(-90)" text-anchor="middle" font-size="5.5" fill="currentColor">34</text>
         </svg>
-        <span><b>{demo_view}</b> <span>{pitch}</span></span>
-      </a>
+        <span>{pitch}</span>
+      </div>
+      <div class="sample-actions">
+        <a class="model" href="{view_path}#demo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6 10h8m-4-4v8"/>
+          </svg>
+          {demo_view}
+        </a>
+        {demo_button}
+      </div>
     </div>
-{picker}
   </div></div>
   <div class="wrap downloads">
     <div>
