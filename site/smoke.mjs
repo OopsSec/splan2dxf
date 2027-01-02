@@ -776,6 +776,45 @@ console.log("PASS  DXF inventory, real WASM exports, spaces, blocks, units, dama
   }
   console.log("PASS  DXF text styles, LibreCAD profile, GDAL typeface, Big Font and overlapping labels");
 
+  const run = (name,text="Ключ") => "{\\f" + name + "|i0|b1;" + text + "}";
+  const initial = modern(run("Arial"));
+  const swap = compareContent(initial, modern(run("Calibri")));
+  assert.deepEqual([swap.changes,swap.inline.paired,swap.inline.changes,swap.styles.font], [0,1,1,0]);
+  assert.deepEqual(swap.inline.examples, [{point:[1,4],from:"Arial|b1|i0",to:"Calibri|b1|i0"}]);
+  assert.equal(compareContent(initial,modern("\\FARIAL|b1|i0;Ключ")).inline.changes, 0);
+  assert.equal(compareContent(initial,modern("\\fArial|b0|i0;Ключ")).inline.changes, 1);
+  for (const [a,b] of [[initial,modern("Ключ")],[modern("Ключ"),initial]]) {
+    const d = compareContent(a,b);
+    assert.deepEqual([d.paired,d.changes,d.inline.changes], [1,0,1]);
+  }
+  const both = compareContent(initial,modern(run("Arial","Kлюч")));
+  assert.deepEqual([both.changes,both.inline.changes], [1,0]);
+  const inlinePair = (a,b,x) => snap(mt(run(a,"R1")) + mt(run(b,"R2"),x));
+  const permute = compareContent(inlinePair("A","B",2),inlinePair("B","A",2)).inline;
+  assert.equal(permute.changes, 2);
+  assert.ok(permute.groups.every(g => g.from === g.to));
+  assert.equal(compareContent(inlinePair("A","B",1),inlinePair("B","A",1)).inline.paired, 0);
+  const qgis = face => snap(mt("\\f" + face + "|i0|b0;\\H3.48576;330\\~Ω",1,"41\n22\n")
+    .replace("40\n2.5\n",""),0,"AC1018");
+  const exported = compareContent(qgis("Liberation Sans"),qgis("Arial"));
+  assert.ok(exported.incompatible);
+  assert.deepEqual(exported.inline.counts, [1,1]);
+  assert.equal(exported.inline.paired, 0);
+  assert.deepEqual(exported.inline.groups.map(g => [g.from,g.to]), [[1,0],[0,1]]);
+  for (const raw of ["{\\fA;X}{\\fB;Y}","X\\fB;Y","\\fA;X\\PB","\\fA|b1|b0;X",
+    "\\fA|i3;X","\\fA;","\\fA;{X}","\\fA;\\H0;X","\\fC:/local.ttf;X","\\fA;X\\fB;Y"]) {
+    const d = compareContent(modern(raw),initial);
+    assert.deepEqual([d.paired,d.inline.unknown[0]], [0,1],raw);
+  }
+  assert.equal(snap(mt("\\fB;Y",1,"3\nprefix\n")).inline.unknown,1);
+  assert.equal(snap(mt("\\fA;Y",1,"67\n1\n")).inline,undefined);
+  assert.equal(snap(mt("\\fШрифт;X"),4,"AC1018").inline.unknown,1);
+  assert.equal(compareContent(initial,big).inline,undefined);
+  const manyFonts = snap(Array.from({length:140},(_,i) => mt(run("F"+i,"X"),i)).join(""));
+  const fontLimit = compareContent(manyFonts,manyFonts).inline;
+  assert.deepEqual([fontLimit.groups.length,fontLimit.more,fontLimit.unknown[0]], [12,true,12]);
+  console.log("PASS  MTEXT overrides, flag order, QGIS without units, mixed runs, swaps and limits");
+
   const poly = (points, flags = 0) => "0\nLWPOLYLINE\n90\n" + points.length + "\n70\n" + flags +
     "\n" + points.map(([x,y]) => "10\n" + x + "\n20\n" + y + "\n").join("");
   const solid = ([a,b,c,d]) => "0\nSOLID\n" + [a,b,d || c,c].map(([x,y],i) =>

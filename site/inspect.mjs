@@ -99,6 +99,7 @@ export function inspect(bytes, types, snapshot) {
         ["VERTEX", "SEQEND", "ATTRIB"].includes(record)) return;
     stats.model++;
     if (row) {
+      if (row.directive) collectInline(snapshot, row);
       const item = project(record, row);
       if (row.mtext) {
         if (!item) omitted[row.reason || "layout"]++;
@@ -116,8 +117,9 @@ export function inspect(bytes, types, snapshot) {
       }
       if (item && !snapshot.limited) {
         if (record === "TEXT" || record === "MTEXT") {
+          if (row.inline) item.inline = row.inline;
           item.style = row.style === undefined ? "STANDARD" : row.style;
-          size += item.style?.length || 0;
+          size += (item.style?.length || 0) + (item.inline?.length || 0);
         }
         size += row[1]?.length || 0;
         vertices += item.points.length;
@@ -262,6 +264,68 @@ const fields = new Set([1, 8, 10, 11, 12, 13, 20, 21, 22, 23, 30, 31, 32, 33, 38
 const mtextCodes = new Set([1, 5, 6, 7, 8, 10, 20, 30, 40, 41, 42, 43, 50, 60,
   62, 71, 72, 100, 210, 220, 230, 330, 370, 410, 420]);
 
+// Count explicit font requests even when a CAD writer omitted units or
+// supplied a wrapping width. Only one run covering the entire label is safe.
+// A QGIS height prefix is useful for the inventory, not for XY comparison.
+function inlineRun(row) {
+  let raw = row[1];
+  if (!raw || row.bad || row.chunked || raw.length >= 250) return;
+  if (raw.startsWith("{") && raw.endsWith("}")) raw = raw.slice(1,-1);
+  const match = /^\\[fF]([^;]+);(?:\\H(\d+(?:\.\d+)?x?);)?(.+)$/u.exec(raw);
+  if (!match) return;
+  const [, declaration, height, body] = match;
+  if (height && !(parseFloat(height) > 0)) return;
+  if (/[{}^]|\\(?!~|U\+[0-9a-fA-F]{4})|%%|%<|>%/.test(body)) return;
+  const [name, ...flags] = declaration.split("|");
+  if (!name || name.length > 96 || name.trim() !== name ||
+      /[\\/:{}<>%\u202a-\u202e\u2066-\u2069]/u.test(name) || !styleString(name,row.utf8)) return;
+  const seen = new Set();
+  for (const flag of flags) {
+    if (!/^(?:[bi][01]|[cp]\d{1,3})$/.test(flag) || seen.has(flag[0])) return;
+    seen.add(flag[0]);
+  }
+  return {font:[name,...flags.sort()].join("|"), body, height};
+}
+
+function collectInline(snapshot,row) {
+  const info = snapshot.inline ??= {fonts:new Map(), unknown:0};
+  const run = inlineRun(row);
+  if (!run) { info.unknown++; return; }
+  const key = run.font.toLowerCase();
+  if (info.fonts.has(key)) info.fonts.get(key).count++;
+  else if (info.fonts.size < 128) info.fonts.set(key,{name:run.font,count:1});
+  else info.unknown++;
+  if (!run.height) {
+    row.inline = run.font;
+    row[1] = run.body;
+  }
+}
+
+function inlineChanges(result, left, right) {
+  if (result.limited || (!left && !right)) return;
+  const a = left?.fonts || new Map(), b = right?.fonts || new Map();
+  const keys = new Set([...a.keys(), ...b.keys()]);
+  const counts = fonts => [...fonts.values()].reduce((sum,f) => sum + f.count,0);
+  const report = result.inline = {counts:[counts(a),counts(b)],
+    unknown:[left?.unknown || 0,right?.unknown || 0], groups:[], changes:0, paired:0, examples:[]};
+  for (const key of keys) {
+    const before = a.get(key), after = b.get(key);
+    report.groups.push({name:(before || after).name, from:before?.count || 0, to:after?.count || 0});
+  }
+  report.groups.sort((x,y) => Number(x.from === x.to) - Number(y.from === y.to));
+  report.more = report.groups.length > 12;
+  report.groups.length = Math.min(report.groups.length,12);
+  return (x,y,uncertain) => {
+    if ((!x.inline && !y.inline) || uncertain || x.overlap || y.overlap) return;
+    report.paired++;
+    if (x.inline?.toLowerCase() === y.inline?.toLowerCase()) return;
+    report.changes++;
+    if (report.examples.length < 12) {
+      report.examples.push({point:x.points[0],from:x.inline,to:y.inline});
+    }
+  };
+}
+
 function plainMtext(row) {
   const raw = row[1];
   if (!raw || raw.length >= 250) return "markup";
@@ -275,6 +339,10 @@ function plainMtext(row) {
 }
 
 function capture(row, code, value) {
+  if (row.mtext && (code === 1 || code === 3)) {
+    if (/\\[fF]/.test(value)) row.directive = true;
+    if (code === 3) row.chunked = true;
+  }
   if (row.mtext && !mtextCodes.has(code)) {
     row.reason = code === 3 ? "markup" : "layout";
     return;
@@ -468,6 +536,7 @@ export function compareContent(left, right) {
   const result = {changes:0, items:[], paired:0, ambiguous:0,
     skipped:[left.skipped, right.skipped], limited:left.limited || right.limited,
     units:left.units, incompatible:!left.units || left.units !== right.units};
+  const inline = inlineChanges(result,left.inline,right.inline);
   if (result.incompatible || result.limited) return result;
   result.omitted = [left.omitted, right.omitted];
   const a = new Set(left.rows), b = new Set(right.rows);
@@ -490,6 +559,7 @@ export function compareContent(left, right) {
     a.delete(x);
     b.delete(y);
     result.paired++;
+    inline?.(x,y,ambiguous);
     styles(x,y,ambiguous);
   }
   for (const [key, group] of index(a, exact, true)) {
@@ -526,7 +596,9 @@ export function compareContent(left, right) {
       a.delete(before);
       b.delete(after);
       result.paired++;
-      styles(before, after, uncertain.has(before) || uncertain.has(after));
+      const ambiguous = uncertain.has(before) || uncertain.has(after);
+      inline?.(before, after, ambiguous);
+      styles(before, after, ambiguous);
       result.changes++;
       if (result.items.length < 12) {
         const delta = pathKind(before) ? pathChange(before, after) : {moved:rounded(movement(before, after))};

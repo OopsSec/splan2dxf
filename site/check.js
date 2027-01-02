@@ -37,7 +37,7 @@
   }
 
   const content = byId("dxf-content");
-  function showContent(delta) {
+  function showContent(delta, stats) {
     coverage = [];
     content.replaceChildren();
     content.hidden = !delta;
@@ -53,6 +53,42 @@
     }
     content.dataset.changes = String(delta.changes);
     content.dataset.ambiguous = String(delta.ambiguous);
+    const arrow = (x,y) => x + " → " + y;
+    if (stats.text < original.stats.text) {
+      const loss = add("div", "");
+      loss.className = "dxf-loss";
+      add("strong", words.fewer + " " + arrow(original.stats.text, stats.text), loss);
+      add("small", words.findLabels, loss);
+    }
+    if (delta.inline) {
+      const {counts, unknown, groups, changes, paired, examples, more} = delta.inline;
+      coverage.push("inline=" + counts.join("/"), "inlineUnknown=" + unknown.join("/"));
+      const box = add("details", "");
+      box.className = "dxf-inline";
+      const title = words.inlineTitle + " " + arrow(...counts);
+      const changed = groups.some(g => g.from !== g.to);
+      box.open = changed || changes > 0 || unknown.some(Boolean);
+      add("summary", title, box);
+      if (unknown.some(Boolean)) add("div", words.inlineUnknown + " " + arrow(...unknown), box);
+      if (paired) {
+        coverage.push("inlineEdits=" + changes + "/" + paired);
+        add("strong", words.inlineEdits + " " + changes + " / " + paired, box);
+        for (const {point,from,to} of examples) {
+          const row = add("div", "(" + point.join(", ") + ")  ", box);
+          add("bdi", from || words.inherited, row);
+          row.append(" → ");
+          add("bdi", to || words.inherited, row);
+        }
+      }
+      for (const {name,from,to} of groups) {
+        const row = add("div", "", box);
+        row.className = "dxf-style";
+        add("bdi", name, row);
+        row.append("  " + arrow(from,to));
+      }
+      if (more) add("small", words.moreStyles, box);
+      add("small", words.inlineHelp, box);
+    }
     if (delta.limited || delta.incompatible) {
       coverage.push("content=skipped");
       add("strong", delta.limited ? words.limit : words.units);
@@ -66,7 +102,6 @@
     const unit = delta.units === 4 ? words.mm : units[delta.units] || "#" + delta.units;
     const length = n => number.format(n) + "\u00a0" + unit;
     const coord = p => "(" + p.map(number.format).join(" / ") + ")";
-    const arrow = (x,y) => x + " → " + y;
     const styles = delta.styles;
     const what = styles.labels ? words.geometry : words.changes;
     add("strong", words.pairs + " " + paired + " · " + what + " " + changes);
@@ -174,7 +209,7 @@
   }
 
   function show(file, stats, types, compare, sample, snapshot, delta) {
-    showContent(delta);
+    showContent(delta, stats);
     // Keep a bounded projection in memory only until the next original.
     if (!compare) original = {name:file.name, stats, types, sample, snapshot};
     showReference(original.sample, original.stats);
