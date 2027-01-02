@@ -30,6 +30,8 @@ Before submitting, check the directory rules and search for `splan2dxf`, the pro
 | [Awesome FOSS Manufacturing](https://github.com/bruno-dogancic/awesome-foss-manufacturing) | CAD, PCB & Electronics Design. Updating documentation for older equipment. | [#9](https://github.com/bruno-dogancic/awesome-foss-manufacturing/issues/9) |
 | [Awesome No Upload Tools](https://github.com/adil0day/awesome-no-upload-tools) | File conversion. Local drawing processing and network requests for the application. | [#39](https://github.com/adil0day/awesome-no-upload-tools/issues/39) |
 | [Awesome No Signup Tools](https://github.com/NHTanvir/awesome-no-signup-tools) | PDF and file conversion. Browser example without a user account. | [#115](https://github.com/NHTanvir/awesome-no-signup-tools/issues/115) |
+| [GetBox](https://github.com/IncludeSpecial/GetBox) | Windows x64. Уточнить, подходит ли портативный ZIP без подписи и собственный Scoop-бакет. | [#10](https://github.com/IncludeSpecial/GetBox/issues/10) |
+| [Awesome No-Upload Tools](https://github.com/dicktracey909/awesome-no-upload-tools/blob/main/contributing.md) | Images. One line for the browser converter, with local processing and maintainer disclosure. | [#12](https://github.com/dicktracey909/awesome-no-upload-tools/issues/12) |
 
 ## Editorial review · На рассмотрении
 
