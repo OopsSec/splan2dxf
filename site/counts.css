@@ -17,14 +17,14 @@
 #sheet-selector p {font-size:.88rem;line-height:1.4;margin:0}
 #sheet-selector button {min-height:44px;flex:auto;border:1px solid #99b5ba;border-radius:6px;font-size:.91rem;padding:.25rem}
 .pick-presets,.pick-actions {display:flex;gap:.4rem}
-#sheet-selector #pick-apply {color:white;background:var(--green);border-color:var(--green)}
+#sheet-selector #pick-apply {color:white;background:var(--accent);border-color:var(--accent)}
 #sheet-selector #pick-apply:disabled {opacity:.45;cursor:default}
 #pick-list {border-block:1px solid var(--line);overflow:auto;min-height:3rem;overscroll-behavior:contain}
 #pick-list label {display:flex;gap:.55rem;align-items:center;min-height:47px;padding:.32rem;cursor:pointer}
 #pick-list label:has(:checked) {background:#edf8f5}
-#pick-list input,#count-flag {accent-color:var(--green);width:18px;height:18px;flex:none}
+#pick-list input,#count-flag {accent-color:var(--accent);width:18px;height:18px;flex:none}
 #pick-list span {overflow-wrap:anywhere}
-#pick-list b {margin-left:auto;color:var(--green);font-variant-numeric:tabular-nums}
+#pick-list b {margin-left:auto;color:var(--accent);font-variant-numeric:tabular-nums}
 #pick-count {font-size:.86rem}
 #drawing.listing {width:min(96%,1030px)}
 #drawing.listing :is(.viewer-tools,#paper,#dimensions,#scope-note,#ruler-tools,#unavailable,#has-images,#no-images,
@@ -33,8 +33,8 @@
 #drawing.listing .sheet-files {margin:.8rem 0 .5rem}
 #drawing.listing .print-tools {width:100%;margin:0}
 #drawing.listing #print-pages {margin-right:auto}
-#drawing.listing #save-xlsx {color:white;background:var(--green);border-color:var(--green);padding-inline:1.15rem}
-#drawing.listing #save-xlsx:hover:enabled {background:#005343}
+#drawing.listing #save-xlsx {color:white;background:var(--accent);border-color:var(--accent);padding-inline:1.15rem}
+#drawing.listing #save-xlsx:hover:enabled {background:#932711}
 #parts-panel {font-size:.92rem}
 #count-message:not(:empty) {margin-block:1rem;color:var(--body)}
 .count-stats,.count-queries,#count-nav {display:flex;align-items:center;gap:.36rem 1rem;flex-wrap:wrap}
@@ -49,7 +49,7 @@
 #parts-panel p {margin:.55rem 0;font-size:.84rem}
 #count-scroll {margin-top:.55rem;overflow:auto;max-height:min(48dvh,30rem);border:1px solid var(--line);border-radius:6px}
 #count-scroll table {width:100%;table-layout:fixed;border-spacing:0;text-align:left;line-height:1.3}
-#count-scroll th {position:sticky;top:0;background:#153c50;color:white;padding:.5rem;font-size:.84rem}
+#count-scroll th {position:sticky;top:0;background:#2a2c2e;color:white;padding:.5rem;font-size:.84rem}
 #count-scroll th:first-child {width:4rem}
 #count-scroll th:nth-child(4) {width:5.3rem}
 #count-scroll td {padding:.16rem .5rem;border-top:1px solid var(--line);overflow-wrap:anywhere;white-space:pre-wrap}

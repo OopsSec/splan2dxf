@@ -67,6 +67,24 @@ def check(tab, base, routes, width):
             expect(link).to_have_attribute("href", href)
             mode.uncheck()
             expect(note).to_be_empty()
+            check_plot = tab.locator(".drawing-sample image")
+            assert check_plot.evaluate("el => el.getAttribute('href').endsWith('demo-plot.svg')")
+            checks = tab.locator("#challenge > div > details")
+            expect(checks).to_have_count(4)
+            answer = checks.first.locator("details")
+            expect(answer.locator("p")).not_to_be_visible()
+            for item in checks.all():
+                summary = item.locator(":scope > summary")
+                if width < 800:
+                    summary.tap()
+                else:
+                    summary.focus()
+                    tab.keyboard.press("Enter")
+                expect(item.locator(":scope > p")).to_be_visible()
+            answer.locator("summary").click()
+            expect(answer.locator("p")).to_contain_text("470")
+            assert tab.locator("#challenge a[href$='indicator.pdf']").count() == 1
+            assert tab.evaluate("document.documentElement.scrollWidth <= innerWidth")
             if width == 320:
                 # Enlarged text spacing must not require horizontal panning.
                 tab.evaluate("""() => {

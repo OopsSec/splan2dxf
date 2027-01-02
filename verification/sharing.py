@@ -102,6 +102,21 @@ def main():
                 safe = "" if fragment in ("#unrecognised", "#steps?file=test") else fragment
                 expect(tab.locator("#share-url")).to_have_value(BASE + path + safe)
                 assert tab.locator(".languages a").evaluate_all("a => a.map(x => x.search + x.hash)") == [safe] * 3
+            for path in ("ru/", "de/", ""):
+                tab.goto(base + path + "?local=private.spl8#challenge")
+                tab.click("#share-open")
+                expected = BASE + path + "#challenge"
+                expect(tab.locator("#share-url")).to_have_value(expected)
+                tab.click("#share-close")
+                assert tab.locator(".languages a").evaluate_all("a => a.map(x => x.search + x.hash)") == ["#challenge"] * 3
+                tab.goto(base + path + "?file=private.spl8#unrecognised")
+                tab.click("#share-trial")
+                expect(tab.locator("#share-url")).to_have_value(expected)
+                tab.click("#share-close")
+                tab.click("#share-open")
+                expect(tab.locator("#share-url")).to_have_value(BASE + path)
+                tab.click("#share-close")
+            print("PASS  Community tests use a fixed public link in each language")
             print("PASS  Support links, language changes and unknown URL fragments")
         finally:
             browser.close()

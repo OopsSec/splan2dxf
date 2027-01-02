@@ -65,6 +65,8 @@ def public_links(lang, routes, text):
         (GUIDE, "#inspect", "share_check"),
         (GUIDE, "#autocad", "cad_link"),
     )
+    if routes is HOME:
+        links += ((HOME, "#challenge", "challenge_title"),)
     if routes is KOMPAS:
         links += ((KOMPAS, "#a4", "a4_label"), (KOMPAS, "#trial", "try_import"),
                   (KOMPAS, "#steps", "guide_short"), (KOMPAS, "#formats", "formats_label"))
@@ -224,6 +226,19 @@ def compile_engine(folder):
     make_viewer(folder, REPO)
 
 
+def plot_preview():
+    """Give the cover its own drafting palette. Keep the reference and downloads intact."""
+    drawing = Path("examples/demo.svg").read_text(encoding="utf-8")
+    palette = {
+        "#f8fbff": "#242628", "#c7d9ee": "#85878a",  # paper and dots
+        "#1164bc": "#c5cbd0", "#193554": "#fffaf0",  # connections and symbols
+        "#e5f1ff": "#383a3c", "#d53838": "#ff895f",  # resistor fill and LED
+    }
+    for original, display in palette.items():
+        drawing = drawing.replace(original, display)
+    return drawing
+
+
 def build():
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -237,6 +252,7 @@ def build():
         shutil.copyfile(src, OUT / Path(src).name)
     for card in sorted({page.card for page in PUBLIC_PAGES}):
         shutil.copyfile(Path("site", card), OUT / card)
+    (OUT / "demo-plot.svg").write_text(plot_preview(), encoding="utf-8", newline="\n")
     for lang, route in LAB.items():
         code = Path(f"site/lab-{lang}.svg")
         if f"<title>{BASE}{route}</title>" not in code.read_text(encoding="utf-8"):

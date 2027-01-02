@@ -218,6 +218,10 @@ def audit(root):
             else:
                 count = 11 if lab or "frame-demo" in page.ids or "autocad" in page.ids else 10
                 check(any("kompas/" in ref for ref in page.destinations), "missing KOMPAS link")
+            if url in (BASE, BASE + "ru/", BASE + "de/"):
+                count += 1
+                check({"challenge", "share-trial"} <= page.ids and url + "#challenge" in page.destinations,
+                      "missing community tests or public link")
             check(any(ref.endswith("#autocad") for ref in page.destinations), "missing AutoCAD link")
             check(len(set(page.destinations)) == len(page.destinations) == count, "missing or duplicate share links")
             if lab:

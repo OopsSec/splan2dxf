@@ -11,14 +11,14 @@
     </div>
     <div class="reference">
       <div class="drawing-sample">
+        <div class="plot-label"><span>demo.spl8</span><span>{pitch}</span></div>
         <svg viewBox="0 0 176 80" width="528" height="240" role="img" aria-label="{alt}">
-          <image href="{path}demo.svg" x="16" width="160" height="80"/>
+          <image href="{path}demo-plot.svg" x="16" width="160" height="80"/>
           <!-- Terminal centres in the demo are at (14,26) and (14,60). -->
           <path d="M27 26H7M27 60H7M10 26V60" fill="none" stroke="currentColor" stroke-width=".35"/>
           <path d="M10 26l-1 5h2zM10 60l-1-5h2z" fill="currentColor"/>
           <text transform="translate(8 43) rotate(-90)" text-anchor="middle" font-size="5.5" fill="currentColor">34</text>
         </svg>
-        <span>{pitch}</span>
       </div>
       <div class="sample-actions">
         <a class="model" href="{view_path}#demo">
@@ -43,6 +43,48 @@
     <p>{offline}{de_windows}</p>
     <div id="preview-link"><a class="portable" download="SPlanViewer.html" href="{path}SPlanViewer.html">{portable} ↓</a></div>
   </div>
+  <section id="challenge" class="wrap trials" aria-labelledby="trial-title">
+    <div>
+      <h2 id="trial-title">{challenge_title}</h2>
+      <p>{challenge_help}</p>
+      <button type="button" id="share-trial" hidden aria-haspopup="dialog">{challenge_share}</button>
+    </div>
+    <div>
+      <details>
+        <summary>{list_title}</summary>
+        <p>{list_task}</p>
+        <a href="{path}indicator.pdf" target="_blank" rel="noopener noreferrer">{list_sheet} ↗</a>
+        <details>
+          <summary>{list_check}</summary>
+          <p>{list_solution}</p>
+        </details>
+      </details>
+      <details>
+        <summary>{move_title}</summary>
+        <p>{move_task}</p>
+        <div class="links">
+          <a download href="{path}demo.dxf">demo.dxf ↓</a>
+          <a href="{repo}/issues/7">{move_response} ↗</a>
+        </div>
+      </details>
+      <details>
+        <summary>{phone_title}</summary>
+        <p>{phone_task}</p>
+        <div class="links">
+          <a href="{view_path}#a4">{a4_label}</a>
+          <a href="{repo}/issues/17">{phone_response} ↗</a>
+        </div>
+      </details>
+      <details>
+        <summary>{import_title}</summary>
+        <p>{import_task}</p>
+        <div class="links">
+          <a href="{kompas_path}#trial">{test_link}</a>
+          <a href="{repo}/issues/36">{import_response} ↗</a>
+        </div>
+      </details>
+    </div>
+  </section>
   <aside class="wrap cad-guides">
     <div>
       <h2><a href="{guide_path}#autocad">{autocad_title}</a></h2>
