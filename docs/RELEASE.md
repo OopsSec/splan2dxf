@@ -1,15 +1,17 @@
-### Why the A4 number is upside down
+### Windows x64 · Updated offline tools
 
-[Open the frame check](https://oopssec.github.io/splan2dxf/spl8-viewer/#frame). On portrait A4 with Form 1, zoom to boxes 26 and 2 to compare the two document numbers. The upper copy is rotated by 180° under GOST R 2.104-2023. The viewer leaves your drawing unchanged.
+Extract the entire ZIP into a new folder and open the new `SPlanViewer.html` or `DXFCheck.html`. Click the sliders in the header and choose **Settings → Appearance**. Blue is the default. Graphite, Classic and Mint are available too. A browser may store a separate choice for each file. Changing the theme leaves the drawing and exported DXF unchanged. The EXE has a new icon and still opens the standard Windows file picker.
 
-The [offline classroom kit](https://oopssec.github.io/splan2dxf/splan-lab/#worksheet) includes a printable worksheet, the revised A4 example, a viewer and a DXF checker. Thanks to [faizmd26](https://github.com/OopsSec/splan2dxf/pull/30) for improving the German quick start.
+- Check for conversion warnings next to A and B in the viewer and in the comparison PDF, even if both files appear identical.
+- Save a separate DXF without frame objects or add a left binding margin when printing on A3, A4 or Letter.
 
-Windows x64. The [executable is unsigned](https://github.com/OopsSec/splan2dxf/blob/v1.13.2/docs/SIGNING.md#english). Extract the entire ZIP. SPL7 support is in beta.
+The [executable is unsigned](https://github.com/OopsSec/splan2dxf/blob/v1.14.0/docs/SIGNING.md#english). SPL7 support is in beta. To help test, open the built-in `indicator.dxf` in the checker, switch themes and check that the counts stay at 162 objects and 66 labels. [Report a difference](https://github.com/OopsSec/splan2dxf/discussions) with the browser name and version.
 
-### Почему на А4 обозначение перевёрнуто
+### Windows x64 · Обновление автономных инструментов
 
-[Откройте проверку рамки](https://oopssec.github.io/splan2dxf/ru/otkryt-spl8/#frame). На книжном А4 с формой 1 можно по очереди приблизить графы 26 и 2 и сверить обозначения. Вверху слева обозначение повёрнуто на 180° по ГОСТ Р 2.104-2023. Просмотрщик сохраняет исходную ориентацию надписей.
+Распакуйте архив целиком в новую папку. Откройте из неё `SPlanViewer.html` или `DXFCheck.html`. Нажмите на ползунки вверху страницы и выберите **«Настройки» → «Оформление»**. По умолчанию включена синяя тема. Ещё доступны «Графит», «Классика» и «Мята». Браузер может запомнить выбор отдельно для каждого файла. Смена темы не влияет на схему и экспорт DXF. У EXE новый значок. Выбор файлов по-прежнему открывается в системном окне Windows.
 
-В [комплекте для занятий](https://oopssec.github.io/splan2dxf/ru/praktikum-splan/#worksheet) есть лист заданий для печати, обновлённая схема А4, просмотрщик и проверка DXF. Спасибо [faizmd26](https://github.com/OopsSec/splan2dxf/pull/30) за правки немецкой инструкции.
+- При сравнении проверьте предупреждения возле букв A и B в просмотрщике и в отчёте PDF, даже если схемы выглядят одинаково.
+- Можно сохранить отдельную копию DXF без объектов рамки или добавить поле для подшивки слева при печати на А3, А4 или Letter.
 
-Windows x64. [EXE без цифровой подписи](https://github.com/OopsSec/splan2dxf/blob/v1.13.2/docs/SIGNING.md#русский). Распакуйте архив целиком. Поддержка SPL7 пока в бета-версии.
+[EXE без цифровой подписи](https://github.com/OopsSec/splan2dxf/blob/v1.14.0/docs/SIGNING.md#русский). Поддержка SPL7 пока в бета-версии. Помогите с проверкой. Откройте встроенный пример `indicator.dxf` в `DXFCheck.html` и смените тему. Должны остаться 162 объекта и 66 надписей. [Если цифры изменились, сообщите об этом](https://github.com/OopsSec/splan2dxf/discussions) и укажите браузер и его версию.

@@ -1,7 +1,11 @@
 splan2dxf  |  sPlan 7 / 8 → DXF  |  Windows x64
 English  •  Русский ниже
 
-1. Extract the ZIP into a folder.
+1. Extract the ZIP into a new folder.
+   In SPlanViewer.html and DXFCheck.html use the sliders in the header
+   to open Settings → Appearance. Blue is the default. The browser may
+   remember a different theme for each file. Exported drawings keep
+   their colours and fonts when you change the theme.
 2. To view a schematic, open SPlanViewer.html in a modern browser.
    Drop a .spl8 or .spl7 drawing onto the page. Works offline.
    Use Ctrl+F to find labels. Press F to expand the drawing, Esc to return.
@@ -57,7 +61,11 @@ Export guide: https://oopssec.github.io/splan2dxf/splan-to-dxf/
 
 РУССКИЙ
 
-1. Распакуйте архив в папку.
+1. Распакуйте архив в новую папку.
+   В SPlanViewer.html и DXFCheck.html нажмите на значок с ползунками
+   вверху страницы и откройте «Настройки» → «Оформление». По умолчанию
+   выбрана синяя тема. Браузер может запомнить выбор отдельно для каждого
+   файла. Смена темы не влияет на цвета и шрифты экспортируемой схемы.
 2. Для просмотра откройте SPlanViewer.html в современном браузере.
    Перетащите .spl8 или .spl7 в окно. Интернет не нужен. Поиск по листам
    открывается по Ctrl+F. Клавиша F разворачивает схему, Esc возвращает
