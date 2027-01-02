@@ -81,8 +81,9 @@ def check(tab, url, variants):
 
     copy("clean", variants["resave"], 0)
     expect(report).to_have_attribute("data-ambiguous", "0")
-    report.locator("summary").click()
-    expect(report.locator("small")).to_be_visible()
+    scope = report.locator("details:not(.dxf-styles)")
+    scope.locator("summary").click()
+    expect(scope.locator("small")).to_be_visible()
     expect(report).to_contain_text("SP_HIDDEN")
     words = tab.locator("#inspect").evaluate("el => JSON.parse(el.dataset.labels).content")
     for name in ("reversed", "arcs"):
@@ -189,6 +190,27 @@ def check(tab, url, variants):
     expect(note).to_contain_text("paired=2 · changed=1 · unmatched=0/0 · skipped=0/0")
     assert all(s not in note.inner_text() for s in ("Ключ", "Kлюч", "U+", ".dxf"))
 
+    tab.locator("#font-example").click()
+    styles = report.locator(".dxf-styles")
+    expect(styles).to_contain_text("arialbd.ttf → arial.ttf")
+    expect(report).to_have_attribute("data-changes", "0")
+    expect(styles).to_contain_text(words["styleFont"] + " 1")
+    expect(styles).to_contain_text(words["styleRef"] + " 0")
+    expect(edit).to_have_count(0)
+    tab.click("#copy-dxf")
+    expect(note).to_contain_text("styleLabels=1 · styleRefs=0 · fonts=1 · styleUnknown=0")
+    assert all(s not in note.inner_text() for s in ("Ключ", "Notes", "arial", ".ttf", ".dxf"))
+
+    demo = (PAGES / "demo.dxf").read_bytes()
+    original("styles", demo)
+    copy("font-change", demo.replace(b"arialbd.ttf", b"C:/private/font.ttf"), 0)
+    expect(styles).to_contain_text(words["styleFont"] + " 5")
+    expect(styles).to_contain_text("arialbd.ttf → font.ttf")
+    expect(report).not_to_contain_text("private")
+    copy("no-change", demo, 0)
+    expect(styles).not_to_have_attribute("open", "")
+    expect(report).not_to_contain_text("font.ttf")
+
     original("shared", labels(("X", 10), ("{Y}", 10), mtext=True))
     copy("regrouped", labels(("{X}", 10), ("Y", 10), mtext=True), 0)
     expect(report).to_contain_text(words["uncertain"] + " ≤ 1")
@@ -243,7 +265,7 @@ def main():
             check(tab, url, variants)
             assert not errors, errors
             tab.close()
-            print("PASS ", width, url, "nine A4 edits, two demo edits, reordered arcs, unsupported fill, reversed paths, resave, retry, privacy, MTEXT scripts, omissions and ambiguous labels")
+            print("PASS ", width, url, "nine A4 edits, two demo edits, reordered arcs, unsupported fill, reversed paths, resave, retry, privacy, MTEXT scripts, fonts, omissions and ambiguous labels")
         browser.close()
         server.shutdown()
 

@@ -577,13 +577,15 @@ console.log("PASS  DXF inventory, real WASM exports, spaces, blocks, units, dama
 
 // A CAD editor may strip XDATA, renumber handles or reverse an unchanged line.
 {
-  const snap = (body, unit = 4, version = "") => {
-    const acad = version ? "9\n$ACADVER\n1\n" + version + "\n" : "";
-    const data = Buffer.from("0\nSECTION\n2\nHEADER\n" + acad + "9\n$INSUNITS\n70\n" + unit +
-      "\n0\nENDSEC\n" + mini + body + tail);
+  const snapshot = data => {
     const result = {};
     inspect(data, {}, result);
     return result;
+  };
+  const snap = (body, unit = 4, version = "", tables = "") => {
+    const acad = version ? "9\n$ACADVER\n1\n" + version + "\n" : "";
+    return snapshot(Buffer.from("0\nSECTION\n2\nHEADER\n" + acad + "9\n$INSUNITS\n70\n" + unit +
+      "\n0\nENDSEC\n" + tables + mini + body + tail));
   };
   const line = (x,y) => "0\nLINE\n10\n" + x + "\n20\n0\n11\n" + y + "\n21\n0\n";
   const circle = (y,x=36) => "0\nCIRCLE\n10\n" + x + "\n20\n" + y + "\n40\n1.5\n";
@@ -730,6 +732,49 @@ console.log("PASS  DXF inventory, real WASM exports, spaces, blocks, units, dama
   const bounded = diff(crowded + mt("X",20000) + label("T",3), mt("Y",20000) + label("T",3));
   assert.deepEqual([bounded.limited,bounded.paired,bounded.changes,bounded.ambiguous], [false,1,0,1]);
   console.log("PASS  MTEXT escapes, lookalikes, skipped neighbours, ambiguous positions and limits");
+
+  // Eight style references change in the LibreCAD profile. Three labels
+  // already requested regular Arial, so only five font records differ.
+  const normal = snapshot(convert(input,"en",false).data);
+  const profile = snapshot(convert(input,"en",true).data);
+  const counts = (a,b) => {
+    const {changes,styles:{labels,ref,font,unknown}} = compareContent(a,b);
+    return [changes,labels,ref,font,unknown];
+  };
+  assert.deepEqual(counts(normal,snapshot(single.data)), [0,8,0,0,0]);
+  assert.deepEqual(counts(normal,profile), [0,8,8,5,0]);
+  assert.deepEqual(counts(profile,normal), [0,8,8,5,0]);
+
+  const style = (name,...fields) => [0,"STYLE",2,name,70,0,...fields,""].join("\n");
+  const styled = (body,rows) => snap(body,4,"AC1018",
+    "0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nSTYLE\n" + rows + "0\nENDTAB\n0\nENDSEC\n");
+  const note = mt("R1",1,"7\nNotes\n");
+  // GDAL may omit group 3. An explicit default txt on save is harmless,
+  // but the ACAD flags can distinguish two weights of the same typeface.
+  const acad = (flags,...file) => styled(note,
+    style("Notes",...file,1001,"ACAD",1000,"Arial",1071,flags));
+  assert.deepEqual(counts(acad(0),acad(34,3,"txt")), [0,1,0,0,0]);
+  const weight = compareContent(acad(33554432),acad(0)).styles;
+  assert.equal(weight.font,1);
+  assert.deepEqual(weight.groups[0].changed, ["bold"]);
+  const shape = styled(note,style("Notes",3,"a.shx",4,"big.shx"));
+  const other = styled(note,style("Notes",3,"b.shx",4,"large.shx"));
+  assert.deepEqual(compareContent(shape,other).styles.groups[0].changed.sort(), ["big","file"]);
+  assert.deepEqual(counts(shape,styled(note,style("Other",3,"a.shx"))), [0,1,0,0,1]);
+  const duplicateStyle = style("Notes",3,"a.shx") + style("NOTES",3,"b.shx");
+  assert.deepEqual(counts(shape,styled(note,duplicateStyle)), [0,1,0,0,1]);
+
+  // Removing one exact match from a stack must not make the remaining
+  // label a reliable font match. Reverse both record order and file order.
+  const stack = (...rows) => styled(rows.map(([s,name]) => label(s,0) + "7\n" + name + "\n").join(""),
+    ["B","C","D"].map(name => style(name,3,name+".ttf")).join(""));
+  const source = stack(["R2","B"],["R1","D"]);
+  for (const names of [["B","C"],["C","B"]]) {
+    const copy = stack(["R1",names[0]],["R1",names[1]]);
+    assert.deepEqual(counts(source,copy), [1,2,0,0,2]);
+    assert.deepEqual(counts(copy,source), [1,2,0,0,2]);
+  }
+  console.log("PASS  DXF text styles, LibreCAD profile, GDAL typeface, Big Font and overlapping labels");
 
   const poly = (points, flags = 0) => "0\nLWPOLYLINE\n90\n" + points.length + "\n70\n" + flags +
     "\n" + points.map(([x,y]) => "10\n" + x + "\n20\n" + y + "\n").join("");

@@ -67,7 +67,9 @@
     const length = n => number.format(n) + "\u00a0" + unit;
     const coord = p => "(" + p.map(number.format).join(" / ") + ")";
     const arrow = (x,y) => x + " → " + y;
-    add("strong", words.pairs + " " + paired + " · " + words.changes + " " + changes);
+    const styles = delta.styles;
+    const what = styles.labels ? words.geometry : words.changes;
+    add("strong", words.pairs + " " + paired + " · " + what + " " + changes);
     if (changes > items.length) add("div", words.first);
     function script(c) {
       if (!c) return;
@@ -120,6 +122,44 @@
       }
       const at = row => row.points.map(coord).join(" — ");
       add("small", "XY · " + (moved ? arrow(at(before), at(after)) : at(before)) + " " + unit, line);
+    }
+    if (styles.labels) {
+      const {ref, font, unknown, groups} = styles;
+      coverage.push("styleLabels=" + styles.labels, "styleRefs=" + ref, "fonts=" + font, "styleUnknown=" + unknown);
+      const report = add("details", "");
+      report.className = "dxf-styles";
+      report.open = !!(ref || font || unknown);
+      add("summary", words.styleTitle, report);
+      add("div", words.styleLabels + " " + styles.labels, report);
+      add("div", words.styleRef + " " + ref, report);
+      add("div", words.styleFont + " " + font, report);
+      if (unknown) add("div", words.styleUnknown + " " + unknown, report);
+      if (styles.more) add("small", words.moreStyles, report);
+      function display(key, value) {
+        if (typeof value === "boolean") return value ? words.yes : words.no;
+        if (key === "file" || key === "big") return value.split(/[\\/]/).pop() || "∅";
+        return value;
+      }
+      for (const {count,from,to,renamed,changed,a,b} of groups) {
+        const group = add("div", count + " × ", report);
+        group.className = "dxf-style";
+        add("bdi", from, group);
+        if (renamed) {
+          group.append(" → ");
+          add("bdi", to, group);
+        }
+        for (const key of changed) {
+          const x = display(key,a[key]), y = display(key,b[key]);
+          const prop = add("div", words[key] + " · ", group);
+          if (x === y) prop.append(words.path);
+          else {
+            add("bdi", x, prop);
+            prop.append(" → ");
+            add("bdi", y, prop);
+          }
+        }
+      }
+      add("small", words.styleHelp, report);
     }
     if (unmatched.some(Boolean)) add("div", words.unmatched + " " + arrow(...unmatched));
     if (delta.ambiguous) add("div", words.uncertain + " ≤ " + delta.ambiguous);
@@ -256,20 +296,25 @@
     if (id === generation) byId("copy-note").textContent = note;
   };
   // Two complete inputs follow the same worker path as a dropped pair, even offline.
-  byId("letters").onclick = () => {
-    function example(name, label) {
-      const tags = [
-        0,"SECTION",2,"HEADER",9,"$ACADVER",1,"AC1024",9,"$INSUNITS",70,4,0,"ENDSEC",
-        0,"SECTION",2,"ENTITIES",
-        0,"LINE",5,"A",100,"AcDbEntity",8,"0",100,"AcDbLine",10,0,20,0,11,34,21,0,
-        0,"MTEXT",5,"B",100,"AcDbEntity",8,"0",100,"AcDbMText",10,2,20,2,40,2.5,71,7,1,label,
-        0,"ENDSEC",0,"EOF",""
-      ];
-      return new File([tags.join("\r\n")], name + ".dxf", {type:"image/vnd.dxf"});
-    }
+  function example(name, label, font) {
+    const tags = [
+      0,"SECTION",2,"HEADER",9,"$ACADVER",1,"AC1024",9,"$INSUNITS",70,4,0,"ENDSEC",
+      0,"SECTION",2,"TABLES",0,"TABLE",2,"STYLE",5,"C",100,"AcDbSymbolTable",70,1,
+      0,"STYLE",5,"D",330,"C",100,"AcDbSymbolTableRecord",100,"AcDbTextStyleTableRecord",
+      2,"Notes",70,0,40,0,41,1,50,0,71,0,42,2.5,3,font,4,"",0,"ENDTAB",0,"ENDSEC",
+      0,"SECTION",2,"ENTITIES",
+      0,"LINE",5,"A",100,"AcDbEntity",8,"0",100,"AcDbLine",10,0,20,0,11,34,21,0,
+      0,"MTEXT",5,"B",100,"AcDbEntity",8,"0",100,"AcDbMText",10,2,20,2,40,2.5,71,7,1,label,7,"Notes",
+      0,"ENDSEC",0,"EOF",""
+    ];
+    return new File([tags.join("\r\n")], name + ".dxf", {type:"image/vnd.dxf"});
+  }
+  function tryPair(label, font) {
     if (!local && fromHash()) history.replaceState(history.state, "", "#inspect");
-    start(example("start", "Ключ"), false, example("edit", "Kлюч"));
-  };
+    start(example("start", "Ключ", "arialbd.ttf"), false, example("edit", label, font));
+  }
+  byId("letters").onclick = () => tryPair("Kлюч", "arialbd.ttf");
+  byId("font-example").onclick = () => tryPair("Ключ", "arial.ttf");
   choose.onclick = () => input.click();
   compareButton.onclick = () => secondary.click();
   secondary.onchange = () => {

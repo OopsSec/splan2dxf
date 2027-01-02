@@ -7,7 +7,69 @@ const detail = new Set([
   "LEADER", "LINE", "LWPOLYLINE", "MESH", "MLINE", "MTEXT", "MULTILEADER",
   "POINT", "POLYLINE", "RAY", "REGION", "SHAPE", "SPLINE", "TEXT", "TRACE", "XLINE"
 ]);
+// STYLE describes the requested font. CAD may select a different font at
+// display time. Do not open the referenced files or guess a system fallback.
+function styleString(s, utf8) {
+  if (s.length > 512 || (!utf8 && /[^\x00-\x7f]/.test(s))) return null;
+  s = s.replace(/\\U\+([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+  return /[\u0000-\u001f\u007f-\u009f\ud800-\udfff\ufffd]/u.test(s) ? null : s;
+}
+
+function styleTable() {
+  const fonts = new Map();
+  let active = false, row, bytes = 0, overflow = false;
+  function finish() {
+    if (!row) return;
+    const name = row[2]?.toLowerCase();
+    if (!name) return;
+    if (fonts.size >= 4096 || bytes > 1024 * 1024) {
+      // A later duplicate could invalidate even an earlier definition.
+      overflow = true;
+      fonts.clear();
+      return;
+    }
+    let font = null;
+    const face = row[1000], flags = row[1071], file = row[3] || "";
+    const extended = face !== undefined || flags !== undefined;
+    if (!row.bad && !fonts.has(name) && !(row[70] & 1) && (file || face) &&
+        (!extended || (face && Number.isInteger(flags)))) {
+      font = {file, big:row[4] || "", face:face || "",
+        bold:!!(flags & 0x02000000), italic:!!(flags & 0x01000000)};
+    }
+    fonts.set(name, font);
+  }
+  return {fonts, read(record, code, value, utf8) {
+    if (overflow) return;
+    if (code === 0) {
+      finish();
+      if (value === "TABLE" || value === "ENDTAB" || value === "ENDSEC") active = false;
+      row = active && value === "STYLE" ? {} : null;
+      return;
+    }
+    if (record === "TABLE" && code === 2) active = value === "STYLE";
+    if (!row) return;
+    if (code === 1001) {
+      row.acad = value.toUpperCase() === "ACAD";
+      if (row.acad && row.seen) row.bad = true;
+      if (row.acad) row.seen = true;
+      return;
+    }
+    if (![2,3,4,70].includes(code) && !(row.acad && (code === 1000 || code === 1071))) return;
+    bytes += value.length;
+    if (code in row) row.bad = true;
+    if (code === 70 || code === 1071) {
+      if (!/^[+-]?\d{1,10}$/.test(value) || Number(value) < -2147483648 || Number(value) > 2147483647) row.bad = true;
+      row[code] = Number(value);
+    } else {
+      const field = styleString(value, utf8);
+      if (field === null) row.bad = true;
+      if (!(code in row)) row[code] = field;
+    }
+  }};
+}
+
 export function inspect(bytes, types, snapshot) {
+  const table = snapshot && styleTable();
   let row, version, size = 0, vertices = 0;
   // Include skipped MTEXT at a shared insertion point. Omitting a formatted
   // neighbour must never turn the remaining label into a unique candidate.
@@ -53,6 +115,10 @@ export function inspect(bytes, types, snapshot) {
         }
       }
       if (item && !snapshot.limited) {
+        if (record === "TEXT" || record === "MTEXT") {
+          item.style = row.style === undefined ? "STANDARD" : row.style;
+          size += item.style?.length || 0;
+        }
         size += row[1]?.length || 0;
         vertices += item.points.length;
         if (snapshot.rows.length >= 20000 || size > 1024 * 1024 || vertices > 100000) {
@@ -75,6 +141,7 @@ export function inspect(bytes, types, snapshot) {
     if (!/^\d{1,4}$/.test(key)) fail("invalid");
     const code = Number(key), value = line(code === 1 && (record === "TEXT" || record === "MTEXT"));
     if (code === 999) continue;
+    if (section === "TABLES" && table) table.read(record, code, value, version >= 1021);
     if (done || (variable === "$INSUNITS" && code !== 70)) fail("invalid");
     if (section === "?") {
       if (code !== 2 || !/^[A-Z0-9_]+$/.test(value)) fail("invalid");
@@ -114,10 +181,17 @@ export function inspect(bytes, types, snapshot) {
       // A corrupt space flag must not make a paper entity look like model data.
       if (!/^\+?0*[01]$/.test(value)) fail("invalid");
       paper = Number(value) === 1;
+    } else if (row && code === 7 && (record === "TEXT" || record === "MTEXT")) {
+      row.style = row.style === undefined ? styleString(value, version >= 1021) : null;
     } else if (row) capture(row, code, value);
   }
   if (!done || !entities) fail("invalid");
-  if (snapshot) Object.assign(snapshot, {units:stats.units, omitted, skipped:stats.model - snapshot.rows.length});
+  if (snapshot) {
+    Object.assign(snapshot, {units:stats.units, omitted, skipped:stats.model - snapshot.rows.length});
+    for (const item of snapshot.rows) {
+      if (item.style) item.font = table.fonts.get(item.style.toLowerCase()) || null;
+    }
+  }
   return stats;
 }
 
@@ -345,6 +419,49 @@ function movement(a, b) {
   return a.kind === "LINE" ? Math.min(forward, Math.max(dist(p,s), dist(q,r))) : forward;
 }
 
+// Font differences are independent of geometry and wording. Count affected
+// labels once per category, even if several properties changed together.
+function styleChanges(result) {
+  const report = result.styles = {labels:0, ref:0, font:0, unknown:0, groups:[]};
+  const examples = new Map();
+  return (x,y,ambiguous = false) => {
+    if (x.kind !== "TEXT" && x.kind !== "MTEXT") return;
+    report.labels++;
+    if (ambiguous || !x.style || !y.style) {
+      report.unknown++;
+      return;
+    }
+    const a = x.font, b = y.font;
+    const renamed = x.style.toLowerCase() !== y.style.toLowerCase();
+    if (renamed) report.ref++;
+    const changed = [];
+    if (!a || !b) report.unknown++;
+    else {
+      // GDAL may omit group 3 when it writes ACAD typeface data. ezdxf adds
+      // the default "txt" on save. Neither is proof of a font substitution.
+      const missingFile = !a.file !== !b.file;
+      const defaultFile = missingFile && (a.file || b.file).toLowerCase() === "txt" && a.face && b.face;
+      if ((missingFile && !defaultFile) || !a.face !== !b.face) report.unknown++;
+      if (a.file && b.file && a.file !== b.file) changed.push("file");
+      if (a.big !== b.big) changed.push("big");
+      if (a.face && b.face) {
+        if (a.face.toLowerCase() !== b.face.toLowerCase()) changed.push("face");
+        if (a.bold !== b.bold) changed.push("bold");
+        if (a.italic !== b.italic) changed.push("italic");
+      }
+    }
+    if (changed.length) report.font++;
+    if (!renamed && !changed.length) return;
+    const key = JSON.stringify([x.style,y.style]);
+    if (examples.has(key)) examples.get(key).count++;
+    else if (examples.size < 12) {
+      const group = {count:1, from:x.style, to:y.style, renamed, changed, a, b};
+      examples.set(key, group);
+      report.groups.push(group);
+    } else report.more = true;
+  };
+}
+
 // Cancel equal records as a multiset, then require a unique candidate in
 // both directions. Never turn a stack of overlapping labels into arbitrary pairs.
 export function compareContent(left, right) {
@@ -366,13 +483,38 @@ export function compareContent(left, right) {
     return map;
   }
   const exact = r => JSON.stringify([family(r), r.points, r.props]);
+  const styles = styleChanges(result);
   const pool = index(b, exact, true);
-  for (const row of a) {
-    const same = pool.get(exact(row))?.pop();
-    if (!same) continue;
-    a.delete(row);
-    b.delete(same);
+  const uncertain = new Set();
+  function cancel(x,y,ambiguous) {
+    a.delete(x);
+    b.delete(y);
     result.paired++;
+    styles(x,y,ambiguous);
+  }
+  for (const [key, group] of index(a, exact, true)) {
+    const matches = pool.get(key);
+    if (!matches) continue;
+    if (group.length === 1 && matches.length === 1) {
+      cancel(group[0],matches[0],false);
+      continue;
+    }
+    // Cancel identical style references first on stacks of otherwise equal
+    // labels. File order must not decide which labels appear to change font.
+    const byStyle = index(matches, r => r.style?.toLowerCase(), true);
+    for (const x of group) {
+      const y = byStyle.get(x.style?.toLowerCase())?.pop();
+      if (y) cancel(x,y,false);
+    }
+    const xs = group.filter(r => a.has(r)), ys = matches.filter(r => b.has(r));
+    const ambiguous = xs.length > 1 || ys.length > 1;
+    // A leftover may still pair by position or source ID below. Its style
+    // would depend on which identical label happened to be cancelled first.
+    if (ambiguous && xs.length && ys.length) {
+      for (const r of xs) uncertain.add(r);
+      for (const r of ys) uncertain.add(r);
+    }
+    for (let i = 0; i < Math.min(xs.length,ys.length); i++) cancel(xs[i],ys[i],ambiguous);
   }
   function pair(key, compatible) {
     const first = index(a, key), second = index(b, key);
@@ -384,6 +526,7 @@ export function compareContent(left, right) {
       a.delete(before);
       b.delete(after);
       result.paired++;
+      styles(before, after, uncertain.has(before) || uncertain.has(after));
       result.changes++;
       if (result.items.length < 12) {
         const delta = pathKind(before) ? pathChange(before, after) : {moved:rounded(movement(before, after))};

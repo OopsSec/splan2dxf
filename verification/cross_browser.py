@@ -49,6 +49,19 @@ def check_viewer(tab, base):
     check_width(tab, "html")
 
 
+def check_fonts(tab, base):
+    tab.goto(base + "ru/splan-v-dxf/#inspect")
+    tab.locator("#font-example").click()
+    result = tab.locator("#dxf-content")
+    expect(result).to_contain_text("arialbd.ttf → arial.ttf")
+    expect(result).to_have_attribute("data-changes", "0")
+    check_width(tab, "#dxf-content")
+    tab.locator("#letters").click()
+    expect(result).to_contain_text("U+041A → U+004B")
+    expect(result).not_to_contain_text("arialbd.ttf")
+    check_width(tab, "html")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("engine", choices=("firefox", "webkit"))
@@ -62,8 +75,9 @@ def main():
             errors = []
             tab.on("pageerror", lambda error: errors.append(str(error)))
             check_viewer(tab, base)
+            check_fonts(tab, base)
             assert not errors, errors
-            print(f"PASS  {args.engine} {browser.version}, 320 px, A4, Cyrillic search and DXF sheets 3,1")
+            print(f"PASS  {args.engine} {browser.version}, 320 px, A4, Cyrillic search, DXF sheets 3,1, styles and MTEXT")
         finally:
             browser.close()
 
