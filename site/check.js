@@ -36,6 +36,46 @@
     reference.append(download);
   }
 
+  // Encoding is independent of drawing units and label layout. Keep this
+  // visible for a single file and for comparisons without a usable scale.
+  function showReading(first, second, compare) {
+    const panel = byId("dxf-reading"), words = labels.content;
+    panel.replaceChildren();
+    panel.hidden = !first && !second;
+    if (panel.hidden) return;
+    const sides = compare ? [first,second] : [first];
+    const warn = sides.some(r => r && (r.invalid || r.unknown || r.ambiguous));
+    panel.classList.toggle("warning",warn);
+    function add(tag,text,parent = panel) {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      parent.append(node);
+      return node;
+    }
+    add("strong",warn ? words.readTitle : words.readOk);
+    for (const [index,report] of sides.entries()) {
+      if (!report) continue;
+      const parts = [];
+      if (compare) parts.push(index ? words.readCopy : words.readSource);
+      if (report.page && !report.invalid) parts.push("Windows‑" + report.page);
+      for (const [key,title] of [["declared",words.readDeclared],["ambiguous",words.readAmbiguous],
+                               ["unknown",words.readUnknown],["invalid",words.readInvalid]]) {
+        if (report[key]) parts.push(title + "\u00a0" + report[key]);
+      }
+      const line = add("div",parts.join(" · "));
+      if (report.declaredSample) add("bdi",report.declaredSample,add("div","",line));
+      if (report.sample) {
+        const sample = add("div",words.readExample + "  ",line);
+        add("bdi",report.sample,sample);
+      }
+    }
+    if (warn) add("small",words.readHelp);
+    for (const key of ["declared","ambiguous","unknown","invalid"]) {
+      const counts = sides.map(r => r?.[key] || 0);
+      if (counts.some(Boolean)) coverage.push("encoding." + key + "=" + counts.join("/"));
+    }
+  }
+
   const content = byId("dxf-content");
   function showContent(delta, stats) {
     coverage = [];
@@ -106,7 +146,8 @@
         const row = add("div", "", box);
         row.className = "dxf-style";
         add("bdi", fontName(name), row);
-        row.append("  " + arrow(from,to));
+        row.append("  ");
+        add("span",arrow(from,to),row).className = "dxf-count";
       }
       if (more) add("small", words.moreStyles, box);
       add("small", words.inlineHelp, box);
@@ -229,6 +270,7 @@
     showContent(delta, stats);
     // Keep a bounded projection in memory only until the next original.
     if (!compare) original = {name:file.name, stats, types, sample, snapshot};
+    showReading(original.snapshot.reading,delta?.copyReading,compare);
     showReference(original.sample, original.stats);
     compareButton.hidden = false;
     choose.classList.remove("primary");

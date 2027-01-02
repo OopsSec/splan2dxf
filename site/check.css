@@ -20,6 +20,9 @@
 #dxf-types:not([hidden]) {display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;margin:.5rem 0;padding:0;list-style:none}
 #dxf-types li {margin:0;font:600 .92rem/1.5 ui-monospace,monospace;color:#86450c}
 #dxf-comparison {margin:.35rem 0;color:var(--body)}
+@media(min-width:601px) {
+  #dxf-actions #font-example {margin-inline-start:.35rem}
+}
 #letters,#font-example {max-width:100%;font-size:.92rem;text-align:start;line-height:1.4}
 #dxf-samples {display:flex;flex-wrap:wrap;gap:.4rem;align-items:stretch}
 #dxf-samples button {background:white;border:1px solid #a9c0c9;border-radius:4px;padding:.25rem .9rem;font-size:.9rem;line-height:1.35}
@@ -70,6 +73,12 @@
 }
 @media(max-width:365px) {.cad-fields {grid-template-columns:minmax(0,1fr)}}
 
+#dxf-reading {font-size:.92rem;margin:.65rem 0;padding:.6rem .85rem;background:white;border-left:3px solid var(--accent,var(--green));overflow-wrap:anywhere}
+#dxf-reading.warning {background:#fff6e6;border-color:#a65107;color:#693700}
+#dxf-reading>div {margin:.25rem 0}
+#dxf-reading bdi {font-weight:600}
+#dxf-reading small {display:block;margin-top:.4rem;font-size:.88rem}
+#dxf-content .dxf-count {white-space:nowrap}
 #dxf-content {margin:.65rem 0;padding:.7rem .85rem;background:white;border:1px solid var(--line);border-radius:4px;color:var(--body);font-size:.91rem;overflow-wrap:anywhere}
 #dxf-content details {border:0;padding:0}
 #dxf-content summary {align-items:center;min-height:44px;color:var(--accent,var(--green))}

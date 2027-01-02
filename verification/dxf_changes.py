@@ -241,6 +241,36 @@ def check(tab, url, variants):
     copy("legacy", labels(("Ключ", 10), mtext=True).replace(b"AC1024", b"AC1018"), 0)
     expect(report).to_contain_text(words["encoding"] + " 0 → 1")
 
+    reading = tab.locator("#dxf-reading")
+    expect(reading).to_contain_text(words["readAmbiguous"] + " 1")
+    expect(reading).to_contain_text("Ключ")
+    tab.click("#copy-dxf")
+    expect(note).to_contain_text("encoding.ambiguous=0/1")
+    assert "Ключ" not in note.inner_text()
+
+    # Legacy TEXT and MTEXT are encoded in the file, not in the web page.
+    current = labels(("Ключ", 1), ("Реле", 2))
+    old = current.replace(b"AC1024", b"AC1018").replace(b"ANSI_1252", b"ANSI_1251")
+    windows = old.replace("Ключ".encode(), "Ключ".encode("cp1251")).replace(
+        "Реле".encode(), "Реле".encode("cp1251"))
+    original("windows", windows)
+    expect(reading).to_contain_text(words["readDeclared"] + " 2")
+    expect(reading).to_contain_text("Ключ")
+    copy("utf8", current, 0)
+    expect(report).to_contain_text(words["pairs"] + " 2")
+    copy("damaged", windows.replace(b"AC1018", b"AC1024"), 0)
+    expect(reading).to_contain_text(words["readInvalid"] + " 2")
+    original("clean", current)
+    expect(reading).to_be_hidden()
+    no_units = old.replace(b"$INSUNITS", b"$NO_UNITS")
+    copy("ambiguous", no_units, 0)
+    expect(report).to_contain_text(words["units"])
+    expect(reading).to_contain_text(words["readAmbiguous"] + " 2")
+    expect(reading).to_contain_text("Ключ")
+    tab.click("#copy-dxf")
+    expect(note).to_contain_text("encoding.ambiguous=0/2")
+    assert all(s not in note.inner_text() for s in ("Ключ", "Реле", ".dxf"))
+
 
 def check_exercise(variants):
     with tempfile.TemporaryDirectory() as folder:

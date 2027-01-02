@@ -61,6 +61,23 @@ def check_fonts(tab, base):
     expect(result).not_to_contain_text("arialbd.ttf")
     check_width(tab, "html")
 
+    # Test the worker's actual Windows decoder, not a Unicode string fixture.
+    def sample(name, version, codec):
+        data = "\n".join(map(str, [
+            0,"SECTION",2,"HEADER",9,"$ACADVER",1,version,9,"$DWGCODEPAGE",3,"ANSI_1251",
+            9,"$INSUNITS",70,4,0,"ENDSEC",0,"SECTION",2,"ENTITIES",
+            0,"TEXT",10,5,20,2,40,2.5,1,"Ключ",0,"ENDSEC",0,"EOF",""]))
+        return {"name":name, "mimeType":"image/vnd.dxf", "buffer":data.encode(codec)}
+
+    tab.set_input_files("#dxf-input", sample("old.dxf","AC1018","cp1251"))
+    expect(tab.locator("#dxf-reading")).to_contain_text("Ключ")
+    tab.set_input_files("#second-dxf", sample("new.dxf","AC1024","utf-8"))
+    expect(tab.locator("#dxf-status")).to_have_text("old.dxf → new.dxf")
+    expect(result).to_contain_text("Сопоставлено 1")
+    expect(result).to_have_attribute("data-changes", "0")
+    check_width(tab, "#dxf-reading")
+    check_width(tab, "html")
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

@@ -776,6 +776,65 @@ console.log("PASS  DXF inventory, real WASM exports, spaces, blocks, units, dama
   }
   console.log("PASS  DXF text styles, LibreCAD profile, GDAL typeface, Big Font and overlapping labels");
 
+  // Use raw bytes, not a test helper that would silently convert them to UTF-8.
+  const coded = (content, page = "ANSI_1251", version = "AC1018", units = 4) => {
+    const header = "0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\n" + version +
+      (page === null ? "" : "\n9\n$DWGCODEPAGE\n3\n" + page) +
+      "\n9\n$INSUNITS\n70\n" + units + "\n0\nENDSEC\n";
+    const data = Buffer.from((header + mini + content + tail).replaceAll("\n","\r\n"),"latin1");
+    // Worker ArrayBuffers and subarray-backed Node views must agree.
+    const view = Buffer.concat([Buffer.from("ignore\n"),data]).subarray(7);
+    assert.deepEqual(snapshot(view),snapshot(Uint8Array.from(data).buffer));
+    return snapshot(view);
+  };
+  const octets = s => Buffer.from(s).toString("latin1");
+  const ru = "\xca\xeb\xfe\xf7", de = "Gr\xfc\xdfe";
+  for (const [page,raw,word] of [["ANSI_1251",ru,"Ключ"],["ansi_1252",de,"Grüße"]]) {
+    const two = s => label(s,2) + mt(s);
+    const legacy = coded(two(raw),page);
+    assert.equal(legacy.reading.declared,2);
+    assert.equal(legacy.reading.declaredSample,word);
+    const unicode = snap(two(word),4,"AC1024");
+    for (const d of [compareContent(legacy,unicode),compareContent(unicode,legacy)]) {
+      assert.deepEqual([d.paired,d.changes,d.skipped],[2,0,[0,0]]);
+    }
+    const changed = compareContent(legacy,snap(label(word,2) + mt(word+"1"),4,"AC1024"));
+    assert.deepEqual([changed.paired,changed.changes],[2,1]);
+    assert.equal(coded(label(octets(word),2),page,"AC1021").reading,undefined);
+    assert.equal(coded(two(raw),page,"AC1024").reading.invalid,2);
+  }
+  const encoded = "\\U+041A\\U+043B\\U+044E\\U+0447";
+  const escapes = coded(label(encoded,2) + mt(encoded),null);
+  assert.deepEqual(escapes.rows.map(r=>r.props[0]),["Ключ","Ключ"]);
+  assert.equal(escapes.reading,undefined);
+  const ambiguous = coded(label("\xd0\xa8",1)+mt("\xd0\xa8"));
+  assert.deepEqual([ambiguous.reading.ambiguous,ambiguous.reading.sample,ambiguous.skipped],[2,"Ш",2]);
+  assert.equal(compareContent(ambiguous,modern("Ш")).paired,0);
+  for (const page of [null,"","ANSI_936","ANSI_1251\n9\n$DWGCODEPAGE\n3\nANSI_1252"]) {
+    const unresolved = coded(label(ru,1) + mt(ru),page);
+    assert.deepEqual([unresolved.rows.length,unresolved.reading.unknown],[0,2]);
+  }
+  for (const page of ["ANSI_1251","ANSI_1252"]) {
+    assert.equal(coded(label(octets("\ufffd"),1),page).reading.unknown,1);
+  }
+  assert.equal(coded(mt("\x98")).reading.unknown,1);
+  assert.equal(coded(mt("\x81"),"ANSI_1252").reading.unknown,1);
+  const qgisRaw = mt("\\fLiberation Sans|i0|b0;\\H3.48576;" + octets("Красный"),1,"41\n22\n")
+    .replace("40\n2.5\n","");
+  const ambiguousWidth = coded(qgisRaw,"","AC1018",0);
+  const independent = compareContent(escapes,ambiguousWidth);
+  assert.ok(independent.incompatible);
+  assert.deepEqual([independent.copyReading.ambiguous,independent.copyReading.sample,
+    independent.inline.counts],[1,"Красный",[0,1]]);
+  assert.equal(coded(mt(ru,1,"67\n1\n")).reading,undefined);
+  assert.equal(coded(mt(octets("Скрыто"),1,"8\nSP_HIDDEN\n")).reading.sample,undefined);
+  const hiddenText = coded(label("X1",1) + label(octets("Ш"),1));
+  const stackedText = coded(label("X2",1) + label(octets("Я"),1));
+  assert.equal(compareContent(hiddenText,stackedText).paired,0);
+  const late = coded(label(ru,1) + mt(octets("Ш")) + mt(ru,4));
+  assert.deepEqual(late.rows.map(r=>r.props[0]),["Ключ","Ключ"]);
+  console.log("PASS  TEXT and MTEXT byte encodings, header conflicts, escapes, offsets and missing units");
+
   const run = (name,text="Ключ") => "{\\f" + name + "|i0|b1;" + text + "}";
   const initial = modern(run("Arial"));
   const swap = compareContent(initial, modern(run("Calibri")));

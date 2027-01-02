@@ -68,20 +68,94 @@ function styleTable() {
   }};
 }
 
+// Never pick a legacy code page from the shape of the letters. D0 A8 is
+// both UTF-8 for Ш and Windows-1251 for РЁ. Keep such requests out of XY
+// matching, even if the header names one of the two Windows encodings.
+const legacyVersions = new Set([1009,1012,1014,1015,1018]);
+function labelReader(bytes) {
+  const data = ArrayBuffer.isView(bytes) ?
+    new Uint8Array(bytes.buffer,bytes.byteOffset,bytes.byteLength) : new Uint8Array(bytes);
+  let page, decoder, previous = 0, offset = 0;
+  // The main scanner uses UTF-8 character offsets. Revisit original bytes
+  // only for a declared legacy page, advancing monotonically, including CRLF.
+  function raw(line) {
+    while (previous + 1 < line) {
+      offset = data.indexOf(10,offset) + 1;
+      previous++;
+    }
+    previous = line;
+    let end = data.indexOf(10,offset);
+    if (end < 0) end = data.length;
+    const field = data.subarray(offset,end - Number(data[end-1] === 13));
+    offset = end + 1;
+    return field;
+  }
+  return {
+    declare(value) {
+      page = page === undefined && /^ANSI_125[12]$/i.test(value) ? value.slice(-4) : null;
+    },
+    read(row, value, line, version) {
+      if (row.reading && row.reading !== "declared") return value;
+      if (!/[^\x00-\x7f]/.test(value)) return value;
+      const replaced = value.includes("\ufffd");
+      if (version >= 1021) {
+        if (replaced) row.reading = "invalid";
+        return value;
+      }
+      if (page && legacyVersions.has(version) && replaced && value.length <= 2048) {
+        const field = raw(line);
+        // Reject undefined bytes even in runtimes mapping them to C1 controls.
+        const undefinedByte = page === "1251" ? field.includes(0x98) :
+          field.some(b => [0x81,0x8d,0x8f,0x90,0x9d].includes(b));
+        // A literal UTF-8 replacement character also decodes to U+FFFD.
+        // Do not reinterpret these three bytes as a Windows label.
+        const damaged = field.some((b,i) => b === 0xef && field[i+1] === 0xbf && field[i+2] === 0xbd);
+        if (!undefinedByte && !damaged) {
+          if (!decoder) decoder = new TextDecoder("windows-" + page);
+          row.reading = "declared";
+          return decoder.decode(field);
+        }
+      }
+      row.reading = replaced ? "unknown" : "ambiguous";
+      return value;
+    },
+    record(snapshot,row) {
+      if (!row.reading) return;
+      const report = snapshot.reading || (snapshot.reading = {
+        page:page || "", declared:0, ambiguous:0, unknown:0, invalid:0
+      });
+      report[row.reading]++;
+      // Offer one short local preview per encoding. Never include it in the
+      // clipboard report, or show arbitrary formatting or hidden text.
+      const key = row.reading === "ambiguous" ? "sample" : "declaredSample";
+      if (["ambiguous","declared"].includes(row.reading) && !report[key] && !row[60] &&
+          row[8]?.toUpperCase() !== "SP_HIDDEN" && !row.bad && !row.chunked) {
+        const text = row.directive ? inlineRun(row)?.body : row[1];
+        if (text && text.length <= 64 && /[^\x00-\x7f]/.test(text) &&
+            !/[\\{}^\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069\ufffd]/u.test(text)) report[key] = text;
+      }
+      if (row.reading !== "declared") row.reason = "encoding";
+    }
+  };
+}
+
 export function inspect(bytes, types, snapshot) {
   const table = snapshot && styleTable();
   let row, version, size = 0, vertices = 0;
   // Include skipped MTEXT at a shared insertion point. Omitting a formatted
   // neighbour must never turn the remaining label into a unique candidate.
-  const anchors = new Map();
+  const anchors = new Map(), unreadable = new Set();
+  let crowded = false;
   const omitted = {encoding:0, markup:0, layout:0};
   if (snapshot) Object.assign(snapshot, {rows:[], limited:false});
   const fail = reason => { throw new Error(reason); };
   if (bytes.byteLength > limit) fail("large");
   const src = new TextDecoder().decode(bytes);
   if (/^AutoCAD Binary DXF/i.test(src) || src.includes("\0")) fail("binary");
-  let offset = 0;
+  const reader = snapshot && labelReader(bytes);
+  let offset = 0, lineNumber = 0;
   function line(raw = false) {
+    lineNumber++;
     if (offset >= src.length) fail("invalid");
     const nl = src.indexOf("\n", offset);
     const end = nl < 0 ? src.length : nl;
@@ -99,6 +173,13 @@ export function inspect(bytes, types, snapshot) {
         ["VERTEX", "SEQEND", "ATTRIB"].includes(record)) return;
     stats.model++;
     if (row) {
+      reader.record(snapshot,row);
+      if (record === "TEXT" && row.reason === "encoding") {
+        // A skipped neighbour must not make an overlapping TEXT unique.
+        const pos = (row[72] || row[73]) && ![3,5].includes(row[72]) ? 11 : 10;
+        if (unreadable.size < 20000) unreadable.add([rounded(row[pos]),rounded(row[pos+10])].join());
+        else crowded = true;
+      }
       if (row.directive) collectInline(snapshot, row);
       const item = project(record, row);
       if (row.mtext) {
@@ -164,6 +245,7 @@ export function inspect(bytes, types, snapshot) {
       row = snapshot && !snapshot.limited && section === "ENTITIES" && supported.has(record) ? {} : null;
       if (row && record === "LWPOLYLINE") row.path = [];
       if (row && record === "HATCH") row.hatch = [];
+      if (row && record === "TEXT") row.legacy = legacyVersions.has(version);
       if (row && record === "MTEXT") {
         row.mtext = true;
         row.utf8 = version >= 1021;
@@ -172,6 +254,9 @@ export function inspect(bytes, types, snapshot) {
       if (code === 9) variable = value;
       else if (variable === "$ACADVER") {
         version = version === undefined && code === 1 && /^AC[0-9]{4}$/.test(value) ? Number(value.slice(2)) : 0;
+        variable = "";
+      } else if (variable === "$DWGCODEPAGE") {
+        if (reader) reader.declare(code === 3 ? value : "");
         variable = "";
       } else if (variable === "$INSUNITS" && code === 70) {
         if (!/^\d{1,5}$/.test(value)) fail("invalid");
@@ -183,6 +268,10 @@ export function inspect(bytes, types, snapshot) {
       // A corrupt space flag must not make a paper entity look like model data.
       if (!/^\+?0*[01]$/.test(value)) fail("invalid");
       paper = Number(value) === 1;
+    } else if (row && (code === 1 || (row.mtext && code === 3)) &&
+               (record === "TEXT" || record === "MTEXT")) {
+      const text = reader.read(row,value,lineNumber,version);
+      capture(row,code,text);
     } else if (row && code === 7 && (record === "TEXT" || record === "MTEXT")) {
       row.style = row.style === undefined ? styleString(value, version >= 1021) : null;
     } else if (row) capture(row, code, value);
@@ -191,6 +280,7 @@ export function inspect(bytes, types, snapshot) {
   if (snapshot) {
     Object.assign(snapshot, {units:stats.units, omitted, skipped:stats.model - snapshot.rows.length});
     for (const item of snapshot.rows) {
+      if (item.kind === "TEXT" && (crowded || unreadable.has(String(item.points[0])))) item.blocked = true;
       if (item.style) item.font = table.fonts.get(item.style.toLowerCase()) || null;
     }
   }
@@ -329,9 +419,7 @@ function inlineChanges(result, left, right) {
 function plainMtext(row) {
   const raw = row[1];
   if (!raw || raw.length >= 250) return "markup";
-  // Before R2007 only ASCII and explicit DXF escapes are unambiguous
-  // without a verified legacy code page. Decode once, never strip formatting.
-  if ((!row.utf8 && /[^\x00-\x7f]/.test(raw)) || raw.includes("\ufffd")) return "encoding";
+  // Byte decoding is complete. Decode DXF escapes once, never strip formatting.
   const text = raw.replace(/\\(?:~|U\+([0-9a-fA-F]{4}))/g,
     (_, hex) => hex ? String.fromCharCode(parseInt(hex, 16)) : "\u00a0");
   if (/[\\{}^\x00-\x1f\x7f-\x9f\u2028\u2029\ud800-\udfff\ufffd]|%%|%<|>%/u.test(text)) return "markup";
@@ -424,7 +512,13 @@ function project(kind, row) {
     if (row.reason) return;
     props = [row[1], rounded(row[40]), 0, row[71], 0];
   } else {
-    if (row[1] === undefined || row[1].includes("\ufffd") || !(row[40] > 0)) return;
+    if (row.reason || row[1] === undefined || !(row[40] > 0)) return;
+    if (row.legacy && row[1].includes("\\U+")) {
+      if (/\\\\|\\U\+(?![0-9a-fA-F]{4})/.test(row[1])) return;
+      const decoded = styleString(row[1],true);
+      if (!decoded || decoded.includes("\\")) return;
+      row[1] = decoded;
+    }
     const h = row[72] || 0, v = row[73] || 0;
     if (![0,1,2,3,4,5].includes(h) || ![0,1,2,3].includes(v)) return;
     // Aligned and Fit use both endpoints. Other justified text relies on
@@ -536,6 +630,7 @@ export function compareContent(left, right) {
   const result = {changes:0, items:[], paired:0, ambiguous:0,
     skipped:[left.skipped, right.skipped], limited:left.limited || right.limited,
     units:left.units, incompatible:!left.units || left.units !== right.units};
+  if (right.reading) result.copyReading = right.reading;
   const inline = inlineChanges(result,left.inline,right.inline);
   if (result.incompatible || result.limited) return result;
   result.omitted = [left.omitted, right.omitted];
@@ -592,7 +687,7 @@ export function compareContent(left, right) {
       const other = second.get(k);
       if (group.length !== 1 || other?.length !== 1) continue;
       const before = group[0], after = other[0];
-      if (compatible && !compatible(before, after)) continue;
+      if (before.blocked || after.blocked || (compatible && !compatible(before, after))) continue;
       a.delete(before);
       b.delete(after);
       result.paired++;
