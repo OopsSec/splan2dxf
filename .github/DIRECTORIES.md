@@ -22,6 +22,9 @@ Before submitting, check the directory rules and search for `splan2dxf`, the pro
 | [Awesome WebAssembly Applications](https://github.com/mcuking/Awesome-WebAssembly-Applications) | Online Productive Tools. README change with a link to the Go build in the PR. | [PR #222](https://github.com/mcuking/Awesome-WebAssembly-Applications/pull/222) |
 | [Awesome CAD CAM CAE](https://github.com/shvyac/awesome-cad-cam-cae) | Browser DXF interchange. Keep the English and Japanese guides in sync. | [PR #24](https://github.com/shvyac/awesome-cad-cam-cae/pull/24) |
 | [Awesome Client-Side Web Tools](https://github.com/samsali-g/awesome-client-side-tools) | Documents & PDF. Offline A4 example with two searchable XT1 labels. | [#12](https://github.com/samsali-g/awesome-client-side-tools/issues/12) |
+| [Awesome Free Electronics](https://github.com/manepalliteja37/awesome-free-electronics/blob/main/CONTRIBUTING.md) | PCB Design. Update the source CSV and regenerate both catalog files. | [PR #4](https://github.com/manepalliteja37/awesome-free-electronics/pull/4) |
+| [Open Hardware Software](https://github.com/lmcapacho/open-hardware-software#-contributing) | Hardware Design & CAD. Include the A4 measurement, license, platforms and limits. | [#16](https://github.com/lmcapacho/open-hardware-software/issues/16) |
+| [Awesome Web Online Tools](https://github.com/uretgec/awesome-web-online-tools/blob/master/CONTRIBUTING.md) | Converters. Use the Add a tool form and link the source repository for GitHub Pages. | [#637](https://github.com/uretgec/awesome-web-online-tools/issues/637) |
 
 ## Editorial review · На рассмотрении
 

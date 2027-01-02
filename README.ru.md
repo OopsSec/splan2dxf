@@ -90,6 +90,7 @@ go build -buildvcs=false -trimpath -o splan2dxf .
 
 ## Где ещё почитать о проекте
 
+- [В QElectroTech](https://github.com/qelectrotech/qelectrotech-source-mirror/pull/2403) по нашему сообщению исправили потерю элементов у нижнего края листа. В [результатах проверки](docs/COMPARISON.md#qelectrotech) показано, какие надписи и цепи удалось сохранить.
 - [Awesome WebAssembly Applications](https://github.com/mcuking/Awesome-WebAssembly-Applications#online-productive-tools) рассказывает о конвертации в браузере и поддерживаемых версиях sPlan.
 - [Scoop Directory](https://github.com/rasa/scoop-directory/blob/master/by-bucket.md#back_OopsSec_splan2dxf) содержит карточку пакета для Windows и ссылку на репозиторий Scoop.
 
