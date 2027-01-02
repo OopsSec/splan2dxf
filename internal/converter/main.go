@@ -24,6 +24,7 @@ const version = "1.14.0"
 
 type result struct {
 	files        []string
+	rasterPaths  []string
 	bitmaps      int
 	count, texts int
 	notes        map[string]int
@@ -392,6 +393,8 @@ func (l language) exportEncoded(path, dir string, mode exportMode, libreCAD bool
 	// already there. Identical images shared by several sheets are written once.
 	for name, content := range bitmaps {
 		target := filepath.Join(dir, name)
+		// Reused images are dependencies too, even if nothing is staged.
+		res.rasterPaths = append(res.rasterPaths, target)
 		if _, e := os.Lstat(target); e == nil {
 			prev, e := l.load(target)
 			if e == nil && bytes.Equal(content, prev) {
@@ -711,7 +714,7 @@ func runWithStreams(args []string, stdout, stderr io.Writer) int {
 		}
 		return strings.Join(shown, "\r\n")
 	}
-	var created []string
+	var created, rasters []string
 	warn := map[string]int{}
 	nimg, nfiles, total, labels := 0, 0, 0, 0
 	for _, file := range files {
@@ -726,6 +729,9 @@ func runWithStreams(args []string, stdout, stderr io.Writer) int {
 		}
 		nfiles++
 		created = append(created, r.files...)
+		if *quiet {
+			rasters = append(rasters, r.rasterPaths...)
+		}
 		nimg += r.bitmaps
 		total += r.count
 		labels += r.texts
@@ -747,7 +753,13 @@ func runWithStreams(args []string, stdout, stderr io.Writer) int {
 		parts = append(parts, fmt.Sprintf(l.tr(msgCounts), total, labels))
 	}
 	if nimg > 0 && !*archive {
-		parts = append(parts, l.tr(msgKeepImages))
+		note := l.tr(msgKeepImages)
+		if len(rasters) > 0 {
+			// Different sheets and projects may share one bitmap on disk.
+			slices.Sort(rasters)
+			note += "\r\n" + strings.Join(slices.Compact(rasters), "\r\n")
+		}
+		parts = append(parts, note)
 	}
 	if len(warn) > 0 {
 		var lines []string

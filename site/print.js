@@ -118,6 +118,9 @@
         if (pending === controller) status.textContent = copy.failed;
       } finally {
         if (pending === controller) {
+          // A phone can fit the export button but not the result below it.
+          // Reveal the link or error without moving keyboard focus.
+          if (document.getElementById("drawing").open) status.scrollIntoView({block:"nearest"});
           pending = null;
           unframed.disabled = !canOmit;
           subset.disabled = parts.disabled = false;
@@ -192,6 +195,7 @@
     window.splanRulerScale?.();
     button.disabled = true;
     error.textContent = "";
+    if (error.previousElementSibling === group) note.after(error);
     summary.textContent = "";
     margin.removeAttribute("aria-invalid");
     binding.removeAttribute("aria-invalid");
@@ -209,10 +213,14 @@
     urls.length = 0;
   }
 
-  function fail(index) {
+  function fail(index, count) {
     clear();
     range.setAttribute("aria-invalid", "true");
-    error.textContent = index === undefined ? error.dataset.invalid : error.dataset.missing + " " + (index + 1);
+    if (index === undefined) {
+      // Keep the range error next to its field even on narrow screens.
+      group.after(error);
+      error.textContent = error.dataset.invalid.replace("%n", count);
+    } else error.textContent = error.dataset.missing + " " + (index + 1);
   }
 
   function prepare(pages, selected, current) {
@@ -327,9 +335,10 @@
       window.splanParts?.clear();
       return;
     }
+    range.placeholder = range.dataset.hint.replace("%n", current + 1);
     const refresh = selected => {
       bindingBox.hidden = marginBox.hidden = stock.hidden || paper.value === "source";
-      if (!selected) return fail();
+      if (!selected) return fail(undefined, pages.length);
       if (!canPrint || window.splanParts?.active()) { clear(); return; }
       try { prepare(pages, selected, current); }
       catch { fail(current); }

@@ -269,3 +269,37 @@ func TestConcurrentExportsKeepCompleteSets(t *testing.T) {
 		}
 	}
 }
+
+func TestQuietReportsRasterDependencies(t *testing.T) {
+	dir := t.TempDir()
+	data := fixturePixel()
+	img := fixtureJoin(fixtureHeader(9), fixtureBox(), fixtureZlib(t, fixtureJoin(fixtureInt(len(data)), data)), make([]byte, 4))
+	raw := fixtureFile(fixtureSheet("Image", 102, img, img), fixtureSheet("Wire", 102, fixtureLine()))
+	for _, name := range []string{"Board.spl8", "Copy.spl8"} {
+		if err := os.WriteFile(filepath.Join(dir, name), raw, 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, test := range []struct {
+		options []string
+		want    int
+	}{
+		{[]string{"--lang=en"}, 1},
+		{[]string{"--lang=ru", "--sheets=1"}, 1}, // reuse the existing file
+		{[]string{"--sheets=2"}, 0},
+		{[]string{"--zip"}, 0},
+	} {
+		var log bytes.Buffer
+		args := append([]string{"--quiet"}, test.options...)
+		if code := runWithStreams(append(args, dir), &log, &log); code != 0 {
+			t.Fatalf("exit %d: %s", code, log.String())
+		}
+		files, err := filepath.Glob(filepath.Join(dir, "SP_*.bmp"))
+		if err != nil || len(files) != 1 {
+			t.Fatalf("bitmap files %v: %v", files, err)
+		}
+		if n := strings.Count(log.String(), files[0]); n != test.want {
+			t.Errorf("%q: %s listed %d times, want %d: %s", args, files[0], n, test.want, log.String())
+		}
+	}
+}

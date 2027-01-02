@@ -13,7 +13,7 @@ echo %ERRORLEVEL%
 - `--lang en` and `--lang ru` override language detection for this run. The default is Russian on Russian-language systems and English otherwise. Windows supplies the native button labels.
 - `--librecad` selects the LibreCAD `lc_opengost-ar` text style and standard line pattern names. In the browser, tick the LibreCAD option before choosing a file. [Test results](COMPATIBILITY.md#english)
 - `--zip` creates one archive per project. Existing archives are kept.
-- `--quiet` disables dialogs and reports every output path and every error. `-o` selects the output folder. `--help` and `--version` work without input.
+- `--quiet` disables dialogs and reports every output path and every error. For loose DXF files it also lists each required BMP path once, including reused images. Keep these images beside the DXF files. `-o` selects the output folder. `--help` and `--version` work without input.
 - Exit status is 0 for success or cancelling the picker, 1 for a conversion or file error and 2 for invalid arguments.
 
 ### Export selected sheets
@@ -52,7 +52,7 @@ echo %ERRORLEVEL%
 - `--lang ru` и `--lang en` задают язык для одного запуска. По умолчанию на русскоязычных системах выбран русский, на остальных — английский. Подписи стандартных кнопок определяет Windows.
 - `--librecad` включает стиль текста `lc_opengost-ar` и стандартные имена типов линий для LibreCAD. В браузере поставьте флажок LibreCAD перед выбором файла. [Результаты проверки](COMPATIBILITY.md#русский)
 - `--zip` создаёт отдельный архив для каждого проекта. Существующие архивы сохраняются.
-- `--quiet` отключает окна и выводит все пути и ошибки. Параметр `-o` задаёт папку результата. `--help` и `--version` работают без входного файла.
+- `--quiet` отключает окна и выводит все пути и ошибки. При выгрузке DXF без архива каждый путь к нужному BMP указан один раз, даже если файл уже был в папке. Переносите эти изображения вместе с чертежами. Параметр `-o` задаёт папку результата. `--help` и `--version` работают без входного файла.
 - Код 0 означает успешное завершение или отмену выбора, 1 — ошибку файла или конвертации, 2 — ошибку параметров.
 
 ### Как выгрузить отдельные листы

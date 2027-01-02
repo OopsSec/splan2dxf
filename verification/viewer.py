@@ -389,16 +389,28 @@ def check_project(tab):
         for item, width in zip(doc, [420, 297, 297]):
             assert abs(item.rect.width * 25.4 / 72 - width) < .4
     assert tab.inner_text("#print-note")
-    for invalid in ("0", "3-0", "1,4", "1,,2", "100000000000000"):
+    expect(tab.locator("#print-range")).to_have_attribute("aria-describedby", "print-error")
+    assert tab.get_attribute("#print-range", "placeholder").endswith("3")
+    with tab.expect_download() as selected:
+        tab.click("#save-selection")
+    assert selected.value.suggested_filename.endswith("_selected.zip")
+    expect(tab.locator("#export-status a")).to_be_in_viewport()
+    for invalid in ("0", "1,3–5", "3-0", "1,4", "1,,2", "100000000000000"):
         tab.fill("#print-range", invalid)
         expect(tab.locator("#print-sheet")).to_be_disabled()
-        assert tab.inner_text("#print-error") and not tab.locator("#print-output").count()
+        expect(tab.locator("#export-status")).to_be_hidden()
+        assert "1–3" in tab.inner_text("#print-pages + #print-error")
+        assert not tab.locator("#print-output").count()
+        expect(tab.locator("#save-selection")).to_be_disabled()
     tab.fill("#print-range", "*")
     with pdf(tab) as doc:
         assert len(doc) == 3
     # First sheet too dense for a preview, second still available for search.
     open_file(tab, project(page(*([line()] * 12001)), first))
     expect(tab.locator("#unavailable")).to_be_visible()
+    tab.fill("#print-range", "3")
+    assert "1–2" in tab.inner_text("#print-pages + #print-error")
+    tab.fill("#print-range", "")
     tab.fill("#find-label", "Общая")
     expect(tab.locator("#sheet")).to_have_value("1")
     assert tab.inner_text("#scope-note").endswith("1")
