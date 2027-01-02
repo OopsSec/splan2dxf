@@ -1,4 +1,4 @@
-"""Return one numeric text edit from a trusted, paired FreeCAD drawing (beta).
+"""Return numeric text edits from a trusted, paired FreeCAD drawing (beta).
 
 On Debian 13 with FreeCAD 1.0.0, use a new folder and a new output file:
   /usr/bin/python3 -I verification/freecad_text.py start examples/indicator.dxf job
@@ -7,11 +7,12 @@ On Debian 13 with FreeCAD 1.0.0, use a new folder and a new output file:
   /usr/bin/python3 -I verification/freecad_text.py check job
   /usr/bin/python3 -I verification/freecad_text.py apply job result.dxf --expect R1 330 470
 
+For multiple edits, repeat --expect for every changed component on both commands.
 Keep source.dxf, reference.FCStd and checksums unchanged. Checksums detect
 accidental mismatches only. This is a DXF copy, never a change to sPlan or a BOM.
 """
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 from hashlib import sha256
 from io import BytesIO
 import os
@@ -165,10 +166,17 @@ def text_record(record):
     return dict(record), tuple(record[meta:meta+5])
 
 
-def verify_group(tags, records, target, expected):
-    """Require one unique reference and reciprocal GROUP links, never a nearby label."""
-    refs = [r for r, _ in records if r[1] == expected.encode() and r[8] in (b"SP_TEXT", b"SP_ID")]
-    require(len(refs) == 1 and refs[0][5] != target[5], "missing or ambiguous reference")
+def group_membership(tags):
+    """Index forward GROUP links independently of the TEXT reactors."""
+    # This exporter writes canonical hex handles. Reject aliases such as
+    # 0175 and reused handles, including collisions with non-text geometry.
+    handles = [v for k, v in tags if k == 5]
+    require(len(set(handles)) == len(handles)
+            and all(re.fullmatch(b"[1-9A-F][0-9A-F]{0,15}", h) for h in handles),
+            "duplicate or invalid DXF handle")
+    first = tags.index((2, b"ENTITIES")) + 1
+    stop = tags.index((0, b"ENDSEC"), first)
+    entities = {v for k, v in tags[first:stop] if k == 5}
     start, = [i+1 for i, item in enumerate(tags)
               if item == (2, b"OBJECTS") and tags[i-1] == (0, b"SECTION")]
     end = tags.index((0, b"ENDSEC"), start)
@@ -179,57 +187,110 @@ def verify_group(tags, records, target, expected):
             continue
         handle, = [v for k, v in tags[i:j] if k == 5]
         members = [v for k, v in tags[i:j] if k == 340]
-        require(handle not in groups and len(set(members)) == len(members), "ambiguous GROUP")
+        require(len(set(members)) == len(members) and entities.issuperset(members),
+                "ambiguous GROUP or unknown member")
         groups[handle] = set(members)
-    pair = (target[5], refs[0][5])
-    owners = [g for g, members in groups.items() if any(h in members for h in pair)]
-    require(len(owners) == 1 and all(h in groups[owners[0]] for h in pair),
-            "edited value and expected reference are not in one unique GROUP")
-    members = groups[owners[0]]
-    require(sum(r[5] in members and r[1] == target[1] for r, _ in records) == 1,
-            "multiple matching values in GROUP")
-    for handle in pair:
-        links = [owners_of_text for r, owners_of_text in records if r[5] == handle]
-        require(links == [[owners[0]]], "inconsistent GROUP links")
+    owners = defaultdict(list)
+    for group, members in groups.items():
+        for handle in members:
+            owners[handle].append(group)
+    return owners
 
 
-def patch(data, old, new, expected=None):
-    """Locate exactly one TEXT insertion point, preserving even mixed line endings."""
+def verify_groups(tags, records, identities, targets, expectations):
+    """Match by group, even when several components have identical values."""
+    owners = group_membership(tags)
+    refs, links, counts = defaultdict(list), {}, Counter()
+    for obj, identity, reactors in records:
+        handle = obj[5]
+        links[handle] = reactors
+        if obj[8] in (b"SP_TEXT", b"SP_ID"):
+            refs[obj[1]].append((handle, identity))
+        for group in owners[handle]:
+            counts[group, obj[1]] += 1
+
+    pending = {}
+    for ref, old, new in expectations:
+        require(ref and ref == ref.strip(), "invalid reference")
+        matches = refs[ref.encode()]
+        require(len(matches) == 1, "missing or ambiguous reference")
+        handle, identity = matches[0]
+        require(identities[identity] == 1, "ambiguous source reference or split TEXT")
+        require(len(owners[handle]) == 1, "reference has no unique GROUP")
+        group, = owners[handle]
+        require(group not in pending, "duplicate reference or GROUP")
+        pending[group] = (handle, ref, old, new)
+
+    verified = []
+    for obj, value in targets:
+        handle = obj[5]
+        require(len(owners[handle]) == 1 and owners[handle][0] in pending,
+                "edited value and expected reference are not in one unique GROUP")
+        group, = owners[handle]
+        other, ref, old, new = pending.pop(group)
+        require(other != handle, "reference cannot be the edited value")
+        require(counts[group, obj[1]] == 1, "multiple matching values in GROUP")
+        require(links[handle] == links[other] == [group], "inconsistent GROUP links")
+        require((obj[1], value) == (old.encode(), new.encode()), f"{ref}: unexpected old or new value")
+        verified.append(ref)
+    require(not pending, "expected change missing")
+    return verified
+
+
+def patch_many(data, changes, expectations):
+    """Resolve the complete edit list against one immutable source, then patch its rows."""
+    require(changes, "expected a change, found none")
+    require(len(changes) == 1 or expectations, "more than one label changed, repeat --expect for each")
+    if expectations:
+        require(len(expectations) == len(changes), "change count differs from --expect list")
     number = re.compile(r"[0-9]{1,16}( [^\W\d_]{1,8})?")
-    a, b = number.fullmatch(old[0]), number.fullmatch(new[0])
-    require(a and b and len(old[0]) == len(new[0]) and a[1] == b[1],
-            "expected same-length numbers of 1-16 digits with any unit unchanged")
-    if expected is not None:
-        require(expected[0] and expected[0] == expected[0].strip(), "invalid reference")
-        require(tuple(expected[1:]) == (old[0], new[0]), "unexpected old or new value")
+    for old, new in changes:
+        a, b = number.fullmatch(old[0]), number.fullmatch(new[0])
+        require(a and b and len(old[0]) == len(new[0]) and a[1] == b[1],
+                "expected same-length numbers of 1-16 digits with any unit unchanged")
+        require(old[1:] == new[1:] and old[0] != new[0], "expected a text-only change")
     lines = data.split(b"\n")
     rows = iter(s.removesuffix(b"\r") for s in (lines[:-1] if not lines[-1] else lines))
     tags = [(int(code), value) for code, value in zip(rows, rows, strict=True)]
     start = tags.index((2, b"ENTITIES")) + 1
     stop = tags.index((0, b"ENDSEC"), start)
     positions = [i for i in range(start, stop) if tags[i][0] == 0] + [stop]
-    matches, identities, records = [], Counter(), []
+    anchors, identities, records = defaultdict(list), Counter(), []
     for i, j in zip(positions, positions[1:]):
         if tags[i] != (0, b"TEXT"):
             continue
         obj, identity = text_record(tags[i:j])
         identities[identity] += 1
-        if expected is not None:
-            records.append((obj, [v for k, v in tags[i:j] if k == 330][:-1]))
-        if bridge.label_key("", obj[10], obj[20])[1:] == old[1:]:
-            matches.append((i, j, obj, identity))
-    require(len(matches) == 1, "missing or ambiguous TEXT position")
-    i, j, obj, identity = matches[0]
-    require(identities[identity] == 1, "ambiguous source label or split TEXT")
-    require(obj[8] in (b"SP_TEXT", b"SP_VALUE") and obj[1] == old[0].encode(), "unsupported source TEXT")
-    if expected is not None:
-        verify_group(tags, records, obj, expected[0])
-    row = tags.index((1, obj[1]), i, j) * 2 + 1
-    lines[row] = new[0].encode() + lines[row][len(obj[1]):]
-    return b"\n".join(lines)
+        if expectations:
+            records.append((obj, identity, [v for k, v in tags[i:j] if k == 330][:-1]))
+        anchor = bridge.label_key("", obj[10], obj[20])[1:]
+        anchors[anchor].append((i, j, obj, identity))
+
+    replacements, targets = [], []
+    for old, new in changes:
+        matches = anchors.pop(old[1:], [])
+        require(len(matches) == 1, "missing or ambiguous TEXT position")
+        i, j, obj, identity = matches[0]
+        require(identities[identity] == 1, "ambiguous source label or split TEXT")
+        require(obj[8] in (b"SP_TEXT", b"SP_VALUE") and obj[1] == old[0].encode(),
+                "unsupported source TEXT")
+        row = tags.index((1, obj[1]), i, j) * 2 + 1
+        value = new[0].encode()
+        targets.append((obj, value))
+        replacements.append((row, value + lines[row][len(obj[1]):]))
+
+    refs = verify_groups(tags, records, identities, targets, expectations) if expectations else [None]
+    for row, value in replacements:
+        lines[row] = value
+    return b"\n".join(lines), refs
 
 
-def apply(folder, target, expected=None):
+def patch(data, old, new, expected=None):
+    """Return just the bytes for a single correction."""
+    return patch_many(data, [(old, new)], [] if expected is None else [expected])[0]
+
+
+def apply(folder, target, expected=None, *others):
     if target is not None:
         require(target.suffix.lower() == ".dxf" and not os.path.lexists(target), "need a NEW .dxf file")
     data = read(folder/"source.dxf", 8 << 20)
@@ -240,12 +301,11 @@ def apply(folder, target, expected=None):
     after, edited = snapshot(read(folder/"edit.FCStd", 16 << 20))
     require(before == after and labels.keys() == edited.keys(),
             "foreign document or unsupported geometry, placement, style or object changes")
-    changed = [name for name in labels if labels[name] != edited[name]]
-    require(len(changed) <= 1, "more than one label changed")
-    require(changed or expected is None, "expected a change, found none")
-    if changed:
-        name = changed[0]
-        data = patch(data, labels[name], edited[name], expected)
+    changes = [(old, edited[name]) for name, old in labels.items() if old != edited[name]]
+    require(expected is not None or not others, "missing first expectation")
+    expectations = [] if expected is None else [expected, *others]
+    if changes or expectations:
+        data, refs = patch_many(data, changes, expectations)
     parent = target.absolute().parent if target is not None else None
     with tempfile.TemporaryDirectory(dir=parent) as temp:
         result = Path(temp)/"result.dxf"
@@ -256,11 +316,10 @@ def apply(folder, target, expected=None):
             os.link(result, target)
     if target is None:
         print("Preview only. No output DXF written.")
-    if changed:
-        old, x, y = labels[name]
-        if expected:
-            print(f"Verified group for {expected[0]}.")
-        print(f"TEXT at ({x}, {y}) mm: {old} -> {edited[name][0]}")
+    if changes:
+        for (old, new), ref in zip(changes, refs, strict=True):
+            label = f"{ref} " if ref else ""
+            print(f"{label}TEXT at ({old[1]}, {old[2]}) mm: {old[0]} -> {new[0]}")
         print("Check FIT spacing and update the parts list and sPlan source separately.")
     else:
         print("No text changes." if target is None else "No text changes. Wrote a byte-for-byte DXF copy.")
@@ -271,8 +330,8 @@ if __name__ == "__main__":
     parser.add_argument("action", choices=("start", "check", "apply"))
     parser.add_argument("source", type=Path)
     parser.add_argument("destination", type=Path, nargs="?")
-    parser.add_argument("--expect", nargs=3, metavar=("REFERENCE", "OLD", "NEW"),
-                        help="require exact label values and one shared DXF group, e.g. R1 330 470")
+    parser.add_argument("--expect", action="append", nargs=3, metavar=("REFERENCE", "OLD", "NEW"),
+                        help="verify one group and exact values per edit, repeat for all changes")
     args = parser.parse_args()
     try:
         if (args.action == "check") != (args.destination is None):
@@ -282,7 +341,7 @@ if __name__ == "__main__":
                 parser.error("--expect is for check or apply")
             start(args.source, args.destination)
         else:
-            apply(args.source, args.destination, args.expect)
+            apply(args.source, args.destination, *(args.expect or []))
     except (ValueError, KeyError, IndexError, AttributeError, RuntimeError,
             ImportError, OSError, BadZipFile, ET.ParseError, zlib.error) as exc:
         parser.exit(1, f"Cannot {args.action}: {exc}\n")

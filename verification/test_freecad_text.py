@@ -15,15 +15,101 @@ def start(path, job):
         raise RuntimeError(run.stderr + run.stdout)
 
 
-def expect_refusal(job, reason, expected=None):
+def expect_refusal(job, reason, *expected):
     out = job/"bad.dxf"
     try:
-        beta.apply(job, out, expected)
+        beta.apply(job, out, *expected)
     except ValueError as exc:
         assert reason in str(exc), str(exc)
         assert not out.exists()
         return
     raise AssertionError(reason)
+
+
+def check_batch(app, home, job, resistors, data, marker, first):
+    ref = (job/"reference.FCStd").read_bytes()
+    names = [name for _, name in reversed(resistors)]
+    r1, r2, r3 = ("R1", "330", "470"), ("R2", "330", "560"), ("R3", "330", "820")
+
+    def save(folder, edits, move=False):
+        path = folder/"edit.FCStd"
+        if folder == job:
+            path.write_bytes(ref)
+        doc = app.openDocument(str(path))
+        try:
+            for i, value in edits:
+                doc.getObject(names[i]).Text = [value]
+            if move:
+                doc.getObject(names[2]).Placement.Base.x = 75.0
+            doc.recompute()
+            doc.save()
+        finally:
+            app.closeDocument(doc.Name)
+
+    def values(*numbers):
+        chunks = data.split(marker)
+        return chunks[0] + b"".join(marker.replace(b"330", number) + chunk
+                                   for number, chunk in zip(numbers, chunks[1:], strict=True))
+
+    # Edit R2 first. CLI order, FreeCAD object order and edit order need not agree.
+    edits = [(1, "560"), (0, "470")]
+    save(job, edits)
+    expect_refusal(job, "more than one")
+    expect_refusal(job, "change count", r1)
+    expect_refusal(job, "change count", r1, r2, r3)
+    expect_refusal(job, "duplicate reference", r1, r1)
+    expect_refusal(job, "missing first", None, r2)
+    expect_refusal(job, "unique GROUP", r1, r3)
+    expect_refusal(job, "unexpected old", ("R2", "330", "470"), ("R1", "330", "560"))
+    expect_refusal(job, "unexpected old", r1, ("R2", "220", "560"))
+    # A broken link on either component must also stop the first edit.
+    for old, new, reason in [
+        (b"  5\r\n176\r\n", b"  5\r\n175\r\n", "duplicate"),
+        (b"340\r\n189\r\n", b"340\r\n189\r\n340\r\n0175\r\n", "unknown member"),
+        (b"1071\r\n13482\r\n", b"1071\r\n12186\r\n", "split TEXT"),
+        (b"330\r\n186\r\n", b"330\r\n172\r\n", "inconsistent GROUP"),
+    ]:
+        assert old in data
+        source = data.replace(old, new)
+        (job/"source.dxf").write_bytes(source)
+        (job/"checksums").write_bytes(beta.checksums(source, ref))
+        expect_refusal(job, reason, r1, r2)
+    (job/"source.dxf").write_bytes(data)
+    (job/"checksums").write_bytes(beta.checksums(data, ref))
+    beta.apply(job, None, r2, r1)
+    pair = home/"pair.dxf"
+    subprocess.run([sys.executable, "-I", beta.__file__, "apply", job, pair,
+                    "--expect", *r1, "--expect", *r2], check=True, timeout=30)
+    assert pair.read_bytes() == values(b"470", b"560", b"330")
+
+    # Independent route through two single-edit jobs. Reopen the joint result too.
+    sequential, reopened = home/"sequential", home/"reopened"
+    start(first, sequential)
+    save(sequential, [(1, "560")])
+    beta.apply(sequential, home/"two.dxf", r2)
+    assert (home/"two.dxf").read_bytes() == pair.read_bytes()
+    start(pair, reopened)
+    doc = app.openDocument(str(reopened/"edit.FCStd"))
+    try:
+        assert [doc.getObject(n).Text[0] for n in names] == ["470", "560", "330"]
+        doc.save()
+    finally:
+        app.closeDocument(doc.Name)
+    beta.apply(reopened, home/"copy.dxf")
+    assert (home/"copy.dxf").read_bytes() == pair.read_bytes()
+
+    save(job, edits + [(2, "820")])
+    expect_refusal(job, "change count", r1, r2)
+    beta.apply(job, home/"three.dxf", r3, r1, r2)
+    assert (home/"three.dxf").read_bytes() == values(b"470", b"560", b"820")
+    save(job, [(0, "470"), (1, "470")])
+    beta.apply(job, home/"equal.dxf", ("R2", "330", "470"), r1)
+    assert (home/"equal.dxf").read_bytes() == values(b"470", b"470", b"330")
+    save(job, edits, move=True)
+    expect_refusal(job, "unsupported", r1, r2)
+    save(job, [(0, "470"), (1, "560 Ω")])
+    expect_refusal(job, "same-length", r1, ("R2", "330", "560 Ω"))
+    print("Verified joint edits, reversed order, identical values and all-or-nothing refusal")
 
 
 def check_example(folder, home):
@@ -114,6 +200,8 @@ def check_example(folder, home):
     a, b, c, d = data.split(marker)
     assert middle.read_bytes() == a + marker + b + marker.replace(b"330", b"470") + c + marker + d
 
+    check_batch(app, home, job, resistors, data, marker, changed)
+
     def reject(edit_op, reason):
         edit.write_bytes(ref)
         doc = app.openDocument(str(edit))
@@ -193,6 +281,27 @@ def check_example(folder, home):
     beta.apply(job, home/"second.dxf", ("R1", "330 Ω", "820 Ω"))
     assert (home/"second.dxf").read_bytes() == source.replace("330 Ω".encode(), "820 Ω".encode())
     print("Verified second drawing with unchanged suffix")
+
+    # Independent two-group example with Cyrillic and different unit suffixes.
+    dual = home/"units.dxf"
+    raw = source.replace("Красный".encode(), "20 мА".encode()).replace(b"VD1", "ЛД1".encode())
+    dual.write_bytes(raw)
+    job = home/"units"
+    start(dual, job)
+    doc = app.openDocument(str(job/"edit.FCStd"))
+    try:
+        values = {o.Text[0]: o for o in doc.Objects if "Text" in o.PropertiesList}
+        values["330 Ω"].Text = ["470 Ω"]
+        values["20 мА"].Text = ["15 мА"]
+        doc.recompute()
+        doc.save()
+    finally:
+        app.closeDocument(doc.Name)
+    first = ("R1", "330 Ω", "470 Ω")
+    expect_refusal(job, "unexpected old", first, ("ЛД1", "20 мА", "15 мA"))  # Latin A
+    beta.apply(job, home/"units-out.dxf", ("ЛД1", "20 мА", "15 мА"), first)
+    exact = raw.replace("330 Ω".encode(), "470 Ω".encode()).replace("20 мА".encode(), "15 мА".encode())
+    assert (home/"units-out.dxf").read_bytes() == exact
 
     # A short oblique segment requires another native save to stabilize.
     line = b" 10\n16\n 20\n54\n 30\n0\n 11\n32.5\n 21\n54\n"

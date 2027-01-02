@@ -4,7 +4,7 @@ from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
-from freecad_text import patch
+from freecad_text import patch, patch_many
 from xlsx import check_archive, serve
 
 
@@ -74,6 +74,30 @@ def check_return(tab, base):
     expect(tab.locator("#dxf-results .changed")).to_have_count(0)
     check_width(tab, "html")
     print("PASS  one R1 value correction, no inventory differences, wrong group refused")
+
+    middle = ("330", 106.000001, 206.384617)
+    changes = [(middle, ("560", *middle[1:])), (old, new)]
+    first, second = ("R1", "330", "470"), ("R2", "330", "560")
+    for wrong in ([], [first], [first, first], [("R1", "330", "560"), ("R2", "330", "470")]):
+        try:
+            patch_many(source, changes, wrong)
+        except ValueError:
+            continue
+        raise AssertionError(wrong)
+    pair, refs = patch_many(source, changes, [first, second])
+    assert refs == ["R2", "R1"]
+    assert pair == patch(result, *changes[0], second)
+    assert sum(a != b for a, b in zip(source, pair, strict=True)) == 4
+    tab.set_input_files("#second-dxf", {"name": "pair.dxf", "mimeType": "image/vnd.dxf",
+                                       "buffer": pair})
+    expect(report).to_have_attribute("data-changes", "2")
+    rows = report.locator(".dxf-edit")
+    expect(rows).to_have_count(2)
+    assert sorted(row.locator("bdi").all_text_contents() for row in rows.all()) == [
+        ["«330»", "«470»"], ["«330»", "«560»"]]
+    expect(tab.locator("#dxf-results .changed")).to_have_count(0)
+    check_width(tab, "html")
+    print("PASS  two edits, no inventory differences, swapped and incomplete requests refused")
 
 
 def main():

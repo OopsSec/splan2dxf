@@ -129,9 +129,9 @@ The script checks text and anchor positions before correcting the known degrees/
 
 Скрипт сверяет текст и координаты привязки, затем исправляет поворот только при подтверждённой путанице градусов и радиан. Из объектов с метками конвертера строит грани узлов, стрелок и простых многоугольных заливок. При неоднозначных надписях, сплайнах, картинках, масках или зеркальном тексте останавливается. Скрытые элементы пропускает с предупреждением. Группы, компоновки и электрические связи не переносит. Проверялась геометрия без отрисовки. Перед использованием сверьте типы линий, цвета, интервалы надписей и печать.
 
-### One numeric correction · Правка одного номинала
+### Numeric corrections · Правка номиналов
 
-**Beta, Debian 13, FreeCAD 1.0.0.** In our A4 test the FreeCAD C++ path `Import.writeDXFObject(doc.Objects, path, 14, False)` produced identical files before and after changing R1. Both contained zero TEXT entities. [This helper](freecad_text.py) copies the original splan2dxf DXF and changes one TEXT value. Use a fresh folder and a trusted export. Edit only `job/edit.FCStd`, save it, then close FreeCAD. Keep the other files in `job` unchanged.
+**Beta, Debian 13, FreeCAD 1.0.0.** In our A4 test the FreeCAD C++ path `Import.writeDXFObject(doc.Objects, path, 14, False)` produced identical files before and after changing R1. Both contained zero TEXT entities. [This helper](freecad_text.py) copies the original splan2dxf DXF and edits only the selected TEXT values. Use a fresh folder and a trusted export. Edit only `job/edit.FCStd`, save it, then close FreeCAD. Keep the other files in `job` unchanged.
 
 **Бета для Debian 13 и FreeCAD 1.0.0.** В опыте с А4 экспорт через `Import.writeDXFObject` до и после замены номинала дал одинаковые файлы. Исчезли все 66 надписей. [Скрипт](freecad_text.py) переносит правку в копию исходного DXF. Возьмите свой экспорт из splan2dxf и свободное имя папки.
 
@@ -148,13 +148,30 @@ Open only `job/edit.FCStd`. Find the upper resistor R1 on the A4 sheet. Change i
 /usr/bin/python3 -I verification/freecad_text.py apply job result.dxf --expect R1 330 470
 ```
 
-**English.** Both commands check the saved model. With `--expect`, the old and new values must match exactly. The reference text and the value must share one unambiguous DXF group with links in both directions. Editing R2 instead of R1 stops the write. Without this option the original position-based check still applies and an unchanged drawing yields an exact copy. Leave the source, reference model and checksums untouched. Use a fresh folder with `result.dxf` as the source for another correction.
+#### Two changes in one save · Две правки за одно сохранение
 
-Only one unambiguous numeric label on `SP_TEXT` or `SP_VALUE` is supported. Keep the digit count (1–16) and the unit, e.g. `--expect R1 "330 Ω" "470 Ω"` for demo. Review Fit spacing. Update the parts list and sPlan project separately. Before editing, the helper checks for two matching model snapshots, allowing up to five unedited saves. A short sloping edge needed an extra save to settle. Document view, tree expansion, display order and last editor can change on save. Geometry, object properties, creator and all other labels are checked against the paired model. Other imports, arbitrary FCStd files and geometric edits are outside this test.
+Start a separate job from the **original** A4. In `pair/edit.FCStd`, change the middle value R2 to `560`, then the upper R1 to `470`. Leave R3 at `330`. Save once and close. Repeat `--expect` for every changed component. The order of the options does not matter.
 
-**Русский.** Обе команды заново проверяют сохранённую модель. Параметр `--expect` требует точного совпадения старого и нового значений. Обозначение и номинал должны входить в одну группу DXF с двусторонними ссылками. При ошибочной правке R2 вместо R1 запись остановится. Без параметра действует проверка по положению, а при отсутствии правок получится точная копия. Оставьте исходник, эталон и контрольные суммы без изменений. Для следующей правки запустите `start` с файлом `result.dxf` и новой папкой.
+Создайте отдельную папку из **исходного** А4. В `pair/edit.FCStd` замените средний номинал R2 на `560`, затем верхний R1 на `470`. У R3 оставьте `330`. Сохраните один раз и закройте модель. Укажите все замены через `--expect` в любом порядке.
 
-Поддерживается одна однозначно определённая числовая надпись на слое `SP_TEXT` или `SP_VALUE`. Сохраните количество цифр (1–16) и единицу измерения. Для demo укажите `--expect R1 "330 Ω" "470 Ω"`. Проверьте ширину надписи. Перечень элементов и проект sPlan обновляются отдельно. Перед правкой скрипт ждёт совпадения двух последовательных состояний модели. Если за пять сохранений без правок совпадения нет, работа прекращается. Это важно для коротких наклонных отрезков. При сохранении могут измениться вид, раскрытие и порядок узлов дерева, имя последнего редактора. Скрипт сверяет геометрию, свойства объектов, автора и остальные надписи с парным эталоном. Произвольный FCStd, другие способы импорта и перенос изменений геометрии не поддерживаются.
+```sh
+/usr/bin/python3 -I verification/freecad_text.py start examples/indicator.dxf pair
+# Edit and close pair/edit.FCStd here. Измените и закройте pair/edit.FCStd.
+/usr/bin/python3 -I verification/freecad_text.py check pair --expect R1 330 470 --expect R2 330 560
+/usr/bin/python3 -I verification/freecad_text.py apply pair pair.dxf --expect R1 330 470 --expect R2 330 560
+```
+
+**English.** Reopen `pair.dxf`. Read down the page, expecting **470, 560, 330** and 102 mm between XT1 and XT2. A missing, repeated, swapped or extra change stops the entire write. Without `--expect`, at most one change is allowed.
+
+Both commands check the saved model. With `--expect`, the old and new values must match exactly. The reference text and the value must share one unambiguous DXF group with links in both directions. Editing R2 instead of R1 stops the write. Without this option the original position-based check still applies and an unchanged drawing yields an exact copy. Leave the source, reference model and checksums untouched. Use a fresh folder with `result.dxf` as the source for another correction.
+
+Use unambiguous numeric labels on `SP_TEXT` or `SP_VALUE`, one per group. Keep the digit count (1–16) and the unit, e.g. `--expect R1 "330 Ω" "470 Ω"` for demo. Review Fit spacing. Update the parts list and sPlan project separately. Before editing, the helper checks for two matching model snapshots, allowing up to five unedited saves. A short sloping edge needed an extra save to settle. Document view, tree expansion, display order and last editor can change on save. Geometry, object properties, creator and all other labels are checked against the paired model. Other imports, arbitrary FCStd files and geometric edits are outside this test.
+
+**Русский.** Откройте `pair.dxf`. Сверху вниз должно быть **470, 560, 330**, между центрами XT1 и XT2 — 102 мм. Если пропустить замену, дважды указать одну группу, перепутать числа или изменить ещё один номинал, файл не создаётся. Без `--expect` допускается не более одной правки.
+
+Обе команды заново проверяют сохранённую модель. Параметр `--expect` требует точного совпадения старого и нового значений. Обозначение и номинал должны входить в одну группу DXF с двусторонними ссылками. При ошибочной правке R2 вместо R1 запись остановится. Без параметра действует проверка по положению, а при отсутствии правок получится точная копия. Оставьте исходник, эталон и контрольные суммы без изменений. Для следующей правки запустите `start` с файлом `result.dxf` и новой папкой.
+
+Меняйте по одной однозначно определённой числовой надписи на группу на слоях `SP_TEXT` и `SP_VALUE`. Сохраните количество цифр (1–16) и единицу измерения. Для demo укажите `--expect R1 "330 Ω" "470 Ω"`. Проверьте ширину надписи. Перечень элементов и проект sPlan обновляются отдельно. Перед правкой скрипт ждёт совпадения двух последовательных состояний модели. Если за пять сохранений без правок совпадения нет, работа прекращается. Это важно для коротких наклонных отрезков. При сохранении могут измениться вид, раскрытие и порядок узлов дерева, имя последнего редактора. Скрипт сверяет геометрию, свойства объектов, автора и остальные надписи с парным эталоном. Произвольный FCStd, другие способы импорта и перенос изменений геометрии не поддерживаются.
 
 [Local regression test / Локальная проверка](test_freecad_text.py)
 
@@ -162,9 +179,9 @@ Only one unambiguous numeric label on `SP_TEXT` or `SP_VALUE` is supported. Keep
 /usr/bin/python3 -I verification/test_freecad_text.py examples
 ```
 
-On the A4 sample, each step R1 330 → 470 → 560 changed exactly two bytes of the preceding DXF. R2 was checked separately. The Firefox and WebKit tests exercise the DXF patch and the comparison page without loading FreeCAD.
+On the A4 sample, each step R1 330 → 470 → 560 changed exactly two bytes of the preceding DXF. Changing R1 and R2 together changed four bytes and gave the same DXF as two successive jobs. The Firefox and WebKit tests exercise the DXF patch and the comparison page without loading FreeCAD.
 
-На листе А4 каждый шаг R1 330 → 470 → 560 изменил ровно два байта предыдущего DXF. R2 проверен отдельно. В Firefox и WebKit проверяется замена в DXF и сравнение файлов без запуска FreeCAD.
+На листе А4 каждый шаг R1 330 → 470 → 560 изменил ровно два байта предыдущего DXF. Совместная правка R1 и R2 изменила четыре байта и дала тот же DXF, что две последовательные правки в разных папках. В Firefox и WebKit проверяется замена в DXF и сравнение файлов без запуска FreeCAD.
 
 ## A4 · QElectroTech
 
