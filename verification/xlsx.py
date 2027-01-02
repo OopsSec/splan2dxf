@@ -259,6 +259,35 @@ def check_value_search(tab):
     assert [row[3] for row in rows] == values
 
 
+def check_unit_case(tab):
+    values = ["1 mA", "1 MA", "1 мА", "1 МА"]
+    open_file(tab, project(*(page(placed_part(f"R{i}", value, i))
+                             for i, value in enumerate(values, 1))))
+    tab.fill("#find-label", values[0])
+    expect(tab.locator("#match")).to_have_text("1 / 2")
+    tab.press("#find-case", "Space")
+    expect(tab.locator("#match")).to_have_text("1 / 1")
+    for i, value in enumerate(values):
+        tab.fill("#find-label", value)
+        tab.press("#find-label", "Enter")
+        expect(tab.locator("#sheet")).to_have_value(str(i))
+        expect(tab.locator("#match")).to_have_text("1 / 1")
+    tab.click("#find-case")
+    expect(tab.locator("#match")).to_have_text("1 / 2")
+    tab.fill("#print-range", "*")
+    tab.click("#parts-toggle")
+    tab.fill("#count-find", "1 мА")
+    cells = tab.locator("#count-body td:nth-child(3)")
+    expect(cells).to_have_count(2)
+    tab.click("#count-case")
+    expect(cells).to_have_text(["1 мА"])
+    tab.fill("#count-find", "1 МА")
+    expect(cells).to_have_text(["1 МА"])
+    tab.click("#count-reset")
+    expect(tab.locator("#count-case")).to_have_attribute("aria-pressed", "false")
+    expect(cells).to_have_count(4)
+
+
 def check_pages(tab):
     different = [placed_part(f"R{n}", str(n), n) for n in range(3, 43)]
     open_file(tab, project(page(placed_part("R1", "330 Ω", 1), placed_part("R2", "330 Ω", 2),
@@ -452,6 +481,7 @@ def check_full(tab, lang, base):
     check_variants(tab, lang)
     if not base:
         check_fields(tab)
+        check_unit_case(tab)
         check_value_search(tab)
         check_pages(tab)
         check_large_group(tab)

@@ -21,7 +21,16 @@
   const note = byId("scope-note");
   let parsed, index, results, current;
   // Fold only non-breaking spaces in search keys. Keep source text and exact counts intact.
-  const searchKey = text => text.normalize("NFC").replace(/[\u00a0\u202f]/g, " ").toLowerCase();
+  const caseButton = byId("find-case");
+  let matchCase = false;
+  function setCase(enabled) {
+    matchCase = enabled;
+    caseButton.setAttribute("aria-pressed", String(enabled));
+  }
+  const searchKey = text => {
+    const key = text.normalize("NFC").replace(/[\u00a0\u202f]/g, " ");
+    return matchCase ? key : key.toLowerCase();
+  };
   const parse = page => new DOMParser().parseFromString(page.svg, "image/svg+xml");
   const activeDoc = () => parsed ??= parse(pages[select.selectedIndex]);
   const makeImage = text => URL.createObjectURL(new Blob([text], {type: "image/svg+xml;charset=utf-8"}));
@@ -213,6 +222,11 @@
     current = 0;
     highlight(0);
   }
+  caseButton.onclick = () => {
+    setCase(!matchCase);
+    index = []; // Only keep the index for the current case mode.
+    find();
+  };
   all.onchange = find;
   dialog.addEventListener("keydown", event => {
     if (event.isComposing || event.defaultPrevented || event.altKey || dialog.classList.contains("listing") || window.splanCompare?.active) return;
@@ -345,6 +359,7 @@
     pages = sheetInfo || previews;
     // A code page change decodes the same project. A different file,
     // even with an identical name, must start with a fresh selection.
+    if (!recoded) setCase(false);
     const sheet = recoded ? select.selectedIndex : 0;
     if (!recoded) byId("print-range").value = pages?.length > 1 && byId("parts-example") ? "*" : "";
     primary = {pages, name:sourceName, encoding, libreCAD};

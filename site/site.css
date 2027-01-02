@@ -241,7 +241,16 @@ footer .row a:first-child {margin-right:auto}
 .cad-mode ~ .notice {margin-top:.4rem}
 #find-tools {display:flex;align-items:center;flex-wrap:wrap;gap:.36rem;max-width:100%}
 #find-label {font:inherit;font-size:1rem;width:min(14rem,100%);min-height:44px;color:var(--ink);border:1px solid var(--field-border);border-radius:7px;padding:.35rem .65rem}
-#match {font-size:.83rem;color:var(--body)}
+#match {font-size:.83rem;color:var(--body);font-variant-numeric:tabular-nums}
+#match:not(:empty) {justify-self:start;padding:.22rem .48rem;border-radius:6px;background:var(--wash);color:var(--ink);font-weight:600}
+.lookup {display:flex;min-width:0;max-width:100%;align-items:stretch}
+#drawing .lookup input {flex:1;min-width:0;border-radius:7px 0 0 7px}
+#drawing .lookup input:focus-visible {position:relative;z-index:1}
+#drawing .case-toggle {flex:none;border-radius:0 7px 7px 0;margin-left:-1px;font-weight:600;padding-inline:.5rem}
+#drawing .lookup .case-toggle[aria-pressed="true"] {background:var(--ink);color:var(--on-dark);border-color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+@media(forced-colors:active) {
+  #drawing .lookup .case-toggle[aria-pressed="true"] {outline:2px solid Highlight;outline-offset:-5px}
+}
 #paper:not([data-zoom="0"]) {cursor:grab;user-select:none}
 #paper:not([data-zoom="0"]):active {cursor:grabbing}
 #drawing::backdrop {overscroll-behavior:contain}
@@ -301,7 +310,7 @@ body:has(#sample-sheet) #demo {display:none}
 #ruler .snapped {stroke:#005148;fill:#5ef1c8}
 @media (max-width:1000px) {
   #drawing #find-tools {order:2;width:100%}
-  #find-label {flex:1;min-width:7rem}
+  #find-tools .lookup {flex:1;min-width:7rem}
   #drawing #sheet {max-width:min(50vw,18rem)}
   #drawing .sheet-files {font-size:.91rem;gap:.1rem 1rem}
   #drawing #paper {height:clamp(13rem,100dvh - 20rem,54dvh)}
@@ -390,7 +399,7 @@ body:has(#sample-sheet) #demo {display:none}
   #drawing:not(.expanded,.comparing) #paper {height:clamp(14rem,100dvh - 23rem,57dvh)}
   #drawing:not(.expanded,.comparing) .viewer-tools {gap:.45rem}
   #drawing #find-tools {order:2;width:100%}
-  #drawing #find-label {flex:1}
+  #drawing #find-tools .lookup {flex:1}
 }
 @media screen and (max-width:650px) {
   #drawing .viewer-tools {container-type:inline-size;flex-shrink:0}
@@ -401,7 +410,7 @@ body:has(#sample-sheet) #demo {display:none}
   #drawing:not(.expanded,.comparing) #zoom,#drawing #find-tools {grid-column:1/-1}
   #drawing:not(.expanded,.comparing) #zoom :is(#fit,#measure) {flex:auto}
   #drawing #find-tools {display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:.42rem}
-  #drawing #find-label {width:100%;min-width:0}
+  #drawing #find-tools .lookup {min-width:0}
   #drawing #scope {grid-column:2/4;grid-row:1;gap:.3rem;font-size:.82rem}
   #drawing #match:empty ~ button {display:none}
   #drawing #match:not(:empty) {margin:0;grid-area:2/1}

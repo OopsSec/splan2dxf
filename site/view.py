@@ -1,6 +1,7 @@
 """Localized viewer interface and guides to opening sPlan files."""
 VIEW_TEXT = {
     "en": dict(
+        match_case="Match case",
         copy_label="DXF without frame",
         copy_warning="The copy omits SP_FRAME entities on the selected sheets. This can also remove the title block, parts list and other items on that layer. The preview still shows the full sheet.",
         copy_omits="Entities excluded —",
@@ -21,7 +22,7 @@ VIEW_TEXT = {
         subset_help="Use Choose sheets for DXF, Excel, CSV or printing. A blank field follows the current sheet, * selects all and 3,1–2 sets the order.",
         trydemo="Open a sample circuit",
         expand="Expand drawing", shrink="Show controls",
-        shortcuts="Press F to expand the drawing and Esc to return. Use + and − to zoom, 0 to fit and Ctrl+F to find text.",
+        shortcuts="Press F to expand the drawing and Esc to return. Use + and − to zoom, 0 to fit and Ctrl+F to find text. Turn on Aa to distinguish mA from MA.",
         compare="Compare", compare_demo="Compare 330 Ω and 470 Ω",
         compare_help="Choose Compare to check two sheets or drop a second project. The overlay marks removed objects in dashed red and added objects in blue. Switch between A and B for the original views.",
         portable="Offline viewer (HTML)",
@@ -93,6 +94,7 @@ VIEW_TEXT = {
         cancel="Cancel", cancelled="Conversion cancelled.",
     ),
     "ru": dict(
+        match_case="Учитывать регистр",
         copy_label="DXF без рамки",
         copy_warning="Для выбранных листов создаётся копия без объектов SP_FRAME. Вместе с рамкой могут исчезнуть штамп, перечень и другие объекты этого слоя. Предпросмотр показывает полный лист.",
         copy_omits="Исключаемых объектов —",
@@ -113,7 +115,7 @@ VIEW_TEXT = {
         subset_help="Выберите листы для DXF, Excel, CSV или печати. Пустое поле означает текущий лист, * выбирает все. Запись 3,1–2 задаёт порядок листов.",
         trydemo="Открыть пробную схему",
         expand="Развернуть чертёж", shrink="Показать инструменты",
-        shortcuts="F разворачивает чертёж, Esc возвращает панели. Клавиши + и − меняют масштаб, 0 показывает лист целиком. Для поиска нажмите Ctrl+F.",
+        shortcuts="F разворачивает чертёж, Esc возвращает панели. Клавиши + и − меняют масштаб, 0 показывает лист целиком. Для поиска нажмите Ctrl+F. Включите Aa, чтобы отличить мА от МА.",
         compare="Сравнить", compare_demo="Сравнить 330 и 470 Ом",
         compare_help="Нажмите «Сравнить». Выберите два листа или перетащите вторую версию проекта. Удалённые объекты отмечены красным пунктиром, добавленные — синим. Кнопки A и B показывают исходные виды.",
         portable="Просмотрщик без интернета (HTML)",
@@ -185,6 +187,7 @@ VIEW_TEXT = {
         cancel="Отменить", cancelled="Конвертация отменена.",
     ),
     "de": dict(
+        match_case="Groß- und Kleinschreibung beachten",
         copy_label="DXF ohne Rahmen",
         copy_warning="Die Kopie lässt alle Objekte auf SP_FRAME in den gewählten Blättern weg. Auch Schriftfeld, Stückliste und andere Inhalte dieses Layers können entfallen. Die Vorschau zeigt weiterhin das vollständige Blatt.",
         copy_omits="Ausgelassene Objekte —",
@@ -205,7 +208,7 @@ VIEW_TEXT = {
         subset_help="Wählen Sie Blätter für DXF, Excel, CSV oder Druck. Leer bedeutet aktuelles Blatt, * alle, 3,1–2 legt die Reihenfolge fest.",
         trydemo="Beispielschaltung öffnen",
         expand="Zeichnungsfläche erweitern", shrink="Werkzeuge einblenden",
-        shortcuts="F blendet die Leisten aus, Esc wieder ein. Mit + und − zoomen Sie, mit 0 sehen Sie das ganze Blatt. Strg+F öffnet die Textsuche.",
+        shortcuts="F blendet die Leisten aus, Esc wieder ein. Mit + und − zoomen Sie, mit 0 sehen Sie das ganze Blatt. Strg+F öffnet die Textsuche. Mit Aa unterscheiden Sie mA und MA.",
         compare="Vergleichen", compare_demo="330 Ω und 470 Ω vergleichen",
         compare_help="Wählen Sie „Vergleichen“ und dann zwei Blätter oder ziehen Sie eine zweite Datei ins Fenster. Entfernte Objekte sind rot gestrichelt, neue blau. A und B zeigen die ursprünglichen Ansichten.",
         portable="Offline-Viewer (HTML)",

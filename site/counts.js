@@ -177,7 +177,16 @@
   const groupSize = 12;
   const groupStarts = new Map();
   // Fold only non-breaking spaces in search keys. Keep source text and exact counts intact.
-  const searchKey = text => text.normalize("NFC").replace(/[\u00a0\u202f]/g, " ").toLowerCase();
+  const caseButton = byId("count-case");
+  let matchCase = false;
+  function setCase(enabled) {
+    matchCase = enabled;
+    caseButton.setAttribute("aria-pressed", String(enabled));
+  }
+  const searchKey = text => {
+    const key = text.normalize("NFC").replace(/[\u00a0\u202f]/g, " ");
+    return matchCase ? key : key.toLowerCase();
+  };
   let appliedQuery = "";
   function drawReferences(field, row, index, sheetTitle, suffix) {
     const text = row[4];
@@ -291,7 +300,8 @@
       returnTo = null;
       appliedQuery = q;
     }
-    reset.hidden = byId("count-filter-note").hidden = !q && !flag.checked;
+    byId("count-filter-note").hidden = !q && !flag.checked;
+    reset.hidden = !q && !flag.checked && !matchCase;
     const selected = reason.value;
     matches = rows.filter(row => (!flag.checked || row[5]) && (!selected || row[5] === selected) &&
       (!q || [row[4], row[2]].some(s => searchKey(s).includes(q))));
@@ -299,6 +309,10 @@
     if (restore !== true || offset >= matches.length) offset = 0;
     paint();
   }
+  caseButton.onclick = () => {
+    setCase(!matchCase);
+    filter();
+  };
   search.oninput = () => {
     clearTimeout(filterTimer);
     filterTimer = setTimeout(filter, 100);
@@ -312,6 +326,7 @@
     filter();
   };
   reset.onclick = () => {
+    setCase(false);
     search.value = reason.value = "";
     flag.checked = false;
     filter();
@@ -423,6 +438,7 @@
   window.splanParts = {
     active, clear, workbook:() => book,
     start(recoded, initial, onDrawing) {
+      if (!recoded) setCase(false);
       firstList = initial;
       attach = onDrawing;
       returnTo = null;
