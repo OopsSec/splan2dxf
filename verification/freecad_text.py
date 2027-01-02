@@ -102,6 +102,29 @@ def snapshot(data):
     return xml, labels
 
 
+def stable_reference(app, first, ref):
+    """Require a reproducible unedited save before handing out a working copy."""
+    previous = snapshot(read(first, 16 << 20))
+    # An oblique edge can change its serialized BREP direction on the second
+    # reload. Bound the work and fail closed rather than rounding user edits.
+    for _ in range(5):
+        doc = app.openDocument(str(first))
+        try:
+            doc.recompute()
+            if first == ref:
+                doc.save()
+            else:
+                doc.saveAs(str(ref))
+        finally:
+            app.closeDocument(doc.Name)
+        data = read(ref, 16 << 20)
+        current = snapshot(data)
+        if current == previous:
+            return data, current[1]
+        first, previous = ref, current
+    raise ValueError("FreeCAD model did not stabilize after five unedited saves")
+
+
 def start(source, folder):
     require(source.suffix.lower() == ".dxf", "expected a splan2dxf source.dxf")
     require(not os.path.lexists(folder), "job folder already exists")
@@ -114,15 +137,7 @@ def start(source, folder):
         items = bridge.prepare(original, model)
         app = bridge.setup(temp)
         bridge.build(app, model, first, *items)
-        # First reload normalizes BREP serialization and FreeCAD property flags.
-        doc = app.openDocument(str(first))
-        try:
-            doc.recompute()
-            doc.saveAs(str(ref))
-        finally:
-            app.closeDocument(doc.Name)
-        reference = read(ref, 16 << 20)
-        _, labels = snapshot(reference)
+        reference, labels = stable_reference(app, first, ref)
         require(labels and sorted(labels.values()) == sorted(items[0]), "reference text mismatch")
         (home/"edit.FCStd").write_bytes(reference)
         (home/"checksums").write_bytes(checksums(data, reference))

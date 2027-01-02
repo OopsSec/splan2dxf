@@ -194,6 +194,29 @@ def check_example(folder, home):
     assert (home/"second.dxf").read_bytes() == source.replace("330 Ω".encode(), "820 Ω".encode())
     print("Verified second drawing with unchanged suffix")
 
+    # A short oblique segment requires another native save to stabilize.
+    line = b" 10\n16\n 20\n54\n 30\n0\n 11\n32.5\n 21\n54\n"
+    slope = (b" 10\n15.69609626013619952\n 20\n52.94016142915290146\n 30\n0\n"
+             b" 11\n15.61803405345169971\n 21\n52.82442944840649801\n")
+    assert source.count(line) == 1
+    data = source.replace(line, slope)
+    oblique, job = home/"oblique.dxf", home/"oblique"
+    oblique.write_bytes(data)
+    start(oblique, job)
+    for value in ("330 Ω", "470 Ω"):
+        doc = app.openDocument(str(job/"edit.FCStd"))
+        try:
+            label, = (o for o in doc.Objects if "Text" in o.PropertiesList and o.Text == ["330 Ω"])
+            label.Text = [value]
+            doc.recompute()
+            doc.save()
+        finally:
+            app.closeDocument(doc.Name)
+        out = home/(value[:3]+".dxf")
+        beta.apply(job, out)
+        assert out.read_bytes() == data.replace("330 Ω".encode(), value.encode())
+    print("Verified oblique edge across an unchanged save and a correction")
+
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
