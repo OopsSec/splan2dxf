@@ -21,6 +21,15 @@ Before submitting, check the directory rules and search for `splan2dxf`, the pro
 | [NoSignups](https://github.com/BraveOPotato/NoSignups#contribution-guidelines) | Utilities. Use the tool template with a direct link, 3–5 tags and a description under 140 characters. | [#3216](https://github.com/BraveOPotato/NoSignups/issues/3216) |
 | [Awesome WebAssembly Applications](https://github.com/mcuking/Awesome-WebAssembly-Applications) | [Listed in Online Productive Tools](https://github.com/mcuking/Awesome-WebAssembly-Applications#online-productive-tools) on 2 January 2027. Links to the browser converter. | [Merged · PR #222](https://github.com/mcuking/Awesome-WebAssembly-Applications/pull/222) |
 | [Awesome CAD CAM CAE](https://github.com/shvyac/awesome-cad-cam-cae) | Browser DXF interchange. Keep the English and Japanese guides in sync. | [PR #24](https://github.com/shvyac/awesome-cad-cam-cae/pull/24) |
+| [Awesome Browser Tools (Crusty-chirayu)](https://github.com/Crusty-chirayu/awesome-browser-tools) | Viewer for opening archived schematics without installing a CAD application. | [#69](https://github.com/Crusty-chirayu/awesome-browser-tools/issues/69) |
+| [Awesome No Upload Browser Tools](https://github.com/oswaldcby-afk/awesome-no-upload-browser-tools) | Local preview and export from the viewer. | [#156](https://github.com/oswaldcby-afk/awesome-no-upload-browser-tools/issues/156) |
+| [Awesome Computational Design](https://github.com/CameronBrooks11/awesome-computational-design) | Electronics & PCB design. Scripted batch conversion. | [#33](https://github.com/CameronBrooks11/awesome-computational-design/issues/33) |
+| [Проекты на русском языке](https://github.com/budden/proekty-na-russkom-jazyke) | Русское руководство и учебный пример. | [#1](https://github.com/budden/proekty-na-russkom-jazyke/issues/1) |
+| [Awesome RU](https://github.com/mawo-ru/awesome-ru) | Образование. Практикум по проверке DXF. | [#4](https://github.com/mawo-ru/awesome-ru/issues/4) |
+| [Direct Source](https://github.com/karaskiras/direct-source) | Документы. Перенос схем с редактируемыми надписями. | [#13](https://github.com/karaskiras/direct-source/issues/13) |
+| [Awesome FOSS Manufacturing](https://github.com/bruno-dogancic/awesome-foss-manufacturing) | CAD, PCB & Electronics Design. Updating documentation for older equipment. | [#9](https://github.com/bruno-dogancic/awesome-foss-manufacturing/issues/9) |
+| [Awesome No Upload Tools](https://github.com/adil0day/awesome-no-upload-tools) | File conversion. Local drawing processing and network requests for the application. | [#39](https://github.com/adil0day/awesome-no-upload-tools/issues/39) |
+| [Awesome No Signup Tools](https://github.com/NHTanvir/awesome-no-signup-tools) | PDF and file conversion. Browser example without a user account. | [#115](https://github.com/NHTanvir/awesome-no-signup-tools/issues/115) |
 
 ## Editorial review · На рассмотрении
 
