@@ -242,6 +242,7 @@ footer .row a:first-child {margin-right:auto}
 #find-tools {display:flex;align-items:center;flex-wrap:wrap;gap:.36rem;max-width:100%}
 #find-label {font:inherit;font-size:1rem;width:min(14rem,100%);min-height:44px;color:var(--ink);border:1px solid var(--field-border);border-radius:7px;padding:.35rem .65rem}
 #match-detail {max-width:min(18rem,100%);min-width:0;font-size:.85rem;font-weight:600;
+  max-height:12em;max-height:min(22dvh,12em);overflow:auto;overscroll-behavior:contain;
   overflow-wrap:anywhere;white-space:pre-wrap;color:var(--ink)}
 #match {font-size:.83rem;color:var(--body);font-variant-numeric:tabular-nums}
 #match:not(:empty) {justify-self:start;padding:.22rem .48rem;border-radius:6px;background:var(--wash);color:var(--ink);font-weight:600}

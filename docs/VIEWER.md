@@ -4,7 +4,9 @@
 
 ## English
 
-**Find a component** · Enter `R1` and turn on **Exact** to skip `R10` and `R11`. Use **Aa** to distinguish `mA` from `MA`. When the reference and value are both visible as single labels on the same component, finding either shows the other beside the counter. If two parts on one sheet are both labelled `R1`, click one in **Parts list**. Use ↑ and ↓ beside the counter to switch between those parts. Click **Parts list** to return to the original row.
+**Find a component** · Enter `R1` and turn on **Exact** to skip `R10` and `R11`. Use **Aa** to distinguish `mA` from `MA`. When the reference and value are both visible as single labels on the same component, finding either shows the other beside the counter. If two parts on one sheet are both labelled `R1`, click one in **Parts list**. Use ↑ and ↓ beside the counter to switch between those parts. The list treats `R1` and ` r1 ` as duplicates, just like Excel. The viewer shows each original spelling. Click **Parts list** to return to the original row.
+
+**Switch sheets** · Use the sheet selector to return to the same area at the same zoom. Going back from **Compare** also restores your search result. Click **Fit** to see the whole sheet. Loading another file resets all views.
 
 **[Export selected sheets](PRACTICE.md#english)**. Click **Choose sheets**, clear the selection, tick sheets in export order and click **Apply**. The same selection controls DXF, PDF, XLSX and CSV. You can also enter `3,1`, leave the field blank for the current sheet or enter `*` for all. Repeated numbers count once, in order of first appearance. The full-project download is separate.
 
@@ -51,7 +53,9 @@ These checks cover the visible preview. They cannot establish electrical equival
 
 ## Русский
 
-**Как найти компонент** · Введите `R1` и нажмите **Целиком**, чтобы пропустить `R10` и `R11`. Для различения `мА` и `МА` включите **Aa**. Если обозначение и номинал детали видны на схеме как две отдельные подписи, при поиске одной рядом со счётчиком появится вторая. Если на одном листе два резистора `R1`, нажмите на один из них в перечне. Переключайтесь между ними стрелками ↑ и ↓ рядом со счётчиком. Нажмите **Перечень**, чтобы вернуться к исходной строке.
+**Как найти компонент** · Введите `R1` и нажмите **Целиком**, чтобы пропустить `R10` и `R11`. Для различения `мА` и `МА` включите **Aa**. Если обозначение и номинал детали видны на схеме как две отдельные подписи, при поиске одной рядом со счётчиком появится вторая. Если на одном листе два резистора `R1`, нажмите на один из них в перечне. Переключайтесь между ними стрелками ↑ и ↓ рядом со счётчиком. Как и в Excel, `R1` и ` r1 ` считаются повторами. На схеме сохраняется исходное написание. Нажмите **Перечень**, чтобы вернуться к исходной строке.
+
+**Как вернуться к детали** · Выберите прежний лист в списке над схемой. Просмотрщик вернёт тот же участок и масштаб. После выхода из сравнения сохранится и подсветка найденной детали. Чтобы увидеть лист целиком, нажмите **Вписать**. При загрузке нового файла все листы снова открываются целиком.
 
 **[Выгрузка выбранных листов](PRACTICE.md#русский)**. Нажмите **Выбрать листы**, затем **Снять все**. Отметьте листы в нужном порядке и нажмите **Применить**. Выбор общий для DXF, PDF, XLSX и CSV. Можно ввести номера вручную, например `3,1`. Пустое поле означает текущий лист, `*` выбирает все. Из повторяющихся номеров учитывается первый. Весь проект можно скачать отдельно.
 

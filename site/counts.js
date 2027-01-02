@@ -147,7 +147,10 @@
       sheet.dispatchEvent(new Event("change", {bubbles:true}));
       return;
     }
-    setMode(!active());
+    const listing = !active();
+    if (listing) window.splanViewport.suspend();
+    setMode(listing);
+    if (!listing) window.splanViewport.resume();
     range.dispatchEvent(new Event("input", {bubbles:true}));
   };
   // Positions identify fields in this file, even when the same reference is
@@ -158,7 +161,7 @@
     const index = references.get(page)[position];
     if (Number.isInteger(index) && index >= 0) return index;
   }
-  async function openSheet(index, button, ref, position, repeated) {
+  async function openSheet(index, button, ref, position, group) {
     const row = button.closest("tr");
     const origin = row && {row:row.sectionRowIndex, id:row.dataset.id, column:button.parentElement.cellIndex,
                     part:button.dataset.part, tableTop:scroll.scrollTop, dialogTop:dialog.scrollTop};
@@ -166,15 +169,16 @@
     const target = referenceIndex(pages[index], position);
     // Capture duplicates before the sheet change clears the table. Preserve
     // list order even when the SVG draws a nested part before its parent.
-    const repeats = repeated && target !== undefined ? rows
-      .filter(r => r.target?.repeat && Number(r[0]) === index + 1 && r[4] === ref)
-      .map(r => referenceIndex(pages[index], r.target.positions[0]))
-      .filter(Number.isInteger) : [target];
+    const repeats = group && target !== undefined ? rows
+      .filter(r => r.target?.group === group && Number(r[0]) === index + 1)
+      .map(r => [referenceIndex(pages[index], r.target.positions[0]), r[4]])
+      .filter(([i]) => Number.isInteger(i)) : [[target, ref]];
     returnTo = origin;
     setMode(false);
     sheet.selectedIndex = index;
-    sheet.dispatchEvent(new Event("change", {bubbles:true}));
-    if (target !== undefined) window.splanLocate?.(index, target, ref, repeats);
+    // A sheet link requests the whole drawing, even on a previous visit.
+    sheet.dispatchEvent(new CustomEvent("change", {bubbles:true, detail:{fit:true}}));
+    if (target !== undefined) window.splanLocate?.(index, target, repeats);
     if (button === findDrawing && !byId("find-tools").hidden) byId("find-label").focus();
     else toggle.focus({preventScroll:true});
   }
@@ -232,7 +236,7 @@
         locate.dataset.part = String(i);
         locate.title = body.dataset.locate + " " + ref + suffix;
         locate.setAttribute("aria-label", locate.title + " · " + sheetTitle);
-        locate.onclick = () => openSheet(index, locate, ref, position, row.target.repeat);
+        locate.onclick = () => openSheet(index, locate, ref, position, row.target.group);
         field.append(locate);
       }
       if (names.length <= groupSize) return;

@@ -78,10 +78,11 @@ func valueReview(value string, labels countLabels) string {
 // Browser metadata follows the same grouping and splitting as the workbook.
 // tags and targets omit their respective header rows. Neither the workbook
 // nor the CSV includes this navigation metadata.
-type sourceTag struct{ pos, repeat int }
+type sourceTag struct{ pos, repeat, group int }
 type listingTarget struct {
 	Positions []int `json:"positions"`
 	Repeat    int   `json:"repeat,omitempty"`
+	Group     int   `json:"group,omitempty"`
 }
 type partsView struct {
 	tags    []sourceTag
@@ -99,7 +100,8 @@ func (view *partsView) link(detailIndex, summaryIndex int) {
 	tag := view.tags[detailIndex]
 	target := &view.targets[summaryIndex-1]
 	target.Positions = append(target.Positions, tag.pos)
-	target.Repeat = tag.repeat // Repeats always occupy individual review rows.
+	// Repeats always occupy individual review rows.
+	target.Repeat, target.Group = tag.repeat, tag.group
 }
 
 // Counts describe matching records, not interchangeable parts. Sheet numbers

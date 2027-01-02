@@ -454,6 +454,69 @@ def check_repeated_reference(tab):
     assert [row[3] for row in rows if row[2] == "R1"] == [code, long, "220 Ω"]
 
 
+def check_long_hint(tab):
+    long = "W" * 2048
+    open_file(tab, project(page(placed_part("R1", long, 1), placed_part("R2", "470 Ω", 2))))
+    if tab.locator("#parts-panel").is_visible():
+        tab.click("#parts-toggle")
+    tab.fill("#find-label", "R")
+    tab.press("#find-label", "Enter")
+    hint = tab.locator("#match-detail")
+    expect(hint).to_have_text(long)
+    expect(hint).to_have_attribute("tabindex", "0")
+    assert hint.evaluate("""e => e.scrollHeight > e.clientHeight && e.clientHeight <= innerHeight * .22 + 1
+        && e.scrollWidth <= e.clientWidth + 1""")
+    assert tab.locator("#paper").bounding_box()["y"] < tab.viewport_size["height"]
+    hint.focus()
+    hint.evaluate("e => e.scrollTop = e.scrollHeight")
+    assert hint.evaluate("e => e.scrollTop > 0")
+    tab.click("#next-match")
+    expect(hint).to_have_text("470 Ω")
+    assert hint.get_attribute("tabindex") is None
+    tab.click("#prev-match")
+    expect(hint).to_have_text(long)
+    assert hint.evaluate("e => e.scrollTop == 0")
+
+
+def check_mixed_references(tab):
+    # Two interleaved sets of duplicates. Ignore the caption, the R10 value
+    # and the same reference on the second sheet, even in reversed order.
+    first = page(label("R1"), placed_part("R1", "10 Ω", 1), placed_part(" r1 ", "15 Ω", 2),
+                 placed_part("R10", "R1", 3), placed_part("r1", "22 Ω", 4),
+                 placed_part("R10", "100 kΩ", 5))
+    open_file(tab, project(first, page(placed_part("R1", "220 Ω", 1))))
+    if not tab.locator("#parts-panel").is_visible():
+        tab.click("#parts-toggle")
+    tab.fill("#print-range", "2,1")
+    expect(tab.locator("#count-total")).to_have_text("6")
+    expect(tab.locator("#count-issues")).to_have_text("5")
+    _, rows = workbook(tab)
+    assert [r[2] for r in rows] == ["R1", "R1", " r1 ", "R10", "r1", "R10"]
+    assert [bool(r[6]) for r in rows] == [False, True, True, True, True, True]
+    tab.fill("#count-find", "15 Ω")
+    button = tab.locator("#count-body button[data-part]")
+    expect(button).to_have_count(1)
+    button.press("Enter")
+    for n, ref, value in [(2, " r1 ", "15 Ω"), (3, "r1", "22 Ω"), (1, "R1", "10 Ω")]:
+        check_highlight(tab, ref, int(ref == "R1"), f"{n} / 3")
+        expect(tab.locator("#find-label")).to_have_value(ref)
+        expect(tab.locator("#match-detail")).to_have_text(value)
+        expect(tab.locator("#sheet")).to_have_value("0")
+        tab.click("#next-match")
+    # A new query wins over an immediate arrow press on the old group.
+    tab.evaluate("""() => {
+        const field = document.getElementById("find-label");
+        field.value = "100 kΩ";
+        field.dispatchEvent(new Event("input", {bubbles: true}));
+        document.getElementById("prev-match").click();
+    }""")
+    check_highlight(tab, "100 kΩ")
+    expect(tab.locator("#match-detail")).to_have_text("R10")
+    tab.click("#parts-toggle")
+    expect(button).to_be_focused()
+    expect(tab.locator("#count-find")).to_have_value("15 Ω")
+
+
 def check_part_targets(tab):
     # Rows list the parent before its child, but SVG draws the child first.
     # Both use the same reference AND value, as does a part on the other sheet.
@@ -651,6 +714,8 @@ def main():
                     check_reasons(tab, lang)
                     check_part_targets(tab)
                     check_repeated_reference(tab)
+                    check_mixed_references(tab)
+                    check_long_hint(tab)
                     tab.close()
                     assert not errors, errors
                     print("PASS", lang, "website" if origin else viewer.name, width, "px",
