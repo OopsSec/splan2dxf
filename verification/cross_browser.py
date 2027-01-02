@@ -4,6 +4,7 @@ from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
+from freecad_text import patch
 from xlsx import check_archive, serve
 
 
@@ -49,6 +50,32 @@ def check_viewer(tab, base):
     check_width(tab, "html")
 
 
+def check_return(tab, base):
+    # Exercise the same byte patch as apply, without requiring FreeCAD in CI.
+    source = Path("examples/indicator.dxf").read_bytes()
+    old = ("330", 106.000001, 245.384617)
+    new = ("470", *old[1:])
+    try:
+        patch(source, old, new, ("R2", "330", "470"))
+    except ValueError as exc:
+        assert "unique GROUP" in str(exc)
+    else:
+        raise AssertionError("accepted R1 as R2")
+    result = patch(source, old, new, ("R1", "330", "470"))
+    assert sum(a != b for a, b in zip(source, result, strict=True)) == 2
+    tab.goto(base + "DXFCheck.html#ru")
+    tab.click("#try-indicator")
+    expect(tab.locator("#dxf-status")).to_have_text("indicator.dxf")
+    tab.set_input_files("#second-dxf", {"name": "return.dxf", "mimeType": "image/vnd.dxf",
+                                       "buffer": result})
+    report = tab.locator("#dxf-content")
+    expect(report).to_have_attribute("data-changes", "1")
+    expect(report.locator(".dxf-edit bdi")).to_have_text(["«330»", "«470»"])
+    expect(tab.locator("#dxf-results .changed")).to_have_count(0)
+    check_width(tab, "html")
+    print("PASS  one R1 value correction, no inventory differences, wrong group refused")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("engine", choices=("firefox", "webkit"))
@@ -62,6 +89,7 @@ def main():
             errors = []
             tab.on("pageerror", lambda error: errors.append(str(error)))
             check_viewer(tab, base)
+            check_return(tab, base)
             assert not errors, errors
             print(f"PASS  {args.engine} {browser.version}, 320 px, A4, Cyrillic search and DXF sheets 3,1")
         finally:

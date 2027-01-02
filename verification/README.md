@@ -139,23 +139,32 @@ The script checks text and anchor positions before correcting the known degrees/
 /usr/bin/python3 -I verification/freecad_text.py start examples/indicator.dxf job
 ```
 
-In `job/edit.FCStd`, set the upper resistor's **Text** property to `470` and save. The other two labels should still read `330`.
+Open only `job/edit.FCStd`. Find the upper resistor R1 on the A4 sheet. Change its **Text** from `330` to `470`, save and close the model. Two other labels should still say `330`. Run the preview, then create a new DXF.
 
-Откройте только `job/edit.FCStd`. У верхнего резистора R1 замените `330` на `470` в свойстве **Text**. Сохраните FCStd и закройте FreeCAD. Оставьте остальные файлы в папке без изменений.
+Откройте только `job/edit.FCStd`. У верхнего резистора R1 замените `330` на `470` в свойстве **Text**. Сохраните и закройте модель. Ещё две надписи должны остаться равными `330`. Сначала проверьте правку, затем запишите новый DXF.
 
 ```sh
-/usr/bin/python3 -I verification/freecad_text.py apply job result.dxf
+/usr/bin/python3 -I verification/freecad_text.py check job --expect R1 330 470
+/usr/bin/python3 -I verification/freecad_text.py apply job result.dxf --expect R1 330 470
 ```
 
-Use one unambiguous label on `SP_TEXT` or `SP_VALUE`. Keep the digit count (1–16) and any unit suffix, e.g. `330 Ω` → `470 Ω`. Check text spacing and update the parts list and sPlan project separately. An unchanged drawing yields an exact copy. Existing output files are never overwritten.
+**English.** Both commands check the saved model. With `--expect`, the old and new values must match exactly. The reference text and the value must share one unambiguous DXF group with links in both directions. Editing R2 instead of R1 stops the write. Without this option the original position-based check still applies and an unchanged drawing yields an exact copy. Leave the source, reference model and checksums untouched. Use a fresh folder with `result.dxf` as the source for another correction.
 
-Допускается одна надпись на слое `SP_TEXT` или `SP_VALUE` с однозначным положением. Сохраните число цифр (1–16) и единицу измерения, например `330 Ω` → `470 Ω`. Проверьте ширину надписи, отдельно поправьте перечень элементов и проект sPlan. Без правок получится побайтная копия DXF. Скрипт откажется перезаписывать файл.
+Only one unambiguous numeric label on `SP_TEXT` or `SP_VALUE` is supported. Keep the digit count (1–16) and the unit, e.g. `--expect R1 "330 Ω" "470 Ω"` for demo. Review Fit spacing. Update the parts list and sPlan project separately. Document view, tree expansion, display order and last editor can change on save. Geometry, object properties, creator and all other labels are checked against the paired model. Other imports, arbitrary FCStd files and geometric edits are outside this test.
+
+**Русский.** Обе команды заново проверяют сохранённую модель. Параметр `--expect` требует точного совпадения старого и нового значений. Обозначение и номинал должны входить в одну группу DXF с двусторонними ссылками. При ошибочной правке R2 вместо R1 запись остановится. Без параметра действует проверка по положению, а при отсутствии правок получится точная копия. Оставьте исходник, эталон и контрольные суммы без изменений. Для следующей правки запустите `start` с файлом `result.dxf` и новой папкой.
+
+Поддерживается одна однозначно определённая числовая надпись на слое `SP_TEXT` или `SP_VALUE`. Сохраните количество цифр (1–16) и единицу измерения. Для demo укажите `--expect R1 "330 Ω" "470 Ω"`. Проверьте ширину надписи. Перечень элементов и проект sPlan обновляются отдельно. При сохранении могут измениться вид, раскрытие и порядок узлов дерева, имя последнего редактора. Скрипт сверяет геометрию, свойства объектов, автора и остальные надписи с парным эталоном. Произвольный FCStd, другие способы импорта и перенос изменений геометрии не поддерживаются.
 
 [Local regression test / Локальная проверка](test_freecad_text.py)
 
 ```sh
 /usr/bin/python3 -I verification/test_freecad_text.py examples
 ```
+
+On the A4 sample, each step R1 330 → 470 → 560 changed exactly two bytes of the preceding DXF. R2 was checked separately. The Firefox and WebKit tests exercise the DXF patch and the comparison page without loading FreeCAD.
+
+На листе А4 каждый шаг R1 330 → 470 → 560 изменил ровно два байта предыдущего DXF. R2 проверен отдельно. В Firefox и WebKit проверяется замена в DXF и сравнение файлов без запуска FreeCAD.
 
 ## A4 · QElectroTech
 

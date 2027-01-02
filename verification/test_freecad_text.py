@@ -15,10 +15,10 @@ def start(path, job):
         raise RuntimeError(run.stderr + run.stdout)
 
 
-def expect_refusal(job, reason):
+def expect_refusal(job, reason, expected=None):
     out = job/"bad.dxf"
     try:
-        beta.apply(job, out)
+        beta.apply(job, out, expected)
     except ValueError as exc:
         assert reason in str(exc), str(exc)
         assert not out.exists()
@@ -40,6 +40,8 @@ def check_example(folder, home):
     app.closeDocument(doc.Name)
     beta.apply(job, control)
     assert control.read_bytes() == data
+    expected = ("R1", "330", "470")
+    expect_refusal(job, "found none", expected)
     doc = app.openDocument(str(edit))
     doc.recompute()
     resistors = sorted((o.Placement.Base.y, o.Name) for o in doc.Objects
@@ -54,7 +56,13 @@ def check_example(folder, home):
     doc.recompute()
     assert doc.getObject(top).Text == ["470"]
     app.closeDocument(doc.Name)
-    beta.apply(job, changed)
+    # Check without writing, then repeat the guard when writing.
+    beta.apply(job, None, expected)
+    expect_refusal(job, "unique GROUP", ("R2", "330", "470"))
+    expect_refusal(job, "unexpected old", ("R1", "330", "560"))
+    expect_refusal(job, "unexpected old", ("R1", "220", "470"))
+    expect_refusal(job, "ambiguous reference", ("RX", "330", "470"))
+    beta.apply(job, changed, expected)
     # Independent byte oracle for this public fixture, including all non-model data.
     marker = b"\r\n  1\r\n330\r\n"
     assert data.count(marker) == 3
@@ -66,6 +74,45 @@ def check_example(folder, home):
     else:
         raise AssertionError("overwritten control")
     assert control.read_bytes() == data
+
+    # Reopen the corrected DXF as a new job. A selection or a zoom must not
+    # invalidate the reference. Enable the author's profile on this save.
+    again = home/"again"
+    start(changed, again)
+    import FreeCADGui as gui
+    doc = app.openDocument(str(again/"edit.FCStd"))
+    prefs = app.ParamGet("User parameter:BaseApp/Preferences/Document")
+    try:
+        prefs.SetBool("prefSetAuthorOnSave", True)
+        prefs.SetString("prefAuthor", "Example profile")
+        obj, = (o for o in doc.Objects if "Text" in o.PropertiesList and o.Text == ["470"])
+        obj.Text = ["560"]
+        doc.recompute()
+        gui.Selection.addSelection(obj)
+        gui.activeDocument().activeView().fitAll()
+        gui.updateGui()
+        doc.save()
+    finally:
+        prefs.SetBool("prefSetAuthorOnSave", False)
+        app.closeDocument(doc.Name)
+    second = home/"next.dxf"
+    beta.apply(again, second, ("R1", "470", "560"))
+    assert second.read_bytes() == data.replace(marker, marker.replace(b"330", b"560"), 1)
+
+    # The middle label has the same number. Reject a wrong target, allow R2.
+    edit.write_bytes(ref)
+    doc = app.openDocument(str(edit))
+    try:
+        doc.getObject(resistors[1][1]).Text = ["470"]
+        doc.recompute()
+        doc.save()
+    finally:
+        app.closeDocument(doc.Name)
+    expect_refusal(job, "unique GROUP", expected)
+    middle = home/"middle.dxf"
+    beta.apply(job, middle, ("R2", "330", "470"))
+    a, b, c, d = data.split(marker)
+    assert middle.read_bytes() == a + marker + b + marker.replace(b"330", b"470") + c + marker + d
 
     def reject(edit_op, reason):
         edit.write_bytes(ref)
@@ -85,6 +132,8 @@ def check_example(folder, home):
     reject(lambda d, t: setattr(t, "Text", ["470", "Ω"]), "multiline")
     reject(lambda d, t: setattr(d.getObject(resistors[0][1]), "Text", ["220"]), "more than one")
     reject(lambda d, t: setattr(t.ViewObject, "FontSize", 8.0), "unsupported")
+    reject(lambda d, t: setattr(t, "Visibility", False), "unsupported")
+    reject(lambda d, t: setattr(d, "CreatedBy", "Changed creator"), "unsupported")
     reject(lambda d, t: setattr(t.Placement.Base, "x", 75.0), "unsupported")
     reject(lambda d, t: d.removeObject(resistors[0][1]), "unsupported")
     reject(lambda d, t: setattr(d.SPlanMarkers, "Shape", d.SP_WIRE.Shape), "unsupported")
@@ -99,6 +148,20 @@ def check_example(folder, home):
         assert old in data
         try:
             beta.patch(data.replace(old, new), labels[top], ("470", *labels[top][1:]))
+        except ValueError as exc:
+            assert reason in str(exc), str(exc)
+        else:
+            raise AssertionError(reason)
+    for old, new, reason in [
+        (b"  1\r\nR2\r\n", b"  1\r\nR1\r\n", "ambiguous reference"),
+        (b"340\r\n174\r\n", b"340\r\n179\r\n", "unique GROUP"),
+        (b"340\r\n175\r\n", b"340\r\n175\r\n340\r\n175\r\n", "ambiguous GROUP"),
+        (b"330\r\n172\r\n", b"330\r\n173\r\n", "inconsistent GROUP"),
+        (b"340\r\n175\r\n", b"340\r\n175\r\n340\r\n189\r\n", "multiple matching"),
+    ]:
+        assert old in data
+        try:
+            beta.patch(data.replace(old, new), labels[top], ("470", *labels[top][1:]), expected)
         except ValueError as exc:
             assert reason in str(exc), str(exc)
         else:
@@ -126,7 +189,8 @@ def check_example(folder, home):
     doc.recompute()
     doc.save()
     app.closeDocument(doc.Name)
-    beta.apply(job, home/"second.dxf")
+    expect_refusal(job, "unexpected old", ("R1", "330", "820"))
+    beta.apply(job, home/"second.dxf", ("R1", "330 Ω", "820 Ω"))
     assert (home/"second.dxf").read_bytes() == source.replace("330 Ω".encode(), "820 Ω".encode())
     print("Verified second drawing with unchanged suffix")
 
