@@ -13,12 +13,12 @@
 | Then | 24–26. Review components and compare revisions, then test the archive workflow. | Keep extracted records and suggestions separate. Measure time saved on real tasks. |
 | Research | 27. Electrical connections. | Require a reference netlist and explicit review of uncertain joints. |
 
-**Current state.** Tasks 13–15 are fixed in the current source. Use the website or its [standalone viewer][webviewer] for the comparison fix. Windows 1.13.2 predates it. CAD and device checks remain open.
+**Current state.** Tasks 13–15 are fixed in the current source. The comparison fix is in the [standalone viewer][webviewer] and the Windows bundle starting with 1.14.0. CAD and device checks remain open.
 
 | Available now | Verified | Still open |
 | --- | --- | --- |
 | Website and [standalone HTML][webviewer] at [ccc9f7a][reviewed] | [Site checks][pages-run] cover 24 pages in three languages and Chromium downloads, printing and examples. [Firefox and WebKit][browser-run] passed Cyrillic search and the two-sheet download in order 3, 1 at 320 px | Test the new controls on physical phones |
-| [Windows 1.13.2][win] and [Scoop][scoop-run] | Matching ZIP checksum, installation, shortcut and five DXF sheets | The bundled viewer predates the separate DXF copy without frame objects and the binding margin. Use the site or its standalone HTML for both |
+| [Windows 1.13.2][win] and [Scoop][scoop-run] | Matching ZIP checksum, installation, shortcut and five DXF sheets | Repeat the installation check for 1.14.0 after verifying the new ZIP checksum |
 | [A4 sample][trial-en] | 162 model entities, 66 labels, 11 groups. Terminal spacing is 102 mm in DXF and 102.042 mm in the [reference PDF](../examples/indicator.pdf) | KOMPAS import and physical print. The [AutoCAD report](AUTOCAD.md#english) covers an earlier A4 revision |
 
 ### 1. Fixes and regression checks
@@ -69,12 +69,12 @@ These are proposed checks, with no release dates implied. Keep the original expo
 | Затем | 24–26. Перечень, сравнение редакций и пилот на архиве. | Подсказки отделены от извлечённых данных. Измерено время работы с реальными задачами. |
 | Исследование | 27. Электрические связи. | Нужен эталон цепей и явная проверка спорных точек. |
 
-**Текущее состояние.** Задачи 13–15 закрыты в исходном коде. Исправление сравнения доступно на сайте и в [автономном HTML][webviewer]. Архив Windows 1.13.2 вышел раньше. Остаются проверки в САПР и на устройствах.
+**Текущее состояние.** Задачи 13–15 закрыты в исходном коде. Исправление сравнения есть в [автономном HTML][webviewer] и в архиве для Windows начиная с версии 1.14.0. Остаются проверки в САПР и на устройствах.
 
 | Что доступно | Что проверено | Что ещё нужно |
 | --- | --- | --- |
 | [HTML для работы без сети][webviewer] и сайт на [ccc9f7a][reviewed] | [Проверки сайта][pages-run] охватили 24 страницы на трёх языках, выгрузку и печать в Chromium. [Firefox и WebKit][browser-run] при ширине 320 пикселей прошли тесты поиска по кириллице и выгрузки листов 3 и 1 в заданном порядке | Проверить новые кнопки на телефонах |
-| [Windows 1.13.2][win] и [Scoop][scoop-run] | Совпала контрольная сумма ZIP. Проверены установка, ярлык и пять листов DXF | В просмотрщике из архива ещё нет копии без рамки и дополнительного поля слева. Они есть на сайте и в HTML с сайта |
+| [Windows 1.13.2][win] и [Scoop][scoop-run] | Совпала контрольная сумма ZIP. Проверены установка, ярлык и пять листов DXF | Повторить проверку установки 1.14.0 после сверки контрольной суммы нового архива |
 | [Пример А4][trial-ru] | 162 объекта, 66 надписей, 11 групп. Между центрами XT1 и XT2 в DXF 102 мм, в [эталонном PDF](../examples/indicator.pdf) 102,042 мм | Проверить импорт в КОМПАС и распечатку на бумаге. [Отчёт AutoCAD](AUTOCAD.md#русский) относится к прежней редакции А4 |
 
 ### 1. Исправления и проверки

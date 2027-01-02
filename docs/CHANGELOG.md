@@ -1,5 +1,12 @@
 # Changelog · История изменений
 
+## 1.14.0
+
+- The Windows ZIP now includes four themes for the offline viewer and DXF checker. Open Settings → Appearance to switch from Blue to Graphite, Classic or Mint. The EXE has a new icon.
+- The viewer shows conversion warnings beside each file in comparisons and PDF reports. You can also save a separate DXF without frame objects and set a left binding margin for A3, A4 or Letter.
+- В архиве для Windows обновили значок программы и добавили четыре темы в автономный просмотрщик и проверку DXF. В меню «Настройки» → «Оформление» доступны «Синий», «Графит», «Классика» и «Мята».
+- При сравнении схем в просмотрщике и в отчёте PDF предупреждения конвертера теперь видны у каждого файла. Можно сохранить отдельную копию DXF без объектов рамки и задать поле для подшивки слева при печати на А3, А4 или Letter.
+
 ## 1.13.2
 
 - Compare the two A4 document numbers using the zoom buttons under ESKD frame. The upper copy is intentionally rotated by 180°. Updated the sample number and the lineweights in the inventory and release stage boxes.

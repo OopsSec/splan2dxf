@@ -21,13 +21,13 @@
 
 ### Print size
 
-The [standalone viewer on the site](https://oopssec.github.io/splan2dxf/SPlanViewer.html) and the web viewer offer a left binding allowance for A3, A4 and Letter. Leave it at zero if the sheet already has a binding margin. The viewer packaged in Windows v1.13.2 predates this option and the separate DXF download without frame objects.
+The [standalone viewer on the site](https://oopssec.github.io/splan2dxf/SPlanViewer.html) and the web viewer offer a left binding allowance for A3, A4 and Letter. Leave it at zero if the sheet already has a binding margin. The Windows bundle includes this option and the separate DXF download without frame objects from v1.14.0 onward.
 
 When fitting reduces the active sheet, **Measure** estimates the printed length next to the drawing distance. In the A4 example, XT1 to XT2 measures 102 mm. With A4 and 5 mm margins, expect 97.14 mm with no extra binding allowance or 89.86 mm with 15 mm extra on the left. Use **Original** and print at 100% to keep the sheet size. [Report a paper measurement](https://github.com/OopsSec/splan2dxf/discussions/20).
 
 **[Print to PDF](https://oopssec.github.io/splan2dxf/splan-to-pdf/)** from the single drawing view. Keep the original size or choose paper and a minimum margin of 0–50 mm. The scale applies to the PDF only. For multiple sheets, enter the print order, e.g. `3,1–2`. The viewer keeps these settings when you change the text encoding. Check the scale again in the print dialog.
 
-**Conversion warnings** appear beside the file letter in the comparison and its PDF. Each warning applies to the entire file. If the counts are zero, check these warnings before relying on a match. For this behavior use the website or a fresh copy of [SPlanViewer.html](https://oopssec.github.io/splan2dxf/SPlanViewer.html). The Windows 1.13.2 bundle predates the fix.
+**Conversion warnings** appear beside the file letter in the comparison and its PDF. Each warning applies to the entire file. If the counts are zero, check these warnings before relying on a match. Use the website, a fresh copy of [SPlanViewer.html](https://oopssec.github.io/splan2dxf/SPlanViewer.html) or the Windows bundle from v1.14.0 onward.
 
 **[Try the comparison](https://oopssec.github.io/splan2dxf/spl8-viewer/#compare)**. The example shows a 330 Ω resistor in A and 470 Ω in B. Press the right arrow twice to see the original label and its replacement in their actual positions. Click **Changes** to return to the overlay.
 
@@ -66,13 +66,13 @@ These checks cover the visible preview. They cannot establish electrical equival
 
 ### Размер при печати
 
-На сайте и в [автономном просмотрщике с сайта](https://oopssec.github.io/splan2dxf/SPlanViewer.html) для А3, А4 и Letter есть дополнительный отступ слева. Если на схеме уже оставлено место под подшивку, оставьте 0. В просмотрщике из архива Windows 1.13.2 ещё нет этого поля и выгрузки отдельной копии DXF без рамки.
+На сайте и в [автономном просмотрщике с сайта](https://oopssec.github.io/splan2dxf/SPlanViewer.html) для А3, А4 и Letter есть дополнительный отступ слева. Если на схеме уже оставлено место под подшивку, оставьте 0. В архиве для Windows это поле и выгрузка отдельной копии DXF без рамки доступны с версии 1.14.0.
 
 Если выбранный лист уменьшается, «Линейка» показывает рядом с размером на схеме расчётную длину на бумаге. В примере А4 между XT1 и XT2 ровно 102 мм. На А4 с полями 5 мм ожидается 97,14 мм при нулевой подшивке и 89,86 мм при дополнительном отступе 15 мм слева. Чтобы сохранить размер листа, выберите «Исходная» и печатайте при 100 %. [Поделиться замером на бумаге](https://github.com/OopsSec/splan2dxf/discussions/20).
 
 **[Печать в PDF](https://oopssec.github.io/splan2dxf/ru/splan-v-pdf/)** доступна при просмотре чертежа. Оставьте исходный размер или задайте формат бумаги и минимальные поля от 0 до 50 мм. Масштаб DXF сохранится. Для нескольких листов укажите порядок печати, например `3,1–2`. Он сохраняется при смене кодировки. Сверьте масштаб в окне печати.
 
-**Предупреждения конвертера** в окне сравнения и в PDF помечены буквой файла. Они относятся ко всему файлу. Даже при нулевых счётчиках проверьте, все ли элементы удалось прочитать. Исправление есть на сайте и в свежем [SPlanViewer.html](https://oopssec.github.io/splan2dxf/SPlanViewer.html). В архив Windows 1.13.2 оно ещё не вошло.
+**Предупреждения конвертера** в окне сравнения и в PDF помечены буквой файла. Они относятся ко всему файлу. Даже при нулевых счётчиках проверьте, все ли элементы удалось прочитать. Проверяйте на сайте, в свежем [SPlanViewer.html](https://oopssec.github.io/splan2dxf/SPlanViewer.html) или в архиве для Windows начиная с версии 1.14.0.
 
 **[Открыть пример сравнения](https://oopssec.github.io/splan2dxf/ru/otkryt-spl8/#compare)**. На схеме A резистор подписан «330 Ω», на схеме B — «470 Ω». Дважды нажмите стрелку вправо. Сначала увидите старую надпись, затем новую на том же месте. Кнопка **Изменения** вернёт совмещённый вид.
 
