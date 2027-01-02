@@ -15,7 +15,7 @@
 .lab-grid:has(#status a[download="indicator.dxf"]):has(#view:not([hidden])) #indicator {display:none}
 .lab #lab-answer {margin-top:1rem}
 .lab #lab-answer summary {min-height:48px;padding:.65rem 0}
-.lab-help {margin-top:1.5rem;padding:1.25rem;background:#eff8f6;display:flex;align-items:center;gap:1rem}
+.lab-help {margin-top:1.5rem;padding:1.25rem;background:var(--wash);display:flex;align-items:center;gap:1rem}
 .lab-help p {font-size:.95rem;margin-bottom:0}
 .lab-help a {flex-shrink:0}
 .lab-class {scroll-margin:1rem}
@@ -69,7 +69,7 @@
 .eskd-grid legend {font-size:.92rem;color:var(--faint);padding:0 0 .65rem}
 .eskd-grid label {display:flex;align-items:baseline;gap:.7rem;padding:.78rem;cursor:pointer;border-left:3px solid transparent}
 .eskd-grid input {margin:0;accent-color:var(--accent);width:1rem;height:1rem;flex:none}
-.eskd-grid label:has(:checked) {background:#eff8f6;border-color:var(--accent)}
+.eskd-grid label:has(:checked) {background:var(--wash);border-color:var(--accent)}
 .eskd-grid strong {display:block;margin-bottom:.3rem}
 .eskd-grid figure {display:grid;place-items:center;min-height:375px;background:#f3f7f8;padding:.5rem}
 .eskd-grid figure > svg {width:100%;max-height:360px;display:none}

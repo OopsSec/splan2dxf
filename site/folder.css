@@ -18,8 +18,8 @@
 #folder-files {position:relative;max-height:15rem;max-height:min(15rem,35dvh);overflow:auto;overscroll-behavior:contain;margin-top:.25rem}
 #folder-files button {display:block;width:100%;line-height:1.3;text-align:left;overflow-wrap:anywhere;padding:.4rem .5rem;border-radius:5px}
 #folder-files button:focus-visible,#folder-filter:focus-visible {outline-offset:-2px}
-#folder-files button:hover:enabled {background:#edf8f5;text-decoration:none}
-#folder-files [aria-current] {background:#e2f3ef;color:var(--ink)}
+#folder-files button:hover:enabled {background:var(--wash);text-decoration:none}
+#folder-files [aria-current] {background:var(--panel);color:var(--ink)}
 #folder-files small {display:block;color:var(--faint);font-weight:400}
 @media(max-width:650px) {
   #drawing #folder-nav {grid-column:1;grid-row:1 / 3;gap:.3rem}

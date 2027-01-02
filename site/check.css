@@ -1,4 +1,4 @@
-#inspect {margin:2.4rem 0 1.5rem;padding:clamp(.9rem,3vw,1.5rem);border:1px solid #bedada;border-radius:5px;background:#f3faf9;scroll-margin-top:1rem}
+#inspect {margin:2.4rem 0 1.5rem;padding:clamp(.9rem,3vw,1.5rem);border:1px solid var(--line);border-radius:5px;background:var(--panel);scroll-margin-top:1rem}
 #inspect .tag {text-transform:none}
 #inspect h2 {margin-top:.5rem}
 #inspect .links {margin:.65rem 0;gap:.35rem 1.3rem}
@@ -22,7 +22,7 @@
 #dxf-comparison {margin:.35rem 0;color:var(--body)}
 #dxf-samples {display:flex;flex-wrap:wrap;gap:.4rem;align-items:stretch}
 #dxf-samples button {background:white;border:1px solid #a9c0c9;border-radius:4px;padding:.25rem .9rem;font-size:.9rem;line-height:1.35}
-#dxf-samples button[aria-pressed=true] {border-color:var(--accent);background:#ddf4ee;box-shadow:inset 0 0 0 1px var(--accent)}
+#dxf-samples button[aria-pressed=true] {border-color:var(--accent);background:var(--wash);box-shadow:inset 0 0 0 1px var(--accent)}
 #dxf-samples span {display:block;min-height:0;margin:0;font-size:inherit;scroll-margin-top:19rem}
 #dxf-samples small {display:block;font-size:.85rem;color:var(--body);font-weight:500}
 #dxf-reference {font-size:.92rem;color:var(--body);padding:.65rem .8rem;border-left:3px solid var(--accent);background:#fff;margin:.5rem 0}
@@ -51,7 +51,7 @@
 #autocad,#dist {scroll-margin-top:1rem}
 #autocad .cad-docs {gap:.25rem 1.2rem;margin-block:.7rem 1rem}
 #autocad summary {align-items:center}
-#dist {border-left:3px solid var(--accent);padding:clamp(.9rem,3vw,1.5rem);background:#f1f8f7;margin-top:1.8rem}
+#dist {border-left:3px solid var(--accent);padding:clamp(.9rem,3vw,1.5rem);background:var(--panel);margin-top:1.8rem}
 #dist h3 {font-size:1.25rem;line-height:1.25;margin:0}
 #dist p {margin:.65rem 0 1rem}
 .cad-samples,.cad-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem 1rem}

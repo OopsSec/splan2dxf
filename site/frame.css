@@ -4,7 +4,7 @@
 #drawing.listing #frame-check {display:none}
 #frame-check {padding:0;margin:.2rem 0 .4rem;border:1px solid var(--line);border-radius:7px;font-size:.88rem}
 #frame-check summary {align-items:center;min-height:44px;padding:.4rem .75rem;color:var(--accent)}
-#frame-check[open] summary {background:#edf8f5;border-radius:7px 7px 0 0}
+#frame-check[open] summary {background:var(--wash);border-radius:7px 7px 0 0}
 #frame-tools {padding:.55rem .75rem;display:flex;align-items:center;flex-wrap:wrap;gap:.4rem 1rem}
 #frame-tools label {display:flex;flex-wrap:wrap;gap:.3rem .6rem;align-items:center;min-width:0}
 #drawing #frame-form {width:auto;max-width:100%;font:inherit}

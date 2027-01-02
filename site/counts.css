@@ -2,7 +2,7 @@
 #drawing #print-pages {display:flex;align-items:stretch;gap:.42rem}
 #drawing #print-pages label {min-width:0;flex:1}
 #drawing #pick-sheets {white-space:normal;min-width:6.2rem;line-height:1.15}
-#drawing #parts-toggle {background:#ecf7f5;border-color:#9dc6bc;white-space:nowrap}
+#drawing #parts-toggle {background:var(--wash);border-color:var(--field-border);white-space:nowrap}
 #drawing.comparing #parts-toggle {display:none}
 #drawing-progress,#sheet-selector {
   width:min(27rem,96vw);max-width:97vw;max-height:92dvh;margin:auto;padding:1rem;
@@ -21,7 +21,7 @@
 #sheet-selector #pick-apply:disabled {opacity:.45;cursor:default}
 #pick-list {border-block:1px solid var(--line);overflow:auto;min-height:3rem;overscroll-behavior:contain}
 #pick-list label {display:flex;gap:.55rem;align-items:center;min-height:47px;padding:.32rem;cursor:pointer}
-#pick-list label:has(:checked) {background:#edf8f5}
+#pick-list label:has(:checked) {background:var(--wash)}
 #pick-list input,#count-flag {accent-color:var(--accent);width:18px;height:18px;flex:none}
 #pick-list span {overflow-wrap:anywhere}
 #pick-list b {margin-left:auto;color:var(--accent);font-variant-numeric:tabular-nums}

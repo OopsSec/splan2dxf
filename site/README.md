@@ -82,9 +82,9 @@ The lab uses the public A4 drawing. Run `python verification/lab.py` after build
 
 Практикум открывает учебный лист А4. После сборки выполните `python verification/lab.py`. При смене адреса запустите `python site/lab_qr.py` с пакетом `qrcode==8.3.1` и считайте каждый код перед публикацией. Для обычной сборки достаточно готовых SVG.
 
-[Classroom kits](classroom.py) package the same viewer, DXF checker and examples as the site. Each ZIP includes a localized `START.html`. The [lab checks](../verification/lab.py) download all three ZIPs and test printing and the entire viewer-to-checker workflow offline.
+[Classroom kits](classroom.py) package the same viewer, DXF checker and examples as the site. Each ZIP includes a localized `START.html` with the same appearance settings and bundled font as the viewer. To regenerate the five link previews with Inkscape, install Montserrat Regular and Bold locally and export the matching SVG sources at 1200 × 630. The [lab checks](../verification/lab.py) download all three ZIPs and test printing and the entire viewer-to-checker workflow offline.
 
-[Учебные комплекты](classroom.py) включают те же инструменты и примеры, что и сайт. В каждом архиве свой перевод `START.html`. [Тест](../verification/lab.py) скачивает все три архива и без сети проверяет печать задания, экспорт из просмотрщика и чтение полученного DXF.
+[Учебные комплекты](classroom.py) включают те же инструменты и примеры, что и сайт. В каждом архиве свой перевод `START.html` с теми же настройками оформления и встроенным шрифтом, что в просмотрщике. Для обновления пяти обложек ссылок установите Montserrat Regular и Bold и экспортируйте соответствующие SVG в Inkscape при размере 1200 × 630. [Тест](../verification/lab.py) скачивает все три архива и без сети проверяет печать задания, экспорт из просмотрщика и чтение полученного DXF.
 
 ## Google Search Console
 
